@@ -3,6 +3,8 @@ package kh.rechargetech.mmm.member.service;
 import kh.rechargetech.mmm.member.mapper.MemberMapper;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Service;
 public class MemberService {
 
     private final MemberMapper memberMapper;
+    private final BCryptPasswordEncoder passwordEncoder; // 1. 암호화 객체 주입
 
     public Member login(Member loginReq) {
         return memberMapper.loginMember(loginReq);
@@ -26,4 +29,7 @@ public class MemberService {
 	public int enrollMember(Member member) {
 		return memberMapper.enrollMember(member);
 	}
+	
+
+	
 }

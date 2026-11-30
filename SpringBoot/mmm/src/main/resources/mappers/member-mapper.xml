@@ -7,7 +7,6 @@
         SELECT *
         FROM MEMBER
         WHERE MEMBER_ID = #{memberId}
-          AND MEMBER_PW = #{memberPw}
           AND STATUS = 'Y'
     </select>
 	

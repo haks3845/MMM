@@ -6,6 +6,7 @@ import kh.rechargetech.mmm.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,20 +15,36 @@ import org.springframework.web.bind.annotation.*;
 public class MemberController {
 
     private final MemberService memberService;
-
+	private final BCryptPasswordEncoder bcrypt;
+    
+    
     // 로그인 API
+//    @PostMapping("/login")
+//    public ResponseEntity<?> login(@RequestBody Member loginReq, HttpSession session) {
+//        Member loginUser = memberService.login(loginReq);
+//        System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+//        System.out.println(loginUser);
+//        if (loginUser != null) {
+//            session.setAttribute("loginUser", loginUser);
+//            return ResponseEntity.ok(loginUser); // 로그인 성공 시 회원 정보 반환
+//        } else {
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("아이디 또는 비밀번호가 일치하지 않습니다.");
+//        }
+//    }
+    
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Member loginReq, HttpSession session) {
-        Member loginUser = memberService.login(loginReq);
-        System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
-        System.out.println(loginUser);
-        if (loginUser != null) {
-            session.setAttribute("loginUser", loginUser);
+//	public String login(@ModelAttribute Member member, HttpSession session, @RequestParam("beforeURL") String beforeURL) {	
+    public ResponseEntity<?> login(@RequestBody Member member, HttpSession session) {
+		Member loginUser = memberService.login(member);
+		System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+		if(loginUser != null && bcrypt.matches(member.getMemberPw(), loginUser.getMemberPw())) {	//matches : 평문암호와 암호화된 암호를 비교해줌.
+			System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+			session.setAttribute("loginUser", loginUser);	
             return ResponseEntity.ok(loginUser); // 로그인 성공 시 회원 정보 반환
-        } else {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("아이디 또는 비밀번호가 일치하지 않습니다.");
-        }
-    }
+		} else {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("아이디 또는 비밀번호가 일치하지 않습니다.");
+		}
+	}
 
     // 로그아웃 API
     @PostMapping("/logout")
@@ -63,14 +80,18 @@ public class MemberController {
     // 회원가입 API (HTML <form action="/mmm/api/member/enroll" method="POST"> 처리)
     @PostMapping("/enroll")
     public ResponseEntity<String> enrollMember(Member member) {
-        int result = memberService.enrollMember(member);
-        
-        if (result > 0) {
-            return ResponseEntity.ok("회원가입이 완료되었습니다.");
-        } else {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                                 .body("회원가입에 실패했습니다.");
-        }
-    }
+		String encPwd = bcrypt.encode(member.getMemberPw());
+		member.setMemberPw(encPwd);
+		int result = memberService.enrollMember(member);
+		if(result > 0) {
+			return ResponseEntity.ok("회원가입이 완료되었습니다.");			
+		} else {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+								 .body("회원가입에 실패했습니다.");
+		}
+//		else {
+//			throw new MemberException("회원가입을 실패했습니다.");
+//		}
+	}
     
 }
