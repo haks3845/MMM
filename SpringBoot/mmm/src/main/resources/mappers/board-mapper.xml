@@ -78,4 +78,28 @@
 	    	ON B.MEMBER_NO = M.MEMBER_NO
 	    WHERE B.BOARD_TYPE = 3
 	</select>
+	
+	<!-- 게시글 작성 -->
+	<insert id="insertBoard" parameterType="kh.rechargetech.mmm.board.model.vo.Board">
+		INSERT INTO BOARD (BOARD_NO, MEMBER_NO, BOARD_TYPE, BOARD_TITLE,
+        				   BOARD_CON, BOARD_MOD_DATE, BOARD_DATE)
+    	VALUES (SEQ_BOARD_NO.NEXTVAL, #{memberNo}, 3, #{boardTitle}, #{boardCon}, NULL, SYSDATE)
+	</insert>
+	
+	<!-- 게시글 수정 -->
+	<update id="updateBoard" parameterType="kh.rechargetech.mmm.board.model.vo.Board">
+	    UPDATE BOARD
+	    SET BOARD_TITLE = #{boardTitle}, BOARD_CON = #{boardCon}, BOARD_MOD_DATE = SYSDATE
+	    WHERE BOARD_NO = #{boardNo}
+	    AND MEMBER_NO = #{memberNo}
+	    AND BOARD_TYPE = 3
+	</update>
+	
+	<!-- 게시글 삭제 -->
+	<delete id="deleteBoard">
+	    DELETE FROM BOARD
+	    WHERE BOARD_NO = #{param1}
+	    AND MEMBER_NO = #{param2}
+	    AND BOARD_TYPE = 3
+	</delete>
 </mapper>

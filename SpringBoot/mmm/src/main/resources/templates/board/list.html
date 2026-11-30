@@ -734,6 +734,7 @@
                 </tbody>
             </table>
         </div>
+        <script th:if="${errorMsg != null}" th:inline="javascript">alert(/*[[${errorMsg}]]*/ ""); </script>
         <div class="bottom-bar"><a class="btn btn-primary" th:href="@{/mmm/board/write}">＋ 글쓰기</a></div>
         <!-- 기존 검색 Controller는 페이지 정보를 제공하지 않으므로 검색 페이지네이션은 자동 숨김 -->
         <nav class="pagination" aria-label="게시글 페이지" th:if="${currentPage != null and maxPage != null and maxPage > 1}"

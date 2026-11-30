@@ -25,12 +25,12 @@ public interface BoardMapper {
 	// 게시글 개수 조회
 	int selectBoardCount();
 
-
 	// 게시글 작성
+	int insertBoard(Board board);
 
-    // 게시글 수정
+	// 게시글 수정
+	int updateBoard(Board board);
 
-    // 게시글 삭제
-    
-
+	// 게시글 삭제
+	int deleteBoard(int boardNo, int memberNo);
 }

@@ -708,14 +708,17 @@
 <main class="container">
     <div class="breadcrumb"><a th:href="@{/mmm/board/page}">자유게시판</a><span>›</span><span>게시글 상세</span></div>
     <section class="card" th:if="${board == null}"><p>존재하지 않거나 삭제된 게시글입니다.</p><a class="btn" th:href="@{/mmm/board/page}">목록으로</a></section>
-    <th:block th:if="${board != null}" th:with="loggedIn=${viewerMemberNo != null}, owner=${viewerMemberNo != null and viewerMemberNo == board.memberNo}, admin=${isAdmin == true}">
+    <th:block th:if="${board != null}" th:with="viewerMemberNo=${session.loginUser != null ? session.loginUser.memberNo : null},
+                      loggedIn=${viewerMemberNo != null},
+                      owner=${viewerMemberNo != null and viewerMemberNo == board.memberNo and board.boardType == 3},
+                      admin=${isAdmin == true}">
         <article class="card">
             <p class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></p>
             <p class="alert alert-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
             <div class="article-head">
                 <span class="tag tag-notice" th:if="${board.boardType == 1}">공지</span><span class="tag tag-dr" th:if="${board.boardType == 2}">DR알람</span><span class="tag" th:if="${board.boardType == 3}">일반</span>
                 <h1 th:text="${board.boardTitle}">게시글 제목</h1>
-                <div class="meta"><span>작성자 <strong th:text="${board.nickname}">작성자</strong></span><span>작성일 <span th:text="${board.boardDate}"></span></span><span th:if="${board.boardModDate != null and board.boardModDate != board.boardDate}">수정일 <span th:text="${board.boardModDate}"></span></span><span>댓글 <strong th:text="${board.replyCount}">0</strong></span></div>
+                <div class="meta"><span>작성자 <strong th:text="${board.nickname}">작성자</strong></span><span>작성일 <span th:text="${board.boardDate}"></span></span><span th:if="${board.boardModDate != null}">수정일 <span th:text="${board.boardModDate}"></span></span><span>댓글 <strong th:text="${board.replyCount}">0</strong></span></div>
             </div>
             <div class="article-body" th:text="${board.boardCon}">게시글 내용</div>
             <div class="vote-row">
@@ -726,8 +729,15 @@
             <div class="article-actions">
                 <a class="btn btn-quiet" th:href="@{/mmm/board/page}">‹ 목록으로</a>
                 <div class="actions">
-                    <a class="btn btn-outline" th:if="${owner}" th:href="@{/mmm/board/edit(boardNo=${board.boardNo})}">수정</a>
-                    <form class="inline-form" method="post" th:if="${owner}" th:action="@{/mmm/board/delete}" data-confirm="게시글을 삭제하시겠습니까?"><input type="hidden" name="boardNo" th:value="${board.boardNo}"><button class="btn btn-danger" type="submit">삭제</button></form>
+                    <!-- 본인이 작성한 일반 게시글에서만 수정 / 삭제 버튼 표시 -->
+                    <a class="btn btn-outline" th:if="${owner}"
+                       th:href="@{/mmm/board/edit(boardNo=${board.boardNo})}">수정</a>
+                    <form class="inline-form" method="post" th:if="${owner}"
+                          th:action="@{/mmm/board/delete}"
+                          data-confirm="게시글을 삭제하시겠습니까?">
+                        <input type="hidden" name="boardNo" th:value="${board.boardNo}">
+                        <button class="btn btn-danger" type="submit">삭제</button>
+                    </form>
                     <form class="inline-form" method="post" th:if="${admin}" th:action="@{/mmm/board/admin/delete}" data-confirm="관리자 권한으로 게시글을 숨김 처리하시겠습니까?"><input type="hidden" name="boardNo" th:value="${board.boardNo}"><button class="btn btn-danger" type="submit">관리자 상태 삭제</button></form>
                 </div>
             </div>
@@ -752,6 +762,10 @@
     </th:block>
     <footer class="footer">RECHARGETECH · 스마트 에너지 리워드 커뮤니티</footer>
 </main>
+    <!-- Controller에서 전달한 오류 메시지 출력 -->
+    <script th:if="${errorMsg != null}" th:inline="javascript">
+        alert(/*[[${errorMsg}]]*/ "");
+    </script>
     <!-- 삭제 요청 전 확인 -->
     <script>
         // 삭제/관리자 숨김 요청 전 확인. 실제 권한 검사는 반드시 서버에서 수행.

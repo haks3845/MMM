@@ -40,7 +40,19 @@ public class BoardService {
 	public int selectBoardCount() {
 		return boardMapper.selectBoardCount();
 	}
-
 	
+	// 게시글 작성
+	public int insertBoard(Board board) {
+		return boardMapper.insertBoard(board);
+	}
 
+	// 게시글 수정
+	public int updateBoard(Board board) {
+	    return boardMapper.updateBoard(board);
+	}
+
+	// 게시글 삭제
+	public int deleteBoard(int boardNo, int memberNo) {
+	    return boardMapper.deleteBoard(boardNo, memberNo);
+	}
 }
