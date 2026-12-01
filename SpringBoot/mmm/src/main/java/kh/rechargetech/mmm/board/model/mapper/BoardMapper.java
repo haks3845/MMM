@@ -36,4 +36,7 @@ public interface BoardMapper {
 
 	// 게시글 삭제
 	int deleteBoard(int boardNo, int memberNo);
+	
+	// 게시글 삭제 권한 확인
+	Integer selectBoardForDelete(int boardNo, int memberNo);
 }

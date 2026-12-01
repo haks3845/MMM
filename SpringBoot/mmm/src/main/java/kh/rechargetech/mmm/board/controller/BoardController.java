@@ -250,9 +250,6 @@ public class BoardController {
 		    }
 		}
 
-		// 댓글
-		// 댓글 조회
-		
 		// 댓글 작성
 		
 		// 댓글 수정

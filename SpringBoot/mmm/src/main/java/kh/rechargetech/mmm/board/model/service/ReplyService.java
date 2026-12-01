@@ -14,8 +14,23 @@ public class ReplyService {
 
 	 private final ReplyMapper replyMapper;
 	 
-	// 댓글 조회
+	 	// 댓글 조회
 	    public List<Reply> selectReplyList(int boardNo) {
 	        return replyMapper.selectReplyList(boardNo);
 	    }
+
+	    // 댓글 작성
+		public int insertReply(Reply reply) {
+			return replyMapper.insertReply(reply);
+		}
+
+		// 댓글 수정
+		public int updateReply(Reply reply) {
+			return replyMapper.updateReply(reply);
+		}
+
+		// 댓글 삭제
+		public int deleteReply(Reply reply) {
+			return replyMapper.deleteReply(reply);
+		}
 }

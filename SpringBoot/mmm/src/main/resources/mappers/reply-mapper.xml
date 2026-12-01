@@ -12,4 +12,36 @@
         WHERE R.BOARD_NO = #{boardNo}
         ORDER BY R.COM_DATE ASC, R.COM_NO ASC
     </select>
+    
+    <!-- 댓글 작성 -->
+	<insert id="insertReply" parameterType="kh.rechargetech.mmm.board.model.vo.Reply">
+	    INSERT INTO REPLY (COM_NO, BOARD_NO, MEMBER_NO, COM_CON, COM_DATE, COM_MOD_DATE)
+	    SELECT SEQ_COM_NO.NEXTVAL, B.BOARD_NO, #{memberNo}, #{comCon}, SYSDATE, NULL
+	    FROM BOARD B
+	    WHERE B.BOARD_NO = #{boardNo}
+	      AND B.BOARD_TYPE = 3
+	</insert>
+	
+	<!-- 댓글 수정 -->
+	<update id="updateReply" parameterType="kh.rechargetech.mmm.board.model.vo.Reply">
+	    UPDATE REPLY
+	    SET COM_CON = #{comCon}, COM_MOD_DATE = SYSDATE
+	    WHERE COM_NO = #{comNo}
+	      AND BOARD_NO = #{boardNo}
+	      AND MEMBER_NO = #{memberNo}
+	</update>
+	
+	<!-- 댓글 삭제 / REQ-BRD-011 -->
+	<delete id="deleteReply" parameterType="kh.rechargetech.mmm.board.model.vo.Reply">
+	    DELETE FROM REPLY
+	    WHERE COM_NO = #{comNo}
+	      AND BOARD_NO = #{boardNo}
+	      AND MEMBER_NO = #{memberNo}
+	</delete>
+	
+	<!-- 게시글 삭제 시 댓글 일괄 삭제 -->
+	<delete id="deleteReplyList">
+	    DELETE FROM REPLY
+	    WHERE BOARD_NO = #{boardNo}
+	</delete>
 </mapper>

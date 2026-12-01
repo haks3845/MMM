@@ -483,10 +483,11 @@
 					<article class="comment" th:each="reply : ${replyList}"
 						th:with="replyOwner=${viewerMemberNo != null and viewerMemberNo == reply.memberNo}">
 						<div class="comment-top">
-							<strong th:text="${reply.nickname}">작성자</strong><span
-								class="comment-time"><span th:text="${reply.comDate}"></span><span
-								th:if="${reply.comModDate != null and reply.comModDate != reply.comDate}">
-									· 수정됨</span></span>
+							<strong th:text="${reply.nickname}">작성자</strong>
+								<span class="comment-time">
+								<span th:text="${reply.comDate}"></span>
+								<span th:if="${reply.comModDate != null}">· 수정됨</span>
+							</span>
 						</div>
 						<p class="comment-body" th:text="${reply.comCon}">댓글 내용</p>
 						<div class="comment-actions" th:if="${replyOwner}">
@@ -505,8 +506,7 @@
 								<textarea name="comCon" aria-label="수정할 댓글" required
 									th:text="${reply.comCon}"></textarea>
 								<div class="form-actions">
-									<button type="submit" class="btn btn-primary btn-sm">수정
-										저장</button>
+									<button type="submit" class="btn btn-primary btn-sm">수정 저장</button>
 								</div>
 							</form>
 						</details>

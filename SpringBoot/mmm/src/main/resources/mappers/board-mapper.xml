@@ -131,4 +131,14 @@
 	    AND MEMBER_NO = #{param2}
 	    AND BOARD_TYPE = 3
 	</delete>
+	
+	<!-- 게시글 삭제 권한 확인 -->
+	<select id="selectBoardForDelete" resultType="java.lang.Integer">
+	    SELECT BOARD_NO
+	    FROM BOARD
+	    WHERE BOARD_NO = #{param1}
+	      AND MEMBER_NO = #{param2}
+	      AND BOARD_TYPE = 3
+	    FOR UPDATE
+	</select>
 </mapper>
