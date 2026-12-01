@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/mmm/api/map")
+@RequestMapping("/api/map")
 @RequiredArgsConstructor
 public class MapController {
 

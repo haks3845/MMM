@@ -47,7 +47,7 @@
 
 		   <!-- <div style="margin-left: 350px; margin-right: 350px;"> -->
 				<div class="container" style="max-width: 600px;">
-				<form class="needs-validation" action="/mmm/api/member/enroll" method="POST" onsubmit="return validateForm()">
+				<form class="needs-validation" action="/api/member/enroll" method="POST" onsubmit="return validateForm()">
 					<div class="row g-3">
 						<!-- 1. 아이디 -->
 						<div class="col-12 mb-4"><!-- mb-4 : 말풍선으로 PWD가 보이지 않아 여백 추가 -->
@@ -259,7 +259,7 @@
 
         // 형식이 맞으면 서버에 비동기(AJAX) 중복 확인 요청
         // (Spring Boot 컨트롤러 URL에 맞게 수정하세요)
-        fetch('/mmm/api/member/checkId?id=' + encodeURIComponent(idVal))
+        fetch('/api/member/checkId?id=' + encodeURIComponent(idVal))
             .then(response => {
             	console.log('HTTP 상태코드:', response.status);
             	return response.text()
@@ -289,7 +289,7 @@
             nickNameCheckResult.style.color = 'black';
             return;
         }
-        fetch('/mmm/api/member/checkNickName?nickName=' + encodeURIComponent(nickVal))
+        fetch('/api/member/checkNickName?nickName=' + encodeURIComponent(nickVal))
             .then(response => response.text())
             .then(result => {
                 if (result.trim() === '0') {

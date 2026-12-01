@@ -139,20 +139,20 @@
 
         <!-- 비로그인 상태일 때 버튼 -->
         <div th:if="${session.loginUser == null}" class="link-group">
-            <a href="/mmm/member/login">로그인</a>
-            <a href="/mmm/member/signup" class="outline">회원가입</a>
+            <a href="/member/login">로그인</a>
+            <a href="/member/signup" class="outline">회원가입</a>
         </div>
 
         <!-- 로그인 상태일 때 버튼 -->
         <div th:if="${session.loginUser != null}" class="link-group">
-            <a href="/mmm/member/mypage" class="outline">마이페이지</a>
+            <a href="/member/mypage" class="outline">마이페이지</a>
             <button type="button" id="logoutBtn" class="btn-action logout-btn">로그아웃</button>
         </div>
 
         <!-- 2. 게시판 기능 -->
         <div class="section-title">커뮤니티 (Board)</div>
         <div class="link-group">
-            <a href="/mmm/board/list" class="board-btn">게시판으로 가기</a>
+            <a href="/board/list" class="board-btn">게시판으로 가기</a>
         </div>
     </div>
 
@@ -161,7 +161,7 @@
         document.getElementById('logoutBtn').addEventListener('click', async function() {
             try {
                 // 백엔드 로그아웃 API 주소에 맞게 수정하세요
-                const response = await fetch('/mmm/api/member/logout', {
+                const response = await fetch('/api/member/logout', {
                     method: 'POST'
                 });
                 if (response.ok) {

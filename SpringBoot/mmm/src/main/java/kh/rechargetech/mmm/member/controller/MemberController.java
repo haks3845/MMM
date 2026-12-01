@@ -10,7 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/mmm/api/member")
+@RequestMapping("/api/member")
 @RequiredArgsConstructor
 public class MemberController {
 

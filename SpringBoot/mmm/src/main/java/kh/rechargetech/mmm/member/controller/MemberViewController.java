@@ -11,7 +11,7 @@ import kh.rechargetech.mmm.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 
 @Controller
-@RequestMapping("/mmm/member")
+@RequestMapping("/member")
 @RequiredArgsConstructor
 public class MemberViewController {
 

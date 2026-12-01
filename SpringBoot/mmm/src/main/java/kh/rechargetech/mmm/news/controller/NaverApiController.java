@@ -10,7 +10,7 @@ import kh.rechargetech.mmm.news.model.vo.NaverNewsData;
 import kh.rechargetech.mmm.news.service.NaverApiService;
 
 @RestController
-@RequestMapping("/mmm/api/news")
+@RequestMapping("/api/news")
 public class NaverApiController {
 
     private final NaverApiService service;

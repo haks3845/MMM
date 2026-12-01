@@ -18,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/mmm/board")
+@RequestMapping("/board")
 public class BoardController {
 	private final BoardService boardService;
 
@@ -26,7 +26,7 @@ public class BoardController {
 		// 게시글 목록 조회 / REQ-BRD-001
 		@GetMapping("/list")
 		public String selectBoardList() {
-		    return "redirect:/mmm/board/page";
+		    return "redirect:/board/page";
 		}
 		// 게시글 상세 조회 / REQ-BRD-002
 		@GetMapping("/detail")
@@ -44,7 +44,7 @@ public class BoardController {
 			keyword = keyword.trim();
 		    // 검색어가 비어 있으면 게시판으로 이동
 		    if (keyword.isEmpty()) {
-		        return "redirect:/mmm/board/page";
+		        return "redirect:/board/page";
 		    }
 		    List<Board> boardList = boardService.searchBoard(searchType, keyword);
 		    model.addAttribute("boardList", boardList);
@@ -95,7 +95,7 @@ public class BoardController {
 			 if (loginUser == null) {
 				System.out.println("비로그인 사용자 접근 차단");
 				ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 작성할 수 있습니다.");
-			    return "redirect:/mmm/board/page";
+			    return "redirect:/board/page";
 			    }
 			    System.out.println("게시글 작성 화면 이동");
 			    return "board/write";
@@ -108,14 +108,14 @@ public class BoardController {
 		    Member loginUser = (Member) session.getAttribute("loginUser");
 		    // 로그인 여부 확인
 		    if (loginUser == null) {
-		        return "redirect:/mmm/board/page";
+		        return "redirect:/board/page";
 		    }
 		    // 제목 및 내용 입력 확인
 		    if (board.getBoardTitle() == null
 		            || board.getBoardTitle().trim().isEmpty()
 		            || board.getBoardCon() == null
 		            || board.getBoardCon().trim().isEmpty()) {
-		        return "redirect:/mmm/board/write";
+		        return "redirect:/board/write";
 		    }
 		    // 게시글 작성 회원 번호 설정
 		    board.setMemberNo(loginUser.getMemberNo());
@@ -124,9 +124,9 @@ public class BoardController {
 		    // 게시글 작성 테스트
 		    System.out.println("게시글 작성 결과 : " + result);
 		    if (result > 0) {
-		        return "redirect:/mmm/board/page";
+		        return "redirect:/board/page";
 		    } else {
-		        return "redirect:/mmm/board/write";
+		        return "redirect:/board/write";
 		    }
 		}
 		
@@ -139,19 +139,19 @@ public class BoardController {
 		    // 로그인 여부 확인
 		    if (loginUser == null) {
 		        ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 수정할 수 있습니다.");
-		        return "redirect:/mmm/board/page";
+		        return "redirect:/board/page";
 		    }
 		    // 기존 게시글 정보 조회
 		    Board board = boardService.selectBoardDetail(boardNo);
 		    // 게시글 존재 여부 확인
 		    if (board == null) {
 		        ra.addFlashAttribute("errorMsg", "존재하지 않는 게시글입니다.");
-		        return "redirect:/mmm/board/page";
+		        return "redirect:/board/page";
 		    }
 		    // 게시글 작성자 확인
 		    if (loginUser.getMemberNo() != board.getMemberNo()) {
 		        ra.addFlashAttribute("errorMsg", "본인이 작성한 게시글만 수정할 수 있습니다.");
-		        return "redirect:/mmm/board/page";
+		        return "redirect:/board/page";
 		    }
 		    model.addAttribute("board", board);
 		    // 게시글 수정 화면 테스트
@@ -169,7 +169,7 @@ public class BoardController {
 		    // 로그인 여부 확인
 		    if (loginUser == null) {
 		        ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 수정할 수 있습니다.");
-		        return "redirect:/mmm/board/page";
+		        return "redirect:/board/page";
 		    }
 		    // 제목 및 내용 입력 확인
 		    if (board.getBoardTitle() == null
@@ -177,7 +177,7 @@ public class BoardController {
 		            || board.getBoardCon() == null
 		            || board.getBoardCon().trim().isEmpty()) {
 		        ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
-		        return "redirect:/mmm/board/edit?boardNo=" + board.getBoardNo();
+		        return "redirect:/board/edit?boardNo=" + board.getBoardNo();
 		    }
 		    // 로그인한 회원 번호 설정
 		    board.setMemberNo(loginUser.getMemberNo());
@@ -187,10 +187,10 @@ public class BoardController {
 		    System.out.println("수정할 게시글 번호 : " + board.getBoardNo());
 		    System.out.println("게시글 수정 결과 : " + result);
 		    if (result > 0) {
-		        return "redirect:/mmm/board/detail?boardNo=" + board.getBoardNo();
+		        return "redirect:/board/detail?boardNo=" + board.getBoardNo();
 		    } else {
 		        ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 수정 권한이 없습니다.");
-		        return "redirect:/mmm/board/page";
+		        return "redirect:/board/page";
 		    }
 		}
 		
@@ -202,7 +202,7 @@ public class BoardController {
 		    // 로그인 여부 확인
 		    if (loginUser == null) {
 		        ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 삭제할 수 있습니다.");
-		        return "redirect:/mmm/board/page";
+		        return "redirect:/board/page";
 		    }
 		    // 로그인 회원 번호 가져오기
 		    int memberNo = loginUser.getMemberNo();
@@ -212,10 +212,10 @@ public class BoardController {
 		    System.out.println("삭제할 게시글 번호 : " + boardNo);
 		    System.out.println("게시글 삭제 결과 : " + result);
 		    if (result > 0) {
-		        return "redirect:/mmm/board/page";
+		        return "redirect:/board/page";
 		    } else {
 		        ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 삭제 권한이 없습니다.");
-		        return "redirect:/mmm/board/page";
+		        return "redirect:/board/page";
 		    }
 		}
 

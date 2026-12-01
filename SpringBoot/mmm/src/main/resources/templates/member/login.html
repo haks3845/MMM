@@ -105,8 +105,8 @@
     </form>
 
     <div class="links">
-      <a th:href="@{/signup}">회원가입</a> |
-      <a th:href="@{/find-password}">비밀번호 찾기</a>
+      <a th:href="@{/member/signup}">회원가입</a> |
+      <a th:href="@{/member/find-password}">비밀번호 찾기</a>
     </div>
   </div>
 
@@ -124,7 +124,7 @@
       errorBox.textContent = '';
 
       // Thymeleaf가 context-path를 자동 인식하도록 경로 설정
-      const loginUrl = /*[[@{/mmm/api/member/login}]]*/ '/mmm/api/member/login';
+      const loginUrl = /*[[@{/api/member/login}]]*/ '/api/member/login';
 
       try {
         const response = await fetch(loginUrl, {
@@ -138,7 +138,7 @@
         if (response.ok) {
           const userData = await response.json();
           // 로그인 성공 시 메인 페이지로 이동 (필요에 맞게 경로 수정)
-          window.location.href = /*[[@{/}]]*/ '/mmm/';
+          window.location.href = /*[[@{/}]]*/ '/';
         } else {
           const msg = await response.text();
           errorBox.textContent = msg || '로그인에 실패했습니다.';
