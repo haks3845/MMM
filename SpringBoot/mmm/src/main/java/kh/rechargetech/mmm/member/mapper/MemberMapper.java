@@ -12,4 +12,6 @@ public interface MemberMapper {
 	int checkNickName(String nickName);
 	// 회원가입
 	int enrollMember(Member member);
+	// 이메일 중복 확인
+	int checkEmail(String email);
 }

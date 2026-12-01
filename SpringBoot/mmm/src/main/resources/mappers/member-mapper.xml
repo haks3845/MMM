@@ -40,5 +40,11 @@
        			#{nickName}, #{email}, #{gender}, #{age}, #{phone},
         		#{address}, SYSDATE, SYSDATE, 'Y', 'N')
 	</insert>
-
+	
+	<!-- 이메일 중복 확인 -->
+	<select id="checkEmail" parameterType="string" resultType="int">
+	    SELECT COUNT(*)
+	    	FROM MEMBER
+	    WHERE EMAIL = #{email}
+	</select>
 </mapper>

@@ -29,6 +29,10 @@ public class MemberService {
 	public int enrollMember(Member member) {
 		return memberMapper.enrollMember(member);
 	}
+	// 이메일 중복 확인
+	public int checkEmail(String email) {
+		return memberMapper.checkEmail(email);
+	}
 	
 
 	
