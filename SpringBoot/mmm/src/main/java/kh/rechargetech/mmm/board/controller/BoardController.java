@@ -12,7 +12,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import kh.rechargetech.mmm.board.model.service.BoardService;
+import kh.rechargetech.mmm.board.model.service.ReplyService;
 import kh.rechargetech.mmm.board.model.vo.Board;
+import kh.rechargetech.mmm.board.model.vo.Reply;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 
@@ -21,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/board")
 public class BoardController {
 	private final BoardService boardService;
+	private final ReplyService replyService;
 
 		// 게시글
 		// 게시글 목록 조회 / REQ-BRD-001
@@ -28,32 +31,60 @@ public class BoardController {
 		public String selectBoardList() {
 		    return "redirect:/board/page";
 		}
+		
 		// 게시글 상세 조회 / REQ-BRD-002
+		// 댓글 조회 / REQ-BRD-008
 		@GetMapping("/detail")
 		public String selectBoardDetail(@RequestParam("boardNo") int boardNo, Model model) {
-			Board board = boardService.selectBoardDetail(boardNo);
-			model.addAttribute("board", board);
-			// 게시글 상세 조회 테스트
+		    // 게시글 상세 조회
+		    Board board = boardService.selectBoardDetail(boardNo);
+		    model.addAttribute("board", board);
+		    // 게시글이 존재하는 경우 댓글 조회
+		    if (board != null) {
+		        List<Reply> replyList = replyService.selectReplyList(boardNo);
+		        model.addAttribute("replyList", replyList);
+		        // 댓글 조회 테스트
+		        System.out.println("게시글 번호 : " + boardNo);
+		        System.out.println("댓글 개수 : " + replyList.size());
+		        System.out.println(replyList);
+		    }
+		    // 게시글 상세 조회 테스트
 		    System.out.println(board);
-			return "board/detail";
+		    return "board/detail";
 		}
 		
 		// 게시글 검색 / REQ-BRD-003
 		@GetMapping("/search")
-		public String searchBoard(@RequestParam("searchType") String searchType, @RequestParam("keyword") String keyword, Model model) {
-			keyword = keyword.trim();
+		public String searchBoard(@RequestParam("searchType") String searchType, @RequestParam("keyword") String keyword,
+		        				  @RequestParam(value = "page", defaultValue = "1") int currentPage, Model model) {
+		    keyword = keyword.trim();
 		    // 검색어가 비어 있으면 게시판으로 이동
 		    if (keyword.isEmpty()) {
 		        return "redirect:/board/page";
 		    }
-		    List<Board> boardList = boardService.searchBoard(searchType, keyword);
+		    // 한 페이지에 보여줄 게시글 개수
+		    int boardLimit = 10;
+		    // 검색 조건에 해당하는 전체 게시글 개수
+		    int listCount = boardService.searchBoardCount(searchType, keyword);
+		    // 전체 페이지 개수
+		    int maxPage = Math.max(1, (int) Math.ceil((double) listCount / boardLimit));
+		    // 현재 페이지 범위 제한
+		    currentPage = Math.max(1, Math.min(currentPage, maxPage));
+		    // 현재 페이지의 검색 결과 조회
+		    List<Board> boardList = boardService.searchBoard(searchType, keyword, currentPage, boardLimit);
 		    model.addAttribute("boardList", boardList);
 		    model.addAttribute("searchType", searchType);
 		    model.addAttribute("keyword", keyword);
+		    model.addAttribute("listCount", listCount);
+		    model.addAttribute("currentPage", currentPage);
+		    model.addAttribute("maxPage", maxPage);
 		    // 게시글 검색 테스트
 		    System.out.println("검색 조건 : " + searchType);
 		    System.out.println("검색어 : " + keyword);
-		    System.out.println("검색 결과 수 : " + boardList.size());
+		    System.out.println("전체 검색 결과 수 : " + listCount);
+		    System.out.println("현재 페이지 : " + currentPage);
+		    System.out.println("전체 페이지 : " + maxPage);
+		    System.out.println("현재 조회 개수 : " + boardList.size());
 		    System.out.println(boardList);
 		    return "board/list";
 		}
@@ -228,3 +259,4 @@ public class BoardController {
 		
 		// 댓글 삭제
 }
+

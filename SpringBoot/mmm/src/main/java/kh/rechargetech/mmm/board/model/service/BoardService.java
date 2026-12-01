@@ -25,8 +25,16 @@ public class BoardService {
 	}
 	
 	// 게시글 검색
-	public List<Board> searchBoard(String searchType, String keyword) {
-		return boardMapper.searchBoard(searchType, keyword);
+	public List<Board> searchBoard(String searchType, String keyword, int currentPage, int boardLimit) {
+	    int startRow = (currentPage - 1) * boardLimit + 1;
+	    int endRow = currentPage * boardLimit;
+	    return boardMapper.searchBoard(
+	            searchType, keyword, startRow, endRow);
+	}
+	
+	// 검색 조건에 해당하는 게시글 개수 조회
+	public int searchBoardCount(String searchType, String keyword) {
+	    return boardMapper.searchBoardCount(searchType, keyword);
 	}
 	
 	// 게시글 페이지 이동

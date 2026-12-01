@@ -20,4 +20,5 @@ public class Reply {
 	private String comCon;
 	private Date comDate;
 	private Date comModDate;
+	private String nickname;
 }
