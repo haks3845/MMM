@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import jakarta.servlet.http.HttpSession;
 import kh.rechargetech.mmm.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 
@@ -49,6 +50,10 @@ public class MemberViewController {
         return "member/login";   // templates/member/login.html
     }
     
-   
-    
+    // 내 정보 페이지 이동
+    @GetMapping("/mypage")
+ 	public String myInfo(HttpSession session, Model model) {
+     	System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+ 		return "member/myPage";
+ 	}
 }

@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<title>내 정보 수정 - RECHARGETECH</title>
+<style>
+:root {
+	--bg-color: #F2F6FA;
+	--card-bg: #FFFFFF;
+	--primary-blue: #1A73E8;
+	--primary-hover: #1557B0;
+	--soft-blue-bg: #EBF3FE;
+	--text-main: #1E293B;
+	--text-sub: #64748B;
+	--border-color: #E2E8F0;
+	--input-bg: #F8FAFC;
+	--danger-soft-bg: #FEF2F2;
+	--danger-text: #DC2626;
+}
+
+body {
+	background-color: var(--bg-color) !important;
+	color: var(--text-main);
+	font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui,
+		Roboto, sans-serif;
+}
+
+.mypage-card-wrapper {
+	max-width: 640px;
+	margin: 44px auto 80px;
+	background: var(--card-bg);
+	border-radius: 16px;
+	padding: 44px 48px;
+	box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
+	border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.mypage-badge {
+	display: inline-block;
+	background-color: var(--soft-blue-bg);
+	color: var(--primary-blue);
+	font-size: 12px;
+	font-weight: 700;
+	padding: 4px 12px;
+	border-radius: 20px;
+	margin-bottom: 10px;
+}
+
+.section-title {
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--text-main);
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--border-color);
+	margin-bottom: 16px;
+}
+
+.form-label {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--text-main);
+	margin-bottom: 6px;
+}
+
+.form-control, .form-select {
+	height: 44px;
+	border-radius: 8px;
+	border: 1px solid var(--border-color);
+	background-color: var(--input-bg);
+	font-size: 14px;
+	transition: all 0.2s;
+}
+
+.form-control:read-only {
+	background-color: #F1F5F9;
+	color: var(--text-sub);
+}
+
+.form-control:focus, .form-select:focus {
+	background-color: #FFFFFF;
+	border-color: var(--primary-blue);
+	box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.12);
+}
+
+.input-group-text {
+	background-color: #F1F5F9;
+	border: 1px solid var(--border-color);
+	color: var(--text-sub);
+	font-weight: 600;
+	font-size: 14px;
+}
+
+.btn-outline-success {
+	color: var(--primary-blue);
+	border-color: rgba(26, 115, 232, 0.3);
+	background-color: var(--soft-blue-bg);
+	font-weight: 600;
+	font-size: 13px;
+	border-radius: 8px;
+}
+
+.btn-outline-success:hover:not(:disabled) {
+	background-color: var(--primary-blue);
+	border-color: var(--primary-blue);
+	color: #fff;
+}
+
+.btn-outline-success:disabled {
+	color: #94A3B8;
+	border-color: var(--border-color);
+	background-color: #F1F5F9;
+}
+
+.gender-radio-group {
+	display: flex;
+	gap: 12px;
+}
+
+.gender-radio-item {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 44px;
+	border: 1px solid var(--border-color);
+	border-radius: 8px;
+	background-color: var(--input-bg);
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	margin: 0;
+}
+
+.gender-radio-item:has(input:checked) {
+	background-color: var(--soft-blue-bg);
+	border-color: var(--primary-blue);
+	color: var(--primary-blue);
+}
+
+.terms-wrapper {
+	background-color: var(--input-bg) !important;
+	border: 1px solid var(--border-color) !important;
+	border-radius: 12px !important;
+}
+
+.btn-primary.btn-lg {
+	background-color: var(--primary-blue);
+	border-color: var(--primary-blue);
+	border-radius: 10px;
+	height: 52px;
+	font-size: 16px;
+	font-weight: 700;
+	box-shadow: 0 4px 12px rgba(26, 115, 232, 0.2);
+}
+
+.btn-primary.btn-lg:hover {
+	background-color: var(--primary-hover);
+	border-color: var(--primary-hover);
+}
+
+.danger-zone {
+	background-color: var(--danger-soft-bg);
+	border: 1px solid #FECACA;
+	border-radius: 12px;
+}
+
+#nickNameCheckResult {
+	font-size: 12px;
+	margin-top: 6px;
+	display: block;
+}
+
+@media (max-width: 640px) {
+	.mypage-card-wrapper {
+		padding: 32px 20px;
+		margin: 24px 16px 60px;
+	}
+}
+</style>
+</head>
+<body>
+
+	<!-- 상단 네비게이션 바 -->
+	<header th:replace="~{common/header :: header}"></header>
+
+	<div class="container">
+		<main>
+			<div class="mypage-card-wrapper">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<a href="/mypage" class="btn btn-sm btn-light border">← 내 정보로 돌아가기</a>
+				</div>
+
+				<div class="text-center mb-4 pb-2">
+					<span class="mypage-badge">RECHARGETECH 멤버십</span>
+					<h2 class="fw-bold mb-1" style="font-size: 26px;">내 정보 수정</h2>
+					<p class="text-muted small mb-0">회원 정보를 확인하고 수정할 수 있습니다</p>
+				</div>
+
+				<!-- 1. 기본 회원 정보 수정 폼 -->
+				<form id="profileForm" onsubmit="handleProfileUpdate(event)">
+					<div class="section-title">기본 정보</div>
+					<div class="row g-3">
+						<!-- 아이디 (수정 불가) -->
+						<div class="col-12">
+							<label for="userId" class="form-label">아이디</label>
+							<input type="text" class="form-control" id="userId" name="memberId" readonly>
+						</div>
+
+						<!-- 이름 -->
+						<div class="col-12">
+							<label for="name" class="form-label">이름</label>
+							<input type="text" class="form-control" id="name" name="memberName"
+								placeholder="이름을 입력해주세요." required>
+						</div>
+
+						<!-- 닉네임 -->
+						<div class="col-12">
+							<label for="nickName" class="form-label">닉네임</label>
+							<input type="text" class="form-control" id="nickName" name="nickName"
+								placeholder="닉네임을 입력해주세요." required>
+							<label id="nickNameCheckResult" class="text-muted">현재 사용 중인 닉네임입니다.</label>
+						</div>
+
+						<!-- 이메일 (변경 시 인증 진행) -->
+						<div class="col-12">
+							<input type="hidden" id="fullEmail" name="email">
+							<label for="emailId" class="form-label">이메일</label>
+							<div class="input-group">
+								<input type="text" class="form-control" id="emailId" name="emailId"
+									placeholder="이메일 아이디"
+									oninput="this.value = this.value.split('@')[0].replace(/\s/g, '')">
+								<span class="input-group-text">@</span>
+								<select id="emailDomain" name="emailDomain" class="form-select"
+									style="max-width: 135px;" onchange="toggleDirectInput(this)">
+									<option value="gmail.com">gmail.com</option>
+									<option value="naver.com">naver.com</option>
+									<option value="nate.com">nate.com</option>
+									<option value="hanmail.net">hanmail.net</option>
+									<option value="direct">직접 입력</option>
+								</select>
+								<input type="text" id="directDomain" class="form-control d-none" placeholder="예: kakao.com">
+								<button type="button" class="btn btn-outline-success" id="sendEmail" disabled>인증번호</button>
+							</div>
+							<div id="emailCheckResult" class="form-text mt-1 text-muted">이메일을 변경하려면 인증을 완료해 주세요.</div>
+						</div>
+
+						<!-- 이메일 인증번호 입력 영역 -->
+						<div class="col-12" id="emailVerifyBox" style="display: none;">
+							<label class="form-label">이메일 인증 확인</label>
+							<div class="input-group">
+								<input type="text" class="form-control" id="verifyCodeInput" placeholder="인증번호를 입력하세요">
+								<button type="button" class="w-25 btn btn-outline-success" id="verifyBtn">인증번호 확인</button>
+							</div>
+							<div class="form-text mt-1">
+								남은 시간: <span id="timer" class="text-danger fw-bold">03:00</span>
+							</div>
+						</div>
+
+						<!-- 성별 -->
+						<div class="col-12">
+							<label class="form-label">성별</label>
+							<div class="gender-radio-group">
+								<label class="gender-radio-item" for="man">
+									<input type="radio" id="man" name="gender" value="M" checked> 남자
+								</label>
+								<label class="gender-radio-item" for="woman">
+									<input type="radio" id="woman" name="gender" value="F"> 여자
+								</label>
+							</div>
+						</div>
+
+						<!-- 생년월일 (수정 불가) -->
+						<div class="col-12">
+							<label for="birth" class="form-label">생년월일</label>
+							<input type="text" class="form-control" id="birth" name="birth" maxlength="8" readonly>
+							<div id="ageDisplay" class="form-text mt-1 text-muted"></div>
+							<input type="hidden" id="age" name="age">
+						</div>
+
+						<!-- 휴대전화 -->
+						<div class="col-12">
+							<label for="phoneInput" class="form-label">휴대전화</label>
+							<div class="input-group">
+								<span class="input-group-text">010</span>
+								<input type="text" class="form-control" id="phoneInput" maxlength="8"
+									placeholder="나머지 8자리 숫자 입력"
+									oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+							</div>
+							<input type="hidden" id="phone" name="phone">
+						</div>
+
+						<!-- 주소 -->
+						<div class="col-12">
+							<label for="address" class="form-label">주소</label>
+							<div class="input-group">
+								<input type="text" class="form-control" id="address" name="address"
+									placeholder="주소 검색 버튼을 눌러주세요" readonly>
+								<button type="button" class="btn btn-outline-success" id="searchAddress">주소 검색</button>
+							</div>
+						</div>
+
+						<div class="col-12" id="detailAddress" style="display: none;">
+							<label for="detailAddressInput" class="form-label">상세 주소</label>
+							<input type="text" class="form-control" id="detailAddressInput"
+								name="detailAddress" placeholder="상세 주소를 입력하세요">
+						</div>
+
+						<!-- 마케팅 수신 동의 -->
+						<div class="col-12 mt-3">
+							<div class="p-3 terms-wrapper">
+								<div class="form-check">
+									<input class="form-check-input" type="checkbox" id="agreeMarketing"
+										name="marketingAgree" value="Y">
+									<label class="form-check-label" for="agreeMarketing">
+										<span class="text-secondary fw-bold">[선택]</span> 이벤트 및 혜택 알림 수신 동의
+									</label>
+								</div>
+							</div>
+						</div>
+
+						<div class="col-12 mt-4">
+							<button class="w-100 btn btn-primary btn-lg" type="submit">회원정보 수정</button>
+						</div>
+					</div>
+				</form>
+
+				<!-- 2. 비밀번호 변경 섹션 -->
+				<form id="passwordForm" class="mt-5" onsubmit="handlePasswordUpdate(event)">
+					<div class="section-title">비밀번호 변경</div>
+					<div class="row g-3">
+						<div class="col-12">
+							<label for="currentPwd" class="form-label">현재 비밀번호</label>
+							<input type="password" class="form-control" id="currentPwd" name="currentPw"
+								placeholder="현재 비밀번호를 입력하세요" required>
+						</div>
+
+						<div class="col-12">
+							<label for="pwd" class="form-label">새 비밀번호</label>
+							<input type="password" class="form-control" id="pwd" name="newPw"
+								placeholder="새 비밀번호(8자 이상 16자 이하, 특수문자 한 개 포함)" maxlength="16"
+								oninput="validatePassword()" required>
+							<div id="pwdMsg" class="form-text mt-1"></div>
+						</div>
+
+						<div class="col-12">
+							<label for="pwdCheck" class="form-label">새 비밀번호 확인</label>
+							<input type="password" class="form-control" id="pwdCheck"
+								placeholder="새 비밀번호 확인" maxlength="16"
+								oninput="validatePassword()" required>
+							<div id="pwdCheckMsg" class="form-text mt-1"></div>
+						</div>
+
+						<div class="col-12 mt-3">
+							<button class="w-100 btn btn-outline-success" style="height: 46px;" type="submit">
+								비밀번호 변경하기
+							</button>
+						</div>
+					</div>
+				</form>
+
+				<!-- 3. 회원 탈퇴 영역 -->
+				<div class="danger-zone p-4 mt-5">
+					<div class="fw-bold text-danger mb-1" style="font-size: 14px;">회원 탈퇴</div>
+					<p class="text-muted small mb-3">
+						탈퇴 시 회원 정보 및 리워드 이용 내역이 삭제되며 복구할 수 없습니다.
+					</p>
+					<button type="button" class="btn btn-sm btn-outline-danger" onclick="handleWithdraw()">
+						회원 탈퇴 신청
+					</button>
+				</div>
+			</div>
+		</main>
+	</div>
+
+	<script>
+	let originalNickName = '';
+	let originalEmail = '';
+	let isNickValid = true;
+	let isEmailVerified = true;
+	let confirmData = '';
+	let timerInterval;
+	let isPwdValid = false;
+
+	const nickNameInput = document.getElementById('nickName');
+	const nickNameCheckResult = document.getElementById('nickNameCheckResult');
+	const emailIdInput = document.getElementById('emailId');
+	const emailDomainSelect = document.getElementById('emailDomain');
+	const directDomainInput = document.getElementById('directDomain');
+	const sendEmailBtn = document.getElementById('sendEmail');
+	const emailCheckResult = document.getElementById('emailCheckResult');
+	const fullEmailInput = document.getElementById('fullEmail');
+	const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+	// 생년월일 -> 만 나이 계산
+	function renderAge(birthStr) {
+		const ageDisplay = document.getElementById('ageDisplay');
+		const hiddenAge = document.getElementById('age');
+		if (!birthStr || birthStr.length !== 8) return;
+
+		const year = parseInt(birthStr.substring(0, 4), 10);
+		const month = parseInt(birthStr.substring(4, 6), 10);
+		const day = parseInt(birthStr.substring(6, 8), 10);
+		const today = new Date();
+
+		let age = today.getFullYear() - year;
+		const currentMonth = today.getMonth() + 1;
+		const currentDay = today.getDate();
+		if (currentMonth < month || (currentMonth === month && currentDay < day)) {
+			age--;
+		}
+		ageDisplay.textContent = `만 ${age}세입니다.`;
+		if (hiddenAge) hiddenAge.value = age;
+	}
+
+	// 이메일 필드 채우기
+	function populateEmail(emailStr) {
+		if (!emailStr || !emailStr.includes('@')) return;
+		const [idPart, domainPart] = emailStr.split('@');
+		emailIdInput.value = idPart;
+
+		const optionExists = Array.from(emailDomainSelect.options).some(opt => opt.value === domainPart);
+		if (optionExists) {
+			emailDomainSelect.value = domainPart;
+			directDomainInput.classList.add('d-none');
+		} else {
+			emailDomainSelect.value = 'direct';
+			directDomainInput.classList.remove('d-none');
+			directDomainInput.value = domainPart;
+			directDomainInput.setAttribute('name', 'emailDomain');
+			emailDomainSelect.removeAttribute('name');
+		}
+		fullEmailInput.value = emailStr;
+	}
+
+	// 초기 내 정보 조회
+	function loadMyInfo() {
+		fetch('/api/member/me')
+			.then(res => {
+				if (!res.ok) throw new Error('회원 정보 조회 실패');
+				return res.json();
+			})
+			.then(data => {
+				document.getElementById('userId').value = data.memberId || '';
+				document.getElementById('name').value = data.memberName || '';
+
+				originalNickName = data.nickName || '';
+				nickNameInput.value = originalNickName;
+				isNickValid = true;
+
+				originalEmail = data.email || '';
+				populateEmail(originalEmail);
+				isEmailVerified = true;
+				sendEmailBtn.disabled = true;
+
+				if (data.gender === 'F') {
+					document.getElementById('woman').checked = true;
+				} else {
+					document.getElementById('man').checked = true;
+				}
+
+				const birthStr = (data.birth || '').replace(/[^0-9]/g, '');
+				document.getElementById('birth').value = birthStr;
+				renderAge(birthStr);
+
+				const phoneStr = (data.phone || '').replace(/[^0-9]/g, '');
+				if (phoneStr.startsWith('010') && phoneStr.length === 11) {
+					document.getElementById('phoneInput').value = phoneStr.substring(3);
+				} else {
+					document.getElementById('phoneInput').value = phoneStr;
+				}
+				document.getElementById('phone').value = phoneStr;
+
+				if (data.address) {
+					document.getElementById('address').value = data.address;
+					$('#detailAddress').show();
+				}
+
+				document.getElementById('agreeMarketing').checked = (data.marketingAgree === 'Y');
+			})
+			.catch(err => {
+				console.error('내 정보 불러오기 오류:', err);
+			});
+	}
+
+	// 닉네임 중복 확인 (기존 닉네임과 같으면 통과)
+	nickNameInput.addEventListener('input', function() {
+		const nickVal = this.value.trim();
+		isNickValid = false;
+
+		if (nickVal === '') {
+			nickNameCheckResult.textContent = '닉네임을 입력해주세요.';
+			nickNameCheckResult.className = 'form-text mt-1 text-danger';
+			nickNameInput.classList.add('is-invalid');
+			nickNameInput.classList.remove('is-valid');
+			return;
+		}
+
+		if (nickVal === originalNickName) {
+			nickNameCheckResult.textContent = '현재 사용 중인 닉네임입니다.';
+			nickNameCheckResult.className = 'form-text mt-1 text-muted';
+			nickNameInput.classList.remove('is-invalid', 'is-valid');
+			isNickValid = true;
+			return;
+		}
+
+		fetch('/api/member/checkNickName?nickName=' + encodeURIComponent(nickVal))
+			.then(response => response.text())
+			.then(result => {
+				if (result.trim() === '0') {
+					nickNameCheckResult.textContent = '사용 가능한 닉네임입니다.';
+					nickNameCheckResult.className = 'form-text mt-1 text-success';
+					nickNameInput.classList.add('is-valid');
+					nickNameInput.classList.remove('is-invalid');
+					isNickValid = true;
+				} else {
+					nickNameCheckResult.textContent = '이미 사용 중인 닉네임입니다.';
+					nickNameCheckResult.className = 'form-text mt-1 text-danger';
+					nickNameInput.classList.add('is-invalid');
+					nickNameInput.classList.remove('is-valid');
+					isNickValid = false;
+				}
+			})
+			.catch(err => console.error('닉네임 중복체크 오류:', err));
+	});
+
+	// 이메일 변경 여부 및 중복 확인
+	function checkEmailChange() {
+		const idPart = emailIdInput.value.trim();
+		const domainPart = (emailDomainSelect.value === 'direct')
+			? directDomainInput.value.trim()
+			: emailDomainSelect.value;
+
+		sendEmailBtn.disabled = true;
+
+		if (idPart === '' || domainPart === '') {
+			emailCheckResult.textContent = '이메일을 모두 입력해주세요.';
+			emailCheckResult.className = 'form-text mt-1 text-danger';
+			isEmailVerified = false;
+			return;
+		}
+
+		const combinedEmail = `${idPart}@${domainPart}`;
+		fullEmailInput.value = combinedEmail;
+
+		if (combinedEmail === originalEmail) {
+			emailCheckResult.textContent = '현재 등록된 이메일입니다.';
+			emailCheckResult.className = 'form-text mt-1 text-muted';
+			emailIdInput.classList.remove('is-invalid', 'is-valid');
+			directDomainInput.classList.remove('is-invalid', 'is-valid');
+			isEmailVerified = true;
+			return;
+		}
+
+		isEmailVerified = false;
+
+		if (!emailRegex.test(combinedEmail)) {
+			emailCheckResult.textContent = '올바른 이메일 형식이 아닙니다.';
+			emailCheckResult.className = 'form-text mt-1 text-danger';
+			emailIdInput.classList.add('is-invalid');
+			emailIdInput.classList.remove('is-valid');
+			return;
+		}
+
+		fetch('/api/member/checkEmail?email=' + encodeURIComponent(combinedEmail))
+			.then(response => response.json())
+			.then(result => {
+				if (result === 0) {
+					emailCheckResult.textContent = '사용 가능한 이메일입니다. 인증번호 버튼을 눌러주세요.';
+					emailCheckResult.className = 'form-text mt-1 text-success';
+					emailIdInput.classList.add('is-valid');
+					emailIdInput.classList.remove('is-invalid');
+					sendEmailBtn.disabled = false;
+				} else {
+					emailCheckResult.textContent = '이미 등록된 이메일입니다.';
+					emailCheckResult.className = 'form-text mt-1 text-danger';
+					emailIdInput.classList.add('is-invalid');
+					emailIdInput.classList.remove('is-valid');
+				}
+			})
+			.catch(err => console.error('이메일 중복체크 오류:', err));
+	}
+
+	emailIdInput.addEventListener('input', checkEmailChange);
+	emailDomainSelect.addEventListener('change', checkEmailChange);
+	directDomainInput.addEventListener('input', checkEmailChange);
+
+	// 인증번호 발송
+	sendEmailBtn.addEventListener('click', () => {
+		const email = fullEmailInput.value.trim();
+		if (!email) return;
+
+		fetch('/api/member/email', {
+			method: 'post',
+			headers: { 'content-type': 'application/x-www-form-urlencoded' },
+			body: 'email=' + encodeURIComponent(email)
+		})
+		.then(res => res.json())
+		.then(data => {
+			alert('성공적으로 메일이 발송되었습니다.');
+			$('#emailVerifyBox').slideDown();
+			confirmData = data.authCode;
+			startTimer(data.expireTime);
+		})
+		.catch(err => console.error('메일 발송 오류:', err));
+	});
+
+	function startTimer(duration) {
+		clearInterval(timerInterval);
+		let timeLeft = duration;
+		const timerDisplay = document.getElementById('timer');
+
+		timerInterval = setInterval(() => {
+			const minutes = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+			const seconds = String(timeLeft % 60).padStart(2, '0');
+			if (timerDisplay) timerDisplay.textContent = `${minutes}:${seconds}`;
+
+			if (timeLeft <= 0) {
+				clearInterval(timerInterval);
+				confirmData = '';
+				if (timerDisplay) timerDisplay.textContent = '시간 만료';
+				alert('인증 시간이 만료되었습니다. 인증번호를 다시 받아주세요.');
+			}
+			timeLeft--;
+		}, 1000);
+	}
+
+	// 인증번호 확인
+	document.getElementById('verifyBtn').addEventListener('click', () => {
+		const verifyNumInput = document.getElementById('verifyCodeInput');
+		const code = verifyNumInput.value.trim();
+
+		if (code === '') {
+			alert('인증번호를 입력해주세요.');
+			verifyNumInput.focus();
+		} else if (confirmData === '') {
+			alert('이메일 인증을 먼저 진행하거나, 만료된 인증번호를 다시 받아주세요.');
+		} else if (code === confirmData) {
+			alert('이메일이 확인되었습니다.');
+			clearInterval(timerInterval);
+			const timerDisplay = document.getElementById('timer');
+			if (timerDisplay) {
+				timerDisplay.textContent = '인증 완료';
+				timerDisplay.className = 'text-success ms-2 fw-bold';
+			}
+			verifyNumInput.disabled = true;
+			document.getElementById('verifyBtn').disabled = true;
+			emailIdInput.readOnly = true;
+			emailDomainSelect.disabled = true;
+			directDomainInput.readOnly = true;
+			isEmailVerified = true;
+		} else {
+			alert('인증번호가 일치하지 않습니다.');
+			verifyNumInput.focus();
+		}
+	});
+
+	// 직접 입력 도메인 토글
+	const toggleDirectInput = (selectObj) => {
+		const directInput = document.getElementById('directDomain');
+		if (selectObj.value === 'direct') {
+			directInput.classList.remove('d-none');
+			directInput.setAttribute('name', 'emailDomain');
+			directInput.required = true;
+			selectObj.removeAttribute('name');
+			directInput.focus();
+		} else {
+			directInput.classList.add('d-none');
+			directInput.removeAttribute('name');
+			directInput.required = false;
+			directInput.value = '';
+			selectObj.setAttribute('name', 'emailDomain');
+		}
+	};
+
+	// 카카오 주소 검색
+	document.getElementById('searchAddress').addEventListener('click', () => {
+		new kakao.Postcode({
+			oncomplete: function(data) {
+				document.getElementById('address').value = data.address;
+				$('#detailAddress').slideDown();
+				document.getElementById('detailAddressInput').focus();
+			}
+		}).open();
+	});
+
+	// 비밀번호 유효성 검사
+	const validatePassword = () => {
+		const pwd = document.getElementById('pwd').value;
+		const pwdCheck = document.getElementById('pwdCheck').value;
+		const pwdMsg = document.getElementById('pwdMsg');
+		const pwdCheckMsg = document.getElementById('pwdCheckMsg');
+
+		const pwdRegex = /^(?=.*[!@#$%^&*(),.?":{}|<>_\-+=\\/\[\]~`])[A-Za-z0-9!@#$%^&*(),.?":{}|<>_\-+=\\/\[\]~`]{8,16}$/;
+
+		let isRuleOk = false;
+		let isMatchOk = false;
+
+		if (pwd === '') {
+			pwdMsg.textContent = '';
+		} else if (!pwdRegex.test(pwd)) {
+			pwdMsg.textContent = '8~16자의 영문, 숫자, 특수문자로 구성해주세요. (필수조건 : 특수문자 1개 이상 포함)';
+			pwdMsg.className = 'form-text mt-1 text-danger';
+		} else {
+			pwdMsg.textContent = '사용 가능한 비밀번호입니다.';
+			pwdMsg.className = 'form-text mt-1 text-success';
+			isRuleOk = true;
+		}
+
+		if (pwdCheck === '') {
+			pwdCheckMsg.textContent = '';
+		} else if (pwd !== pwdCheck) {
+			pwdCheckMsg.textContent = '비밀번호가 일치하지 않습니다.';
+			pwdCheckMsg.className = 'form-text mt-1 text-danger';
+		} else {
+			pwdCheckMsg.textContent = '비밀번호가 일치합니다.';
+			pwdCheckMsg.className = 'form-text mt-1 text-success';
+			isMatchOk = true;
+		}
+
+		isPwdValid = isRuleOk && isMatchOk;
+	};
+
+	// 회원정보 수정 제출 후 /mypage로 이동
+	function handleProfileUpdate(event) {
+		event.preventDefault();
+
+		if (!isNickValid) {
+			alert('닉네임을 확인해 주세요.');
+			nickNameInput.focus();
+			return;
+		}
+
+		const phoneInput = document.getElementById('phoneInput').value.trim();
+		const hiddenPhone = document.getElementById('phone');
+		if (phoneInput !== '') {
+			if (phoneInput.length !== 8) {
+				alert('휴대폰 번호 나머지 8자리를 정확히 입력해 주세요.');
+				document.getElementById('phoneInput').focus();
+				return;
+			}
+			hiddenPhone.value = '010' + phoneInput;
+		} else {
+			hiddenPhone.value = '';
+		}
+
+		if (!isEmailVerified) {
+			alert('변경된 이메일의 인증을 완료해 주세요.');
+			emailIdInput.focus();
+			return;
+		}
+
+		const baseAddr = document.getElementById('address').value.trim();
+		const detailAddr = document.getElementById('detailAddressInput').value.trim();
+		if (baseAddr !== '' && detailAddr !== '' && !baseAddr.includes(detailAddr)) {
+			document.getElementById('address').value = `${baseAddr} ${detailAddr}`;
+		}
+
+		const formData = new FormData(event.target);
+		fetch('/api/member/update', {
+			method: 'POST',
+			body: formData
+		})
+		.then(async response => {
+			const message = await response.text();
+			if (response.ok) {
+				alert(message || '회원정보가 수정되었습니다.');
+				location.href = '/mypage';
+			} else {
+				alert(message || '회원정보 수정에 실패했습니다.');
+			}
+		})
+		.catch(err => {
+			console.error('회원정보 수정 오류:', err);
+			alert('서버 통신 중 오류가 발생했습니다.');
+		});
+	}
+
+	// 비밀번호 변경 제출
+	function handlePasswordUpdate(event) {
+		event.preventDefault();
+		validatePassword();
+
+		if (!isPwdValid) {
+			alert('새 비밀번호 규칙과 일치 여부를 확인해 주세요.');
+			document.getElementById('pwd').focus();
+			return;
+		}
+
+		const formData = new FormData(event.target);
+		fetch('/api/member/password', {
+			method: 'POST',
+			body: formData
+		})
+		.then(async response => {
+			const message = await response.text();
+			if (response.ok) {
+				alert(message || '비밀번호가 변경되었습니다.');
+				event.target.reset();
+				document.getElementById('pwdMsg').textContent = '';
+				document.getElementById('pwdCheckMsg').textContent = '';
+			} else {
+				alert(message || '비밀번호 변경에 실패했습니다.');
+			}
+		})
+		.catch(err => {
+			console.error('비밀번호 변경 오류:', err);
+			alert('서버 통신 중 오류가 발생했습니다.');
+		});
+	}
+
+	// 회원 탈퇴 처리
+	function handleWithdraw() {
+		if (!confirm('정말로 회원 탈퇴를 진행하시겠습니까?')) return;
+
+		fetch('/api/member/withdraw', {
+			method: 'POST'
+		})
+		.then(async response => {
+			const message = await response.text();
+			if (response.ok) {
+				alert(message || '회원 탈퇴가 완료되었습니다.');
+				location.href = '/';
+			} else {
+				alert(message || '회원 탈퇴 처리에 실패했습니다.');
+			}
+		})
+		.catch(err => {
+			console.error('회원 탈퇴 오류:', err);
+			alert('서버 통신 중 오류가 발생했습니다.');
+		});
+	}
+
+	document.addEventListener('DOMContentLoaded', loadMyInfo);
+	</script>
+</body>
+</html>

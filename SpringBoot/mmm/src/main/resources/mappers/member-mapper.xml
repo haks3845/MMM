@@ -47,4 +47,39 @@
 	    	FROM MEMBER
 	    WHERE EMAIL = #{email}
 	</select>
+	
+	<!-- 내 게시글 조회 -->
+	<select id="findPostsByMemberId" parameterType="string" resultType="map">
+	    SELECT 
+	        B.BOARD_NO AS "boardNo",
+	        B.BOARD_TYPE AS "boardType",
+	        B.BOARD_TITLE AS "boardTitle",
+	        B.BOARD_COUNT AS "boardCount",
+	        TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD') AS "boardDate"
+	    FROM BOARD B
+	    JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+	    WHERE M.MEMBER_ID = #{memberId}
+	    ORDER BY B.BOARD_DATE DESC, B.BOARD_NO DESC
+	</select>
+
+	<!-- 내 댓글 조회 -->
+	<select id="findCommentsByMemberId" parameterType="string" resultType="map">
+	    SELECT 
+	        R.COM_NO AS "comNo",
+	        R.BOARD_NO AS "boardNo",
+	        R.COM_CON AS "content",
+	        B.BOARD_TITLE AS "postTitle",
+	        TO_CHAR(R.COM_DATE, 'YYYY-MM-DD') AS "createdAt"
+	    FROM REPLY R
+	    JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
+	    JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
+	    WHERE M.MEMBER_ID = #{memberId}
+	    ORDER BY R.COM_DATE DESC, R.COM_NO DESC
+	</select>
+	
+	<update id="updateProfileImg">
+	    UPDATE MEMBER
+	    SET PROFILE_IMG = #{profileImg}
+	    WHERE MEMBER_ID = #{memberId}
+	</update>
 </mapper>

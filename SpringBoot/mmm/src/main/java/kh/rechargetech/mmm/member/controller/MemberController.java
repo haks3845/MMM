@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.SessionAttribute;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -191,4 +192,25 @@ public class MemberController {
     public int checkEmailDuplicate(@RequestParam("email") String email) {
         return memberService.checkEmail(email);
     }
+    
+    // 내 게시글 조회 API
+    @GetMapping("/posts")
+    public ResponseEntity<?> getMyPosts(
+            @SessionAttribute(name = "loginUser", required = false) Member loginUser) {
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+        return ResponseEntity.ok(memberService.findPostsByMemberId(loginUser.getMemberId()));
+    }
+
+    // 내 댓글 조회 API
+    @GetMapping("/comments")
+    public ResponseEntity<?> getMyComments(
+            @SessionAttribute(name = "loginUser", required = false) Member loginUser) {
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+        return ResponseEntity.ok(memberService.findCommentsByMemberId(loginUser.getMemberId()));
+    }
+
 }

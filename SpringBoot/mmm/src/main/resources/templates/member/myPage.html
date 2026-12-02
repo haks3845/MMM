@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<title>내 정보 - RECHARGETECH</title>
+<style>
+:root {
+	--bg-color: #F2F6FA;
+	--card-bg: #FFFFFF;
+	--primary-blue: #1A73E8;
+	--primary-hover: #1557B0;
+	--soft-blue-bg: #EBF3FE;
+	--text-main: #1E293B;
+	--text-sub: #64748B;
+	--border-color: #E2E8F0;
+	--input-bg: #F8FAFC;
+}
+
+body {
+	background-color: var(--bg-color) !important;
+	color: var(--text-main);
+	font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui,
+		Roboto, sans-serif;
+}
+
+.mypage-wrapper {
+	max-width: 760px;
+	margin: 44px auto 80px;
+}
+
+.mypage-card {
+	background: var(--card-bg);
+	border-radius: 16px;
+	padding: 36px 40px;
+	box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
+	border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.mypage-badge {
+	display: inline-block;
+	background-color: var(--soft-blue-bg);
+	color: var(--primary-blue);
+	font-size: 12px;
+	font-weight: 700;
+	padding: 4px 12px;
+	border-radius: 20px;
+	margin-bottom: 10px;
+}
+
+.profile-summary-box {
+	background-color: var(--input-bg);
+	border: 1px solid var(--border-color);
+	border-radius: 12px;
+	padding: 20px 24px;
+}
+
+.info-label {
+	font-size: 12px;
+	color: var(--text-sub);
+	font-weight: 600;
+}
+
+.info-value {
+	font-size: 15px;
+	color: var(--text-main);
+	font-weight: 700;
+}
+
+.btn-edit-profile {
+	background-color: var(--primary-blue);
+	border-color: var(--primary-blue);
+	color: #fff;
+	font-weight: 700;
+	font-size: 14px;
+	border-radius: 8px;
+	padding: 10px 18px;
+	text-decoration: none;
+}
+
+.btn-edit-profile:hover {
+	background-color: var(--primary-hover);
+	border-color: var(--primary-hover);
+	color: #fff;
+}
+
+.nav-tabs .nav-link {
+	color: var(--text-sub);
+	font-weight: 700;
+	border: none;
+	border-bottom: 2px solid transparent;
+}
+
+.nav-tabs .nav-link.active {
+	color: var(--primary-blue);
+	background: transparent;
+	border-bottom: 2px solid var(--primary-blue);
+}
+
+.activity-item {
+	border: 1px solid var(--border-color);
+	border-radius: 10px;
+	padding: 14px 18px;
+	background-color: #FFFFFF;
+	transition: border-color 0.2s, background-color 0.2s;
+}
+
+.activity-item:hover {
+	border-color: rgba(26, 115, 232, 0.35);
+	background-color: var(--input-bg);
+}
+
+.activity-title {
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--text-main);
+	text-decoration: none;
+}
+
+.activity-title:hover {
+	color: var(--primary-blue);
+}
+
+.activity-meta {
+	font-size: 12px;
+	color: var(--text-sub);
+}
+
+@media (max-width: 640px) {
+	.mypage-card {
+		padding: 28px 20px;
+		margin: 24px 12px 60px;
+	}
+}
+</style>
+</head>
+<body>
+
+	<header th:replace="~{common/header :: header}"></header>
+
+	<div class="container">
+		<main class="mypage-wrapper">
+			<div class="mypage-card">
+				<!-- 상단 헤더 및 내 정보 수정 이동 버튼 -->
+				<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+					<div>
+						<span class="mypage-badge">RECHARGETECH 멤버십</span>
+						<h2 class="fw-bold mb-1" style="font-size: 26px;">내 정보</h2>
+						<p class="text-muted small mb-0">회원 요약 정보와 작성한 게시글·댓글을 확인하세요</p>
+					</div>
+					<a href="/mypage/edit" class="btn btn-edit-profile">내 정보 수정</a>
+				</div>
+
+				<!-- 기본 회원 요약 -->
+				<div class="profile-summary-box mb-4">
+					<div class="row g-3">
+						<div class="col-sm-4">
+							<div class="info-label">아이디</div>
+							<div class="info-value mt-1" id="summaryId">-</div>
+						</div>
+						<div class="col-sm-4">
+							<div class="info-label">이름 / 닉네임</div>
+							<div class="info-value mt-1" id="summaryNameNick">-</div>
+						</div>
+						<div class="col-sm-4">
+							<div class="info-label">이메일</div>
+							<div class="info-value mt-1 text-break" id="summaryEmail">-</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- 작성한 게시글 / 댓글 탭 -->
+				<ul class="nav nav-tabs mb-3" id="activityTab" role="tablist">
+					<li class="nav-item" role="presentation">
+						<button class="nav-link active" id="posts-tab" data-bs-toggle="tab"
+							data-bs-target="#posts-pane" type="button" role="tab">
+							작성한 게시글 <span class="badge rounded-pill text-bg-light ms-1" id="postCount">0</span>
+						</button>
+					</li>
+					<li class="nav-item" role="presentation">
+						<button class="nav-link" id="comments-tab" data-bs-toggle="tab"
+							data-bs-target="#comments-pane" type="button" role="tab">
+							작성한 댓글 <span class="badge rounded-pill text-bg-light ms-1" id="commentCount">0</span>
+						</button>
+					</li>
+				</ul>
+
+				<div class="tab-content" id="activityTabContent">
+					<!-- 게시글 목록 -->
+					<div class="tab-pane fade show active" id="posts-pane" role="tabpanel">
+						<div id="myPostsList" class="d-flex flex-column gap-2">
+							<div class="text-center text-muted py-4 small">게시글을 불러오는 중입니다...</div>
+						</div>
+					</div>
+
+					<!-- 댓글 목록 -->
+					<div class="tab-pane fade" id="comments-pane" role="tabpanel">
+						<div id="myCommentsList" class="d-flex flex-column gap-2">
+							<div class="text-center text-muted py-4 small">댓글을 불러오는 중입니다...</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</main>
+	</div>
+
+	<script>
+	function loadProfileSummary() {
+		fetch('/api/member/me')
+			.then(res => {
+				if (!res.ok) throw new Error('회원 요약 조회 실패');
+				return res.json();
+			})
+			.then(data => {
+				document.getElementById('summaryId').textContent = data.memberId || '-';
+				const name = data.memberName || '-';
+				const nick = data.nickName ? `(${data.nickName})` : '';
+				document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
+				document.getElementById('summaryEmail').textContent = data.email || '-';
+			})
+			.catch(err => console.error('회원 요약 오류:', err));
+	}
+
+	function escapeHtml(str) {
+		if (!str) return '';
+		return String(str)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;');
+	}
+
+	function loadMyPosts() {
+		const container = document.getElementById('myPostsList');
+		const countBadge = document.getElementById('postCount');
+
+		fetch('/api/member/posts')
+			.then(res => {
+				if (!res.ok) throw new Error('내 게시글 조회 실패');
+				return res.json();
+			})
+			.then(posts => {
+				const list = Array.isArray(posts) ? posts : [];
+				countBadge.textContent = list.length;
+
+				if (list.length === 0) {
+					container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 게시글이 없습니다.</div>';
+					return;
+				}
+
+				container.innerHTML = list.map(post => {
+					const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
+					const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
+					const createdAt = escapeHtml(post.createDate ?? post.createdAt ?? post.regDate ?? '');
+					const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
+					const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+
+					return `
+						<div class="activity-item d-flex justify-content-between align-items-center gap-2">
+							<a href="${href}" class="activity-title text-truncate">${title}</a>
+							<div class="activity-meta text-nowrap">
+								<span>조회 ${viewCount}</span>
+								${createdAt ? `<span class="ms-2">${createdAt}</span>` : ''}
+							</div>
+						</div>
+					`;
+				}).join('');
+			})
+			.catch(err => {
+				console.error('내 게시글 오류:', err);
+				container.innerHTML = '<div class="text-center text-muted py-4 small">게시글 목록을 불러올 수 없습니다.</div>';
+			});
+	}
+
+	function loadMyComments() {
+		const container = document.getElementById('myCommentsList');
+		const countBadge = document.getElementById('commentCount');
+
+		fetch('/api/member/comments')
+			.then(res => {
+				if (!res.ok) throw new Error('내 댓글 조회 실패');
+				return res.json();
+			})
+			.then(comments => {
+				const list = Array.isArray(comments) ? comments : [];
+				countBadge.textContent = list.length;
+
+				if (list.length === 0) {
+					container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 댓글이 없습니다.</div>';
+					return;
+				}
+				
+				container.innerHTML = list.map(cmt => {
+					const postId = cmt.boardNo ?? cmt.boardId ?? cmt.postId ?? '';
+					const content = escapeHtml(cmt.replyContent ?? cmt.content ?? cmt.commentContent ?? '');
+					const postTitle = escapeHtml(cmt.boardTitle ?? cmt.postTitle ?? '원문 보기');
+					const createdAt = escapeHtml(cmt.createDate ?? cmt.createdAt ?? cmt.regDate ?? '');
+					const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+
+					return `
+						<div class="activity-item">
+							<div class="activity-title mb-1">${content}</div>
+							<div class="activity-meta d-flex justify-content-between align-items-center">
+								<a href="${href}" class="text-decoration-none text-primary">게시글: ${postTitle}</a>
+								<span>${createdAt}</span>
+							</div>
+						</div>
+					`;
+				}).join('');
+			
+			})
+			.catch(err => {
+				console.error('내 댓글 오류:', err);
+				container.innerHTML = '<div class="text-center text-muted py-4 small">댓글 목록을 불러올 수 없습니다.</div>';
+			});
+	}
+
+	document.addEventListener('DOMContentLoaded', () => {
+		loadProfileSummary();
+		loadMyPosts();
+		loadMyComments();
+	});
+	</script>
+</body>
+</html>
