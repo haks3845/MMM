@@ -23,4 +23,5 @@ public class Board {
 	private Date boardDate;
 	private String nickname;
     private int replyCount;
+    private int boardCount;
 }

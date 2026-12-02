@@ -1,6 +1,8 @@
 package kh.rechargetech.mmm.board.controller;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -32,23 +34,47 @@ public class BoardController {
 		    return "redirect:/board/page";
 		}
 		
-		// 게시글 상세 조회 / REQ-BRD-002
-		// 댓글 조회 / REQ-BRD-008
+		// 게시글 상세 조회 및 댓글 조회 / REQ-BRD-002, REQ-BRD-008 + 조회수 증가 
 		@GetMapping("/detail")
-		public String selectBoardDetail(@RequestParam("boardNo") int boardNo, Model model) {
+		public String selectBoardDetail(@RequestParam("boardNo") int boardNo, Model model, HttpSession session) {
 		    // 게시글 상세 조회
 		    Board board = boardService.selectBoardDetail(boardNo);
-		    model.addAttribute("board", board);
-		    // 게시글이 존재하는 경우 댓글 조회
 		    if (board != null) {
-		        List<Reply> replyList = replyService.selectReplyList(boardNo);
-		        model.addAttribute("replyList", replyList);
-		        // 댓글 조회 테스트
-		        System.out.println("게시글 번호 : " + boardNo);
-		        System.out.println("댓글 개수 : " + replyList.size());
-		        System.out.println(replyList);
+		        // 로그인 회원 확인
+		        Member loginUser = (Member) session.getAttribute("loginUser");
+		        // 게시글 작성자 본인인지 확인
+		        boolean owner = loginUser != null && loginUser.getMemberNo() == board.getMemberNo();
+		        if (!owner) {
+		        	// 조회한 게시글 번호 목록 가져오기
+		            synchronized (session) {@SuppressWarnings("unchecked")
+		                Set<Integer> viewedBoards = (Set<Integer>) session.getAttribute("viewedBoards");
+		                if (viewedBoards == null) {
+		                    viewedBoards = new HashSet<>();
+		                    session.setAttribute("viewedBoards", viewedBoards);
+		                }
+		                // 처음 조회하는 게시글인지 확인
+		                if (!viewedBoards.contains(boardNo)) {
+		                    int result = boardService.increaseBoardCount(boardNo);
+		                    if (result == 1) {
+		                        viewedBoards.add(boardNo);
+		                        System.out.println("조회수 증가 결과 : " + result);
+		                    }
+		                }
+		            }
+		            // 증가된 조회수가 반영된 게시글 재조회
+		            board = boardService.selectBoardDetail(boardNo);
+		        }
+		        // 게시글이 존재하는 경우 댓글 조회
+		        if (board != null) {
+		            List<Reply> replyList = replyService.selectReplyList(boardNo);
+		            model.addAttribute("replyList", replyList);
+		            System.out.println("게시글 번호 : " + boardNo);
+		            System.out.println("조회수 : " + board.getBoardCount());
+		            System.out.println("댓글 개수 : " + replyList.size());
+		            System.out.println(replyList);
+		        }
 		    }
-		    // 게시글 상세 조회 테스트
+		    model.addAttribute("board", board);
 		    System.out.println(board);
 		    return "board/detail";
 		}

@@ -26,6 +26,11 @@ public class BoardService {
 		return boardMapper.selectBoardDetail(boardNo);
 	}
 	
+	// 게시글 조회수 증가
+	public int increaseBoardCount(int boardNo) {
+	    return boardMapper.increaseBoardCount(boardNo);
+	}
+	
 	// 게시글 검색
 	public List<Board> searchBoard(String searchType, String keyword, int currentPage, int boardLimit) {
 	    int startRow = (currentPage - 1) * boardLimit + 1;
