@@ -440,6 +440,11 @@ body {
 
 	// 초기 내 정보 조회
 	function loadMyInfo() {
+		// loadMyInfo() 내부에서 기존 프로필 사진 반영
+		const rawProfile = data.profileImg ?? data.profile ?? '';
+		setPreviewImage(resolveProfileUrl(rawProfile));
+		if (resetProfileFlag) resetProfileFlag.value = 'N';
+		
 		fetch('/api/member/me')
 			.then(res => {
 				if (!res.ok) throw new Error('회원 정보 조회 실패');

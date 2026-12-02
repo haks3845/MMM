@@ -24,8 +24,6 @@ public class SecurityConfig {
             .authorizeHttpRequests(
             		auth -> auth.anyRequest()
             					.permitAll()
-            					
-                
             );
 
         return http.build(); // -> 이 빌드를 @Bean으로 올려서 스프링부트가 관리한다.

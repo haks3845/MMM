@@ -77,6 +77,7 @@
 	    ORDER BY R.COM_DATE DESC, R.COM_NO DESC
 	</select>
 	
+	<!-- 프로필 사진 추가 -->
 	<update id="updateProfileImg">
 	    UPDATE MEMBER
 	    SET PROFILE_IMG = #{profileImg}

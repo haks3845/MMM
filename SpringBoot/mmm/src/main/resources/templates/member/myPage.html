@@ -260,22 +260,45 @@ body {
 				</div>
 
 				<!-- 기본 회원 요약 -->
-				<div class="profile-summary-box mb-4">
-					<div class="row g-3">
-						<div class="col-sm-4">
-							<div class="info-label">아이디</div>
-							<div class="info-value mt-1" id="summaryId">-</div>
-						</div>
-						<div class="col-sm-4">
-							<div class="info-label">이름 / 닉네임</div>
-							<div class="info-value mt-1" id="summaryNameNick">-</div>
-						</div>
-						<div class="col-sm-4">
-							<div class="info-label">이메일</div>
-							<div class="info-value mt-1 text-break" id="summaryEmail">-</div>
-						</div>
-					</div>
-				</div>
+			    <div class="profile-summary-box mb-4">
+			      <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4">
+			        <!-- [여기 추가] 프로필 사진 + 사진 선택 / 저장 버튼 -->
+			        <div class="d-flex flex-column align-items-center" style="min-width: 120px;">
+			          <img id="summaryProfileImg" src="/images/default-profile.png" alt="프로필 사진"
+			               style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color); background: #fff;">
+			
+			          <div class="d-flex gap-1 mt-2">
+			            <label for="profileFileInput"
+			                   class="btn btn-sm btn-outline-secondary"
+			                   style="font-size: 12px; cursor: pointer;">
+			              사진 선택
+			            </label>
+			            <button type="button" id="uploadProfileImgBtn" class="btn btn-sm btn-primary" style="font-size: 12px; background-color: var(--primary-blue); border-color: var(--primary-blue);">
+			              저장
+			            </button>
+			          </div>
+			
+			          <input type="file" id="profileFileInput" accept="image/*" class="d-none" />
+			          <div id="profileUploadMsg" class="small text-muted mt-1 text-center" style="font-size: 11px;"></div>
+			        </div>
+			
+			        <!-- [기존 내용 유지] 아이디 / 이름·닉네임 / 이메일 -->
+			        <div class="row g-3 flex-grow-1 w-100">
+			          <div class="col-sm-4">
+			            <div class="info-label">아이디</div>
+			            <div class="info-value mt-1" id="summaryId">-</div>
+			          </div>
+			          <div class="col-sm-4">
+			            <div class="info-label">이름 / 닉네임</div>
+			            <div class="info-value mt-1" id="summaryNameNick">-</div>
+			          </div>
+			          <div class="col-sm-4">
+			            <div class="info-label">이메일</div>
+			            <div class="info-value mt-1 text-break" id="summaryEmail">-</div>
+			          </div>
+			        </div>
+			      </div>
+			    </div>
 
 				<!-- 실시간 전기 사용 현황 (작성글/댓글 탭 위 배치) -->
 				<section class="power-section-box mb-4" aria-label="실시간 전기 사용 현황">
@@ -356,6 +379,219 @@ body {
 	</div>
 
 	<script>
+	function resolveProfileUrl(profileValue) {
+		if (!profileValue || !String(profileValue).trim()) {
+			return '/images/default-profile.png';
+		}
+		const val = String(profileValue).trim();
+		if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('/')) {
+			return val;
+		}
+		// DB나 응답에 파일명만 들어오는 경우의 업로드 경로
+		return `/uploads/profile/${encodeURIComponent(val)}`;
+	}
+	
+	function loadProfileSummary() {
+		fetch('/api/member/me')
+			.then(res => {
+				if (!res.ok) throw new Error('회원 요약 조회 실패');
+				return res.json();
+			})
+			.then(data => {
+				const imgEl = document.getElementById('summaryProfileImg');
+				if (imgEl) {
+					const rawProfile = data.profileImg ?? data.profile ?? '';
+					imgEl.src = resolveProfileUrl(rawProfile);
+				}
+
+				document.getElementById('summaryId').textContent = data.memberId || '-';
+				const name = data.memberName || '-';
+				const nick = data.nickName ? `(${data.nickName})` : '';
+				document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
+				document.getElementById('summaryEmail').textContent = data.email || '-';
+				
+			})
+			.catch(err => console.error('회원 요약 오류:', err));
+	}
+	
+	function escapeHtml(str) {
+		if (!str) return '';
+		return String(str)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;');
+	}
+	
+	function loadMyPosts() {
+		const container = document.getElementById('myPostsList');
+		const countBadge = document.getElementById('postCount');
+
+		fetch('/api/member/posts')
+			.then(res => {
+				if (!res.ok) throw new Error('내 게시글 조회 실패');
+				return res.json();
+			})
+			.then(posts => {
+				const list = Array.isArray(posts) ? posts : [];
+				countBadge.textContent = list.length;
+
+				if (list.length === 0) {
+					container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 게시글이 없습니다.</div>';
+					return;
+				}
+
+				container.innerHTML = list.map(post => {
+					const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
+					const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
+					const createdAt = escapeHtml(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? ''); 
+					// ?? : null과 undefined만 비어있다고 취급, (예 : 조회수가 0일 때 0 ?? 10은 0을 유지)
+					// || 는 0, ""(빈문자열), false 같은 값도 거짓(false)으로 보고 뒤로 넘김.(예: 조회수가 0일 때 0 || 10은 10이 되어버림) 
+					// 그래서 숫자(0이 유효한 값인 조회수 등)나 문자열을 다룰 때는 ??를 쓰는 것이 안전합니다.
+					//const createdAt = escapeHtml(post.createDate ?? post.createdAt ?? post.regDate ?? '');
+					const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
+					const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+
+					return `
+						<div class="activity-item d-flex justify-content-between align-items-center gap-2">
+							<a href="${href}" class="activity-title text-truncate">${title}</a>
+							<div class="activity-meta text-nowrap">
+								<span>조회 ${viewCount}</span>
+								${createdAt ? `<span class="ms-2">${createdAt}</span>` : ''}
+							</div>
+						</div>
+					`;
+				}).join('');
+			})
+			.catch(err => {
+				console.error('내 게시글 오류:', err);
+				container.innerHTML = '<div class="text-center text-muted py-4 small">게시글 목록을 불러올 수 없습니다.</div>';
+			});
+	}
+	
+	function loadMyComments() {
+		const container = document.getElementById('myCommentsList');
+		const countBadge = document.getElementById('commentCount');
+
+		fetch('/api/member/comments')
+			.then(res => {
+				if (!res.ok) throw new Error('내 댓글 조회 실패');
+				return res.json();
+			})
+			.then(comments => {
+				const list = Array.isArray(comments) ? comments : [];
+				countBadge.textContent = list.length;
+
+				if (list.length === 0) {
+					container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 댓글이 없습니다.</div>';
+					return;
+				}
+				
+				container.innerHTML = list.map(cmt => {
+					const postId = cmt.boardNo ?? cmt.boardId ?? cmt.postId ?? '';
+					const content = escapeHtml(cmt.replyContent ?? cmt.content ?? cmt.commentContent ?? '');
+					const postTitle = escapeHtml(cmt.boardTitle ?? cmt.postTitle ?? '원문 보기');
+					const createdAt = escapeHtml(cmt.createDate ?? cmt.createdAt ?? cmt.regDate ?? '');
+					const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+
+					return `
+						<div class="activity-item">
+							<div class="activity-title mb-1">${content}</div>
+							<div class="activity-meta d-flex justify-content-between align-items-center">
+								<a href="${href}" class="text-decoration-none text-primary">게시글: ${postTitle}</a>
+								<span>${createdAt}</span>
+							</div>
+						</div>
+					`;
+				}).join('');
+			
+			})
+			.catch(err => {
+				console.error('내 댓글 오류:', err);
+				container.innerHTML = '<div class="text-center text-muted py-4 small">댓글 목록을 불러올 수 없습니다.</div>';
+			});
+	}
+	
+	// 프로필 사진
+	function initProfileUpload() {
+		  const fileInput = document.getElementById('profileFileInput');
+		  const uploadBtn = document.getElementById('uploadProfileImgBtn');
+		  const imgEl = document.getElementById('summaryProfileImg');
+		  const msgEl = document.getElementById('profileUploadMsg');
+		  if (!fileInput || !uploadBtn || !imgEl) return;
+
+		  let previewObjectUrl = null;
+
+		  fileInput.addEventListener('change', () => {
+		    const file = fileInput.files && fileInput.files[0];
+		    if (!file) return;
+
+		    if (!file.type || !file.type.startsWith('image/')) {
+		      if (msgEl) msgEl.textContent = '이미지 파일만 선택해 주세요.';
+		      fileInput.value = '';
+		      return;
+		    }
+
+		    if (previewObjectUrl) {
+		      URL.revokeObjectURL(previewObjectUrl);
+		    }
+		    previewObjectUrl = URL.createObjectURL(file);
+		    imgEl.src = previewObjectUrl;
+		    if (msgEl) msgEl.textContent = '선택됨: ' + file.name;
+		  });
+
+		  uploadBtn.addEventListener('click', () => {
+		    const file = fileInput.files && fileInput.files[0];
+		    if (!file) {
+		      if (msgEl) msgEl.textContent = '먼저 사진을 선택해 주세요.';
+		      return;
+		    }
+
+		    const formData = new FormData();
+		    formData.append('file', file);
+
+		    uploadBtn.disabled = true;
+		    if (msgEl) msgEl.textContent = '업로드 중...';
+
+		    fetch('/api/member/profile-img', {
+		      method: 'POST',
+		      body: formData
+		    })
+		      .then(async (res) => {
+		        const text = await res.text();
+		        if (!res.ok) {
+		          throw new Error(text || '프로필 사진 업로드 실패');
+		        }
+		        try {
+		          return JSON.parse(text);
+		        } catch {
+		          return { profileImg: text };
+		        }
+		      })
+		      .then((data) => {
+		        const rawPath = (data && (data.profileImg || data.webPath || data.path)) || '';
+		        const resolved = resolveProfileUrl(rawPath);
+		        imgEl.src = resolved + (resolved.includes('?') ? '&' : '?') + 't=' + Date.now();
+		        fileInput.value = '';
+		        if (msgEl) msgEl.textContent = '저장되었습니다.';
+		      })
+		      .catch((err) => {
+		        console.error('프로필 업로드 오류:', err);
+		        if (msgEl) msgEl.textContent = err.message || '업로드 중 오류가 발생했습니다.';
+		      })
+		      .finally(() => {
+		        uploadBtn.disabled = false;
+		      });
+		  });
+		}
+
+	document.addEventListener('DOMContentLoaded', () => {
+		loadProfileSummary();
+		loadMyPosts();
+		loadMyComments();
+		initProfileUpload();
+	});
+	
 	let realtimeChart = null;
 	let drRequested = false; // 서버에 저장된 감축 요청 상태
 

@@ -2,14 +2,22 @@ package kh.rechargetech.mmm.member.service;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
-import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Value;
+//import org.springframework.http.HttpStatus;
+//import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+//import org.springframework.web.bind.annotation.PostMapping;
+//import org.springframework.web.bind.annotation.RequestParam;
+//import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.multipart.MultipartFile;
 
+//import jakarta.servlet.http.HttpSession;
 import kh.rechargetech.mmm.member.mapper.MemberMapper;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +28,7 @@ public class MemberService {
 
     private final MemberMapper memberMapper;
     private final BCryptPasswordEncoder passwordEncoder; // 1. 암호화 객체 주입
+    @Value("${file.upload.profile-dir}")
     private String profileUploadDir;
 
     public Member login(Member loginReq) {
@@ -57,31 +66,41 @@ public class MemberService {
 	    return memberMapper.findCommentsByMemberId(memberId);
 	}
 	
-	// 프로필 사진 업로드 및 DB 경로 수정
-    public String updateProfileImg(String memberId, MultipartFile file) throws IOException {
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("업로드할 파일이 없습니다.");
-        }
+	// 프로필 사진 업데이트
+	/*
+	 * public String updateProfileImg(String memberId, MultipartFile file) { return
+	 * memberMapper.updateProfileImg(memberId, file); }
+	 */
+	public String updateProfileImg(String memberId, MultipartFile file) throws IOException {
+	    if (file == null || file.isEmpty()) {
+	        throw new IllegalArgumentException("업로드할 파일이 없습니다.");
+	    }
 
-        File dir = new File(profileUploadDir);
-        if (!dir.exists()) {
-            dir.mkdirs();
-        }
+	    // 1. 실제 파일이 저장될 로컬 폴더 경로 (프로젝트 환경에 맞게 수정 가능)
+	    String uploadDir = "C:/upload/profile/";
+	    File dir = new File(uploadDir);
+	    if (!dir.exists()) {
+	        dir.mkdirs(); // 폴더가 없으면 자동 생성
+	    }
 
-        String originalFilename = file.getOriginalFilename();
-        String ext = (originalFilename != null && originalFilename.contains("."))
-                ? originalFilename.substring(originalFilename.lastIndexOf("."))
-                : ".png";
-        String savedFilename = UUID.randomUUID().toString() + ext;
+	    // 2. 파일명 중복 방지를 위한 UUID 생성 및 확장자 추출
+	    String originalFilename = file.getOriginalFilename();
+	    String ext = "";
+	    if (originalFilename != null && originalFilename.contains(".")) {
+	        ext = originalFilename.substring(originalFilename.lastIndexOf("."));
+	    }
+	    String savedFileName = UUID.randomUUID().toString() + ext;
 
-        File dest = new File(dir, savedFilename);
-        file.transferTo(dest);
+	    // 3. 로컬 폴더에 실제 파일 저장
+	    file.transferTo(new File(uploadDir + savedFileName));
 
-        String webPath = "/upload/profile/" + savedFilename;
-        memberMapper.updateProfileImg(memberId, webPath);
+	    // 4. 브라우저에서 접근할 웹 경로 생성 및 DB 업데이트
+	    String webPath = "/upload/profile/" + savedFileName;
+	    memberMapper.updateProfileImg(memberId, webPath);
 
-        return webPath;
-    }
+	    return webPath;
+	}
+	
 
 
 	

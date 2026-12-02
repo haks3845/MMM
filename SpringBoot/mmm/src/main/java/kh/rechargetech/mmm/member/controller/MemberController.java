@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -108,44 +109,7 @@ public class MemberController {
 //			throw new MemberException("회원가입을 실패했습니다.");
 //		}
 	}
-    
-//    // 이메일 인증번호
-//    @PostMapping("email")
-//	public String checkEmail(@RequestParam("email") String email) {
-//		//System.out.println(email);
-//		// SimpleMailMessage : text만 전송 가능
-//		// MimeMessage : text뿐만 아니라 html 형식도 전송 가능
-//		MimeMessage mimeMessage = mailSender.createMimeMessage();
-//		
-//		String subject = "[SpringBoot] 이메일 확인";
-//		String body = "<h1 align='center'>SpringBoot 이메일 확인></h1><br/>";
-//		body += "<div style='border: 3px solid skyblue; text-align: center; font-size: 15px;'>";
-//		body += "본 메일은 사용자의 이메일을 확인하기 위해 발송되었습니다. <br/>";
-//		body += "아래 숫자를 인증번호 확인란에 작성하여 확인해주시기 바랍니다.<br/><br/>";
-//		
-//		// (int)(Math.random() * 100000) 1. 최대 다섯자리, 다섯자리가 아닐 수도 있음. 2. 
-//		String random ="";
-//		for(int i = 0; i < 5; i++) {
-//			random += (int)(Math.random() * 10);
-//		}
-//		
-//		body += "<span style='font-size: 30px; text-decoration: underline;'><b>" + random;
-//		body += "</b></span><br/></div>";
-//		
-//		MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage);
-//		try {
-//			mimeMessageHelper.setFrom("tachyon1991@gmail.com");				// 보내는 사람의 이메일
-//			mimeMessageHelper.setTo(email);									// 받는 사람의 이메일
-//			mimeMessageHelper.setSubject(subject);
-//			mimeMessageHelper.setText(body, true);
-//		} catch (MessagingException e) {
-//			e.printStackTrace();
-//		}
-//
-//		mailSender.send(mimeMessage);									// 실제로 메일을 전송하는 부분
-//		
-//		return random;
-//	}
+
     
     // 이메일 인증번호
     @PostMapping("email")
@@ -212,5 +176,52 @@ public class MemberController {
         }
         return ResponseEntity.ok(memberService.findCommentsByMemberId(loginUser.getMemberId()));
     }
-
+    
+	// 프로필 사진 업로드
+    @PostMapping("/profile-img")
+    public ResponseEntity<?> uploadProfileImg(@RequestParam("file") MultipartFile file,
+    		@SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            HttpSession session) {
+	
+	        if (loginUser == null) {
+	            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+	        }
+	
+	        try {
+	            String webPath = memberService.updateProfileImg(loginUser.getMemberId(), file);
+	            loginUser.setProfileImg(webPath);
+	            session.setAttribute("loginUser", loginUser);
+	
+	            Map<String, Object> result = new HashMap<>();
+	            result.put("profileImg", webPath);
+	            return ResponseEntity.ok(result);
+	        } catch (IllegalArgumentException e) {
+	            return ResponseEntity.badRequest().body(e.getMessage());
+	        } catch (Exception e) {
+	        	e.printStackTrace();
+	            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                    .body("프로필 사진 업로드 중 오류가 발생했습니다.");
+	        }
+        
+    	// 프로필 사진 업로드 및 DB 경로 수정
+    	/*
+    	 * public String updateProfileImg(String memberId, MultipartFile file) throws
+    	 * IOException { if (file == null || file.isEmpty()) { throw new
+    	 * IllegalArgumentException("업로드할 파일이 없습니다."); }
+    	 * 
+    	 * File dir = new File(profileUploadDir); if (!dir.exists()) { dir.mkdirs(); }
+    	 * 
+    	 * String originalFilename = file.getOriginalFilename(); String ext =
+    	 * (originalFilename != null && originalFilename.contains(".")) ?
+    	 * originalFilename.substring(originalFilename.lastIndexOf(".")) : ".png";
+    	 * String savedFilename = UUID.randomUUID().toString() + ext;
+    	 * 
+    	 * File dest = new File(dir, savedFilename); file.transferTo(dest);
+    	 * 
+    	 * String webPath = "/uploads/profile/" + savedFilename;
+    	 * memberMapper.updateProfileImg(memberId, webPath);
+    	 * 
+    	 * return webPath; }
+    	 */
+    	}	
 }

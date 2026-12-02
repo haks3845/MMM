@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.web.multipart.MultipartFile;
 
 import kh.rechargetech.mmm.board.model.vo.Board;
 import kh.rechargetech.mmm.member.model.vo.Member;
@@ -21,9 +22,10 @@ public interface MemberMapper {
 	int checkEmail(String email);
 	// 게시글 조회
 	List<Board> findPostsByMemberId(String memberId);
-	// 댓글 조횐
+	// 댓글 조회
 	List<?> findCommentsByMemberId(String memberId);
 	
+	// 프로필 사진 업로드
 	int updateProfileImg(@Param("memberId") String memberId, @Param("profileImg") String profileImg);
 
 }
