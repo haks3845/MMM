@@ -109,7 +109,7 @@
 							<input type="hidden" id="fullEmail" name="email"> 
 							<label for="emailId" class="form-label">EMAIL</label>
 							<div class="input-group">
-								<input type="text" class="form-control" id="emailId" name="emailId" oninput="this.value = this.value.split('@')[0].replace(/\s/g, '')">
+								<input type="text" class="form-control" id="emailId" name="emailId" placeholder="이메일을 입력해주세요." oninput="this.value = this.value.split('@')[0].replace(/\s/g, '')">
 								<span class="input-group-text">@</span>
 								<select id="emailDomain" name="emailDomain" class="form-select"	style="max-width: 125px;" onchange="toggleDirectInput(this)">
 									<option value="gmail.com">gmail.com</option>
@@ -121,10 +121,9 @@
 								<input type="text" id="directDomain" class="form-control d-none" placeholder="예: kakao.com">
 								<!-- 초기에는 버튼 비활성화(disabled) -->
 								<button type="button" class="btn btn-outline-success" id="sendEmail" disabled>인증번호</button>
-								
-								<!-- 실시간 이메일 중복 확인 결과 메시지 추가 -->
-  								<div id="emailCheckResult" class="form-text mt-1 text-muted">이메일을 입력해주세요.</div>
 							</div>
+							<!-- 실시간 이메일 중복 확인 결과 메시지 추가 -->
+  							<div id="emailCheckResult" class="form-text mt-1 text-muted"></div>
 						</div>
 							
 						<div class="col=12" style="display:none;">
@@ -139,17 +138,16 @@
 						
 						<!-- 7. 성별 -->
 						<div class="col-12">
-							<label class="form-label">GENDER</label><br> <input
-								type="radio" id="man" name="gender" value="M" checked>
-							MAN &nbsp;&nbsp;&nbsp;&nbsp; <input type="radio" id="woman"
-								name="gender" value="F"> WOMAN
+							<label class="form-label">GENDER</label><br> 
+							<input type="radio" id="man" name="gender" value="M" checked>
+							남자 &nbsp;&nbsp;&nbsp;&nbsp; 
+							<input type="radio" id="woman" name="gender" value="F"> 여자
 						</div>
 
 						<!-- 8. 나이 -->
 						<div class="col-12">
-							<label for="birth" class="form-label">BIRTH</label> <input
-								type="text" class="form-control" id="birth" name="birth"
-								placeholder="생년월일 8자리 입력 (예: 19950515)" maxlength="8" required>
+							<label for="birth" class="form-label">BIRTH</label> 
+							<input type="text" class="form-control" id="birth" name="birth"	placeholder="생년월일 8자리 입력 (예: 19950515)" maxlength="8" required>
 							<!-- 계산된 나이를 사용자에게 보여줄 영역 -->
 							<div id="ageDisplay" class="form-text mt-1"></div>
 							<!-- 서버(Controller)로 계산된 나이도 함께 보내야 한다면 아래 hidden input 유지 -->
