@@ -15,9 +15,10 @@ import lombok.ToString;
 @ToString
 public class Reply {
 	private int comNo;
-	private int boaorNo;
+	private int boardNo;
 	private int memberNo;
 	private String comCon;
 	private Date comDate;
 	private Date comModDate;
+	private String nickname;
 }

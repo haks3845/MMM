@@ -10,10 +10,17 @@ import kh.rechargetech.mmm.board.model.vo.Reply;
 public interface ReplyMapper {
 	
 	// 댓글 조회
+	List<Reply> selectReplyList(int boardNo);
 
-    // 댓글 작성
+	// 댓글 작성
+	int insertReply(Reply reply);
 
-    // 댓글 수정
+	// 댓글 수정
+	int updateReply(Reply reply);
 
-    // 댓글 삭제
+	// 댓글 삭제
+	int deleteReply(Reply reply);
+	
+	// 게시글 삭제 시 댓글 일괄 삭제
+	int deleteReplyList(int boardNo);
 }
