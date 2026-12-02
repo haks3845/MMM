@@ -616,7 +616,7 @@ body {
 		} 
 	
 		if (idVal === '') {
-			idCheckResult.textContent = 'Please check your ID.';
+			idCheckResult.textContent = '아이디를 확인해주세요.';
 			idCheckResult.className = 'form-text mt-1 text-muted';
 			userIdInput.classList.remove('is-valid', 'is-invalid');
 			return;
@@ -657,7 +657,7 @@ body {
 		const nickVal = this.value.trim();
 		isNickValid = false;
 		if (nickVal === '') {
-			nickNameCheckResult.textContent = 'Please check your NickName.';
+			nickNameCheckResult.textContent = '닉네임을 확인해주세요.';
 			nickNameCheckResult.className = 'form-text mt-1 text-muted';
 			return;
 		}
