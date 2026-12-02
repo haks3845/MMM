@@ -24,4 +24,7 @@ public class Board {
 	private String nickname;
     private int replyCount;
     private int boardCount;
+    private int upCount;
+    private int downCount;
+    private String myVote;
 }

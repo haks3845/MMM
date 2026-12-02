@@ -7,9 +7,15 @@
 	    SELECT B.BOARD_NO AS boardNo, B.BOARD_TYPE AS boardType, B.MEMBER_NO AS memberNo, B.BOARD_COUNT AS boardCount,
 	           B.BOARD_TITLE AS boardTitle, B.BOARD_DATE AS boardDate, B.BOARD_MOD_DATE AS boardModDate, M.NICKNAME AS nickname,
 	     	   (SELECT COUNT(*)
-	           	FROM REPLY R
-	           	WHERE R.BOARD_NO = B.BOARD_NO)
-	           	AS replyCount
+	           FROM REPLY R
+	           WHERE R.BOARD_NO = B.BOARD_NO)
+	           AS replyCount
+	           <!-- 추천수 서브쿼리 -->
+	           (SELECT COUNT(*)
+               FROM BOARD_VOTE V
+               WHERE V.BOARD_NO = B.BOARD_NO
+            	 AND V.VOTE_TYPE = 'LIKE')
+               AS upCount
 	    FROM BOARD B
 		JOIN MEMBER M
 			ON B.MEMBER_NO = M.MEMBER_NO
@@ -22,9 +28,9 @@
 	    SELECT B.BOARD_NO AS boardNo, B.MEMBER_NO AS memberNo, B.BOARD_TYPE AS boardType, B.BOARD_TITLE AS boardTitle, B.BOARD_COUNT AS boardCount,
 	       	   B.BOARD_CON AS boardCon, B.BOARD_MOD_DATE AS boardModDate, B.BOARD_DATE AS boardDate, M.NICKNAME AS nickname,
 	           (SELECT COUNT(*)
-	           	FROM REPLY R
-	           	WHERE R.BOARD_NO = B.BOARD_NO)
-	           	AS replyCount
+	           FROM REPLY R
+	           WHERE R.BOARD_NO = B.BOARD_NO)
+	           AS replyCount
 	    FROM BOARD B
 	    JOIN MEMBER M
 	    	ON B.MEMBER_NO = M.MEMBER_NO
@@ -46,23 +52,28 @@
 	    FROM (SELECT B.BOARD_NO AS boardNo, B.MEMBER_NO AS memberNo, B.BOARD_TYPE AS boardType, B.BOARD_MOD_DATE AS boardModDate,
 	            	 B.BOARD_TITLE AS boardTitle, B.BOARD_DATE AS boardDate, M.NICKNAME AS nickname, B.BOARD_COUNT AS boardCount,
 	            (SELECT COUNT(*)
-	             FROM REPLY R
-	             WHERE R.BOARD_NO = B.BOARD_NO) AS replyCount,
-	             ROW_NUMBER() OVER (ORDER BY B.BOARD_DATE DESC, B.BOARD_NO DESC) AS rn
-	         FROM BOARD B
-	         JOIN MEMBER M
-	             ON B.MEMBER_NO = M.MEMBER_NO
-	         WHERE B.BOARD_TYPE = 3
-	         AND (
-	             (#{param1} = 'title'
-	                 AND B.BOARD_TITLE LIKE '%' || #{param2} || '%')
-	             OR
-	             (#{param1} = 'content'
-	                 AND B.BOARD_CON LIKE '%' || #{param2} || '%')
-	             OR
-	             (#{param1} = 'nickname'
-	                 AND M.NICKNAME LIKE '%' || #{param2} || '%')
-	         )
+	            FROM REPLY R
+	            WHERE R.BOARD_NO = B.BOARD_NO) AS replyCount,
+	            <!-- 추천수 서브쿼리 -->
+	            (SELECT COUNT(*)
+                FROM BOARD_VOTE V
+                WHERE V.BOARD_NO = B.BOARD_NO
+                  AND V.VOTE_TYPE = 'LIKE') AS upCount,
+	            ROW_NUMBER() OVER (ORDER BY B.BOARD_DATE DESC, B.BOARD_NO DESC) AS rn
+	        FROM BOARD B
+	        JOIN MEMBER M
+	            ON B.MEMBER_NO = M.MEMBER_NO
+	        WHERE B.BOARD_TYPE = 3
+	        AND (
+	            (#{param1} = 'title'
+	                AND B.BOARD_TITLE LIKE '%' || #{param2} || '%')
+	            OR
+	            (#{param1} = 'content'
+	                AND B.BOARD_CON LIKE '%' || #{param2} || '%')
+	            OR
+	            (#{param1} = 'nickname'
+	                AND M.NICKNAME LIKE '%' || #{param2} || '%')
+	         	)
 	    )
 	    WHERE rn BETWEEN #{param3} AND #{param4}
 	    ORDER BY rn
@@ -89,19 +100,24 @@
 	
 	<!-- 게시글 페이지 이동 -->
 	<select id="selectBoardPage" resultType="kh.rechargetech.mmm.board.model.vo.Board">
-	    SELECT boardNo, memberNo, boardType, boardTitle, boardDate, boardModDate, nickname, replyCount, boardCount
+	    SELECT boardNo, memberNo, boardType, boardTitle, boardDate, boardModDate, nickname, replyCount, boardCount, upCount
 	    FROM (SELECT B.BOARD_NO AS boardNo, B.MEMBER_NO AS memberNo, B.BOARD_TYPE AS boardType, B.BOARD_MOD_DATE AS boardModDate,
 	            	 B.BOARD_TITLE AS boardTitle, B.BOARD_DATE AS boardDate, M.NICKNAME AS nickname, B.BOARD_COUNT AS boardCount,
 	           (SELECT COUNT(*)
-	            FROM REPLY R
-	            WHERE R.BOARD_NO = B.BOARD_NO)
-	            AS replyCount,
-	            <!-- 최신 게시글 순으로 정렬하면서 각 행에 순번을 부여 -->
-	            ROW_NUMBER() OVER (ORDER BY B.BOARD_DATE DESC, B.BOARD_NO DESC) AS rn
-				FROM BOARD B
-		        JOIN MEMBER M
-		            ON B.MEMBER_NO = M.MEMBER_NO
-		        WHERE B.BOARD_TYPE = 3)
+	           FROM REPLY R
+	           WHERE R.BOARD_NO = B.BOARD_NO)
+	           AS replyCount,
+	           <!-- 추천수 서브쿼리 -->
+	           (SELECT COUNT(*)
+               FROM BOARD_VOTE V
+               WHERE V.BOARD_NO = B.BOARD_NO
+                 AND V.VOTE_TYPE = 'LIKE') AS upCount,
+	           <!-- 최신 게시글 순으로 정렬하면서 각 행에 순번을 부여 -->
+	           ROW_NUMBER() OVER (ORDER BY B.BOARD_DATE DESC, B.BOARD_NO DESC) AS rn
+			   FROM BOARD B
+		       JOIN MEMBER M
+		           ON B.MEMBER_NO = M.MEMBER_NO
+		       WHERE B.BOARD_TYPE = 3)
 		<!-- 부여된 순번을 기준으로 필요한 범위의 게시글만 조회 -->
 		WHERE rn BETWEEN #{param1} AND #{param2}
 		ORDER BY rn
@@ -149,4 +165,65 @@
 	      AND BOARD_TYPE = 3
 	    FOR UPDATE
 	</select>
+	
+	<!-- 추천 개수 조회 -->
+	<select id="selectUpCount" resultType="int">
+	    SELECT COUNT(*)
+	    FROM BOARD_VOTE
+	    WHERE BOARD_NO = #{boardNo}
+	      AND VOTE_TYPE = 'LIKE'
+	</select>
+	
+	<!-- 비추천 개수 조회 -->
+	<select id="selectDownCount" resultType="int">
+	    SELECT COUNT(*)
+	    FROM BOARD_VOTE
+	    WHERE BOARD_NO = #{boardNo}
+	      AND VOTE_TYPE = 'DISLIKE'
+	</select>
+	
+	<!-- 로그인 회원의 추천 상태 조회 -->
+	<select id="selectMyVote" resultType="String">
+	    SELECT VOTE_TYPE
+	    FROM BOARD_VOTE
+	    WHERE BOARD_NO = #{param1}
+	      AND MEMBER_NO = #{param2}
+	</select>
+	
+	<!-- 게시글 추천 가능 여부 확인 -->
+	<select id="selectBoardForVote" resultType="java.lang.Integer">
+	    SELECT BOARD_NO
+	    FROM BOARD
+	    WHERE BOARD_NO = #{param1}
+	      AND MEMBER_NO != #{param2}
+	      AND BOARD_TYPE = 3
+	    FOR UPDATE
+	</select>
+	
+	<!-- 추천 및 비추천 등록 -->
+	<insert id="insertVote">
+	    INSERT INTO BOARD_VOTE (BOARD_NO, MEMBER_NO, VOTE_TYPE, VOTE_DATE)
+	    VALUES (#{param1}, #{param2}, #{param3}, SYSDATE)
+	</insert>
+	
+	<!-- 추천 및 비추천 변경 -->
+	<update id="updateVote">
+	    UPDATE BOARD_VOTE
+	    SET VOTE_TYPE = #{param3}, VOTE_DATE = SYSDATE
+	    WHERE BOARD_NO = #{param1}
+	      AND MEMBER_NO = #{param2}
+	</update>
+	
+	<!-- 추천 및 비추천 취소 -->
+	<delete id="deleteVote">
+	    DELETE FROM BOARD_VOTE
+	    WHERE BOARD_NO = #{param1}
+	      AND MEMBER_NO = #{param2}
+	</delete>
+	
+	<!-- 게시글 삭제 시 추천 데이터 일괄 삭제 -->
+	<delete id="deleteVoteList">
+	    DELETE FROM BOARD_VOTE
+	    WHERE BOARD_NO = #{boardNo}
+	</delete>
 </mapper>

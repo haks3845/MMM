@@ -42,5 +42,29 @@ public interface BoardMapper {
 	
 	// 게시글 삭제 권한 확인
 	Integer selectBoardForDelete(int boardNo, int memberNo);
+	
+	// 추천 개수 조회
+	int selectUpCount(int boardNo);
+
+	// 비추천 개수 조회
+	int selectDownCount(int boardNo);
+
+	// 로그인 회원의 추천 상태 조회
+	String selectMyVote(int boardNo, int memberNo);
+
+	// 추천 가능 여부 확인
+	Integer selectBoardForVote(int boardNo, int memberNo);
+
+	// 추천 및 비추천 등록
+	int insertVote(int boardNo, int memberNo, String voteType);
+
+	// 추천 및 비추천 변경
+	int updateVote(int boardNo, int memberNo, String voteType);
+
+	// 추천 및 비추천 취소
+	int deleteVote(int boardNo, int memberNo);
+
+	// 게시글 삭제 시 추천 데이터 일괄 삭제
+	int deleteVoteList(int boardNo);
 
 }

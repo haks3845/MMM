@@ -1,9 +1,12 @@
 package kh.rechargetech.mmm.board.controller;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -72,6 +75,22 @@ public class BoardController {
 		            System.out.println("조회수 : " + board.getBoardCount());
 		            System.out.println("댓글 개수 : " + replyList.size());
 		            System.out.println(replyList);
+		            // 추천 및 비추천 개수 조회
+		            int upCount = boardService.selectUpCount(boardNo);
+		            int downCount = boardService.selectDownCount(boardNo);
+		            // 로그인 회원의 추천 상태 조회
+		            String myVote = null;
+		            if (loginUser != null) {
+		                myVote = boardService.selectMyVote(boardNo, loginUser.getMemberNo());
+		            }
+		            // 추천 및 비추천 데이터 전달
+		            model.addAttribute("upCount", upCount);
+		            model.addAttribute("downCount", downCount);
+		            model.addAttribute("myVote", myVote);
+		            // 추천 및 비추천 조회 테스트
+		            System.out.println("추천 수 : " + upCount);
+		            System.out.println("비추천 수 : " + downCount);
+		            System.out.println("나의 추천 상태 : " + myVote);
 		        }
 		    }
 		    model.addAttribute("board", board);
@@ -276,10 +295,42 @@ public class BoardController {
 		    }
 		}
 
-		// 댓글 작성
-		
-		// 댓글 수정
-		
-		// 댓글 삭제
+		// 게시글 추천 및 비추천 / 요구사항X
+		@PostMapping("/vote")
+		public ResponseEntity<?> voteBoard(@RequestParam("boardNo") int boardNo, @RequestParam("voteType") String voteType, HttpSession session) {
+		    // 로그인 회원 확인
+		    Member loginUser = (Member) session.getAttribute("loginUser");
+		    if (loginUser == null) {
+		        return ResponseEntity.status(401).body(Map.of("message", "로그인 후 이용할 수 있습니다."));
+		    }
+		    // 잘못된 추천 유형 확인
+		    if (!"LIKE".equals(voteType) && !"DISLIKE".equals(voteType)) {
+		        return ResponseEntity.badRequest().body(Map.of("message", "잘못된 요청입니다."));
+		    }
+		    int memberNo = loginUser.getMemberNo();
+		    // 추천 및 비추천 처리
+		    int result = boardService.voteBoard(boardNo, memberNo, voteType);
+		    if (result == 0) {
+		        return ResponseEntity.status(403).body(Map.of("message", "추천할 수 없는 게시글입니다."));
+		    }
+		    // 변경된 추천 및 비추천 정보 조회
+		    int upCount = boardService.selectUpCount(boardNo);
+		    int downCount = boardService.selectDownCount(boardNo);
+		    String myVote = boardService.selectMyVote(boardNo, memberNo);
+		    // JSON으로 반환할 데이터
+		    Map<String, Object> response = new HashMap<>();
+		    response.put("upCount", upCount);
+		    response.put("downCount", downCount);
+		    response.put("myVote", myVote);
+		    // 콘솔 테스트
+		    System.out.println("게시글 번호 : " + boardNo);
+		    System.out.println("회원 번호 : " + memberNo);
+		    System.out.println("요청한 추천 상태 : " + voteType);
+		    System.out.println("추천 및 비추천 처리 결과 : " + result);
+		    System.out.println("추천 수 : " + upCount);
+		    System.out.println("비추천 수 : " + downCount);
+		    System.out.println("나의 추천 상태 : " + myVote);
+		    return ResponseEntity.ok(response);
+		}
 }
 

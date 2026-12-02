@@ -66,26 +66,69 @@ public class BoardService {
 	    return boardMapper.updateBoard(board);
 	}
 
-	// 게시글 삭제 및 댓글 일괄 삭제
-	@Transactional // 여러 DB 작업을 하나의 작업 단위로 묶어서 처리하는 어노테이션
+	// 게시글 삭제 및 연결된 데이터 일괄 삭제
+	@Transactional // DB연동에 필요한 어노테이션
 	public int deleteBoard(int boardNo, int memberNo) {
-	    // 게시글 존재 여부 및 작성자 권한 확인
+	    // 게시글 삭제 권한 확인
 	    Integer targetBoardNo = boardMapper.selectBoardForDelete(boardNo, memberNo);
 	    if (targetBoardNo == null) {
 	        return 0;
 	    }
-	    // 해당 게시글의 댓글 일괄 삭제
+	    // 댓글 일괄 삭제
 	    int replyResult = replyMapper.deleteReplyList(boardNo);
+	    // 추천 및 비추천 일괄 삭제
+	    int voteResult = boardMapper.deleteVoteList(boardNo);
 	    // 게시글 삭제
 	    int result = boardMapper.deleteBoard(boardNo, memberNo);
 	    // 게시글 삭제 실패 시 롤백
 	    if (result != 1) {
 	        throw new IllegalStateException("게시글 삭제 실패");
 	    }
-	    // 삭제 결과 테스트
 	    System.out.println("삭제할 게시글 번호 : " + boardNo);
 	    System.out.println("삭제된 댓글 개수 : " + replyResult);
+	    System.out.println("삭제된 추천 데이터 개수 : " + voteResult);
 	    System.out.println("게시글 삭제 결과 : " + result);
 	    return result;
+	}
+
+	// 추천 개수 조회
+	public int selectUpCount(int boardNo) {
+	    return boardMapper.selectUpCount(boardNo);
+	}
+
+	// 비추천 개수 조회
+	public int selectDownCount(int boardNo) {
+	    return boardMapper.selectDownCount(boardNo);
+	}
+
+	// 로그인 회원의 추천 상태 조회
+	public String selectMyVote(int boardNo, int memberNo) {
+	    return boardMapper.selectMyVote(boardNo, memberNo);
+	}
+	
+	// 게시글 추천 및 비추천
+	@Transactional
+	public int voteBoard(int boardNo, int memberNo, String voteType) {
+	    // 잘못된 추천 유형 차단
+	    if (!"LIKE".equals(voteType) && !"DISLIKE".equals(voteType)) {
+	        return 0;
+	    }
+	    // 게시글 존재 여부 및 추천 권한 확인
+	    Integer targetBoardNo = boardMapper.selectBoardForVote(boardNo, memberNo);
+	    if (targetBoardNo == null) {
+	        return 0;
+	    }
+	    // 기존 추천 상태 조회
+	    String myVote = boardMapper.selectMyVote(boardNo, memberNo);
+	    // 최초 추천 또는 비추천
+	    if (myVote == null) {
+	        return boardMapper.insertVote(boardNo, memberNo, voteType);
+	    // 동일한 버튼을 다시 누른 경우
+	    } else if (myVote.equals(voteType)) {
+	        return boardMapper.deleteVote(boardNo, memberNo);
+	    // 추천과 비추천을 변경하는 경우
+	    } else {
+	        return boardMapper.updateVote(boardNo, memberNo, voteType);
+	    }
 	}
 }
