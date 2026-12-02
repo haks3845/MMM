@@ -6,6 +6,7 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <title>내 정보 - RECHARGETECH</title>
 <style>
 :root {
@@ -56,6 +57,103 @@ body {
 	border: 1px solid var(--border-color);
 	border-radius: 12px;
 	padding: 20px 24px;
+}
+
+.power-section-box {
+	background: linear-gradient(180deg, #F8FBFF 0%, #F2F6FA 100%);
+	border: 1px solid #DCE8F8;
+	border-radius: 14px;
+	padding: 22px 24px;
+}
+
+.power-stat-card {
+	background-color: var(--card-bg);
+	border: 1px solid var(--border-color);
+	border-radius: 12px;
+	padding: 12px 14px;
+	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+/* ===== 감축 모드 ON/OFF 토글 스위치 버튼 ===== */
+#drStatusBadge {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	border: 0;
+	border-radius: 999px;
+	padding: 6px 14px 6px 8px;
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+#drStatusBadge:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+
+#drStatusBadge .dr-switch {
+	position: relative;
+	flex-shrink: 0;
+	width: 38px;
+	height: 22px;
+	border-radius: 999px;
+	background-color: #94A3B8;
+	transition: background-color 0.2s;
+}
+
+#drStatusBadge .dr-switch::after {
+	content: '';
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background-color: #FFFFFF;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+	transition: transform 0.2s;
+}
+
+/* OFF 상태 */
+#drStatusBadge.dr-badge-off {
+	background-color: #E2E8F0;
+	color: #334155;
+}
+
+#drStatusBadge.dr-badge-off:hover:not(:disabled) {
+	background-color: #CBD5E1;
+}
+
+/* ON 상태 */
+#drStatusBadge.dr-badge-on {
+	background-color: #DCFCE7;
+	color: #15803D;
+	box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+}
+
+#drStatusBadge.dr-badge-on:hover:not(:disabled) {
+	background-color: #BBF7D0;
+}
+
+#drStatusBadge.dr-badge-on .dr-switch {
+	background-color: #16A34A;
+}
+
+#drStatusBadge.dr-badge-on .dr-switch::after {
+	transform: translateX(16px);
+}
+
+.power-chart-canvas-wrap {
+	position: relative;
+	height: 250px;
+	background-color: var(--card-bg);
+	border: 1px solid var(--border-color);
+	border-radius: 12px;
+	padding: 14px 16px;
+	box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
 }
 
 .info-label {
@@ -134,6 +232,13 @@ body {
 		padding: 28px 20px;
 		margin: 24px 12px 60px;
 	}
+	.power-section-box {
+		padding: 18px 16px;
+	}
+	.power-chart-canvas-wrap {
+		height: 215px;
+		padding: 10px;
+	}
 }
 </style>
 </head>
@@ -149,7 +254,7 @@ body {
 					<div>
 						<span class="mypage-badge">RECHARGETECH 멤버십</span>
 						<h2 class="fw-bold mb-1" style="font-size: 26px;">내 정보</h2>
-						<p class="text-muted small mb-0">회원 요약 정보와 작성한 게시글·댓글을 확인하세요</p>
+						<p class="text-muted small mb-0">회원 요약 정보, 실시간 전력 사용 현황, 작성한 게시글·댓글을 확인하세요</p>
 					</div>
 					<a href="/mypage/edit" class="btn btn-edit-profile">내 정보 수정</a>
 				</div>
@@ -171,6 +276,49 @@ body {
 						</div>
 					</div>
 				</div>
+
+				<!-- 실시간 전기 사용 현황 (작성글/댓글 탭 위 배치) -->
+				<section class="power-section-box mb-4" aria-label="실시간 전기 사용 현황">
+					<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+						<div>
+							<h3 class="fw-bold mb-1" style="font-size: 17px;">실시간 전기 사용 현황</h3>
+							<p class="text-muted small mb-0">라즈베리파이 계측 데이터 기준 전력·전류·누적량 추이</p>
+						</div>
+						<button type="button" id="drStatusBadge" class="dr-badge-off" title="클릭하여 감축 모드 전환">
+							<span class="dr-switch"></span>
+							<span id="drStatusText">감축 모드 OFF</span>
+						</button>
+					</div>
+
+					<div class="row g-2 mb-3">
+						<div class="col-4">
+							<div class="power-stat-card">
+								<div class="info-label">현재 전력</div>
+								<div class="info-value mt-1"><span id="currentWattText">-</span> <span class="small fw-semibold text-muted">W</span></div>
+							</div>
+						</div>
+						<div class="col-4">
+							<div class="power-stat-card">
+								<div class="info-label">현재 전류</div>
+								<div class="info-value mt-1"><span id="currentAmpText">-</span> <span class="small fw-semibold text-muted">A</span></div>
+							</div>
+						</div>
+						<div class="col-4">
+							<div class="power-stat-card">
+								<div class="info-label">누적 사용량</div>
+								<div class="info-value mt-1"><span id="cumulativeEnergyText">-</span> <span class="small fw-semibold text-muted">Wh</span></div>
+							</div>
+						</div>
+					</div>
+
+					<div class="power-chart-canvas-wrap">
+						<canvas id="realtimePowerChart"></canvas>
+					</div>
+					<div class="d-flex justify-content-between align-items-center mt-2 px-1">
+						<span class="small text-muted" id="deviceIdText">기기: -</span>
+						<span class="small text-muted" id="lastUpdateText">최근 수신: -</span>
+					</div>
+				</section>
 
 				<!-- 작성한 게시글 / 댓글 탭 -->
 				<ul class="nav nav-tabs mb-3" id="activityTab" role="tablist">
@@ -208,6 +356,222 @@ body {
 	</div>
 
 	<script>
+	let realtimeChart = null;
+	let drRequested = false; // 서버에 저장된 감축 요청 상태
+
+	function initRealtimeChart() {
+		const canvas = document.getElementById('realtimePowerChart');
+		if (!canvas || typeof Chart === 'undefined') return;
+
+		const ctx = canvas.getContext('2d');
+		const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+		gradient.addColorStop(0, 'rgba(26, 115, 232, 0.28)');
+		gradient.addColorStop(1, 'rgba(26, 115, 232, 0.01)');
+
+		realtimeChart = new Chart(ctx, {
+			type: 'line',
+			data: {
+				labels: [],
+				datasets: [{
+					label: '소비 전력 (W)',
+					data: [],
+					borderColor: '#1A73E8',
+					backgroundColor: gradient,
+					borderWidth: 2.5,
+					tension: 0.35,
+					fill: true,
+					pointRadius: 3.5,
+					pointHoverRadius: 6,
+					pointBackgroundColor: '#FFFFFF',
+					pointBorderColor: '#1A73E8',
+					pointBorderWidth: 2
+				}]
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: false,
+				animation: {
+					duration: 350
+				},
+				interaction: {
+					mode: 'index',
+					intersect: false
+				},
+				plugins: {
+					legend: {
+						display: true,
+						position: 'top',
+						align: 'end',
+						labels: {
+							usePointStyle: true,
+							boxWidth: 8,
+							color: '#475569',
+							font: {
+								size: 12,
+								weight: '600'
+							}
+						}
+					},
+					tooltip: {
+						backgroundColor: '#0F172A',
+						titleColor: '#F8FAFC',
+						bodyColor: '#E2E8F0',
+						padding: 10,
+						cornerRadius: 8,
+						displayColors: false,
+						callbacks: {
+							label: function(context) {
+								const val = context.parsed.y;
+								return val != null ? `사용 전력: ${Number(val).toFixed(1)} W` : '';
+							}
+						}
+					}
+				},
+				scales: {
+					x: {
+						grid: {
+							display: false
+						},
+						ticks: {
+							color: '#64748B',
+							maxTicksLimit: 7,
+							font: {
+								size: 11
+							}
+						}
+					},
+					y: {
+						beginAtZero: true,
+						suggestedMax: 2500,
+						border: {
+							display: false,
+							dash: [4, 4]
+						},
+						grid: {
+							color: 'rgba(148, 163, 184, 0.18)'
+						},
+						ticks: {
+							color: '#64748B',
+							font: {
+								size: 11
+							},
+							callback: function(value) {
+								return value + ' W';
+							}
+						}
+					}
+				}
+			}
+		});
+	}
+
+	// 파이가 실제로 보낸 drActive 값 기준으로 토글 버튼 모양/차트 색 갱신
+	function updateDrBadge(isDrActive) {
+		const badge = document.getElementById('drStatusBadge');
+		const text = document.getElementById('drStatusText');
+		if (!badge || !text) return;
+
+		if (isDrActive) {
+			badge.className = 'dr-badge-on';
+			text.textContent = '감축 모드 ON';
+			if (realtimeChart) {
+				const ctx = realtimeChart.ctx;
+				const drGrad = ctx.createLinearGradient(0, 0, 0, 220);
+				drGrad.addColorStop(0, 'rgba(21, 128, 61, 0.24)');
+				drGrad.addColorStop(1, 'rgba(21, 128, 61, 0.01)');
+				realtimeChart.data.datasets[0].borderColor = '#16A34A';
+				realtimeChart.data.datasets[0].backgroundColor = drGrad;
+				realtimeChart.data.datasets[0].pointBorderColor = '#16A34A';
+			}
+		} else {
+			badge.className = 'dr-badge-off';
+			text.textContent = '감축 모드 OFF';
+			if (realtimeChart) {
+				const ctx = realtimeChart.ctx;
+				const normalGrad = ctx.createLinearGradient(0, 0, 0, 220);
+				normalGrad.addColorStop(0, 'rgba(26, 115, 232, 0.28)');
+				normalGrad.addColorStop(1, 'rgba(26, 115, 232, 0.01)');
+				realtimeChart.data.datasets[0].borderColor = '#1A73E8';
+				realtimeChart.data.datasets[0].backgroundColor = normalGrad;
+				realtimeChart.data.datasets[0].pointBorderColor = '#1A73E8';
+			}
+		}
+	}
+
+	// ===== 감축 토글 버튼 =====
+	function loadReductionState() {
+		fetch('/api/raspberry/reduction', { credentials: 'same-origin' })
+			.then(res => {
+				if (!res.ok) throw new Error('감축 상태 조회 실패');
+				return res.json();
+			})
+			.then(data => {
+				drRequested = Boolean(data.reduction);
+				updateDrBadge(drRequested);
+			})
+			.catch(err => console.error('감축 상태 조회 오류:', err));
+	}
+
+	function toggleReduction() {
+		const badge = document.getElementById('drStatusBadge');
+		badge.disabled = true;
+
+		fetch('/api/raspberry/reduction', {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ reduction: !drRequested })
+		})
+			.then(res => {
+				if (!res.ok) throw new Error('감축 설정 실패');
+				return res.json();
+			})
+			.then(data => {
+				drRequested = Boolean(data.reduction);
+				updateDrBadge(drRequested);
+			})
+			.catch(err => {
+				console.error('감축 설정 오류:', err);
+				alert('감축 설정에 실패했습니다.');
+			})
+			.finally(() => { badge.disabled = false; });
+	}
+
+	function loadRealtimePower() {
+		if (!realtimeChart) return;
+
+		const memberIdAttr = document.getElementById('summaryId')?.textContent?.trim();
+		const userId = (memberIdAttr && memberIdAttr !== '-') ? memberIdAttr : 'default';
+
+		fetch(`/api/raspberry/realtime?userId=${encodeURIComponent(userId)}`, {
+			credentials: 'same-origin'
+		})
+			.then(res => {
+				if (!res.ok) throw new Error('실시간 전력 조회 실패');
+				return res.json();
+			})
+			.then(list => {
+				const rows = Array.isArray(list) ? list : [];
+				if (rows.length === 0) return;
+
+				const latest = rows[rows.length - 1];
+				const watt = Number(latest.currentWatt ?? 0);
+				const amp = Number(latest.currentAmp ?? 0);
+				const energy = Number(latest.cumulativeEnergy ?? 0);
+
+				document.getElementById('currentWattText').textContent = watt.toFixed(1);
+				document.getElementById('currentAmpText').textContent = amp.toFixed(2);
+				document.getElementById('cumulativeEnergyText').textContent = energy.toFixed(2);
+				document.getElementById('deviceIdText').textContent = `기기: ${latest.deviceId || '-'}`;
+				document.getElementById('lastUpdateText').textContent = `최근 수신: ${latest.timestamp || '-'}`;
+
+				realtimeChart.data.labels = rows.map(item => item.timestamp || '');
+				realtimeChart.data.datasets[0].data = rows.map(item => Number(item.currentWatt ?? 0));
+				realtimeChart.update();
+			})
+			.catch(err => console.error('실시간 전력 오류:', err));
+	}
+
 	function loadProfileSummary() {
 		fetch('/api/member/me')
 			.then(res => {
@@ -319,9 +683,17 @@ body {
 	}
 
 	document.addEventListener('DOMContentLoaded', () => {
+		initRealtimeChart();
 		loadProfileSummary();
 		loadMyPosts();
 		loadMyComments();
+		loadRealtimePower();
+		setInterval(loadRealtimePower, 2000);
+		setInterval(loadReductionState, 2000);
+
+		// 감축 토글 버튼
+		document.getElementById('drStatusBadge').addEventListener('click', toggleReduction);
+		loadReductionState();
 	});
 	</script>
 </body>
