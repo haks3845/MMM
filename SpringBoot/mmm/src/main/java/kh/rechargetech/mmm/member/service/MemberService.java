@@ -73,7 +73,7 @@ public class MemberService {
 	    }
 
 	    // 1. 실제 파일이 저장될 로컬 폴더 경로 (프로젝트 환경에 맞게 수정 가능)
-	    String uploadDir = "C:/upload/profile/";
+	    String uploadDir = "D:/mmmFileData/profile/";
 	    File dir = new File(uploadDir);
 	    if (!dir.exists()) {
 	        dir.mkdirs(); // 폴더가 없으면 자동 생성
@@ -91,7 +91,7 @@ public class MemberService {
 	    file.transferTo(new File(uploadDir + savedFileName));
 
 	    // 4. 브라우저에서 접근할 웹 경로 생성 및 DB 업데이트
-	    String webPath = "/upload/profile/" + savedFileName;
+	    String webPath = "/profile/" + savedFileName;
 	    memberMapper.updateProfileImg(memberId, webPath);
 
 	    return webPath;
