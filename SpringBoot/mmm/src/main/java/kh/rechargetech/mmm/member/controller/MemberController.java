@@ -153,7 +153,6 @@ public class MemberController {
     
     // 이메일 중복 확인
     @GetMapping("checkEmail")
-    @ResponseBody // (클래스가 @RestController라면 생략 가능)
     public int checkEmailDuplicate(@RequestParam("email") String email) {
         return memberService.checkEmail(email);
     }
@@ -292,5 +291,6 @@ public class MemberController {
             return ResponseEntity.badRequest().body("비밀번호 변경에 실패했습니다.");
         }
     }
+    
     
 }

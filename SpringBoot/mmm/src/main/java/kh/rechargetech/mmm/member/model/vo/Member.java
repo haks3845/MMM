@@ -30,8 +30,5 @@ public class Member {
     private String profile;
     private String profileImg;
     
-    public String getProfileImg() { return profileImg; }
-    public void setProfileImg(String profileImg) { this.profileImg = profileImg; }
-
 }
 
