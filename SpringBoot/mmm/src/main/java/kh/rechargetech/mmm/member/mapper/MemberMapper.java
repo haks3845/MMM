@@ -36,5 +36,8 @@ public interface MemberMapper {
 	
 	// 이메일 인증을 통한 계정찾기
 	String findIdByEmail(String email);
+	
+	// 회원탈퇴
+	int deleteMember(String memberId);
 
 }

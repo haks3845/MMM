@@ -112,6 +112,11 @@ public class MemberService {
 		return memberMapper.findIdByEmail(email);
 	}
 	
+	// 회원 탈퇴
+	public int deleteMember(String memberId) {
+		return memberMapper.deleteMember(memberId);
+	}
+	
 
 
 	

@@ -420,4 +420,42 @@ public class MemberController {
             return ResponseEntity.badRequest().body(response);
         }
     }
+    
+    // 회원 탈퇴
+    @PostMapping("/withdraw")
+    public ResponseEntity<Map<String, Object>> withdrawMember(
+            @RequestParam("password") String password,
+            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            HttpSession session) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        // 1. 로그인 상태 확인
+        if (loginUser == null) {
+            response.put("success", false);
+            response.put("message", "로그인이 필요합니다.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
+
+        // 2. 비밀번호 본인 확인 (Member.java 필드명이 memberPw 기준)
+        if (password == null || !bcrypt.matches(password, loginUser.getMemberPw())) {
+            response.put("success", false);
+            response.put("message", "비밀번호가 일치하지 않습니다.");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        // 3. DB 상태 변경 (STATUS = 'N')
+        int result = memberService.deleteMember(loginUser.getMemberId());
+
+        if (result > 0) {
+            session.invalidate(); // 세션 만료 (즉시 로그아웃)
+            response.put("success", true);
+            response.put("message", "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.");
+            return ResponseEntity.ok(response);
+        } else {
+            response.put("success", false);
+            response.put("message", "회원 탈퇴 처리 중 오류가 발생했습니다.");
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
 }
