@@ -54,7 +54,7 @@ public class MemberController {
     public ResponseEntity<?> login(@RequestBody Member member, HttpSession session) {
 		Member loginUser = memberService.login(member);
 		//System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
-		if(loginUser != null && bcrypt.matches(member.getMemberPwd(), loginUser.getMemberPwd())) {	//matches : 평문암호와 암호화된 암호를 비교해줌.
+		if(loginUser != null && bcrypt.matches(member.getMemberPw(), loginUser.getMemberPw())) {	//matches : 평문암호와 암호화된 암호를 비교해줌.
 			//System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
 			session.setAttribute("loginUser", loginUser);	
             return ResponseEntity.ok(loginUser); // 로그인 성공 시 회원 정보 반환
@@ -97,8 +97,8 @@ public class MemberController {
     // 회원가입 API (HTML <form action="/mmm/api/member/enroll" method="POST"> 처리)
     @PostMapping("/enroll")
     public ResponseEntity<String> enrollMember(Member member) {
-		String encPwd = bcrypt.encode(member.getMemberPwd());
-		member.setMemberPwd(encPwd);
+		String encPwd = bcrypt.encode(member.getMemberPw());
+		member.setMemberPw(encPwd);
 		int result = memberService.enrollMember(member);
 		if(result > 0) {
 			return ResponseEntity.ok("회원가입이 완료되었습니다.");			
@@ -272,7 +272,7 @@ public class MemberController {
         }
 
         // 1. 현재 비밀번호 일치 여부 확인
-        if (!bcrypt.matches(currentPwd, loginUser.getMemberPwd())) {
+        if (!bcrypt.matches(currentPwd, loginUser.getMemberPw())) {
             return ResponseEntity.badRequest().body("현재 비밀번호가 일치하지 않습니다.");
         }
 
@@ -280,12 +280,12 @@ public class MemberController {
         String encodedNewPwd = bcrypt.encode(newPwd);
         Member member = new Member();
         member.setMemberId(loginUser.getMemberId());
-        member.setMemberPwd(encodedNewPwd);
+        member.setMemberPw(encodedNewPwd);
 
         int result = memberService.updatePassword(member);
 
         if (result > 0) {
-            loginUser.setMemberPwd(encodedNewPwd); 		// 세션 내부 비밀번호 갱신
+            loginUser.setMemberPw(encodedNewPwd); 		// 세션 내부 비밀번호 갱신
             session.setAttribute("loginUser", loginUser);
             return ResponseEntity.ok("비밀번호가 변경되었습니다.");
         } else {

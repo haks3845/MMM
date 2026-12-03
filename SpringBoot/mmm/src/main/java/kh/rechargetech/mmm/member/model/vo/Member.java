@@ -15,7 +15,7 @@ import lombok.ToString;
 public class Member {
     private Integer memberNo;
     private String memberId;
-    private String memberPwd;
+    private String memberPw;
     private String memberName;
     private String nickName;
     private String email;
