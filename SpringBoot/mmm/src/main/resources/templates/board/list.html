@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>자유게시판 - RECHARGETECH</title>
+    <!-- 공통 CSS 불러오기 -->
+    <link rel="stylesheet" th:href="@{/css/common.css}">
     <style>
         :root {
 			--ink: #101b30;
@@ -353,7 +355,7 @@
 </head>
 <body>
 <header th:replace="~{common/header :: header}"></header>
-<main class="container">
+<main class="container page-animation">
     <section class="card">
         <div class="heading"><h1>자유게시판</h1><p>전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p></div>
         <p class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></p>

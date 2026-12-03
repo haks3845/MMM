@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>게시글 수정 - RECHARGETECH</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
     <style>
         :root {
 			--ink: #101b30;
@@ -265,7 +266,7 @@
     </style></head>
 <body>
 <header th:replace="~{common/header :: header}"></header>
-<main class="container">
+<main class="container page-animation">
     <div class="breadcrumb"><a th:href="@{/board/page}">자유게시판</a><span>›</span><span>게시글 수정</span></div>
     <section class="card" th:if="${board == null}"><p>수정할 게시글이 없습니다.</p><a class="btn" th:href="@{/board/page}">목록으로</a></section>
     <section class="card" th:if="${board != null}">

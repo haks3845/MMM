@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>게시글 작성 - RECHARGETECH</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
     <style>
         :root {
 			--ink: #101b30;
@@ -252,7 +253,7 @@
     </style></head>
 <body>
 <header th:replace="~{common/header :: header}"></header>
-<main class="container">
+<main class="container page-animation">
     <div class="breadcrumb"><a th:href="@{/board/page}">자유게시판</a><span>›</span><span>글쓰기</span></div>
     <section class="card">
         <div class="heading"><h1>게시글 작성</h1><p>전기절약 경험과 유용한 정보를 함께 나눠보세요.</p></div>

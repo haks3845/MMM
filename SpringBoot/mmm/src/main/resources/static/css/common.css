@@ -1,0 +1,21 @@
+/* 페이지 등장 애니메이션 */
+@keyframes pageFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+		transform: translateY(0);
+    }
+}
+/* 페이지 본문 애니메이션 적용 */
+.page-animation {
+    animation: pageFadeIn 0.35s ease-out;
+}
+/* 애니메이션 최소화 설정 사용자 배려 */
+@media (prefers-reduced-motion: reduce) {
+    .page-animation {
+        animation: none;
+    }
+}

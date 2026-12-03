@@ -67,7 +67,7 @@ public class BoardService {
 	}
 
 	// 게시글 삭제 및 연결된 데이터 일괄 삭제
-	@Transactional // DB연동에 필요한 어노테이션
+	@Transactional
 	public int deleteBoard(int boardNo, int memberNo) {
 	    // 게시글 삭제 권한 확인
 	    Integer targetBoardNo = boardMapper.selectBoardForDelete(boardNo, memberNo);
@@ -75,19 +75,15 @@ public class BoardService {
 	        return 0;
 	    }
 	    // 댓글 일괄 삭제
-	    int replyResult = replyMapper.deleteReplyList(boardNo);
+	    replyMapper.deleteReplyList(boardNo);
 	    // 추천 및 비추천 일괄 삭제
-	    int voteResult = boardMapper.deleteVoteList(boardNo);
+	    boardMapper.deleteVoteList(boardNo);
 	    // 게시글 삭제
 	    int result = boardMapper.deleteBoard(boardNo, memberNo);
 	    // 게시글 삭제 실패 시 롤백
 	    if (result != 1) {
 	        throw new IllegalStateException("게시글 삭제 실패");
 	    }
-	    System.out.println("삭제할 게시글 번호 : " + boardNo);
-	    System.out.println("삭제된 댓글 개수 : " + replyResult);
-	    System.out.println("삭제된 추천 데이터 개수 : " + voteResult);
-	    System.out.println("게시글 삭제 결과 : " + result);
 	    return result;
 	}
 
@@ -109,10 +105,6 @@ public class BoardService {
 	// 게시글 추천 및 비추천
 	@Transactional
 	public int voteBoard(int boardNo, int memberNo, String voteType) {
-	    // 잘못된 추천 유형 차단
-	    if (!"LIKE".equals(voteType) && !"DISLIKE".equals(voteType)) {
-	        return 0;
-	    }
 	    // 게시글 존재 여부 및 추천 권한 확인
 	    Integer targetBoardNo = boardMapper.selectBoardForVote(boardNo, memberNo);
 	    if (targetBoardNo == null) {

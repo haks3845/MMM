@@ -37,19 +37,20 @@ public class BoardController {
 		    return "redirect:/board/page";
 		}
 		
-		// 게시글 상세 조회 및 댓글 조회 / REQ-BRD-002, REQ-BRD-008 + 조회수 증가 
+		// 게시글 상세 조회 및 댓글 조회 / REQ-BRD-002, REQ-BRD-008 + 조회수 증가, 추천 및 비추천 정보 조회
 		@GetMapping("/detail")
 		public String selectBoardDetail(@RequestParam("boardNo") int boardNo, Model model, HttpSession session) {
 		    // 게시글 상세 조회
 		    Board board = boardService.selectBoardDetail(boardNo);
+		    // 로그인 회원 확인
+		    Member loginUser = (Member) session.getAttribute("loginUser");
 		    if (board != null) {
-		        // 로그인 회원 확인
-		        Member loginUser = (Member) session.getAttribute("loginUser");
 		        // 게시글 작성자 본인인지 확인
 		        boolean owner = loginUser != null && loginUser.getMemberNo() == board.getMemberNo();
 		        if (!owner) {
-		        	// 조회한 게시글 번호 목록 가져오기
-		            synchronized (session) {@SuppressWarnings("unchecked")
+		            // 조회한 게시글 번호 목록 가져오기
+		            synchronized (session) {
+		                @SuppressWarnings("unchecked")
 		                Set<Integer> viewedBoards = (Set<Integer>) session.getAttribute("viewedBoards");
 		                if (viewedBoards == null) {
 		                    viewedBoards = new HashSet<>();
@@ -60,21 +61,16 @@ public class BoardController {
 		                    int result = boardService.increaseBoardCount(boardNo);
 		                    if (result == 1) {
 		                        viewedBoards.add(boardNo);
-		                        System.out.println("조회수 증가 결과 : " + result);
+		                        // 증가된 조회수가 반영된 게시글 재조회
+		                        board = boardService.selectBoardDetail(boardNo);
 		                    }
 		                }
 		            }
-		            // 증가된 조회수가 반영된 게시글 재조회
-		            board = boardService.selectBoardDetail(boardNo);
 		        }
 		        // 게시글이 존재하는 경우 댓글 조회
 		        if (board != null) {
 		            List<Reply> replyList = replyService.selectReplyList(boardNo);
 		            model.addAttribute("replyList", replyList);
-		            System.out.println("게시글 번호 : " + boardNo);
-		            System.out.println("조회수 : " + board.getBoardCount());
-		            System.out.println("댓글 개수 : " + replyList.size());
-		            System.out.println(replyList);
 		            // 추천 및 비추천 개수 조회
 		            int upCount = boardService.selectUpCount(boardNo);
 		            int downCount = boardService.selectDownCount(boardNo);
@@ -87,14 +83,9 @@ public class BoardController {
 		            model.addAttribute("upCount", upCount);
 		            model.addAttribute("downCount", downCount);
 		            model.addAttribute("myVote", myVote);
-		            // 추천 및 비추천 조회 테스트
-		            System.out.println("추천 수 : " + upCount);
-		            System.out.println("비추천 수 : " + downCount);
-		            System.out.println("나의 추천 상태 : " + myVote);
 		        }
 		    }
 		    model.addAttribute("board", board);
-		    System.out.println(board);
 		    return "board/detail";
 		}
 		
@@ -123,14 +114,6 @@ public class BoardController {
 		    model.addAttribute("listCount", listCount);
 		    model.addAttribute("currentPage", currentPage);
 		    model.addAttribute("maxPage", maxPage);
-		    // 게시글 검색 테스트
-		    System.out.println("검색 조건 : " + searchType);
-		    System.out.println("검색어 : " + keyword);
-		    System.out.println("전체 검색 결과 수 : " + listCount);
-		    System.out.println("현재 페이지 : " + currentPage);
-		    System.out.println("전체 페이지 : " + maxPage);
-		    System.out.println("현재 조회 개수 : " + boardList.size());
-		    System.out.println(boardList);
 		    return "board/list";
 		}
 
@@ -151,11 +134,6 @@ public class BoardController {
 			model.addAttribute("listCount", listCount);
 			model.addAttribute("currentPage", currentPage);
 			model.addAttribute("maxPage", maxPage);
-			// 페이지 이동 테스트
-			System.out.println("전체 게시글 수 : " + listCount);
-			System.out.println("현재 페이지 : " + currentPage);
-			System.out.println("전체 페이지 : " + maxPage);
-			System.out.println(boardList);
 			return "board/list";
 		}
 		
@@ -165,15 +143,10 @@ public class BoardController {
 		public String writeBoard(HttpSession session, RedirectAttributes ra) {
 		    // 로그인 회원 정보 가져오기
 		    Member loginUser = (Member) session.getAttribute("loginUser");
-			 // 로그인 여부 테스트
-			 System.out.println("게시글 작성 화면 접근");
-			 System.out.println("로그인 여부 : " + (loginUser != null));
-			 if (loginUser == null) {
-				System.out.println("비로그인 사용자 접근 차단");
+			if (loginUser == null) {
 				ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 작성할 수 있습니다.");
 			    return "redirect:/board/page";
 			    }
-			    System.out.println("게시글 작성 화면 이동");
 			    return "board/write";
 			}
 		
@@ -197,8 +170,6 @@ public class BoardController {
 		    board.setMemberNo(loginUser.getMemberNo());
 		    // 게시글 작성
 		    int result = boardService.insertBoard(board);
-		    // 게시글 작성 테스트
-		    System.out.println("게시글 작성 결과 : " + result);
 		    if (result > 0) {
 		        return "redirect:/board/page";
 		    } else {
@@ -230,10 +201,6 @@ public class BoardController {
 		        return "redirect:/board/page";
 		    }
 		    model.addAttribute("board", board);
-		    // 게시글 수정 화면 테스트
-		    System.out.println("게시글 수정 화면 접근");
-		    System.out.println("수정할 게시글 번호 : " + boardNo);
-		    System.out.println(board);
 		    return "board/edit";
 		}
 		
@@ -259,9 +226,6 @@ public class BoardController {
 		    board.setMemberNo(loginUser.getMemberNo());
 		    // 게시글 수정
 		    int result = boardService.updateBoard(board);
-		    // 게시글 수정 테스트
-		    System.out.println("수정할 게시글 번호 : " + board.getBoardNo());
-		    System.out.println("게시글 수정 결과 : " + result);
 		    if (result > 0) {
 		        return "redirect:/board/detail?boardNo=" + board.getBoardNo();
 		    } else {
@@ -284,18 +248,13 @@ public class BoardController {
 		    int memberNo = loginUser.getMemberNo();
 		    // 게시글 삭제
 		    int result = boardService.deleteBoard(boardNo, memberNo);
-		    // 게시글 삭제 테스트
-		    System.out.println("삭제할 게시글 번호 : " + boardNo);
-		    System.out.println("게시글 삭제 결과 : " + result);
-		    if (result > 0) {
-		        return "redirect:/board/page";
-		    } else {
+		    if (result <= 0) {
 		        ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 삭제 권한이 없습니다.");
-		        return "redirect:/board/page";
 		    }
+		    return "redirect:/board/page";
 		}
 
-		// 게시글 추천 및 비추천 / 요구사항X
+		// 게시글 추천 및 비추천 등록, 변경, 취소 / 요구사항X
 		@PostMapping("/vote")
 		public ResponseEntity<?> voteBoard(@RequestParam("boardNo") int boardNo, @RequestParam("voteType") String voteType, HttpSession session) {
 		    // 로그인 회원 확인
@@ -322,14 +281,6 @@ public class BoardController {
 		    response.put("upCount", upCount);
 		    response.put("downCount", downCount);
 		    response.put("myVote", myVote);
-		    // 콘솔 테스트
-		    System.out.println("게시글 번호 : " + boardNo);
-		    System.out.println("회원 번호 : " + memberNo);
-		    System.out.println("요청한 추천 상태 : " + voteType);
-		    System.out.println("추천 및 비추천 처리 결과 : " + result);
-		    System.out.println("추천 수 : " + upCount);
-		    System.out.println("비추천 수 : " + downCount);
-		    System.out.println("나의 추천 상태 : " + myVote);
 		    return ResponseEntity.ok(response);
 		}
 }
