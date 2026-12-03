@@ -2,63 +2,64 @@
 <html lang="ko" xmlns:th="http://thymeleaf.org">
 
 <th:block th:fragment="header">
-    <!-- 헤더 전용 CSS 연결 -->
-    <link rel="stylesheet" th:href="@{/css/header.css}">
+	<!-- 헤더 전용 CSS 연결 -->
+	<link rel="stylesheet" th:href="@{/css/header.css}">
 
-    <header class="top-bar">
-        <div class="top-bar-container">
-            <!-- 왼쪽 로고 -->
-            <a class="logo" th:href="@{/}">
-                <div class="logo-inner">
-                    <!-- 이미지 경로는 static/images/ 등에 맞게 수정해 주세요 -->
-                    <img th:src="@{/images/logo.png}" alt="RECHARGETECH 로고" class="logo-img">
-                    <div class="logo-text-group">
-                        <span class="logo-title">RECHARGETECH</span>
-                        <span class="logo-subtitle">재충전 + 재테크의 스마트한 결합</span>
-                    </div>
-                </div>
-            </a>
+	<header class="top-bar">
+		<div class="top-bar-container">
+			<!-- 왼쪽 로고 -->
+			<a class="logo" th:href="@{/}">
+				<div class="logo-inner">
+					<!-- 이미지 경로는 static/images/ 등에 맞게 수정해 주세요 -->
+					<img th:src="@{/images/logo.png}" alt="RECHARGETECH 로고"
+						class="logo-img">
+					<div class="logo-text-group">
+						<span class="logo-title">RECHARGETECH</span> <span
+							class="logo-subtitle">재충전 + 재테크의 스마트한 결합</span>
+					</div>
+				</div>
+			</a>
 
-            <!-- 중앙 네비게이션 -->
-            <nav class="nav-menu">
-                <a class="nav-item" th:href="@{/}">홈</a>
-                <a class="nav-item" th:href="@{/notice}">공지 및 DR알람</a>
-                <a class="nav-item active" th:href="@{/board/list}">자유게시판</a>
-                <a class="nav-item" href="http://localhost:3000/map">지도</a>
-            </nav>
+			<!-- 중앙 네비게이션 -->
+			<nav class="nav-menu">
+				<a class="nav-item" th:href="@{/}">홈</a> <a class="nav-item"
+					th:href="@{/notice}">공지 및 DR알람</a> <a class="nav-item active"
+					th:href="@{/board/list}">자유게시판</a> <a class="nav-item"
+					href="http://localhost:3000/map">지도</a>
+			</nav>
 
-            <!-- 오른쪽 유저 메뉴 -->
-            <div class="user-menu">
-                <!-- 1. 로그인 상태일 때 (세션 키 이름에 맞게 수정 필요) -->
-                <div th:if="${session.loginUser != null}" class="user-dropdown-wrapper" id="userDropdownWrapper">
-                    <span class="user-nickname"
-                          th:text="${(session.loginUser.nickName ?: session.loginUser.memberName ?: session.loginUser.memberId) + '님'}">
-                        사용자님
-                    </span>
+			<!-- 오른쪽 유저 메뉴 -->
+			<div class="user-menu">
+				<!-- 1. 로그인 상태일 때 (세션 키 이름에 맞게 수정 필요) -->
+				<div th:if="${session.loginUser != null}"
+					class="user-dropdown-wrapper" id="userDropdownWrapper">
+					<span class="user-nickname"
+						th:text="${(session.loginUser.nickName ?: session.loginUser.memberName ?: session.loginUser.memberId) + '님'}">
+						사용자님 </span>
 
-                    <button type="button" class="btn-menu-toggle" id="menuToggleBtn">
-                        <img th:src="@{/images/menu.png}" alt="메뉴" class="menu-icon-img">
-                    </button>
+					<button type="button" class="btn-menu-toggle" id="menuToggleBtn">
+						<img th:src="@{/images/menu.png}" alt="메뉴" class="menu-icon-img">
+					</button>
 
-                    <div class="dropdown-box" id="userDropdownBox">
-                        <a class="dropdown-item" th:href="@{/member/myInfo}">내 정보</a>
-                        <a class="dropdown-item" th:href="@{/dr/apply}">DR신청</a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item logout" th:href="@{/member/logout}">로그아웃</a>
-                    </div>
-                </div>
+					<div class="dropdown-box" id="userDropdownBox">
+						<a class="dropdown-item" th:href="@{/member/mypage}">내 정보</a> <a
+							class="dropdown-item" th:href="@{/dr/apply}">DR신청</a>
+						<div class="dropdown-divider"></div>
+						<a class="dropdown-item logout" href="#" onclick="logout(event)">로그아웃</a>
+					</div>
+				</div>
 
-                <!-- 2. 비로그인 상태일 때 -->
-                <th:block th:if="${session.loginUser == null}">
-                    <a class="btn-login" th:href="@{/member/login}">로그인</a>
-                    <a class="btn-signup" th:href="@{/member/signup}">회원가입</a>
-                </th:block>
-            </div>
-        </div>
-    </header>
+				<!-- 2. 비로그인 상태일 때 -->
+				<th:block th:if="${session.loginUser == null}">
+					<a class="btn-login" th:href="@{/member/login}">로그인</a>
+					<a class="btn-signup" th:href="@{/member/signup}">회원가입</a>
+				</th:block>
+			</div>
+		</div>
+	</header>
 
-    <!-- 드롭다운 토글 및 외부 클릭 닫기 스크립트 -->
-    <script>
+	<!-- 드롭다운 토글 및 외부 클릭 닫기 스크립트 -->
+	<script>
         document.addEventListener('DOMContentLoaded', function () {
             const wrapper = document.getElementById('userDropdownWrapper');
             const toggleBtn = document.getElementById('menuToggleBtn');
@@ -78,6 +79,18 @@
                 });
             }
         });
+        
+        const logout = (e) => {
+        	e.preventDefault();
+        	
+            fetch('/api/member/logout', {
+				method: 'POST'
+            }).then(res => {
+            	if (res.ok) {
+            		location.href = '/';
+            	}
+            });
+        }
     </script>
 </th:block>
 
