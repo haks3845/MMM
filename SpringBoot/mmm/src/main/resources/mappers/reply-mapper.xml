@@ -10,6 +10,7 @@
         JOIN MEMBER M
             ON R.MEMBER_NO = M.MEMBER_NO
         WHERE R.BOARD_NO = #{boardNo}
+        AND R.COM_STATUS = 'Y'
         ORDER BY R.COM_DATE ASC, R.COM_NO ASC
     </select>
     
@@ -44,4 +45,21 @@
 	    DELETE FROM REPLY
 	    WHERE BOARD_NO = #{boardNo}
 	</delete>
+	
+	<!-- 부적절한 댓글 숨김 처리 (관리자) -->
+	<update id="adminDeleteReply">
+	    UPDATE REPLY
+	    SET COM_STATUS = 'N'
+	    WHERE BOARD_NO = #{param1}
+	    AND COM_NO = #{param2}
+	    AND COM_STATUS = 'Y'
+	    AND EXISTS (
+	        SELECT 1
+	        FROM BOARD B
+	        WHERE B.BOARD_NO = REPLY.BOARD_NO
+	        AND B.BOARD_TYPE = 3
+	        AND B.BOARD_STATUS = 'Y'
+	    )
+	</update>
+	
 </mapper>

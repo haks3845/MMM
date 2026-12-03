@@ -3,6 +3,7 @@ package kh.rechargetech.mmm.board.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
@@ -35,11 +36,6 @@ public class ReplyController {
         reply.setMemberNo(loginUser.getMemberNo());
         // 댓글 등록
         int result = replyService.insertReply(reply);
-        // 댓글 등록 테스트
-        System.out.println("게시글 번호 : " + reply.getBoardNo());
-        System.out.println("댓글 작성자 번호 : " + reply.getMemberNo());
-        System.out.println("댓글 내용 : " + reply.getComCon());
-        System.out.println("댓글 등록 결과 : " + result);
         if (result > 0) {
             return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
         } else {
@@ -66,12 +62,6 @@ public class ReplyController {
         reply.setMemberNo(loginUser.getMemberNo());
         // 댓글 수정
         int result = replyService.updateReply(reply);
-        // 댓글 수정 테스트
-        System.out.println("게시글 번호 : " + reply.getBoardNo());
-        System.out.println("수정할 댓글 번호 : " + reply.getComNo());
-        System.out.println("댓글 작성자 번호 : " + reply.getMemberNo());
-        System.out.println("수정할 댓글 내용 : " + reply.getComCon());
-        System.out.println("댓글 수정 결과 : " + result);
         if (result == 0) {
             ra.addFlashAttribute("errorMsg", "댓글이 존재하지 않거나 수정 권한이 없습니다.");
         }
@@ -91,14 +81,26 @@ public class ReplyController {
         reply.setMemberNo(loginUser.getMemberNo());
         // 댓글 삭제
         int result = replyService.deleteReply(reply);
-        // 댓글 삭제 테스트
-        System.out.println("게시글 번호 : " + reply.getBoardNo());
-        System.out.println("삭제할 댓글 번호 : " + reply.getComNo());
-        System.out.println("로그인 회원 번호 : " + reply.getMemberNo());
-        System.out.println("댓글 삭제 결과 : " + result);
         if (result == 0) {
             ra.addFlashAttribute("errorMsg", "댓글이 존재하지 않거나 삭제 권한이 없습니다.");
         }
         return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
+    }
+    
+    // 부적절한 댓글 숨김 처리 (관리자) /
+    @PostMapping("/admin/delete")
+    public String adminDeleteReply(@RequestParam("boardNo") int boardNo, @RequestParam("comNo") int comNo, HttpSession session, RedirectAttributes ra) {
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        // 관리자 권한 확인
+        if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
+            ra.addFlashAttribute("errorMsg", "관리자만 이용할 수 있습니다.");
+            return "redirect:/board/detail?boardNo=" + boardNo;
+        }
+        // 댓글 숨김 처리
+        int result = replyService.adminDeleteReply(boardNo, comNo);
+        if (result == 0) {
+            ra.addFlashAttribute("errorMsg", "댓글 숨김 처리에 실패했습니다.");
+        }
+        return "redirect:/board/detail?boardNo=" + boardNo;
     }
 }

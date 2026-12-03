@@ -283,5 +283,22 @@ public class BoardController {
 		    response.put("myVote", myVote);
 		    return ResponseEntity.ok(response);
 		}
+		
+		// 부적절한 게시글 숨김 처리 (관리자) / REQ-BRD-012
+		@PostMapping("/admin/delete")
+		public String adminDeleteBoard(@RequestParam("boardNo") int boardNo, HttpSession session, RedirectAttributes ra) {
+		    Member loginUser = (Member) session.getAttribute("loginUser");
+		    // 관리자 권한 확인
+		    if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
+		        ra.addFlashAttribute("errorMsg", "관리자만 이용할 수 있습니다.");
+		        return "redirect:/board/page";
+		    }
+		    // 게시글 숨김 처리
+		    int result = boardService.adminDeleteBoard(boardNo);
+		    if (result == 0) {
+		        ra.addFlashAttribute("errorMsg", "게시글 숨김 처리에 실패했습니다.");
+		    }
+		    return "redirect:/board/page";
+		}
 }
 

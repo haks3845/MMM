@@ -8,7 +8,8 @@
 	           B.BOARD_TITLE AS boardTitle, B.BOARD_DATE AS boardDate, B.BOARD_MOD_DATE AS boardModDate, M.NICKNAME AS nickname,
 	     	   (SELECT COUNT(*)
 	           FROM REPLY R
-	           WHERE R.BOARD_NO = B.BOARD_NO)
+	           WHERE R.BOARD_NO = B.BOARD_NO
+	           AND R.COM_STATUS = 'Y')
 	           AS replyCount,
 	           <!-- 추천수 서브쿼리 -->
 	           (SELECT COUNT(*)
@@ -20,6 +21,7 @@
 		JOIN MEMBER M
 			ON B.MEMBER_NO = M.MEMBER_NO
 		WHERE B.BOARD_TYPE = 3
+		AND B.BOARD_STATUS = 'Y'
 		ORDER BY B.BOARD_DATE DESC, B.BOARD_NO DESC
 	</select>	
 	
@@ -29,13 +31,15 @@
 	       	   B.BOARD_CON AS boardCon, B.BOARD_MOD_DATE AS boardModDate, B.BOARD_DATE AS boardDate, M.NICKNAME AS nickname,
 	           (SELECT COUNT(*)
 	           FROM REPLY R
-	           WHERE R.BOARD_NO = B.BOARD_NO)
+	           WHERE R.BOARD_NO = B.BOARD_NO
+	           AND R.COM_STATUS = 'Y')
 	           AS replyCount
 	    FROM BOARD B
 	    JOIN MEMBER M
 	    	ON B.MEMBER_NO = M.MEMBER_NO
 	   	WHERE B.BOARD_NO = #{boardNo}
-	    AND B.BOARD_TYPE = 3
+		AND B.BOARD_TYPE = 3
+		AND B.BOARD_STATUS = 'Y'
 	</select>
 	
 	<!-- 게시글 조회수 증가 -->
@@ -53,7 +57,8 @@
 	            	 B.BOARD_TITLE AS boardTitle, B.BOARD_DATE AS boardDate, M.NICKNAME AS nickname, B.BOARD_COUNT AS boardCount,
 	            (SELECT COUNT(*)
 	            FROM REPLY R
-	            WHERE R.BOARD_NO = B.BOARD_NO) AS replyCount,
+	            WHERE R.BOARD_NO = B.BOARD_NO
+	            AND R.COM_STATUS = 'Y') AS replyCount,
 	            <!-- 추천수 서브쿼리 -->
 	            (SELECT COUNT(*)
                 FROM BOARD_VOTE V
@@ -64,6 +69,7 @@
 	        JOIN MEMBER M
 	            ON B.MEMBER_NO = M.MEMBER_NO
 	        WHERE B.BOARD_TYPE = 3
+	        AND B.BOARD_STATUS = 'Y'
 	        AND (
 	            (#{param1} = 'title'
 	                AND B.BOARD_TITLE LIKE '%' || #{param2} || '%')
@@ -86,6 +92,7 @@
 	    JOIN MEMBER M
 	        ON B.MEMBER_NO = M.MEMBER_NO
 	    WHERE B.BOARD_TYPE = 3
+	    AND B.BOARD_STATUS = 'Y'
 	    AND (
 	        (#{param1} = 'title'
 	            AND B.BOARD_TITLE LIKE '%' || #{param2} || '%')
@@ -105,7 +112,8 @@
 	            	 B.BOARD_TITLE AS boardTitle, B.BOARD_DATE AS boardDate, M.NICKNAME AS nickname, B.BOARD_COUNT AS boardCount,
 	           (SELECT COUNT(*)
 	           FROM REPLY R
-	           WHERE R.BOARD_NO = B.BOARD_NO)
+	           WHERE R.BOARD_NO = B.BOARD_NO
+	           AND R.COM_STATUS = 'Y')
 	           AS replyCount,
 	           <!-- 추천수 서브쿼리 -->
 	           (SELECT COUNT(*)
@@ -117,7 +125,8 @@
 			   FROM BOARD B
 		       JOIN MEMBER M
 		           ON B.MEMBER_NO = M.MEMBER_NO
-		       WHERE B.BOARD_TYPE = 3)
+		       WHERE B.BOARD_TYPE = 3
+		       AND B.BOARD_STATUS = 'Y')
 		<!-- 부여된 순번을 기준으로 필요한 범위의 게시글만 조회 -->
 		WHERE rn BETWEEN #{param1} AND #{param2}
 		ORDER BY rn
@@ -226,6 +235,15 @@
         DELETE FROM BOARD_VOTE
         WHERE BOARD_NO = #{boardNo}
     </delete>
+    
+    <!-- 부적절한 게시글 숨김 처리 (관리자) -->
+	<update id="adminDeleteBoard">
+	    UPDATE BOARD
+	    SET BOARD_STATUS = 'N'
+	    WHERE BOARD_NO = #{boardNo}
+	    AND BOARD_TYPE = 3
+	    AND BOARD_STATUS = 'Y'
+	</update>
 
 </mapper>
 	

@@ -123,4 +123,9 @@ public class BoardService {
 	        return boardMapper.updateVote(boardNo, memberNo, voteType);
 	    }
 	}
+	
+	// 부적절한 게시글 숨김 처리 (관리자)
+	public int adminDeleteBoard(int boardNo) {
+	    return boardMapper.adminDeleteBoard(boardNo);
+	}
 }

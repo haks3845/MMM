@@ -9,10 +9,8 @@
         :root {
 			--ink: #101b30;
 			--muted: #647990;
-			--blue: #007fba;
 			--line: #d8e9fb;
 			--bg: #f1f6fb;
-			--pale: #f5f9fc;
 			--grad: linear-gradient(115deg, #0ca4df, #2465e9);
 		}
 		
@@ -98,11 +96,6 @@
 			box-shadow: 0 3px 8px #167be018;
 		}
 		
-		.btn-outline {
-			background: white;
-			border-color: #8fd4fb;
-		}
-		
 		.btn-quiet {
 			background: white;
 			border-color: #d7e5f1;
@@ -145,7 +138,7 @@
 			color: #0087c5;
 		}
 		
-		.field, select, input[type=text] {
+		select, input[type=text] {
 			border: 1px solid #cfdeed;
 			border-radius: 7px;
 			background: #fff;
@@ -232,16 +225,6 @@
 			white-space: nowrap;
 		}
 		
-		.tag-notice {
-			background: #fff0f0;
-			color: #da4444;
-		}
-		
-		.tag-dr {
-			background: #e2f5ed;
-			color: #17805b;
-		}
-		
 		.board-table .empty {
 			padding: 48px 12px;
 			color: #7a8fa3;
@@ -293,22 +276,6 @@
 			border-color: #76c8f2;
 		}
 		
-		/* 알림 및 유틸리티 */
-		.alert {
-			padding: 12px 15px;
-			border: 1px solid #bfe2fa;
-			background: #eff8ff;
-			color: #285c7a;
-			border-radius: 8px;
-			margin: 0 0 17px;
-		}
-		
-		.alert-success {
-			background: #edf9f4;
-			color: #19704d;
-			border-color: #c6ebd9;
-		}
-		
 		.footer {
 			text-align: center;
 			color: #8294a7;
@@ -358,10 +325,8 @@
 <main class="container page-animation">
     <section class="card">
         <div class="heading"><h1>자유게시판</h1><p>전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p></div>
-        <p class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></p>
-        <p class="alert alert-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
         <div class="toolbar">
-            <div class="count"><span th:text="${keyword != null ? '검색 결과' : '전체 게시글'}">전체 게시글</span> <strong th:text="${listCount != null ? listCount : #lists.size(boardList)}">21</strong>개</div>
+            <div class="count"><span th:text="${keyword != null ? '검색 결과' : '전체 게시글'}">전체 게시글</span><strong th:text="${listCount}">21</strong>개</div>
             <form class="search-form" method="get" th:action="@{/board/search}">
                 <label class="sr-only" for="searchType">검색 조건</label>
                 <select id="searchType" name="searchType"><option value="title" th:selected="${searchType == 'title'}">제목</option><option value="content" th:selected="${searchType == 'content'}">내용</option><option value="nickname" th:selected="${searchType == 'nickname'}">닉네임</option></select>
@@ -375,7 +340,7 @@
                 <thead><tr><th scope="col">번호</th><th scope="col">구분</th><th scope="col">제목</th><th scope="col">작성자</th><th scope="col">등록일</th><th scope="col">조회</th><th scope="col">추천</th></tr></thead>
                 <tbody>
                     <tr th:each="board, status : ${boardList}">
-    					<td th:text="${listCount != null and currentPage != null ? listCount - ((currentPage - 1) * 10) - status.index : #lists.size(boardList) - status.index}">1</td>
+    					<td th:text="${listCount - ((currentPage - 1) * 10) - status.index}">1</td>
                         <td><span class="tag tag-notice" th:if="${board.boardType == 1}">공지</span><span class="tag tag-dr" th:if="${board.boardType == 2}">DR알람</span><span class="tag" th:if="${board.boardType == 3}">일반</span></td>
                         <td class="title-cell"><a th:href="@{/board/detail(boardNo=${board.boardNo})}" th:text="${board.boardTitle}">게시글 제목</a><span class="reply-count" th:if="${board.replyCount > 0}" th:text="|[${board.replyCount}]|">[3]</span></td>
                         <td th:text="${board.nickname}">작성자</td><td th:text="${board.boardDate}"></td><td th:text="${board.boardCount}">0</td><td th:text="${board.upCount}">0</td>
@@ -386,9 +351,7 @@
         </div>
         <script th:if="${errorMsg != null}" th:inline="javascript">alert(/*[[${errorMsg}]]*/ ""); </script>
         <div class="bottom-bar"><a class="btn btn-primary" th:href="@{/board/write}">＋ 글쓰기</a></div>
-        <!-- 기존 검색 Controller는 페이지 정보를 제공하지 않으므로 검색 페이지네이션은 자동 숨김 -->
-        <nav class="pagination" aria-label="게시글 페이지" th:if="${currentPage != null and maxPage != null and maxPage > 1}"
-             th:with="start=${currentPage > 2 ? currentPage - 2 : 1}, end=${currentPage + 2 < maxPage ? currentPage + 2 : maxPage}">
+        <nav class="pagination" aria-label="게시글 페이지" th:if="${maxPage > 1}" th:with="start=${currentPage > 2 ? currentPage - 2 : 1}, end=${currentPage + 2 < maxPage ? currentPage + 2 : maxPage}">
             <span class="page disabled" th:if="${currentPage == 1}">«</span><span class="page disabled" th:if="${currentPage == 1}">‹</span>
             <th:block th:if="${currentPage > 1}">
                 <a class="page" aria-label="첫 페이지" th:href="${keyword == null} ? @{/board/page(page=1)} : @{/board/search(searchType=${searchType},keyword=${keyword},page=1)}">«</a>

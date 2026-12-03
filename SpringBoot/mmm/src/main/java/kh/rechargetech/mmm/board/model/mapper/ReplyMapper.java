@@ -23,4 +23,7 @@ public interface ReplyMapper {
 	
 	// 게시글 삭제 시 댓글 일괄 삭제
 	int deleteReplyList(int boardNo);
+
+	// 부적절한 댓글 숨김 처리 (관리자)
+	int adminDeleteReply(int boardNo, int comNo);
 }
