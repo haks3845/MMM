@@ -400,7 +400,7 @@ body {
 					const imgEl = document.getElementById('summaryProfileImg');
 					if (imgEl) {
 						console.log(data);
-						const rawProfile = data.profileImg ?? data.profile ?? '';
+						const rawProfile = `http://${window.location.hostname}:8080` + data.profileImg;
 						imgEl.src = resolveProfileUrl(rawProfile);
 					}
 
