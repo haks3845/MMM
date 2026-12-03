@@ -263,10 +263,8 @@ body {
 						<div class="col-12" style="display: none;">
 							<label class="form-label">이메일 확인</label>
 							<div class="input-group">
-								<input type="text" class="form-control"
-									placeholder="인증번호를 입력하세요" />
-								<button type="button" class="w-25 btn btn-outline-success"
-									id="verifyBtn">인증번호 확인</button>
+								<input type="text" class="form-control" placeholder="인증번호를 입력하세요" />
+								<button type="button" class="w-25 btn btn-outline-success" id="verifyBtn">인증번호 확인</button>
 							</div>
 							<div class="form-text mt-1">
 								남은 시간: <span id="timer" class="text-danger fw-bold">03:00</span>
@@ -299,7 +297,8 @@ body {
 						<div class="col-12">
 							<label for="phoneInput" class="form-label">휴대전화</label>
 							<div class="input-group">
-								<span class="input-group-text">010</span> <input type="text"
+								<span class="input-group-text">010</span> 
+								<input type="text"
 									class="form-control" id="phoneInput" maxlength="8"
 									placeholder="나머지 8자리 숫자 입력"
 									oninput="this.value = this.value.replace(/[^0-9]/g, '')">
@@ -413,7 +412,7 @@ body {
 		</main>
 	</div>
 
-	<script>
+	<script th:inline = "javascript">
 	// 이메일 인증
 	const emailIdInput = document.getElementById('emailId');
 	const emailDomainSelect = document.getElementById('emailDomain');
@@ -490,7 +489,6 @@ body {
 	
 	let emailId;
 	let email;
-	let confirmData = '';
 	let timerInterval;
 	let isEmailVerified = false;
 
@@ -500,9 +498,7 @@ body {
 	        alert('이메일이 입력되지 않았습니다.');
 	        document.querySelector('#emailId').focus();
 	    } else {
-	        const domainPart = (emailDomainSelect.value === 'direct') 
-	                           ? directDomainInput.value.trim() 
-	                           : emailDomainSelect.value;
+	        const domainPart = (emailDomainSelect.value === 'direct') ? directDomainInput.value.trim() : emailDomainSelect.value;
 	        email = `${emailId}@${domainPart}`;
 
 	        fetch('/api/member/email', {
@@ -512,11 +508,13 @@ body {
 	        })
 	        .then(res => res.json())
 	        .then(data => {
-	            alert('성공적으로 메일이 발송되었습니다.');
+	            console.log(data);
+	        	alert('성공적으로 메일이 발송되었습니다.');
 	            const confirmDiv = $(e.target).parent().parent().next();
 	            $(confirmDiv).slideDown();
-
-	            confirmData = data.authCode;
+				
+	            //confirmData = data.authCode;
+	            	
 	            startTimer(data.expireTime);
 	        })
 	        .catch(err => console.log(err));
@@ -547,19 +545,30 @@ body {
 	        timeLeft--;
 	    }, 1000);
 	}
-
+	
 	document.getElementById('verifyBtn').addEventListener('click', e => {
 	    const verifyNum = e.target.previousElementSibling;
+	    const inputCode = verifyNum.value.trim();
 
-	    if (verifyNum.value.trim() === '') {
+	    // 1. 빈 값 먼저 검사
+	    if (inputCode === '') {
 	        alert('인증번호를 입력해주세요.');
 	        verifyNum.focus();
-	    } else if (confirmData === '') {
-	        alert('이메일 인증을 먼저 진행하거나, 만료된 인증번호를 다시 받아주세요.');
-	    } else {
-	        if (verifyNum.value.trim() === confirmData) {
+	        return;
+	    }
+
+	    // 2. 백엔드 세션과 비교 요청
+	    fetch('/api/member/verify-email', {
+	        method: 'POST',
+	        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+	        body: 'code=' + encodeURIComponent(inputCode)
+	    })
+	    .then(res => res.json())
+	    .then(data => {
+	        if (data.verified) {
 	            alert('이메일이 확인되었습니다.');
 
+	            // 타이머 정지 및 UI 변경
 	            clearInterval(timerInterval);
 	            const timerDisplay = document.getElementById('timer');
 	            if (timerDisplay) {
@@ -567,6 +576,7 @@ body {
 	                timerDisplay.className = 'text-success ms-2';
 	            }
 
+	            // 입력칸 및 버튼 비활성화
 	            verifyNum.disabled = true;
 	            e.target.disabled = true;
 	            emailIdInput.readOnly = true;
@@ -577,8 +587,10 @@ body {
 	            alert('인증번호가 일치하지 않습니다.');
 	            verifyNum.focus();
 	        }
-	    }
+	    })
+	    .catch(err => console.error(err));
 	});
+	
 			
 	document.getElementById('searchAddress').addEventListener('click', ()=>{
 		 new kakao.Postcode({

@@ -585,12 +585,7 @@ body {
 			});
 		}
 
-		document.addEventListener('DOMContentLoaded', () => {
-			loadProfileSummary();
-			loadMyPosts();
-			loadMyComments();
-			initProfileUpload();
-		});
+		
 
 		let realtimeChart = null;
 		let drRequested = false; // 서버에 저장된 감축 요청 상태
@@ -808,105 +803,14 @@ body {
 				.catch(err => console.error('실시간 전력 오류:', err));
 		}
 
-		function escapeHtml(str) {
-			if (!str) return '';
-			return String(str)
-				.replace(/&/g, '&amp;')
-				.replace(/</g, '&lt;')
-				.replace(/>/g, '&gt;')
-				.replace(/"/g, '&quot;');
-		}
 
-		function loadMyPosts() {
-			const container = document.getElementById('myPostsList');
-			const countBadge = document.getElementById('postCount');
-
-			fetch('/api/member/posts')
-				.then(res => {
-					if (!res.ok) throw new Error('내 게시글 조회 실패');
-					return res.json();
-				})
-				.then(posts => {
-					const list = Array.isArray(posts) ? posts : [];
-					countBadge.textContent = list.length;
-
-					if (list.length === 0) {
-						container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 게시글이 없습니다.</div>';
-						return;
-					}
-
-					container.innerHTML = list.map(post => {
-						const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
-						const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
-						const createdAt = escapeHtml(post.createDate ?? post.createdAt ?? post.regDate ?? '');
-						const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
-						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
-
-						return `
-						<div class="activity-item d-flex justify-content-between align-items-center gap-2">
-							<a href="${href}" class="activity-title text-truncate">${title}</a>
-							<div class="activity-meta text-nowrap">
-								<span>조회 ${viewCount}</span>
-								${createdAt ? `<span class="ms-2">${createdAt}</span>` : ''}
-							</div>
-						</div>
-					`;
-					}).join('');
-				})
-				.catch(err => {
-					console.error('내 게시글 오류:', err);
-					container.innerHTML = '<div class="text-center text-muted py-4 small">게시글 목록을 불러올 수 없습니다.</div>';
-				});
-		}
-
-		function loadMyComments() {
-			const container = document.getElementById('myCommentsList');
-			const countBadge = document.getElementById('commentCount');
-
-			fetch('/api/member/comments')
-				.then(res => {
-					if (!res.ok) throw new Error('내 댓글 조회 실패');
-					return res.json();
-				})
-				.then(comments => {
-					const list = Array.isArray(comments) ? comments : [];
-					countBadge.textContent = list.length;
-
-					if (list.length === 0) {
-						container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 댓글이 없습니다.</div>';
-						return;
-					}
-
-					container.innerHTML = list.map(cmt => {
-						const postId = cmt.boardNo ?? cmt.boardId ?? cmt.postId ?? '';
-						const content = escapeHtml(cmt.replyContent ?? cmt.content ?? cmt.commentContent ?? '');
-						const postTitle = escapeHtml(cmt.boardTitle ?? cmt.postTitle ?? '원문 보기');
-						const createdAt = escapeHtml(cmt.createDate ?? cmt.createdAt ?? cmt.regDate ?? '');
-						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
-
-						return `
-						<div class="activity-item">
-							<div class="activity-title mb-1">${content}</div>
-							<div class="activity-meta d-flex justify-content-between align-items-center">
-								<a href="${href}" class="text-decoration-none text-primary">게시글: ${postTitle}</a>
-								<span>${createdAt}</span>
-							</div>
-						</div>
-					`;
-					}).join('');
-
-				})
-				.catch(err => {
-					console.error('내 댓글 오류:', err);
-					container.innerHTML = '<div class="text-center text-muted py-4 small">댓글 목록을 불러올 수 없습니다.</div>';
-				});
-		}
 
 		document.addEventListener('DOMContentLoaded', () => {
 			initRealtimeChart();
 			loadProfileSummary();
 			loadMyPosts();
 			loadMyComments();
+			initProfileUpload();
 			loadRealtimePower();
 			setInterval(loadRealtimePower, 2000);
 			setInterval(loadReductionState, 2000);
@@ -914,7 +818,7 @@ body {
 			// 감축 토글 버튼
 			document.getElementById('drStatusBadge').addEventListener('click', toggleReduction);
 			loadReductionState();
-		});
+		}); 
 	</script>
 </body>
 

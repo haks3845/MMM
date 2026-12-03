@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
+import kh.rechargetech.mmm.board.controller.BoardController;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.SimpleMailMessage;
@@ -31,9 +32,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class MemberController {
 
-    private final MemberService memberService;
+   	private final MemberService memberService;
 	private final BCryptPasswordEncoder bcrypt;
 	private final JavaMailSender mailSender;
+
+
 
     
     // 로그인 API
@@ -115,7 +118,7 @@ public class MemberController {
     
     // 이메일 인증번호
     @PostMapping("email")
-    public Map<String, Object> checkEmail(@RequestParam("email") String email) { // 1. 반환 타입을 Map<String, Object>로 변경
+    public Map<String, Object> checkEmail(@RequestParam("email") String email, HttpSession session) { // 1. 반환 타입을 Map<String, Object>로 변경
         MimeMessage mimeMessage = mailSender.createMimeMessage();
 
         String subject = "[SpringBoot] 이메일 확인";
@@ -143,13 +146,30 @@ public class MemberController {
         }
 
         mailSender.send(mimeMessage); // 실제로 메일을 전송하는 부분
-
+        session.removeAttribute("signupAuthCode");
+        session.setAttribute("signupAuthCode", random);  // 1. 인증번호는 서버 세션에만 저장 (F12 개발자 도구 노출 차단!)
+        System.out.println(session.getAttribute("signupAuthCode"));
         // 2. JSON으로 반환할 Map 생성 및 데이터 담기
         Map<String, Object> result = new HashMap<>();
-        result.put("authCode", random);   // 생성된 5자리 인증번호 문자열
+        //result.put("authCode", random);   // 생성된 5자리 인증번호 문자열
         result.put("expireTime", 180);    // 유효시간 180초 (3분)
 
         return result; // 3. Map 반환 (Spring이 자동으로 JSON으로 변환)
+    }
+        
+    // 인증번호 검증
+    @PostMapping("/verify-email")
+    public Map<String, Object> verifyEmail(@RequestParam("code") String inputCode, HttpSession session) {
+        Map<String, Object> result = new HashMap<>();
+        String savedCode = (String) session.getAttribute("signupAuthCode");
+
+        if (savedCode != null && savedCode.equals(inputCode.trim())) {
+            session.removeAttribute("signupAuthCode"); // 인증 성공 시 재사용 방지를 위해 세션에서 삭제
+            result.put("verified", true);
+        } else {
+            result.put("verified", false);
+        }
+        return result;
     }
     
     // 이메일 중복 확인
@@ -264,7 +284,6 @@ public class MemberController {
         }
     }
     
-    
     // 비밀번호 변경
     @PostMapping("/password")
     public ResponseEntity<String> updatePassword(@RequestParam("currentPwd") String currentPwd,
@@ -298,7 +317,6 @@ public class MemberController {
         }
     }
     
-   
     // 이메일 인증을 통해 아이디 받고 비밀번호 변경하여 계정 찾기
     // 1. 이메일 확인 후 인증번호 발송
     @PostMapping("/find/send-code")
@@ -458,4 +476,6 @@ public class MemberController {
             return ResponseEntity.internalServerError().body(response);
         }
     }
+    
+   
 }

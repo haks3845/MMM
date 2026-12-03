@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.servlet.http.HttpSession;
+import kh.rechargetech.mmm.member.model.vo.Member;
 import kh.rechargetech.mmm.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 
@@ -54,6 +55,11 @@ public class MemberViewController {
     @GetMapping("/mypage")
  	public String myInfo(HttpSession session, Model model) {
      	System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+     	Member loginUser = (Member)session.getAttribute("loginUser");
+ 
+     	if(loginUser == null) {
+     		return "redirect:/member/login";
+     	}
  		return "member/myPage";
  	}
     

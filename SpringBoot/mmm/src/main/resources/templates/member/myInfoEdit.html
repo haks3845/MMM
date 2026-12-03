@@ -373,6 +373,30 @@ body {
 		</main>
 	</div>
 
+	<!-- 회원 탈퇴 비밀번호 확인 모달 -->
+	<div class="modal fade" id="withdrawModal" tabindex="-1" aria-hidden="true">
+	    <div class="modal-dialog modal-dialog-centered">
+	        <div class="modal-content">
+	            <div class="modal-header">
+	                <h5 class="modal-title fw-bold text-danger">회원 탈퇴 본인 확인</h5>
+	                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+	            </div>
+	            <div class="modal-body">
+	                <p class="small text-muted mb-3">
+	                    탈퇴 후에는 동일한 아이디로 복구할 수 없습니다.<br>
+	                    계속하려면 <strong>현재 비밀번호</strong>를 입력해 주세요.
+	                </p>
+	                <input type="password" id="withdrawPassword" class="form-control" placeholder="현재 비밀번호 입력"
+	                       onkeyup="if(window.event.keyCode===13){submitWithdraw()}">
+	            </div>
+	            <div class="modal-footer">
+	                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+	                <button type="button" class="btn btn-danger" onclick="submitWithdraw()">탈퇴하기</button>
+	            </div>
+	        </div>
+	    </div>
+	</div>
+	
 	<script>
 	let originalNickName = '';
 	let originalEmail = '';
@@ -829,19 +853,51 @@ body {
 		});
 	}
 
-	// 회원 탈퇴 처리
-	async function handleWithdraw(event) {
+	/* // 회원 탈퇴 처리
+	function handleWithdraw() {
+		if (!confirm('정말로 회원 탈퇴를 진행하시겠습니까?')) return;
+
+		fetch('/api/member/withdraw', {
+			method: 'POST'
+		})
+		.then(async response => {
+			const message = await response.text();
+			if (response.ok) {
+				alert(message || '회원 탈퇴가 완료되었습니다.');
+				location.href = '/';
+			} else {
+				alert(message || '회원 탈퇴 처리에 실패했습니다.');
+			}
+		})
+		.catch(err => {
+			console.error('회원 탈퇴 오류:', err);
+			alert('서버 통신 중 오류가 발생했습니다.');
+		});
+	} */
+	
+	// 1. 회원 탈퇴 버튼 클릭 시 모달 창 열기
+	function handleWithdraw(event) {
 	    if (event) event.preventDefault();
 
-	    // 1. 탈퇴 최종 의사 확인
-	    if (!confirm('정말로 회원 탈퇴를 진행하시겠습니까?\n탈퇴 후에는 동일한 아이디로 복구할 수 없습니다.')) {
-	        return;
-	    }
+	    const pwInput = document.getElementById('withdrawPassword');
+	    pwInput.value = ''; // 이전 입력값 초기화
 
-	    // 2. 본인 확인용 비밀번호 입력 (HTML에 별도 input이 있다면 그 값을 사용해도 됨)
-	    const password = prompt('본인 확인을 위해 현재 비밀번호를 입력해 주세요.');
+	    const modal = new bootstrap.Modal(document.getElementById('withdrawModal'));
+	    modal.show();
+
+	    // 모달이 완전히 열린 후 비밀번호 입력칸에 자동 포커스
+	    document.getElementById('withdrawModal').addEventListener('shown.bs.modal', function () {
+	        pwInput.focus();
+	    }, { once: true });
+	}
+
+	// 2. 모달에서 비밀번호 입력 후 실제 탈퇴 요청 전송
+	async function submitWithdraw() {
+	    const password = document.getElementById('withdrawPassword').value;
+
 	    if (!password) {
-	        alert('비밀번호를 입력해야 탈퇴가 가능합니다.');
+	        alert('현재 비밀번호를 입력해 주세요.');
+	        document.getElementById('withdrawPassword').focus();
 	        return;
 	    }
 
@@ -857,15 +913,19 @@ body {
 	        alert(data.message);
 
 	        if (res.ok && data.success) {
-	            location.href = '/'; // 탈퇴 및 로그아웃 완료 후 홈 화면으로 이동
+	            location.href = '/'; // 탈퇴 완료 후 홈 화면으로 이동
+	        } else {
+	            document.getElementById('withdrawPassword').value = '';
+	            document.getElementById('withdrawPassword').focus();
 	        }
 	    } catch (err) {
 	        console.error('회원 탈퇴 오류:', err);
 	        alert('서버 통신 중 오류가 발생했습니다.');
 	    }
 	}
-
+	
 	document.addEventListener('DOMContentLoaded', loadMyInfo);
 	</script>
+	
 </body>
 </html>
