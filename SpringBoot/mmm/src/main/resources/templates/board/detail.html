@@ -195,7 +195,6 @@
 	
 	/* 추천 / 비추천 */
 	.vote-row {
-	    display: flex;
 	    justify-content: center;
 	    gap: 6px;
 	    margin: 8px 0 26px;
@@ -332,9 +331,7 @@
 
 	/* 댓글 수정 및 삭제 버튼 배치 */
 	.comment-actions {
-	    display: flex;
 	    justify-content: flex-end;
-	    align-items: center;
 	    gap: 6px;
 	    margin-top: 10px;
 	}
@@ -482,20 +479,14 @@
 			<p>존재하지 않거나 삭제된 게시글입니다.</p>
 			<a class="btn" th:href="@{/board/page}">목록으로</a>
 		</section>
-		<th:block th:if="${board != null}"
-			th:with="viewerMemberNo=${session.loginUser != null ? session.loginUser.memberNo : null},
-                      loggedIn=${viewerMemberNo != null},
-                      owner=${viewerMemberNo != null and viewerMemberNo == board.memberNo and board.boardType == 3},
-                      admin=${isAdmin == true}">
+		<th:block th:if="${board != null}" th:with="viewerMemberNo=${session.loginUser != null ? session.loginUser.memberNo : null}, loggedIn=${viewerMemberNo != null}, owner=${viewerMemberNo != null and viewerMemberNo == board.memberNo}">
 			<article class="card">
 				<p class="alert alert-success" th:if="${successMessage != null}"
 					th:text="${successMessage}"></p>
 				<p class="alert alert-error" th:if="${errorMessage != null}"
 					th:text="${errorMessage}"></p>
 				<div class="article-head">
-					<span class="tag tag-notice" th:if="${board.boardType == 1}">공지</span><span
-						class="tag tag-dr" th:if="${board.boardType == 2}">DR알람</span><span
-						class="tag" th:if="${board.boardType == 3}">일반</span>
+					<span class="tag">일반</span>
 					<h1 th:text="${board.boardTitle}">게시글 제목</h1>
 					<div class="meta">
 				    <span>작성자<strong th:text="${board.nickname}">작성자</strong></span>
@@ -510,7 +501,7 @@
 					<form method="post" class="inline-form" th:action="@{/board/vote}" data-vote-form>
 				        <input type="hidden" name="boardNo" th:value="${board.boardNo}">
 				        <input type="hidden" name="voteType" value="LIKE">
-				        <button type="submit" class="vote-box up-box" id="upButton" th:classappend="${myVote == 'LIKE' ? 'selected' : ''}" th:attr="aria-pressed=${myVote == 'LIKE'}" th:disabled="${!loggedIn or owner or upCount == null}">
+				        <button type="submit" class="vote-box up-box" id="upButton" th:classappend="${myVote == 'LIKE' ? 'selected' : ''}" th:attr="aria-pressed=${myVote == 'LIKE'}" th:disabled="${!loggedIn or owner}">
 				            <span class="vote-icon" aria-hidden="true">
 							    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#526171" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
 							        <rect x="1" y="10" width="3" height="12" rx="1" stroke="#dc3545"/>
@@ -523,7 +514,7 @@
 					<form method="post" class="inline-form" th:action="@{/board/vote}" data-vote-form>
 				        <input type="hidden" name="boardNo" th:value="${board.boardNo}">
 				        <input type="hidden" name="voteType" value="DISLIKE">
-				        <button type="submit" class="vote-box down-box" id="downButton" th:classappend="${myVote == 'DISLIKE' ? 'selected' : ''}" th:attr="aria-pressed=${myVote == 'DISLIKE'}" th:disabled="${!loggedIn or owner or downCount == null}">
+				        <button type="submit" class="vote-box down-box" id="downButton" th:classappend="${myVote == 'DISLIKE' ? 'selected' : ''}" th:attr="aria-pressed=${myVote == 'DISLIKE'}" th:disabled="${!loggedIn or owner}">
 				            <span class="vote-icon" aria-hidden="true">
 							    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#526171" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
 							        <g transform="rotate(180 12 12)">
@@ -536,9 +527,6 @@
 				        </button>
 				    </form>
 				</div>
-				<p class="muted" style="text-align: center"
-					th:if="${upCount == null or downCount == null}">추천 집계 데이터를 연결하면
-					이용할 수 있습니다.</p>
 				<div class="article-actions">
 					<a class="btn btn-quiet" th:href="@{/board/page}">‹ 목록으로</a>
 					<div class="actions">
@@ -550,70 +538,68 @@
 							<input type="hidden" name="boardNo" th:value="${board.boardNo}">
 							<button class="btn btn-danger" type="submit">삭제</button>
 						</form>
-						<form class="inline-form" method="post" th:if="${admin}"
-							th:action="@{/board/admin/delete}"
-							data-confirm="관리자 권한으로 게시글을 숨김 처리하시겠습니까?">
-							<input type="hidden" name="boardNo" th:value="${board.boardNo}">
-							<button class="btn btn-danger" type="submit">관리자 상태 삭제</button>
+						<!-- 관리자 게시글 숨김 처리 / REQ-BRD-012 -->
+						<form class="inline-form" method="post" th:if="${session.loginUser != null and session.loginUser.isAdmin == 'Y'}" th:action="@{/board/admin/delete}" data-confirm="게시글을 숨김 처리하시겠습니까?">
+						    <input type="hidden" name="boardNo" th:value="${board.boardNo}">
+						    <button class="btn btn-danger" type="submit">관리자 숨김</button>
 						</form>
 					</div>
 				</div>
 			</article>
 			<section class="card comments-card" id="comments">
-				<h2 class="section-title">
-					댓글 <span th:text="${board.replyCount}">0</span>
-				</h2>
-				<p class="alert" th:if="${replyList == null}">댓글 조회 데이터를 연결하면
-					댓글을 확인할 수 있습니다.</p>
-				<th:block th:if="${replyList != null}">
-					<p class="empty-comment" th:if="${#lists.isEmpty(replyList)}">아직
-						등록된 댓글이 없습니다. 첫 댓글을 남겨보세요.</p>
-					<article class="comment" th:each="reply : ${replyList}"
-						th:with="replyOwner=${viewerMemberNo != null and viewerMemberNo == reply.memberNo}">
-						<div class="comment-top"><strong th:text="${reply.nickname}">작성자</strong>
-						    <span class="comment-time">
-						        <span th:text="${reply.comModDate != null ? reply.comModDate : reply.comDate}"></span>
-						        <span th:if="${reply.comModDate != null}">· 수정됨</span>
-						    </span>
-						</div>
-						<p class="comment-body" th:text="${reply.comCon}">댓글 내용</p>
-						<!-- 댓글 작성자 본인만 수정 및 삭제 가능 -->
-						<th:block th:if="${replyOwner}">
-						    <!-- 댓글 수정 및 삭제 버튼 -->
-						    <div class="comment-actions">
-						        <button type="button" class="btn btn-sm reply-edit-btn" aria-expanded="false" onclick="toggleReplyEdit(this)">수정</button>
-						        <form method="post" class="inline-form" th:action="@{/board/reply/delete}" data-confirm="댓글을 삭제하시겠습니까?">
-						            <input type="hidden" name="boardNo" th:value="${board.boardNo}">
-						            <input type="hidden" name="comNo" th:value="${reply.comNo}">
-						            <button type="submit" class="btn btn-danger btn-sm">삭제</button>
-						        </form>
-						    </div>
-						    <!-- 댓글 수정 입력창 -->
-						    <div class="reply-edit-panel" hidden="hidden">
-						        <form method="post" th:action="@{/board/reply/update}">
-						            <input type="hidden" name="boardNo" th:value="${board.boardNo}">
-						            <input type="hidden" name="comNo" th:value="${reply.comNo}">
-						            <textarea name="comCon" th:text="${reply.comCon}" required></textarea>
-						            <div class="form-actions">
-						                <button type="submit" class="btn btn-primary btn-sm">수정 저장</button>
-						            </div>
-						        </form>
-						    </div>
-						</th:block>
-					</article>
-					<form class="comment-compose" method="post" th:if="${loggedIn}"
-						th:action="@{/board/reply/insert}">
-						<input type="hidden" name="boardNo" th:value="${board.boardNo}"><label
-							for="comCon">댓글 작성</label>
-						<textarea id="comCon" name="comCon"
-							placeholder="서로 존중하는 댓글을 남겨주세요." required></textarea>
-						<div class="form-actions">
-							<button type="submit" class="btn btn-primary">댓글 등록</button>
-						</div>
-					</form>
-				</th:block>
-				<p class="muted" th:if="${!loggedIn}">로그인 후 댓글 작성 및 추천에 참여할 수
-					있습니다.</p>
+			    <h2 class="section-title">댓글 <span th:text="${board.replyCount}">0</span></h2>
+			    <p class="empty-comment" th:if="${#lists.isEmpty(replyList)}">아직 등록된 댓글이 없습니다. 첫 댓글을 남겨보세요.</p>
+			    <article class="comment" th:each="reply : ${replyList}" th:with="replyOwner=${viewerMemberNo != null and viewerMemberNo == reply.memberNo}">
+			        <div class="comment-top">
+			            <strong th:text="${reply.nickname}">작성자</strong>
+			            <span class="comment-time">
+			                <span th:text="${reply.comModDate != null ? reply.comModDate : reply.comDate}"></span>
+			                <span th:if="${reply.comModDate != null}">· 수정됨</span>
+			            </span>
+			        </div>
+			        <p class="comment-body" th:text="${reply.comCon}">댓글 내용</p>
+			        <!-- 댓글 작성자 본인만 수정 및 삭제 가능 -->
+			        <th:block th:if="${replyOwner}">
+			            <!-- 댓글 수정 및 삭제 버튼 -->
+			            <div class="comment-actions">
+			                <button type="button" class="btn btn-sm reply-edit-btn" aria-expanded="false" onclick="toggleReplyEdit(this)">수정</button>
+			                <form method="post" class="inline-form" th:action="@{/board/reply/delete}" data-confirm="댓글을 삭제하시겠습니까?">
+			                    <input type="hidden" name="boardNo" th:value="${board.boardNo}">
+			                    <input type="hidden" name="comNo" th:value="${reply.comNo}">
+			                    <button type="submit" class="btn btn-danger btn-sm">삭제</button>
+			                </form>
+			            </div>
+			            <!-- 댓글 수정 입력창 -->
+			            <div class="reply-edit-panel" hidden="hidden">
+			                <form method="post" th:action="@{/board/reply/update}">
+			                    <input type="hidden" name="boardNo" th:value="${board.boardNo}">
+			                    <input type="hidden" name="comNo" th:value="${reply.comNo}">
+			                    <textarea name="comCon" th:text="${reply.comCon}" required></textarea>
+			                    <div class="form-actions">
+			                        <button type="submit" class="btn btn-primary btn-sm">수정 저장</button>
+			                    </div>
+			                </form>
+			            </div>
+			        </th:block>
+			        <!-- 관리자 댓글 숨김 처리 / REQ-BRD-012 -->
+					<div class="comment-actions" th:if="${session.loginUser != null and session.loginUser.isAdmin == 'Y'}">
+					    <form method="post" class="inline-form" th:action="@{/board/reply/admin/delete}" data-confirm="댓글을 숨김 처리하시겠습니까?" data-reply-hide>
+					        <input type="hidden" name="boardNo" th:value="${board.boardNo}">
+					        <input type="hidden" name="comNo" th:value="${reply.comNo}">
+					        <button class="btn btn-danger btn-sm" type="submit">관리자 숨김</button>
+					    </form>
+					</div>
+			    </article>
+			    <!-- 댓글 작성 -->
+			    <form class="comment-compose" method="post" th:if="${loggedIn}" th:action="@{/board/reply/insert}">
+			        <input type="hidden" name="boardNo" th:value="${board.boardNo}">
+			        <label for="comCon">댓글 작성</label>
+			        <textarea id="comCon" name="comCon" placeholder="서로 존중하는 댓글을 남겨주세요." required></textarea>
+			        <div class="form-actions">
+			            <button type="submit" class="btn btn-primary">댓글 등록</button>
+			        </div>
+			    </form>
+			    <p class="muted" th:if="${!loggedIn}">로그인 후 댓글 작성 및 추천에 참여할 수 있습니다.</p>
 			</section>
 		</th:block>
 		<footer class="footer">RECHARGETECH · 스마트 에너지 리워드 커뮤니티</footer>
@@ -623,13 +609,33 @@
 		alert(/*[[${errorMsg}]]*/"");
 	</script>
 	<!-- 삭제 요청 전 확인 -->
+	<!-- 삭제 요청 전 확인 -->
 	<script>
-		// 삭제/관리자 숨김 요청 전 확인. 실제 권한 검사는 반드시 서버에서 수행.
-		document.addEventListener('submit', function(event) {
-			const message = event.target.dataset.confirm;
-			if (message && !window.confirm(message))
-				event.preventDefault();
-		});
+	    document.addEventListener('submit', async function(event) {
+	        const message = event.target.dataset.confirm;
+	        if (message && !window.confirm(message)) {
+	            event.preventDefault();
+	            return;
+	        }
+	        // 관리자 댓글 숨김 처리
+	        if (event.target.hasAttribute("data-reply-hide")) {
+	            event.preventDefault();
+	            try {
+	                const response = await fetch(event.target.action, {
+	                    method: "POST",
+	                    body: new URLSearchParams(new FormData(event.target)),
+	                    redirect: "manual"
+	                });
+	                if (response.type === "opaqueredirect") {
+	                    window.location.reload();
+	                } else {
+	                    alert("댓글 숨김 처리에 실패했습니다.");
+	                }
+	            } catch (error) {
+	                alert("댓글 숨김 요청 중 오류가 발생했습니다.");
+	            }
+	        }
+	    });
 	</script>
 	<script>
     window.addEventListener("pageshow", function(event) {
@@ -676,10 +682,6 @@
 	                // 버튼 선택 상태 변경
 	                upButton.setAttribute("aria-pressed", data.myVote === "LIKE");
 	                downButton.setAttribute("aria-pressed", data.myVote === "DISLIKE");
-	                // 콘솔 테스트
-	                //console.log("추천 수 :", data.upCount);
-	                //console.log("비추천 수 :", data.downCount);
-	                //console.log("나의 추천 상태 :", data.myVote);
 	            } catch (error) {
 	                console.error(error);
 	                alert("처리 결과를 확인할 수 없습니다. 새로고침 후 확인해 주세요.");

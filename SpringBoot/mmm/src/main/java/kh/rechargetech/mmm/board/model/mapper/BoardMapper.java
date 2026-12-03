@@ -66,4 +66,7 @@ public interface BoardMapper {
 	// 게시글 삭제 시 추천 데이터 일괄 삭제
 	int deleteVoteList(int boardNo);
 
+	// 부적절한 게시글 숨김 처리 (관리자)
+	int adminDeleteBoard(int boardNo);
+
 }

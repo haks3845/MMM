@@ -268,10 +268,8 @@
 <header th:replace="~{common/header :: header}"></header>
 <main class="container page-animation">
     <div class="breadcrumb"><a th:href="@{/board/page}">자유게시판</a><span>›</span><span>게시글 수정</span></div>
-    <section class="card" th:if="${board == null}"><p>수정할 게시글이 없습니다.</p><a class="btn" th:href="@{/board/page}">목록으로</a></section>
-    <section class="card" th:if="${board != null}">
+    <section class="card">
         <div class="heading"><h1>게시글 수정</h1><p>작성한 게시글의 제목과 내용을 수정할 수 있습니다.</p></div>
-        <p class="alert alert-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
         <form method="post" th:action="@{/board/update}">
             <!-- 수정 대상 게시글 번호 전달 -->
             <input type="hidden" name="boardNo" th:value="${board.boardNo}">

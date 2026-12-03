@@ -33,4 +33,9 @@ public class ReplyService {
 		public int deleteReply(Reply reply) {
 			return replyMapper.deleteReply(reply);
 		}
+		
+		// 부적절한 댓글 숨김 처리 (관리자)
+		public int adminDeleteReply(int boardNo, int comNo) {
+		    return replyMapper.adminDeleteReply(boardNo, comNo);
+		}
 }
