@@ -67,10 +67,6 @@ public class MemberService {
 	}
 	
 	// 프로필 사진 업데이트
-	/*
-	 * public String updateProfileImg(String memberId, MultipartFile file) { return
-	 * memberMapper.updateProfileImg(memberId, file); }
-	 */
 	public String updateProfileImg(String memberId, MultipartFile file) throws IOException {
 	    if (file == null || file.isEmpty()) {
 	        throw new IllegalArgumentException("업로드할 파일이 없습니다.");
@@ -99,6 +95,16 @@ public class MemberService {
 	    memberMapper.updateProfileImg(memberId, webPath);
 
 	    return webPath;
+	}
+	
+	// 회원정보 수정
+	public int updateMember(Member member) {
+		return memberMapper.updateMember(member);
+	}
+	
+	//비밀번호 변경
+	public int updatePassword(Member member) {
+		return memberMapper.updatePassword(member);
 	}
 	
 

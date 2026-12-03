@@ -33,6 +33,7 @@ public class MemberController {
     private final MemberService memberService;
 	private final BCryptPasswordEncoder bcrypt;
 	private final JavaMailSender mailSender;
+
     
     // 로그인 API
 //    @PostMapping("/login")
@@ -202,26 +203,104 @@ public class MemberController {
 	            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 	                    .body("프로필 사진 업로드 중 오류가 발생했습니다.");
 	        }
-        
-    	// 프로필 사진 업로드 및 DB 경로 수정
-    	/*
-    	 * public String updateProfileImg(String memberId, MultipartFile file) throws
-    	 * IOException { if (file == null || file.isEmpty()) { throw new
-    	 * IllegalArgumentException("업로드할 파일이 없습니다."); }
-    	 * 
-    	 * File dir = new File(profileUploadDir); if (!dir.exists()) { dir.mkdirs(); }
-    	 * 
-    	 * String originalFilename = file.getOriginalFilename(); String ext =
-    	 * (originalFilename != null && originalFilename.contains(".")) ?
-    	 * originalFilename.substring(originalFilename.lastIndexOf(".")) : ".png";
-    	 * String savedFilename = UUID.randomUUID().toString() + ext;
-    	 * 
-    	 * File dest = new File(dir, savedFilename); file.transferTo(dest);
-    	 * 
-    	 * String webPath = "/uploads/profile/" + savedFilename;
-    	 * memberMapper.updateProfileImg(memberId, webPath);
-    	 * 
-    	 * return webPath; }
-    	 */
-    	}	
+    }
+    
+    // 회원 정보 수정
+    @PostMapping("/update")
+    public ResponseEntity<Map<String, Object>> updateMember(
+            @RequestParam(value = "memberName", required = false) String memberName,
+            @RequestParam(value = "nickName", required = false) String nickName,
+            @RequestParam(value = "email", required = false) String email,
+            @RequestParam(value = "phone", required = false) String phone,
+            @RequestParam(value = "address", required = false) String address,
+            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            HttpSession session) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        if (loginUser == null) {
+            response.put("success", false);
+            response.put("message", "로그인이 필요합니다.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
+
+        Member member = new Member();
+        member.setMemberId(loginUser.getMemberId()); // 세션 아이디 고정 (변경 불가)
+        member.setMemberName(memberName);
+        member.setNickName(nickName);
+        member.setEmail(email);
+        member.setPhone(phone);
+        member.setAddress(address);
+
+        try {
+            int result = memberService.updateMember(member);
+
+            if (result > 0) {
+                if (memberName != null && !memberName.isEmpty()) loginUser.setMemberName(memberName);
+                if (nickName != null && !nickName.isEmpty()) loginUser.setNickName(nickName);
+                if (email != null && !email.isEmpty()) loginUser.setEmail(email);
+                if (phone != null) loginUser.setPhone(phone);
+                if (address != null) loginUser.setAddress(address);
+                session.setAttribute("loginUser", loginUser);
+
+                response.put("success", true);
+                response.put("message", "회원정보가 수정되었습니다.");
+                return ResponseEntity.ok(response);
+            } else {
+                response.put("success", false);
+                response.put("message", "회원정보 수정에 실패했습니다.");
+                return ResponseEntity.badRequest().body(response);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.put("success", false);
+            response.put("message", "서버 오류가 발생했습니다.");
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
+    
+    // 비밀번호 변경
+    @PostMapping("/password")
+    public ResponseEntity<Map<String, Object>> updatePassword(
+            @RequestParam("currentPassword") String currentPassword,
+            @RequestParam("newPassword") String newPassword,
+            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            HttpSession session) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        if (loginUser == null) {
+            response.put("success", false);
+            response.put("message", "로그인이 필요합니다.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
+
+        // 1. 현재 비밀번호 일치 여부 확인 (bcrypt는 MemberController에 이미 선언되어 있음)
+        if (!bcrypt.matches(currentPassword, loginUser.getMemberPw())) {
+            response.put("success", false);
+            response.put("message", "현재 비밀번호가 일치하지 않습니다.");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        // 2. 새 비밀번호 암호화 후 DB 업데이트
+        String encodedNewPwd = bcrypt.encode(newPassword);
+        Member member = new Member();
+        member.setMemberId(loginUser.getMemberId());
+        member.setMemberPw(encodedNewPwd);
+
+        int result = memberService.updatePassword(member);
+
+        if (result > 0) {
+            session.setAttribute("loginUser", loginUser);
+
+            response.put("success", true);
+            response.put("message", "비밀번호가 변경되었습니다.");
+            return ResponseEntity.ok(response);
+        } else {
+            response.put("success", false);
+            response.put("message", "비밀번호 변경에 실패했습니다.");
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+    
 }

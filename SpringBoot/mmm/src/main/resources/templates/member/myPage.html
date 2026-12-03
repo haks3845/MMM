@@ -379,20 +379,20 @@ body {
 	</div>
 
 	<script>
-	function resolveProfileUrl(profileValue) {
-		if (!profileValue || !String(profileValue).trim()) {
-			return '/images/default-profile.png';
+		function resolveProfileUrl(profileValue) {
+			if (!profileValue || !String(profileValue).trim()) {
+				return '/images/default-profile.png';
 		}
-		const val = String(profileValue).trim();
-		if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('/')) {
+			const val = String(profileValue).trim();
+			if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('/')) {
 			return val;
 		}
 		// DB나 응답에 파일명만 들어오는 경우의 업로드 경로
 		return `/uploads/profile/${encodeURIComponent(val)}`;
-	}
+		}
 	
-	function loadProfileSummary() {
-		fetch('/api/member/me')
+		function loadProfileSummary() {
+			fetch('/api/member/me')
 			.then(res => {
 				if (!res.ok) throw new Error('회원 요약 조회 실패');
 				return res.json();
@@ -412,22 +412,22 @@ body {
 				
 			})
 			.catch(err => console.error('회원 요약 오류:', err));
-	}
+		}
 	
-	function escapeHtml(str) {
-		if (!str) return '';
-		return String(str)
+		function escapeHtml(str) {
+			if (!str) return '';
+			return String(str)
 			.replace(/&/g, '&amp;')
 			.replace(/</g, '&lt;')
 			.replace(/>/g, '&gt;')
 			.replace(/"/g, '&quot;');
-	}
+		}
 	
-	function loadMyPosts() {
-		const container = document.getElementById('myPostsList');
-		const countBadge = document.getElementById('postCount');
+		function loadMyPosts() {
+			const container = document.getElementById('myPostsList');
+			const countBadge = document.getElementById('postCount');
 
-		fetch('/api/member/posts')
+			fetch('/api/member/posts')
 			.then(res => {
 				if (!res.ok) throw new Error('내 게시글 조회 실패');
 				return res.json();
@@ -467,13 +467,13 @@ body {
 				console.error('내 게시글 오류:', err);
 				container.innerHTML = '<div class="text-center text-muted py-4 small">게시글 목록을 불러올 수 없습니다.</div>';
 			});
-	}
+		}
 	
-	function loadMyComments() {
-		const container = document.getElementById('myCommentsList');
-		const countBadge = document.getElementById('commentCount');
-
-		fetch('/api/member/comments')
+		function loadMyComments() {
+			const container = document.getElementById('myCommentsList');
+			const countBadge = document.getElementById('commentCount');
+	
+			fetch('/api/member/comments')
 			.then(res => {
 				if (!res.ok) throw new Error('내 댓글 조회 실패');
 				return res.json();
@@ -510,10 +510,10 @@ body {
 				console.error('내 댓글 오류:', err);
 				container.innerHTML = '<div class="text-center text-muted py-4 small">댓글 목록을 불러올 수 없습니다.</div>';
 			});
-	}
+		}
 	
-	// 프로필 사진
-	function initProfileUpload() {
+		// 프로필 사진
+		function initProfileUpload() {
 		  const fileInput = document.getElementById('profileFileInput');
 		  const uploadBtn = document.getElementById('uploadProfileImgBtn');
 		  const imgEl = document.getElementById('summaryProfileImg');
@@ -557,7 +557,7 @@ body {
 		      method: 'POST',
 		      body: formData
 		    })
-		      .then(async (res) => {
+		    .then(async (res) => {
 		        const text = await res.text();
 		        if (!res.ok) {
 		          throw new Error(text || '프로필 사진 업로드 실패');
@@ -567,44 +567,44 @@ body {
 		        } catch {
 		          return { profileImg: text };
 		        }
-		      })
-		      .then((data) => {
+		    })
+		    .then((data) => {
 		        const rawPath = (data && (data.profileImg || data.webPath || data.path)) || '';
 		        const resolved = resolveProfileUrl(rawPath);
 		        imgEl.src = resolved + (resolved.includes('?') ? '&' : '?') + 't=' + Date.now();
 		        fileInput.value = '';
 		        if (msgEl) msgEl.textContent = '저장되었습니다.';
-		      })
-		      .catch((err) => {
+		    })
+		    .catch((err) => {
 		        console.error('프로필 업로드 오류:', err);
 		        if (msgEl) msgEl.textContent = err.message || '업로드 중 오류가 발생했습니다.';
-		      })
-		      .finally(() => {
+		    })
+		    .finally(() => {
 		        uploadBtn.disabled = false;
-		      });
+		    });
 		  });
 		}
 
-	document.addEventListener('DOMContentLoaded', () => {
-		loadProfileSummary();
-		loadMyPosts();
-		loadMyComments();
-		initProfileUpload();
-	});
+		document.addEventListener('DOMContentLoaded', () => {
+			loadProfileSummary();
+			loadMyPosts();
+			loadMyComments();
+			initProfileUpload();
+		});
 	
-	let realtimeChart = null;
-	let drRequested = false; // 서버에 저장된 감축 요청 상태
+		let realtimeChart = null;
+		let drRequested = false; // 서버에 저장된 감축 요청 상태
 
-	function initRealtimeChart() {
-		const canvas = document.getElementById('realtimePowerChart');
-		if (!canvas || typeof Chart === 'undefined') return;
+		function initRealtimeChart() {
+			const canvas = document.getElementById('realtimePowerChart');
+			if (!canvas || typeof Chart === 'undefined') return;
 
-		const ctx = canvas.getContext('2d');
-		const gradient = ctx.createLinearGradient(0, 0, 0, 220);
-		gradient.addColorStop(0, 'rgba(26, 115, 232, 0.28)');
-		gradient.addColorStop(1, 'rgba(26, 115, 232, 0.01)');
+			const ctx = canvas.getContext('2d');
+			const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+			gradient.addColorStop(0, 'rgba(26, 115, 232, 0.28)');
+			gradient.addColorStop(1, 'rgba(26, 115, 232, 0.01)');
 
-		realtimeChart = new Chart(ctx, {
+			realtimeChart = new Chart(ctx, {
 			type: 'line',
 			data: {
 				labels: [],
@@ -656,7 +656,7 @@ body {
 						cornerRadius: 8,
 						displayColors: false,
 						callbacks: {
-							label: function(context) {
+						label: function(context) {
 								const val = context.parsed.y;
 								return val != null ? `사용 전력: ${Number(val).toFixed(1)} W` : '';
 							}
@@ -696,7 +696,7 @@ body {
 							}
 						}
 					}
-				}
+				}	
 			}
 		});
 	}
@@ -875,62 +875,62 @@ body {
 			});
 	}
 
-	function loadMyComments() {
-		const container = document.getElementById('myCommentsList');
-		const countBadge = document.getElementById('commentCount');
+			function loadMyComments() {
+				const container = document.getElementById('myCommentsList');
+				const countBadge = document.getElementById('commentCount');
 
-		fetch('/api/member/comments')
-			.then(res => {
-				if (!res.ok) throw new Error('내 댓글 조회 실패');
-				return res.json();
-			})
-			.then(comments => {
+				fetch('/api/member/comments')
+				.then(res => {
+					if (!res.ok) throw new Error('내 댓글 조회 실패');
+					return res.json();
+				})
+				.then(comments => {
 				const list = Array.isArray(comments) ? comments : [];
 				countBadge.textContent = list.length;
 
 				if (list.length === 0) {
-					container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 댓글이 없습니다.</div>';
-					return;
-				}
+				container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 댓글이 없습니다.</div>';
+				return;
+			}
 				
-				container.innerHTML = list.map(cmt => {
-					const postId = cmt.boardNo ?? cmt.boardId ?? cmt.postId ?? '';
-					const content = escapeHtml(cmt.replyContent ?? cmt.content ?? cmt.commentContent ?? '');
-					const postTitle = escapeHtml(cmt.boardTitle ?? cmt.postTitle ?? '원문 보기');
-					const createdAt = escapeHtml(cmt.createDate ?? cmt.createdAt ?? cmt.regDate ?? '');
-					const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+			container.innerHTML = list.map(cmt => {
+				const postId = cmt.boardNo ?? cmt.boardId ?? cmt.postId ?? '';
+				const content = escapeHtml(cmt.replyContent ?? cmt.content ?? cmt.commentContent ?? '');
+				const postTitle = escapeHtml(cmt.boardTitle ?? cmt.postTitle ?? '원문 보기');
+				const createdAt = escapeHtml(cmt.createDate ?? cmt.createdAt ?? cmt.regDate ?? '');
+				const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
 
-					return `
-						<div class="activity-item">
-							<div class="activity-title mb-1">${content}</div>
-							<div class="activity-meta d-flex justify-content-between align-items-center">
-								<a href="${href}" class="text-decoration-none text-primary">게시글: ${postTitle}</a>
-								<span>${createdAt}</span>
-							</div>
+				return `
+					<div class="activity-item">
+						<div class="activity-title mb-1">${content}</div>
+						<div class="activity-meta d-flex justify-content-between align-items-center">
+							<a href="${href}" class="text-decoration-none text-primary">게시글: ${postTitle}</a>
+							<span>${createdAt}</span>
 						</div>
-					`;
+					</div>
+				`;
 				}).join('');
-			
-			})
-			.catch(err => {
+				
+				})
+				.catch(err => {
 				console.error('내 댓글 오류:', err);
 				container.innerHTML = '<div class="text-center text-muted py-4 small">댓글 목록을 불러올 수 없습니다.</div>';
-			});
-	}
+				});
+			}
 
-	document.addEventListener('DOMContentLoaded', () => {
-		initRealtimeChart();
-		loadProfileSummary();
-		loadMyPosts();
-		loadMyComments();
-		loadRealtimePower();
-		setInterval(loadRealtimePower, 2000);
-		setInterval(loadReductionState, 2000);
+		document.addEventListener('DOMContentLoaded', () => {
+			initRealtimeChart();
+			loadProfileSummary();
+			loadMyPosts();
+			loadMyComments();
+			loadRealtimePower();
+			setInterval(loadRealtimePower, 2000);
+			setInterval(loadReductionState, 2000);
 
 		// 감축 토글 버튼
 		document.getElementById('drStatusBadge').addEventListener('click', toggleReduction);
-		loadReductionState();
-	});
+			loadReductionState();
+		});
 	</script>
 </body>
 </html>

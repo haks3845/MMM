@@ -83,4 +83,32 @@
 	    SET PROFILE_IMG = #{profileImg}
 	    WHERE MEMBER_ID = #{memberId}
 	</update>
+	
+	<!-- 회원정보 수정 (이름, 닉네임, 이메일, 휴대전화, 주소만 수정 가능) -->
+	<update id="updateMember" parameterType="kh.rechargetech.mmm.member.model.vo.Member">
+	    UPDATE MEMBER
+	       SET UPDATE_DATE = SYSDATE
+	           <if test="memberName != null and memberName != ''">, MEMBER_NAME = #{memberName}</if>
+	           <if test="nickName != null and nickName != ''">, NICKNAME = #{nickName}</if>
+	           <if test="email != null and email != ''">, EMAIL = #{email}</if>
+	           <if test="phone != null">, PHONE = #{phone}</if>
+	           <if test="address != null">, ADDRESS = #{address}</if>
+	     WHERE MEMBER_ID = #{memberId}
+	</update>
+	
+	<!-- 비밀번호 변경 -->
+	<update id="updatePassword" parameterType="kh.rechargetech.mmm.member.model.vo.Member">
+	    UPDATE MEMBER
+	       SET MEMBER_PWD = #{memberPwd},
+	           UPDATE_DATE = SYSDATE
+	     WHERE MEMBER_ID = #{memberId}
+	</update>
+	
+	<!-- 회원 탈퇴 -->
+	<update id="deleteMember" parameterType="string">
+	    UPDATE MEMBER
+	       SET STATUS = 'N',
+	           UPDATE_DATE = SYSDATE
+	     WHERE MEMBER_ID = #{memberId}
+	</update>
 </mapper>
