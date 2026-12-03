@@ -666,15 +666,15 @@ body {
 		.then(result => {
 			if (result.trim() === '0') {
 				nickNameCheckResult.textContent = '사용 가능한 닉네임입니다.';
-				nickNameCheckResult.className = 'form-text mt-1 text-success';
-				nickNameInput.classList.add('is-valid');
-				nickNameInput.classList.remove('is-invalid');
+				nickNameCheckResult.className = 'form-text mt-1 text-success';	// 초록 글씨
+				nickNameInput.classList.add('is-valid');						// 초록 테두리
+				nickNameInput.classList.remove('is-invalid');					// 빨간 테두리 제거
 				isNickValid = true;
 			} else {
 				nickNameCheckResult.textContent = '이미 사용 중인 닉네임입니다.';
-				nickNameCheckResult.className = 'form-text mt-1 text-danger';
-				nickNameInput.classList.add('is-invalid');
-				nickNameInput.classList.remove('is-valid');
+				nickNameCheckResult.className = 'form-text mt-1 text-danger';	// 빨간 글씨
+				nickNameInput.classList.add('is-invalid');						// 빨간 테두리
+				nickNameInput.classList.remove('is-valid');						// 초록 테두리 제거
 				isNickValid = false;
 			}
 		})

@@ -27,5 +27,14 @@ public interface MemberMapper {
 	
 	// 프로필 사진 업로드
 	int updateProfileImg(@Param("memberId") String memberId, @Param("profileImg") String profileImg);
+	
+	// 회원 정보 수정
+	int updateMember(Member member);
+	
+	// 비밀번호 변경
+	int updatePassword(Member member);
+	
+	// 이메일 인증을 통한 계정찾기
+	String findIdByEmail(String email);
 
 }

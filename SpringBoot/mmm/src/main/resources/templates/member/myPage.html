@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -227,7 +228,7 @@ body {
 	color: var(--text-sub);
 }
 
-@media (max-width: 640px) {
+@media ( max-width : 640px) {
 	.mypage-card {
 		padding: 28px 20px;
 		margin: 24px 12px 60px;
@@ -242,6 +243,7 @@ body {
 }
 </style>
 </head>
+
 <body>
 
 	<header th:replace="~{common/header :: header}"></header>
@@ -260,45 +262,39 @@ body {
 				</div>
 
 				<!-- 기본 회원 요약 -->
-			    <div class="profile-summary-box mb-4">
-			      <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4">
-			        <!-- [여기 추가] 프로필 사진 + 사진 선택 / 저장 버튼 -->
-			        <div class="d-flex flex-column align-items-center" style="min-width: 120px;">
-			          <img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 사진"
-			               style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color); background: #fff;">
-			
-			          <div class="d-flex gap-1 mt-2">
-			            <label for="profileFileInput"
-			                   class="btn btn-sm btn-outline-secondary"
-			                   style="font-size: 12px; cursor: pointer;">
-			              사진 선택
-			            </label>
-			            <button type="button" id="uploadProfileImgBtn" class="btn btn-sm btn-primary" style="font-size: 12px; background-color: var(--primary-blue); border-color: var(--primary-blue);">
-			              저장
-			            </button>
-			          </div>
-			
-			          <input type="file" id="profileFileInput" accept="image/*" class="d-none" />
-			          <div id="profileUploadMsg" class="small text-muted mt-1 text-center" style="font-size: 11px;"></div>
-			        </div>
-			
-			        <!-- [기존 내용 유지] 아이디 / 이름·닉네임 / 이메일 -->
-			        <div class="row g-3 flex-grow-1 w-100">
-			          <div class="col-sm-4">
-			            <div class="info-label">아이디</div>
-			            <div class="info-value mt-1" id="summaryId">-</div>
-			          </div>
-			          <div class="col-sm-4">
-			            <div class="info-label">이름 / 닉네임</div>
-			            <div class="info-value mt-1" id="summaryNameNick">-</div>
-			          </div>
-			          <div class="col-sm-4">
-			            <div class="info-label">이메일</div>
-			            <div class="info-value mt-1 text-break" id="summaryEmail">-</div>
-			          </div>
-			        </div>
-			      </div>
-			    </div>
+				<div class="profile-summary-box mb-4">
+					<div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4">
+						<!-- [여기 추가] 프로필 사진 + 사진 선택 / 저장 버튼 -->
+						<div class="d-flex flex-column align-items-center" style="min-width: 120px;">
+							<img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 사진"
+								style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color); background: #fff;">
+
+							<div class="d-flex gap-1 mt-2">
+								<label for="profileFileInput" class="btn btn-sm btn-outline-secondary" style="font-size: 12px; cursor: pointer;"> 사진 선택 </label>
+								<button type="button" id="uploadProfileImgBtn" class="btn btn-sm btn-primary" style="font-size: 12px; background-color: var(--primary-blue); border-color: var(--primary-blue);">저장</button>
+							</div>
+
+							<input type="file" id="profileFileInput" accept="image/*" class="d-none" />
+							<div id="profileUploadMsg" class="small text-muted mt-1 text-center" style="font-size: 11px;"></div>
+						</div>
+
+						<!-- [기존 내용 유지] 아이디 / 이름·닉네임 / 이메일 -->
+						<div class="row g-3 flex-grow-1 w-100">
+							<div class="col-sm-4">
+								<div class="info-label">아이디</div>
+								<div class="info-value mt-1" id="summaryId">-</div>
+							</div>
+							<div class="col-sm-4">
+								<div class="info-label">이름 / 닉네임</div>
+								<div class="info-value mt-1" id="summaryNameNick">-</div>
+							</div>
+							<div class="col-sm-4">
+								<div class="info-label">이메일</div>
+								<div class="info-value mt-1 text-break" id="summaryEmail">-</div>
+							</div>
+						</div>
+					</div>
+				</div>
 
 				<!-- 실시간 전기 사용 현황 (작성글/댓글 탭 위 배치) -->
 				<section class="power-section-box mb-4" aria-label="실시간 전기 사용 현황">
@@ -308,8 +304,7 @@ body {
 							<p class="text-muted small mb-0">라즈베리파이 계측 데이터 기준 전력·전류·누적량 추이</p>
 						</div>
 						<button type="button" id="drStatusBadge" class="dr-badge-off" title="클릭하여 감축 모드 전환">
-							<span class="dr-switch"></span>
-							<span id="drStatusText">감축 모드 OFF</span>
+							<span class="dr-switch"></span> <span id="drStatusText">감축 모드 OFF</span>
 						</button>
 					</div>
 
@@ -317,19 +312,25 @@ body {
 						<div class="col-4">
 							<div class="power-stat-card">
 								<div class="info-label">현재 전력</div>
-								<div class="info-value mt-1"><span id="currentWattText">-</span> <span class="small fw-semibold text-muted">W</span></div>
+								<div class="info-value mt-1">
+									<span id="currentWattText">-</span> <span class="small fw-semibold text-muted">W</span>
+								</div>
 							</div>
 						</div>
 						<div class="col-4">
 							<div class="power-stat-card">
 								<div class="info-label">현재 전류</div>
-								<div class="info-value mt-1"><span id="currentAmpText">-</span> <span class="small fw-semibold text-muted">A</span></div>
+								<div class="info-value mt-1">
+									<span id="currentAmpText">-</span> <span class="small fw-semibold text-muted">A</span>
+								</div>
 							</div>
 						</div>
 						<div class="col-4">
 							<div class="power-stat-card">
 								<div class="info-label">누적 사용량</div>
-								<div class="info-value mt-1"><span id="cumulativeEnergyText">-</span> <span class="small fw-semibold text-muted">Wh</span></div>
+								<div class="info-value mt-1">
+									<span id="cumulativeEnergyText">-</span> <span class="small fw-semibold text-muted">Wh</span>
+								</div>
 							</div>
 						</div>
 					</div>
@@ -338,22 +339,19 @@ body {
 						<canvas id="realtimePowerChart"></canvas>
 					</div>
 					<div class="d-flex justify-content-between align-items-center mt-2 px-1">
-						<span class="small text-muted" id="deviceIdText">기기: -</span>
-						<span class="small text-muted" id="lastUpdateText">최근 수신: -</span>
+						<span class="small text-muted" id="deviceIdText">기기: -</span> <span class="small text-muted" id="lastUpdateText">최근 수신: -</span>
 					</div>
 				</section>
 
 				<!-- 작성한 게시글 / 댓글 탭 -->
 				<ul class="nav nav-tabs mb-3" id="activityTab" role="tablist">
 					<li class="nav-item" role="presentation">
-						<button class="nav-link active" id="posts-tab" data-bs-toggle="tab"
-							data-bs-target="#posts-pane" type="button" role="tab">
+						<button class="nav-link active" id="posts-tab" data-bs-toggle="tab" data-bs-target="#posts-pane" type="button" role="tab">
 							작성한 게시글 <span class="badge rounded-pill text-bg-light ms-1" id="postCount">0</span>
 						</button>
 					</li>
 					<li class="nav-item" role="presentation">
-						<button class="nav-link" id="comments-tab" data-bs-toggle="tab"
-							data-bs-target="#comments-pane" type="button" role="tab">
+						<button class="nav-link" id="comments-tab" data-bs-toggle="tab" data-bs-target="#comments-pane" type="button" role="tab">
 							작성한 댓글 <span class="badge rounded-pill text-bg-light ms-1" id="commentCount">0</span>
 						</button>
 					</li>
@@ -379,80 +377,82 @@ body {
 	</div>
 
 	<script>
-	function resolveProfileUrl(profileValue) {
-		if (!profileValue || !String(profileValue).trim()) {
-			return '/images/default-profile.png';
+		function resolveProfileUrl(profileValue) {
+			if (!profileValue || !String(profileValue).trim()) {
+				return '/images/profile_default.png';
+			}
+			const val = String(profileValue).trim();
+			console.log(val);
+			if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('/')) {
+				return val;
+			}
+			// DB나 응답에 파일명만 들어오는 경우의 업로드 경로
+			return `/uploads/profile/${encodeURIComponent(val)}`;
 		}
-		const val = String(profileValue).trim();
-		if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('/')) {
-			return val;
+
+		function loadProfileSummary() {
+			fetch('/api/member/me')
+				.then(res => {
+					if (!res.ok) throw new Error('회원 요약 조회 실패');
+					return res.json();
+				})
+				.then(data => {
+					const imgEl = document.getElementById('summaryProfileImg');
+					if (imgEl) {
+						console.log(data);
+						const rawProfile = `http://${window.location.hostname}:8080` + data.profileImg;
+						imgEl.src = resolveProfileUrl(rawProfile);
+					}
+
+					document.getElementById('summaryId').textContent = data.memberId || '-';
+					const name = data.memberName || '-';
+					const nick = data.nickName ? `(${data.nickName})` : '';
+					document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
+					document.getElementById('summaryEmail').textContent = data.email || '-';
+
+				})
+				.catch(err => console.error('회원 요약 오류:', err));
 		}
-		// DB나 응답에 파일명만 들어오는 경우의 업로드 경로
-		return `/uploads/profile/${encodeURIComponent(val)}`;
-	}
-	
-	function loadProfileSummary() {
-		fetch('/api/member/me')
-			.then(res => {
-				if (!res.ok) throw new Error('회원 요약 조회 실패');
-				return res.json();
-			})
-			.then(data => {
-				const imgEl = document.getElementById('summaryProfileImg');
-				if (imgEl) {
-					const rawProfile = data.profileImg ?? data.profile ?? '';
-					imgEl.src = resolveProfileUrl(rawProfile);
-				}
 
-				document.getElementById('summaryId').textContent = data.memberId || '-';
-				const name = data.memberName || '-';
-				const nick = data.nickName ? `(${data.nickName})` : '';
-				document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
-				document.getElementById('summaryEmail').textContent = data.email || '-';
-				
-			})
-			.catch(err => console.error('회원 요약 오류:', err));
-	}
-	
-	function escapeHtml(str) {
-		if (!str) return '';
-		return String(str)
-			.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;')
-			.replace(/"/g, '&quot;');
-	}
-	
-	function loadMyPosts() {
-		const container = document.getElementById('myPostsList');
-		const countBadge = document.getElementById('postCount');
+		function escapeHtml(str) {
+			if (!str) return '';
+			return String(str)
+				.replace(/&/g, '&amp;')
+				.replace(/</g, '&lt;')
+				.replace(/>/g, '&gt;')
+				.replace(/"/g, '&quot;');
+		}
 
-		fetch('/api/member/posts')
-			.then(res => {
-				if (!res.ok) throw new Error('내 게시글 조회 실패');
-				return res.json();
-			})
-			.then(posts => {
-				const list = Array.isArray(posts) ? posts : [];
-				countBadge.textContent = list.length;
+		function loadMyPosts() {
+			const container = document.getElementById('myPostsList');
+			const countBadge = document.getElementById('postCount');
 
-				if (list.length === 0) {
-					container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 게시글이 없습니다.</div>';
-					return;
-				}
+			fetch('/api/member/posts')
+				.then(res => {
+					if (!res.ok) throw new Error('내 게시글 조회 실패');
+					return res.json();
+				})
+				.then(posts => {
+					const list = Array.isArray(posts) ? posts : [];
+					countBadge.textContent = list.length;
 
-				container.innerHTML = list.map(post => {
-					const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
-					const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
-					const createdAt = escapeHtml(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? ''); 
-					// ?? : null과 undefined만 비어있다고 취급, (예 : 조회수가 0일 때 0 ?? 10은 0을 유지)
-					// || 는 0, ""(빈문자열), false 같은 값도 거짓(false)으로 보고 뒤로 넘김.(예: 조회수가 0일 때 0 || 10은 10이 되어버림) 
-					// 그래서 숫자(0이 유효한 값인 조회수 등)나 문자열을 다룰 때는 ??를 쓰는 것이 안전합니다.
-					//const createdAt = escapeHtml(post.createDate ?? post.createdAt ?? post.regDate ?? '');
-					const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
-					const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+					if (list.length === 0) {
+						container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 게시글이 없습니다.</div>';
+						return;
+					}
 
-					return `
+					container.innerHTML = list.map(post => {
+						const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
+						const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
+						const createdAt = escapeHtml(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
+						// ?? : null과 undefined만 비어있다고 취급, (예 : 조회수가 0일 때 0 ?? 10은 0을 유지)
+						// || 는 0, ""(빈문자열), false 같은 값도 거짓(false)으로 보고 뒤로 넘김.(예: 조회수가 0일 때 0 || 10은 10이 되어버림) 
+						// 그래서 숫자(0이 유효한 값인 조회수 등)나 문자열을 다룰 때는 ??를 쓰는 것이 안전합니다.
+						//const createdAt = escapeHtml(post.createDate ?? post.createdAt ?? post.regDate ?? '');
+						const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
+						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+
+						return `
 						<div class="activity-item d-flex justify-content-between align-items-center gap-2">
 							<a href="${href}" class="activity-title text-truncate">${title}</a>
 							<div class="activity-meta text-nowrap">
@@ -461,40 +461,40 @@ body {
 							</div>
 						</div>
 					`;
-				}).join('');
-			})
-			.catch(err => {
-				console.error('내 게시글 오류:', err);
-				container.innerHTML = '<div class="text-center text-muted py-4 small">게시글 목록을 불러올 수 없습니다.</div>';
-			});
-	}
-	
-	function loadMyComments() {
-		const container = document.getElementById('myCommentsList');
-		const countBadge = document.getElementById('commentCount');
+					}).join('');
+				})
+				.catch(err => {
+					console.error('내 게시글 오류:', err);
+					container.innerHTML = '<div class="text-center text-muted py-4 small">게시글 목록을 불러올 수 없습니다.</div>';
+				});
+		}
 
-		fetch('/api/member/comments')
-			.then(res => {
-				if (!res.ok) throw new Error('내 댓글 조회 실패');
-				return res.json();
-			})
-			.then(comments => {
-				const list = Array.isArray(comments) ? comments : [];
-				countBadge.textContent = list.length;
+		function loadMyComments() {
+			const container = document.getElementById('myCommentsList');
+			const countBadge = document.getElementById('commentCount');
 
-				if (list.length === 0) {
-					container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 댓글이 없습니다.</div>';
-					return;
-				}
-				
-				container.innerHTML = list.map(cmt => {
-					const postId = cmt.boardNo ?? cmt.boardId ?? cmt.postId ?? '';
-					const content = escapeHtml(cmt.replyContent ?? cmt.content ?? cmt.commentContent ?? '');
-					const postTitle = escapeHtml(cmt.boardTitle ?? cmt.postTitle ?? '원문 보기');
-					const createdAt = escapeHtml(cmt.createDate ?? cmt.createdAt ?? cmt.regDate ?? '');
-					const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+			fetch('/api/member/comments')
+				.then(res => {
+					if (!res.ok) throw new Error('내 댓글 조회 실패');
+					return res.json();
+				})
+				.then(comments => {
+					const list = Array.isArray(comments) ? comments : [];
+					countBadge.textContent = list.length;
 
-					return `
+					if (list.length === 0) {
+						container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 댓글이 없습니다.</div>';
+						return;
+					}
+
+					container.innerHTML = list.map(cmt => {
+						const postId = cmt.boardNo ?? cmt.boardId ?? cmt.postId ?? '';
+						const content = escapeHtml(cmt.replyContent ?? cmt.content ?? cmt.commentContent ?? '');
+						const postTitle = escapeHtml(cmt.boardTitle ?? cmt.postTitle ?? '원문 보기');
+						const createdAt = escapeHtml(cmt.createDate ?? cmt.createdAt ?? cmt.regDate ?? '');
+						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+
+						return `
 						<div class="activity-item">
 							<div class="activity-title mb-1">${content}</div>
 							<div class="activity-meta d-flex justify-content-between align-items-center">
@@ -503,362 +503,346 @@ body {
 							</div>
 						</div>
 					`;
-				}).join('');
-			
-			})
-			.catch(err => {
-				console.error('내 댓글 오류:', err);
-				container.innerHTML = '<div class="text-center text-muted py-4 small">댓글 목록을 불러올 수 없습니다.</div>';
-			});
-	}
-	
-	// 프로필 사진
-	function initProfileUpload() {
-		  const fileInput = document.getElementById('profileFileInput');
-		  const uploadBtn = document.getElementById('uploadProfileImgBtn');
-		  const imgEl = document.getElementById('summaryProfileImg');
-		  const msgEl = document.getElementById('profileUploadMsg');
-		  if (!fileInput || !uploadBtn || !imgEl) return;
+					}).join('');
 
-		  let previewObjectUrl = null;
-
-		  fileInput.addEventListener('change', () => {
-		    const file = fileInput.files && fileInput.files[0];
-		    if (!file) return;
-
-		    if (!file.type || !file.type.startsWith('image/')) {
-		      if (msgEl) msgEl.textContent = '이미지 파일만 선택해 주세요.';
-		      fileInput.value = '';
-		      return;
-		    }
-
-		    if (previewObjectUrl) {
-		      URL.revokeObjectURL(previewObjectUrl);
-		    }
-		    previewObjectUrl = URL.createObjectURL(file);
-		    imgEl.src = previewObjectUrl;
-		    if (msgEl) msgEl.textContent = '선택됨: ' + file.name;
-		  });
-
-		  uploadBtn.addEventListener('click', () => {
-		    const file = fileInput.files && fileInput.files[0];
-		    if (!file) {
-		      if (msgEl) msgEl.textContent = '먼저 사진을 선택해 주세요.';
-		      return;
-		    }
-
-		    const formData = new FormData();
-		    formData.append('file', file);
-
-		    uploadBtn.disabled = true;
-		    if (msgEl) msgEl.textContent = '업로드 중...';
-
-		    fetch('/api/member/profile-img', {
-		      method: 'POST',
-		      body: formData
-		    })
-		      .then(async (res) => {
-		        const text = await res.text();
-		        if (!res.ok) {
-		          throw new Error(text || '프로필 사진 업로드 실패');
-		        }
-		        try {
-		          return JSON.parse(text);
-		        } catch {
-		          return { profileImg: text };
-		        }
-		      })
-		      .then((data) => {
-		        const rawPath = (data && (data.profileImg || data.webPath || data.path)) || '';
-		        const resolved = resolveProfileUrl(rawPath);
-		        imgEl.src = resolved + (resolved.includes('?') ? '&' : '?') + 't=' + Date.now();
-		        fileInput.value = '';
-		        if (msgEl) msgEl.textContent = '저장되었습니다.';
-		      })
-		      .catch((err) => {
-		        console.error('프로필 업로드 오류:', err);
-		        if (msgEl) msgEl.textContent = err.message || '업로드 중 오류가 발생했습니다.';
-		      })
-		      .finally(() => {
-		        uploadBtn.disabled = false;
-		      });
-		  });
+				})
+				.catch(err => {
+					console.error('내 댓글 오류:', err);
+					container.innerHTML = '<div class="text-center text-muted py-4 small">댓글 목록을 불러올 수 없습니다.</div>';
+				});
 		}
 
-	document.addEventListener('DOMContentLoaded', () => {
-		loadProfileSummary();
-		loadMyPosts();
-		loadMyComments();
-		initProfileUpload();
-	});
-	
-	let realtimeChart = null;
-	let drRequested = false; // 서버에 저장된 감축 요청 상태
+		// 프로필 사진
+		function initProfileUpload() {
+			const fileInput = document.getElementById('profileFileInput');
+			const uploadBtn = document.getElementById('uploadProfileImgBtn');
+			const imgEl = document.getElementById('summaryProfileImg');
+			const msgEl = document.getElementById('profileUploadMsg');
+			if (!fileInput || !uploadBtn || !imgEl) return;
 
-	function initRealtimeChart() {
-		const canvas = document.getElementById('realtimePowerChart');
-		if (!canvas || typeof Chart === 'undefined') return;
+			let previewObjectUrl = null;
 
-		const ctx = canvas.getContext('2d');
-		const gradient = ctx.createLinearGradient(0, 0, 0, 220);
-		gradient.addColorStop(0, 'rgba(26, 115, 232, 0.28)');
-		gradient.addColorStop(1, 'rgba(26, 115, 232, 0.01)');
+			fileInput.addEventListener('change', () => {
+				const file = fileInput.files && fileInput.files[0];
+				if (!file) return;
 
-		realtimeChart = new Chart(ctx, {
-			type: 'line',
-			data: {
-				labels: [],
-				datasets: [{
-					label: '소비 전력 (W)',
-					data: [],
-					borderColor: '#1A73E8',
-					backgroundColor: gradient,
-					borderWidth: 2.5,
-					tension: 0.35,
-					fill: true,
-					pointRadius: 3.5,
-					pointHoverRadius: 6,
-					pointBackgroundColor: '#FFFFFF',
-					pointBorderColor: '#1A73E8',
-					pointBorderWidth: 2
-				}]
-			},
-			options: {
-				responsive: true,
-				maintainAspectRatio: false,
-				animation: {
-					duration: 350
-				},
-				interaction: {
-					mode: 'index',
-					intersect: false
-				},
-				plugins: {
-					legend: {
-						display: true,
-						position: 'top',
-						align: 'end',
-						labels: {
-							usePointStyle: true,
-							boxWidth: 8,
-							color: '#475569',
-							font: {
-								size: 12,
-								weight: '600'
-							}
-						}
-					},
-					tooltip: {
-						backgroundColor: '#0F172A',
-						titleColor: '#F8FAFC',
-						bodyColor: '#E2E8F0',
-						padding: 10,
-						cornerRadius: 8,
-						displayColors: false,
-						callbacks: {
-							label: function(context) {
-								const val = context.parsed.y;
-								return val != null ? `사용 전력: ${Number(val).toFixed(1)} W` : '';
-							}
-						}
-					}
-				},
-				scales: {
-					x: {
-						grid: {
-							display: false
-						},
-						ticks: {
-							color: '#64748B',
-							maxTicksLimit: 7,
-							font: {
-								size: 11
-							}
-						}
-					},
-					y: {
-						beginAtZero: true,
-						suggestedMax: 2500,
-						border: {
-							display: false,
-							dash: [4, 4]
-						},
-						grid: {
-							color: 'rgba(148, 163, 184, 0.18)'
-						},
-						ticks: {
-							color: '#64748B',
-							font: {
-								size: 11
-							},
-							callback: function(value) {
-								return value + ' W';
-							}
-						}
-					}
+				if (!file.type || !file.type.startsWith('image/')) {
+					if (msgEl) msgEl.textContent = '이미지 파일만 선택해 주세요.';
+					fileInput.value = '';
+					return;
 				}
-			}
+
+				if (previewObjectUrl) {
+					URL.revokeObjectURL(previewObjectUrl);
+				}
+				previewObjectUrl = URL.createObjectURL(file);
+				imgEl.src = previewObjectUrl;
+				if (msgEl) msgEl.textContent = '선택됨: ' + file.name;
+			});
+
+			uploadBtn.addEventListener('click', () => {
+				const file = fileInput.files && fileInput.files[0];
+				if (!file) {
+					if (msgEl) msgEl.textContent = '먼저 사진을 선택해 주세요.';
+					return;
+				}
+
+				const formData = new FormData();
+				formData.append('file', file);
+
+				uploadBtn.disabled = true;
+				if (msgEl) msgEl.textContent = '업로드 중...';
+
+				fetch('/api/member/profile-img', {
+					method: 'POST',
+					body: formData
+				})
+					.then(async (res) => {
+						const text = await res.text();
+						if (!res.ok) {
+							throw new Error(text || '프로필 사진 업로드 실패');
+						}
+						try {
+							return JSON.parse(text);
+						} catch {
+							return {profileImg: text};
+						}
+					})
+					.then((data) => {
+						const rawPath = (data && (data.profileImg || data.webPath || data.path)) || '';
+						const resolved = resolveProfileUrl(rawPath);
+						imgEl.src = resolved + (resolved.includes('?') ? '&' : '?') + 't=' + Date.now();
+						fileInput.value = '';
+						if (msgEl) msgEl.textContent = '저장되었습니다.';
+					})
+					.catch((err) => {
+						console.error('프로필 업로드 오류:', err);
+						if (msgEl) msgEl.textContent = err.message || '업로드 중 오류가 발생했습니다.';
+					})
+					.finally(() => {
+						uploadBtn.disabled = false;
+					});
+			});
+		}
+
+		document.addEventListener('DOMContentLoaded', () => {
+			loadProfileSummary();
+			loadMyPosts();
+			loadMyComments();
+			initProfileUpload();
 		});
-	}
 
-	// 파이가 실제로 보낸 drActive 값 기준으로 토글 버튼 모양/차트 색 갱신
-	function updateDrBadge(isDrActive) {
-		const badge = document.getElementById('drStatusBadge');
-		const text = document.getElementById('drStatusText');
-		if (!badge || !text) return;
+		let realtimeChart = null;
+		let drRequested = false; // 서버에 저장된 감축 요청 상태
 
-		if (isDrActive) {
-			badge.className = 'dr-badge-on';
-			text.textContent = '감축 모드 ON';
-			if (realtimeChart) {
-				const ctx = realtimeChart.ctx;
-				const drGrad = ctx.createLinearGradient(0, 0, 0, 220);
-				drGrad.addColorStop(0, 'rgba(21, 128, 61, 0.24)');
-				drGrad.addColorStop(1, 'rgba(21, 128, 61, 0.01)');
-				realtimeChart.data.datasets[0].borderColor = '#16A34A';
-				realtimeChart.data.datasets[0].backgroundColor = drGrad;
-				realtimeChart.data.datasets[0].pointBorderColor = '#16A34A';
-			}
-		} else {
-			badge.className = 'dr-badge-off';
-			text.textContent = '감축 모드 OFF';
-			if (realtimeChart) {
-				const ctx = realtimeChart.ctx;
-				const normalGrad = ctx.createLinearGradient(0, 0, 0, 220);
-				normalGrad.addColorStop(0, 'rgba(26, 115, 232, 0.28)');
-				normalGrad.addColorStop(1, 'rgba(26, 115, 232, 0.01)');
-				realtimeChart.data.datasets[0].borderColor = '#1A73E8';
-				realtimeChart.data.datasets[0].backgroundColor = normalGrad;
-				realtimeChart.data.datasets[0].pointBorderColor = '#1A73E8';
+		function initRealtimeChart() {
+			const canvas = document.getElementById('realtimePowerChart');
+			if (!canvas || typeof Chart === 'undefined') return;
+
+			const ctx = canvas.getContext('2d');
+			const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+			gradient.addColorStop(0, 'rgba(26, 115, 232, 0.28)');
+			gradient.addColorStop(1, 'rgba(26, 115, 232, 0.01)');
+
+			realtimeChart = new Chart(ctx, {
+				type: 'line',
+				data: {
+					labels: [],
+					datasets: [{
+						label: '소비 전력 (W)',
+						data: [],
+						borderColor: '#1A73E8',
+						backgroundColor: gradient,
+						borderWidth: 2.5,
+						tension: 0.35,
+						fill: true,
+						pointRadius: 3.5,
+						pointHoverRadius: 6,
+						pointBackgroundColor: '#FFFFFF',
+						pointBorderColor: '#1A73E8',
+						pointBorderWidth: 2
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					animation: {
+						duration: 350
+					},
+					interaction: {
+						mode: 'index',
+						intersect: false
+					},
+					plugins: {
+						legend: {
+							display: true,
+							position: 'top',
+							align: 'end',
+							labels: {
+								usePointStyle: true,
+								boxWidth: 8,
+								color: '#475569',
+								font: {
+									size: 12,
+									weight: '600'
+								}
+							}
+						},
+						tooltip: {
+							backgroundColor: '#0F172A',
+							titleColor: '#F8FAFC',
+							bodyColor: '#E2E8F0',
+							padding: 10,
+							cornerRadius: 8,
+							displayColors: false,
+							callbacks: {
+								label: function (context) {
+									const val = context.parsed.y;
+									return val != null ? `사용 전력: ${Number(val).toFixed(1)} W` : '';
+								}
+							}
+						}
+					},
+					scales: {
+						x: {
+							grid: {
+								display: false
+							},
+							ticks: {
+								color: '#64748B',
+								maxTicksLimit: 7,
+								font: {
+									size: 11
+								}
+							}
+						},
+						y: {
+							beginAtZero: true,
+							suggestedMax: 2500,
+							border: {
+								display: false,
+								dash: [4, 4]
+							},
+							grid: {
+								color: 'rgba(148, 163, 184, 0.18)'
+							},
+							ticks: {
+								color: '#64748B',
+								font: {
+									size: 11
+								},
+								callback: function (value) {
+									return value + ' W';
+								}
+							}
+						}
+					}
+				}
+			});
+		}
+
+		// 파이가 실제로 보낸 drActive 값 기준으로 토글 버튼 모양/차트 색 갱신
+		function updateDrBadge(isDrActive) {
+			const badge = document.getElementById('drStatusBadge');
+			const text = document.getElementById('drStatusText');
+			if (!badge || !text) return;
+
+			if (isDrActive) {
+				badge.className = 'dr-badge-on';
+				text.textContent = '감축 모드 ON';
+				if (realtimeChart) {
+					const ctx = realtimeChart.ctx;
+					const drGrad = ctx.createLinearGradient(0, 0, 0, 220);
+					drGrad.addColorStop(0, 'rgba(21, 128, 61, 0.24)');
+					drGrad.addColorStop(1, 'rgba(21, 128, 61, 0.01)');
+					realtimeChart.data.datasets[0].borderColor = '#16A34A';
+					realtimeChart.data.datasets[0].backgroundColor = drGrad;
+					realtimeChart.data.datasets[0].pointBorderColor = '#16A34A';
+				}
+			} else {
+				badge.className = 'dr-badge-off';
+				text.textContent = '감축 모드 OFF';
+				if (realtimeChart) {
+					const ctx = realtimeChart.ctx;
+					const normalGrad = ctx.createLinearGradient(0, 0, 0, 220);
+					normalGrad.addColorStop(0, 'rgba(26, 115, 232, 0.28)');
+					normalGrad.addColorStop(1, 'rgba(26, 115, 232, 0.01)');
+					realtimeChart.data.datasets[0].borderColor = '#1A73E8';
+					realtimeChart.data.datasets[0].backgroundColor = normalGrad;
+					realtimeChart.data.datasets[0].pointBorderColor = '#1A73E8';
+				}
 			}
 		}
-	}
 
-	// ===== 감축 토글 버튼 =====
-	function loadReductionState() {
-		fetch('/api/raspberry/reduction', { credentials: 'same-origin' })
-			.then(res => {
-				if (!res.ok) throw new Error('감축 상태 조회 실패');
-				return res.json();
+		// ===== 감축 토글 버튼 =====
+		function loadReductionState() {
+			fetch('/api/raspberry/reduction', {credentials: 'same-origin'})
+				.then(res => {
+					if (!res.ok) throw new Error('감축 상태 조회 실패');
+					return res.json();
+				})
+				.then(data => {
+					drRequested = Boolean(data.reduction);
+					updateDrBadge(drRequested);
+				})
+				.catch(err => console.error('감축 상태 조회 오류:', err));
+		}
+
+		function toggleReduction() {
+			const badge = document.getElementById('drStatusBadge');
+			badge.disabled = true;
+
+			fetch('/api/raspberry/reduction', {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {'Content-Type': 'application/json'},
+				body: JSON.stringify({reduction: !drRequested})
 			})
-			.then(data => {
-				drRequested = Boolean(data.reduction);
-				updateDrBadge(drRequested);
+				.then(res => {
+					if (!res.ok) throw new Error('감축 설정 실패');
+					return res.json();
+				})
+				.then(data => {
+					drRequested = Boolean(data.reduction);
+					updateDrBadge(drRequested);
+				})
+				.catch(err => {
+					console.error('감축 설정 오류:', err);
+					alert('감축 설정에 실패했습니다.');
+				})
+				.finally(() => {badge.disabled = false;});
+		}
+
+		function loadRealtimePower() {
+			if (!realtimeChart) return;
+
+			const memberIdAttr = document.getElementById('summaryId')?.textContent?.trim();
+			const userId = (memberIdAttr && memberIdAttr !== '-') ? memberIdAttr : 'default';
+
+			fetch(`/api/raspberry/realtime?userId=${encodeURIComponent(userId)}`, {
+				credentials: 'same-origin'
 			})
-			.catch(err => console.error('감축 상태 조회 오류:', err));
-	}
+				.then(res => {
+					if (!res.ok) throw new Error('실시간 전력 조회 실패');
+					return res.json();
+				})
+				.then(list => {
+					const rows = Array.isArray(list) ? list : [];
+					if (rows.length === 0) return;
 
-	function toggleReduction() {
-		const badge = document.getElementById('drStatusBadge');
-		badge.disabled = true;
+					const latest = rows[rows.length - 1];
+					const watt = Number(latest.currentWatt ?? 0);
+					const amp = Number(latest.currentAmp ?? 0);
+					const energy = Number(latest.cumulativeEnergy ?? 0);
 
-		fetch('/api/raspberry/reduction', {
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ reduction: !drRequested })
-		})
-			.then(res => {
-				if (!res.ok) throw new Error('감축 설정 실패');
-				return res.json();
-			})
-			.then(data => {
-				drRequested = Boolean(data.reduction);
-				updateDrBadge(drRequested);
-			})
-			.catch(err => {
-				console.error('감축 설정 오류:', err);
-				alert('감축 설정에 실패했습니다.');
-			})
-			.finally(() => { badge.disabled = false; });
-	}
+					document.getElementById('currentWattText').textContent = watt.toFixed(1);
+					document.getElementById('currentAmpText').textContent = amp.toFixed(2);
+					document.getElementById('cumulativeEnergyText').textContent = energy.toFixed(2);
+					document.getElementById('deviceIdText').textContent = `기기: ${latest.deviceId || '-'}`;
+					document.getElementById('lastUpdateText').textContent = `최근 수신: ${latest.timestamp || '-'}`;
 
-	function loadRealtimePower() {
-		if (!realtimeChart) return;
+					realtimeChart.data.labels = rows.map(item => item.timestamp || '');
+					realtimeChart.data.datasets[0].data = rows.map(item => Number(item.currentWatt ?? 0));
+					realtimeChart.update();
+				})
+				.catch(err => console.error('실시간 전력 오류:', err));
+		}
 
-		const memberIdAttr = document.getElementById('summaryId')?.textContent?.trim();
-		const userId = (memberIdAttr && memberIdAttr !== '-') ? memberIdAttr : 'default';
+		function escapeHtml(str) {
+			if (!str) return '';
+			return String(str)
+				.replace(/&/g, '&amp;')
+				.replace(/</g, '&lt;')
+				.replace(/>/g, '&gt;')
+				.replace(/"/g, '&quot;');
+		}
 
-		fetch(`/api/raspberry/realtime?userId=${encodeURIComponent(userId)}`, {
-			credentials: 'same-origin'
-		})
-			.then(res => {
-				if (!res.ok) throw new Error('실시간 전력 조회 실패');
-				return res.json();
-			})
-			.then(list => {
-				const rows = Array.isArray(list) ? list : [];
-				if (rows.length === 0) return;
+		function loadMyPosts() {
+			const container = document.getElementById('myPostsList');
+			const countBadge = document.getElementById('postCount');
 
-				const latest = rows[rows.length - 1];
-				const watt = Number(latest.currentWatt ?? 0);
-				const amp = Number(latest.currentAmp ?? 0);
-				const energy = Number(latest.cumulativeEnergy ?? 0);
+			fetch('/api/member/posts')
+				.then(res => {
+					if (!res.ok) throw new Error('내 게시글 조회 실패');
+					return res.json();
+				})
+				.then(posts => {
+					const list = Array.isArray(posts) ? posts : [];
+					countBadge.textContent = list.length;
 
-				document.getElementById('currentWattText').textContent = watt.toFixed(1);
-				document.getElementById('currentAmpText').textContent = amp.toFixed(2);
-				document.getElementById('cumulativeEnergyText').textContent = energy.toFixed(2);
-				document.getElementById('deviceIdText').textContent = `기기: ${latest.deviceId || '-'}`;
-				document.getElementById('lastUpdateText').textContent = `최근 수신: ${latest.timestamp || '-'}`;
+					if (list.length === 0) {
+						container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 게시글이 없습니다.</div>';
+						return;
+					}
 
-				realtimeChart.data.labels = rows.map(item => item.timestamp || '');
-				realtimeChart.data.datasets[0].data = rows.map(item => Number(item.currentWatt ?? 0));
-				realtimeChart.update();
-			})
-			.catch(err => console.error('실시간 전력 오류:', err));
-	}
+					container.innerHTML = list.map(post => {
+						const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
+						const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
+						const createdAt = escapeHtml(post.createDate ?? post.createdAt ?? post.regDate ?? '');
+						const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
+						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
 
-	function loadProfileSummary() {
-		fetch('/api/member/me')
-			.then(res => {
-				if (!res.ok) throw new Error('회원 요약 조회 실패');
-				return res.json();
-			})
-			.then(data => {
-				document.getElementById('summaryId').textContent = data.memberId || '-';
-				const name = data.memberName || '-';
-				const nick = data.nickName ? `(${data.nickName})` : '';
-				document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
-				document.getElementById('summaryEmail').textContent = data.email || '-';
-			})
-			.catch(err => console.error('회원 요약 오류:', err));
-	}
-
-	function escapeHtml(str) {
-		if (!str) return '';
-		return String(str)
-			.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;')
-			.replace(/"/g, '&quot;');
-	}
-
-	function loadMyPosts() {
-		const container = document.getElementById('myPostsList');
-		const countBadge = document.getElementById('postCount');
-
-		fetch('/api/member/posts')
-			.then(res => {
-				if (!res.ok) throw new Error('내 게시글 조회 실패');
-				return res.json();
-			})
-			.then(posts => {
-				const list = Array.isArray(posts) ? posts : [];
-				countBadge.textContent = list.length;
-
-				if (list.length === 0) {
-					container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 게시글이 없습니다.</div>';
-					return;
-				}
-
-				container.innerHTML = list.map(post => {
-					const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
-					const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
-					const createdAt = escapeHtml(post.createDate ?? post.createdAt ?? post.regDate ?? '');
-					const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
-					const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
-
-					return `
+						return `
 						<div class="activity-item d-flex justify-content-between align-items-center gap-2">
 							<a href="${href}" class="activity-title text-truncate">${title}</a>
 							<div class="activity-meta text-nowrap">
@@ -867,40 +851,40 @@ body {
 							</div>
 						</div>
 					`;
-				}).join('');
-			})
-			.catch(err => {
-				console.error('내 게시글 오류:', err);
-				container.innerHTML = '<div class="text-center text-muted py-4 small">게시글 목록을 불러올 수 없습니다.</div>';
-			});
-	}
+					}).join('');
+				})
+				.catch(err => {
+					console.error('내 게시글 오류:', err);
+					container.innerHTML = '<div class="text-center text-muted py-4 small">게시글 목록을 불러올 수 없습니다.</div>';
+				});
+		}
 
-	function loadMyComments() {
-		const container = document.getElementById('myCommentsList');
-		const countBadge = document.getElementById('commentCount');
+		function loadMyComments() {
+			const container = document.getElementById('myCommentsList');
+			const countBadge = document.getElementById('commentCount');
 
-		fetch('/api/member/comments')
-			.then(res => {
-				if (!res.ok) throw new Error('내 댓글 조회 실패');
-				return res.json();
-			})
-			.then(comments => {
-				const list = Array.isArray(comments) ? comments : [];
-				countBadge.textContent = list.length;
+			fetch('/api/member/comments')
+				.then(res => {
+					if (!res.ok) throw new Error('내 댓글 조회 실패');
+					return res.json();
+				})
+				.then(comments => {
+					const list = Array.isArray(comments) ? comments : [];
+					countBadge.textContent = list.length;
 
-				if (list.length === 0) {
-					container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 댓글이 없습니다.</div>';
-					return;
-				}
-				
-				container.innerHTML = list.map(cmt => {
-					const postId = cmt.boardNo ?? cmt.boardId ?? cmt.postId ?? '';
-					const content = escapeHtml(cmt.replyContent ?? cmt.content ?? cmt.commentContent ?? '');
-					const postTitle = escapeHtml(cmt.boardTitle ?? cmt.postTitle ?? '원문 보기');
-					const createdAt = escapeHtml(cmt.createDate ?? cmt.createdAt ?? cmt.regDate ?? '');
-					const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+					if (list.length === 0) {
+						container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 댓글이 없습니다.</div>';
+						return;
+					}
 
-					return `
+					container.innerHTML = list.map(cmt => {
+						const postId = cmt.boardNo ?? cmt.boardId ?? cmt.postId ?? '';
+						const content = escapeHtml(cmt.replyContent ?? cmt.content ?? cmt.commentContent ?? '');
+						const postTitle = escapeHtml(cmt.boardTitle ?? cmt.postTitle ?? '원문 보기');
+						const createdAt = escapeHtml(cmt.createDate ?? cmt.createdAt ?? cmt.regDate ?? '');
+						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+
+						return `
 						<div class="activity-item">
 							<div class="activity-title mb-1">${content}</div>
 							<div class="activity-meta d-flex justify-content-between align-items-center">
@@ -909,28 +893,29 @@ body {
 							</div>
 						</div>
 					`;
-				}).join('');
-			
-			})
-			.catch(err => {
-				console.error('내 댓글 오류:', err);
-				container.innerHTML = '<div class="text-center text-muted py-4 small">댓글 목록을 불러올 수 없습니다.</div>';
-			});
-	}
+					}).join('');
 
-	document.addEventListener('DOMContentLoaded', () => {
-		initRealtimeChart();
-		loadProfileSummary();
-		loadMyPosts();
-		loadMyComments();
-		loadRealtimePower();
-		setInterval(loadRealtimePower, 2000);
-		setInterval(loadReductionState, 2000);
+				})
+				.catch(err => {
+					console.error('내 댓글 오류:', err);
+					container.innerHTML = '<div class="text-center text-muted py-4 small">댓글 목록을 불러올 수 없습니다.</div>';
+				});
+		}
 
-		// 감축 토글 버튼
-		document.getElementById('drStatusBadge').addEventListener('click', toggleReduction);
-		loadReductionState();
-	});
+		document.addEventListener('DOMContentLoaded', () => {
+			initRealtimeChart();
+			loadProfileSummary();
+			loadMyPosts();
+			loadMyComments();
+			loadRealtimePower();
+			setInterval(loadRealtimePower, 2000);
+			setInterval(loadReductionState, 2000);
+
+			// 감축 토글 버튼
+			document.getElementById('drStatusBadge').addEventListener('click', toggleReduction);
+			loadReductionState();
+		});
 	</script>
 </body>
+
 </html>

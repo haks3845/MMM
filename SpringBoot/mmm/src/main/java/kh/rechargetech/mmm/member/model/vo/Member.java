@@ -13,14 +13,14 @@ import lombok.ToString;
 @Setter
 @ToString
 public class Member {
-    private int memberNo;
+    private Integer memberNo;
     private String memberId;
     private String memberPw;
     private String memberName;
     private String nickName;
     private String email;
     private String gender;
-    private int age;
+    private Integer age;
     private String phone;
     private String address;
     private Date enrollDate;
@@ -30,8 +30,5 @@ public class Member {
     private String profile;
     private String profileImg;
     
-    public String getProfileImg() { return profileImg; }
-    public void setProfileImg(String profileImg) { this.profileImg = profileImg; }
-
 }
 

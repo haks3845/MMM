@@ -56,4 +56,10 @@ public class MemberViewController {
      	System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
  		return "member/myPage";
  	}
+    
+    // 아이디/ 비밀번호 찾기(계정 찾기)
+    @GetMapping("/find")
+    public String findAccountPage() {
+        return "member/findAccount";
+    }
 }

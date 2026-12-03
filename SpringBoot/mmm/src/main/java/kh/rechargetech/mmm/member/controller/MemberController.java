@@ -1,10 +1,12 @@
 package kh.rechargetech.mmm.member.controller;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -13,7 +15,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.multipart.MultipartFile;
@@ -33,6 +34,7 @@ public class MemberController {
     private final MemberService memberService;
 	private final BCryptPasswordEncoder bcrypt;
 	private final JavaMailSender mailSender;
+
     
     // 로그인 API
 //    @PostMapping("/login")
@@ -152,7 +154,6 @@ public class MemberController {
     
     // 이메일 중복 확인
     @GetMapping("checkEmail")
-    @ResponseBody // (클래스가 @RestController라면 생략 가능)
     public int checkEmailDuplicate(@RequestParam("email") String email) {
         return memberService.checkEmail(email);
     }
@@ -186,6 +187,11 @@ public class MemberController {
 	        if (loginUser == null) {
 	            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
 	        }
+	        else {
+                String savePath = "D:/mmmFileData";
+                File prevProfile = new File(savePath + loginUser.getProfileImg());
+                prevProfile.delete();
+            }
 	
 	        try {
 	            String webPath = memberService.updateProfileImg(loginUser.getMemberId(), file);
@@ -202,26 +208,216 @@ public class MemberController {
 	            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 	                    .body("프로필 사진 업로드 중 오류가 발생했습니다.");
 	        }
+    }
+    
+    // 회원 정보 수정
+    @PostMapping("/update")
+    public ResponseEntity<Map<String, Object>> updateMember(
+            @RequestParam(value = "memberName", required = false) String memberName,
+            @RequestParam(value = "nickName", required = false) String nickName,
+            @RequestParam(value = "email", required = false) String email,
+            @RequestParam(value = "phone", required = false) String phone,
+            @RequestParam(value = "address", required = false) String address,
+            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            HttpSession session) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        if (loginUser == null) {
+            response.put("success", false);
+            response.put("message", "로그인이 필요합니다.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
+
+        Member member = new Member();
+        member.setMemberId(loginUser.getMemberId()); // 세션 아이디 고정 (변경 불가)
+        member.setMemberName(memberName);
+        member.setNickName(nickName);
+        member.setEmail(email);
+        member.setPhone(phone);
+        member.setAddress(address);
+
+        try {
+            int result = memberService.updateMember(member);
+
+            if (result > 0) {
+                if (memberName != null && !memberName.isEmpty()) loginUser.setMemberName(memberName);
+                if (nickName != null && !nickName.isEmpty()) loginUser.setNickName(nickName);
+                if (email != null && !email.isEmpty()) loginUser.setEmail(email);
+                if (phone != null) loginUser.setPhone(phone);
+                if (address != null) loginUser.setAddress(address);
+                session.setAttribute("loginUser", loginUser);
+
+                response.put("success", true);
+                response.put("message", "회원정보가 수정되었습니다.");
+                return ResponseEntity.ok(response);
+            } else {
+                response.put("success", false);
+                response.put("message", "회원정보 수정에 실패했습니다.");
+                return ResponseEntity.badRequest().body(response);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.put("success", false);
+            response.put("message", "서버 오류가 발생했습니다.");
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
+    
+    
+    // 비밀번호 변경
+    @PostMapping("/password")
+    public ResponseEntity<String> updatePassword(@RequestParam("currentPwd") String currentPwd,
+            									@RequestParam("newPwd") String newPwd,
+            									@SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            									HttpSession session) {
+
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+
+        // 1. 현재 비밀번호 일치 여부 확인
+        if (!bcrypt.matches(currentPwd, loginUser.getMemberPw())) {
+            return ResponseEntity.badRequest().body("현재 비밀번호가 일치하지 않습니다.");
+        }
+
+        // 2. 새 비밀번호 암호화 후 DB 업데이트
+        String encodedNewPwd = bcrypt.encode(newPwd);
+        Member member = new Member();
+        member.setMemberId(loginUser.getMemberId());
+        member.setMemberPw(encodedNewPwd);
+
+        int result = memberService.updatePassword(member);
+
+        if (result > 0) {
+            loginUser.setMemberPw(encodedNewPwd); 		// 세션 내부 비밀번호 갱신
+            session.setAttribute("loginUser", loginUser);
+            return ResponseEntity.ok("비밀번호가 변경되었습니다.");
+        } else {
+            return ResponseEntity.badRequest().body("비밀번호 변경에 실패했습니다.");
+        }
+    }
+    
+   
+    // 이메일 인증을 통해 아이디 받고 비밀번호 변경하여 계정 찾기
+    // 1. 이메일 확인 후 인증번호 발송
+    @PostMapping("/find/send-code")
+    public ResponseEntity<Map<String, Object>> sendFindAuthCode(
+            @RequestParam("email") String email,
+            HttpSession session) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        // DB에서 이메일로 아이디 조회
+        String foundId = memberService.findIdByEmail(email);
+        if (foundId == null) {
+            response.put("success", false);
+            response.put("message", "해당 이메일로 가입된 회원 정보가 없습니다.");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        // 6자리 인증번호 생성 및 세션 저장
+        //String authCode = String.valueOf((int)(Math.random() * 899999) + 100000);
+        // 5자리 인증번호 생성 및 세션 저장
+        String authCode = String.valueOf((int)(Math.random() * 90000) + 10000);
+        session.setAttribute("findTargetId", foundId);
+        session.setAttribute("findAuthCode", authCode);
         
-    	// 프로필 사진 업로드 및 DB 경로 수정
-    	/*
-    	 * public String updateProfileImg(String memberId, MultipartFile file) throws
-    	 * IOException { if (file == null || file.isEmpty()) { throw new
-    	 * IllegalArgumentException("업로드할 파일이 없습니다."); }
-    	 * 
-    	 * File dir = new File(profileUploadDir); if (!dir.exists()) { dir.mkdirs(); }
-    	 * 
-    	 * String originalFilename = file.getOriginalFilename(); String ext =
-    	 * (originalFilename != null && originalFilename.contains(".")) ?
-    	 * originalFilename.substring(originalFilename.lastIndexOf(".")) : ".png";
-    	 * String savedFilename = UUID.randomUUID().toString() + ext;
-    	 * 
-    	 * File dest = new File(dir, savedFilename); file.transferTo(dest);
-    	 * 
-    	 * String webPath = "/uploads/profile/" + savedFilename;
-    	 * memberMapper.updateProfileImg(memberId, webPath);
-    	 * 
-    	 * return webPath; }
-    	 */
-    	}	
+        try {
+            jakarta.mail.internet.MimeMessage mimeMessage = mailSender.createMimeMessage();
+            org.springframework.mail.javamail.MimeMessageHelper helper =
+                    new org.springframework.mail.javamail.MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+            helper.setFrom("tachyon1991@gmail.com");
+            helper.setTo(email);
+            helper.setSubject("[MMM] 아이디/비밀번호 찾기 이메일 확인");
+
+            // 회원가입 인증 메일과 동일한 HTML 박스 디자인
+            String htmlContent =
+                    "<div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; text-align: center; padding: 20px;'>" +
+                    "    <h2 style='font-size: 22px; font-weight: bold; color: #000; margin-bottom: 20px;'>MMM 이메일 확인</h2>" +
+                    "    <div style='border: 1px solid #38bdf8; padding: 25px 20px; background-color: #ffffff;'>" +
+                    "        <p style='font-size: 13px; color: #333; line-height: 1.6; margin: 0 0 20px 0;'>" +
+                    "            본 메일은 사용자의 이메일을 확인하기 위해 발송되었습니다.<br>" +
+                    "            아래 숫자를 인증번호 확인란에 작성하여 확인해주시기 바랍니다." +
+                    "        </p>" +
+                    "        <div style='font-size: 28px; font-weight: bold; color: #000; text-decoration: underline; letter-spacing: 2px;'>" +
+                    "            " + authCode +
+                    "        </div>" +
+                    "    </div>" +
+                    "</div>";
+
+            helper.setText(htmlContent, true); // 두 번째 인자를 true로 설정해야 HTML로 렌더링됨
+            mailSender.send(mimeMessage);
+
+            response.put("success", true);
+            response.put("message", "인증번호가 이메일로 발송되었습니다.");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.put("success", false);
+            response.put("message", "메일 발송 중 오류가 발생했습니다.");
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
+
+    // 2. 인증번호 확인 -> 아이디 반환 + 비밀번호 변경 권한 부여
+    @PostMapping("/find/verify-code")
+    public ResponseEntity<Map<String, Object>> verifyFindAuthCode(
+            @RequestParam("code") String code,
+            HttpSession session) {
+
+        Map<String, Object> response = new HashMap<>();
+        String savedCode = (String) session.getAttribute("findAuthCode");
+        String targetId = (String) session.getAttribute("findTargetId");
+
+        if (savedCode == null || !savedCode.equals(code.trim())) {
+            response.put("success", false);
+            response.put("message", "인증번호가 일치하지 않습니다.");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        // 인증번호 일회용 처리 및 비밀번호 변경 권한 세션 저장
+        session.removeAttribute("findAuthCode");
+        session.removeAttribute("findTargetId");
+        session.setAttribute("verifiedMemberId", targetId);
+
+        response.put("success", true);
+        response.put("memberId", targetId);
+        response.put("message", "이메일 인증이 완료되었습니다.");
+        return ResponseEntity.ok(response);
+    }
+
+    // 3. 새 비밀번호 변경 실행
+    @PostMapping("/find/reset-password")
+    public ResponseEntity<Map<String, Object>> resetPassword(
+            @RequestParam("newPw") String newPw,
+            HttpSession session) {
+
+        Map<String, Object> response = new HashMap<>();
+        String verifiedMemberId = (String) session.getAttribute("verifiedMemberId");
+
+        if (verifiedMemberId == null) {
+            response.put("success", false);
+            response.put("message", "이메일 인증이 만료되었거나 완료되지 않았습니다.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
+
+        Member member = new Member();
+        member.setMemberId(verifiedMemberId);
+        member.setMemberPw(bcrypt.encode(newPw));
+
+        int result = memberService.updatePassword(member);
+
+        if (result > 0) {
+            session.removeAttribute("verifiedMemberId"); // 재사용 방지
+            response.put("success", true);
+            response.put("message", "비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요.");
+            return ResponseEntity.ok(response);
+        } else {
+            response.put("success", false);
+            response.put("message", "비밀번호 변경에 실패했습니다.");
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
 }
