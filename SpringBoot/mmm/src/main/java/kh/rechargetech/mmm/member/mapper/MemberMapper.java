@@ -33,5 +33,8 @@ public interface MemberMapper {
 	
 	// 비밀번호 변경
 	int updatePassword(Member member);
+	
+	// 이메일 인증을 통한 계정찾기
+	String findIdByEmail(String email);
 
 }

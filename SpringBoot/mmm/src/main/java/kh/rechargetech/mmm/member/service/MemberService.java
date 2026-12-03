@@ -107,6 +107,11 @@ public class MemberService {
 		return memberMapper.updatePassword(member);
 	}
 	
+	// 이메일 인증을 통한 계정찾기
+	public String findIdByEmail(String email) {
+		return memberMapper.findIdByEmail(email);
+	}
+	
 
 
 	

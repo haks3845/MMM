@@ -1,10 +1,12 @@
 package kh.rechargetech.mmm.member.controller;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -13,7 +15,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.multipart.MultipartFile;
@@ -186,6 +187,11 @@ public class MemberController {
 	        if (loginUser == null) {
 	            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
 	        }
+	        else {
+                String savePath = "D:/mmmFileData";
+                File prevProfile = new File(savePath + loginUser.getProfileImg());
+                prevProfile.delete();
+            }
 	
 	        try {
 	            String webPath = memberService.updateProfileImg(loginUser.getMemberId(), file);
@@ -292,5 +298,126 @@ public class MemberController {
         }
     }
     
-    
+   
+    // 이메일 인증을 통해 아이디 받고 비밀번호 변경하여 계정 찾기
+    // 1. 이메일 확인 후 인증번호 발송
+    @PostMapping("/find/send-code")
+    public ResponseEntity<Map<String, Object>> sendFindAuthCode(
+            @RequestParam("email") String email,
+            HttpSession session) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        // DB에서 이메일로 아이디 조회
+        String foundId = memberService.findIdByEmail(email);
+        if (foundId == null) {
+            response.put("success", false);
+            response.put("message", "해당 이메일로 가입된 회원 정보가 없습니다.");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        // 6자리 인증번호 생성 및 세션 저장
+        //String authCode = String.valueOf((int)(Math.random() * 899999) + 100000);
+        // 5자리 인증번호 생성 및 세션 저장
+        String authCode = String.valueOf((int)(Math.random() * 90000) + 10000);
+        session.setAttribute("findTargetId", foundId);
+        session.setAttribute("findAuthCode", authCode);
+        
+        try {
+            jakarta.mail.internet.MimeMessage mimeMessage = mailSender.createMimeMessage();
+            org.springframework.mail.javamail.MimeMessageHelper helper =
+                    new org.springframework.mail.javamail.MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+            helper.setFrom("tachyon1991@gmail.com");
+            helper.setTo(email);
+            helper.setSubject("[MMM] 아이디/비밀번호 찾기 이메일 확인");
+
+            // 회원가입 인증 메일과 동일한 HTML 박스 디자인
+            String htmlContent =
+                    "<div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; text-align: center; padding: 20px;'>" +
+                    "    <h2 style='font-size: 22px; font-weight: bold; color: #000; margin-bottom: 20px;'>MMM 이메일 확인</h2>" +
+                    "    <div style='border: 1px solid #38bdf8; padding: 25px 20px; background-color: #ffffff;'>" +
+                    "        <p style='font-size: 13px; color: #333; line-height: 1.6; margin: 0 0 20px 0;'>" +
+                    "            본 메일은 사용자의 이메일을 확인하기 위해 발송되었습니다.<br>" +
+                    "            아래 숫자를 인증번호 확인란에 작성하여 확인해주시기 바랍니다." +
+                    "        </p>" +
+                    "        <div style='font-size: 28px; font-weight: bold; color: #000; text-decoration: underline; letter-spacing: 2px;'>" +
+                    "            " + authCode +
+                    "        </div>" +
+                    "    </div>" +
+                    "</div>";
+
+            helper.setText(htmlContent, true); // 두 번째 인자를 true로 설정해야 HTML로 렌더링됨
+            mailSender.send(mimeMessage);
+
+            response.put("success", true);
+            response.put("message", "인증번호가 이메일로 발송되었습니다.");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.put("success", false);
+            response.put("message", "메일 발송 중 오류가 발생했습니다.");
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
+
+    // 2. 인증번호 확인 -> 아이디 반환 + 비밀번호 변경 권한 부여
+    @PostMapping("/find/verify-code")
+    public ResponseEntity<Map<String, Object>> verifyFindAuthCode(
+            @RequestParam("code") String code,
+            HttpSession session) {
+
+        Map<String, Object> response = new HashMap<>();
+        String savedCode = (String) session.getAttribute("findAuthCode");
+        String targetId = (String) session.getAttribute("findTargetId");
+
+        if (savedCode == null || !savedCode.equals(code.trim())) {
+            response.put("success", false);
+            response.put("message", "인증번호가 일치하지 않습니다.");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        // 인증번호 일회용 처리 및 비밀번호 변경 권한 세션 저장
+        session.removeAttribute("findAuthCode");
+        session.removeAttribute("findTargetId");
+        session.setAttribute("verifiedMemberId", targetId);
+
+        response.put("success", true);
+        response.put("memberId", targetId);
+        response.put("message", "이메일 인증이 완료되었습니다.");
+        return ResponseEntity.ok(response);
+    }
+
+    // 3. 새 비밀번호 변경 실행
+    @PostMapping("/find/reset-password")
+    public ResponseEntity<Map<String, Object>> resetPassword(
+            @RequestParam("newPw") String newPw,
+            HttpSession session) {
+
+        Map<String, Object> response = new HashMap<>();
+        String verifiedMemberId = (String) session.getAttribute("verifiedMemberId");
+
+        if (verifiedMemberId == null) {
+            response.put("success", false);
+            response.put("message", "이메일 인증이 만료되었거나 완료되지 않았습니다.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
+
+        Member member = new Member();
+        member.setMemberId(verifiedMemberId);
+        member.setMemberPw(bcrypt.encode(newPw));
+
+        int result = memberService.updatePassword(member);
+
+        if (result > 0) {
+            session.removeAttribute("verifiedMemberId"); // 재사용 방지
+            response.put("success", true);
+            response.put("message", "비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요.");
+            return ResponseEntity.ok(response);
+        } else {
+            response.put("success", false);
+            response.put("message", "비밀번호 변경에 실패했습니다.");
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
 }

@@ -111,4 +111,12 @@
 	           UPDATE_DATE = SYSDATE
 	     WHERE MEMBER_ID = #{memberId}
 	</update>
+	
+	<!-- 이메일로 회원 아이디 조회 -->
+	<select id="findIdByEmail" parameterType="string" resultType="string">
+	    SELECT MEMBER_ID
+	      FROM MEMBER
+	     WHERE EMAIL = #{email}
+	       AND STATUS = 'Y'
+	</select>
 </mapper>
