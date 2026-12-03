@@ -54,7 +54,7 @@ public class MemberController {
     public ResponseEntity<?> login(@RequestBody Member member, HttpSession session) {
 		Member loginUser = memberService.login(member);
 		//System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
-		if(loginUser != null && bcrypt.matches(member.getMemberPw(), loginUser.getMemberPw())) {	//matches : 평문암호와 암호화된 암호를 비교해줌.
+		if(loginUser != null && bcrypt.matches(member.getMemberPwd(), loginUser.getMemberPwd())) {	//matches : 평문암호와 암호화된 암호를 비교해줌.
 			//System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
 			session.setAttribute("loginUser", loginUser);	
             return ResponseEntity.ok(loginUser); // 로그인 성공 시 회원 정보 반환
@@ -97,8 +97,8 @@ public class MemberController {
     // 회원가입 API (HTML <form action="/mmm/api/member/enroll" method="POST"> 처리)
     @PostMapping("/enroll")
     public ResponseEntity<String> enrollMember(Member member) {
-		String encPwd = bcrypt.encode(member.getMemberPw());
-		member.setMemberPw(encPwd);
+		String encPwd = bcrypt.encode(member.getMemberPwd());
+		member.setMemberPwd(encPwd);
 		int result = memberService.enrollMember(member);
 		if(result > 0) {
 			return ResponseEntity.ok("회원가입이 완료되었습니다.");			
@@ -259,47 +259,37 @@ public class MemberController {
         }
     }
     
+    
     // 비밀번호 변경
     @PostMapping("/password")
-    public ResponseEntity<Map<String, Object>> updatePassword(
-            @RequestParam("currentPassword") String currentPassword,
-            @RequestParam("newPassword") String newPassword,
-            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
-            HttpSession session) {
-
-        Map<String, Object> response = new HashMap<>();
+    public ResponseEntity<String> updatePassword(@RequestParam("currentPwd") String currentPwd,
+            									@RequestParam("newPwd") String newPwd,
+            									@SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            									HttpSession session) {
 
         if (loginUser == null) {
-            response.put("success", false);
-            response.put("message", "로그인이 필요합니다.");
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
         }
 
-        // 1. 현재 비밀번호 일치 여부 확인 (bcrypt는 MemberController에 이미 선언되어 있음)
-        if (!bcrypt.matches(currentPassword, loginUser.getMemberPw())) {
-            response.put("success", false);
-            response.put("message", "현재 비밀번호가 일치하지 않습니다.");
-            return ResponseEntity.badRequest().body(response);
+        // 1. 현재 비밀번호 일치 여부 확인
+        if (!bcrypt.matches(currentPwd, loginUser.getMemberPwd())) {
+            return ResponseEntity.badRequest().body("현재 비밀번호가 일치하지 않습니다.");
         }
 
         // 2. 새 비밀번호 암호화 후 DB 업데이트
-        String encodedNewPwd = bcrypt.encode(newPassword);
+        String encodedNewPwd = bcrypt.encode(newPwd);
         Member member = new Member();
         member.setMemberId(loginUser.getMemberId());
-        member.setMemberPw(encodedNewPwd);
+        member.setMemberPwd(encodedNewPwd);
 
         int result = memberService.updatePassword(member);
 
         if (result > 0) {
+            loginUser.setMemberPwd(encodedNewPwd); 		// 세션 내부 비밀번호 갱신
             session.setAttribute("loginUser", loginUser);
-
-            response.put("success", true);
-            response.put("message", "비밀번호가 변경되었습니다.");
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok("비밀번호가 변경되었습니다.");
         } else {
-            response.put("success", false);
-            response.put("message", "비밀번호 변경에 실패했습니다.");
-            return ResponseEntity.badRequest().body(response);
+            return ResponseEntity.badRequest().body("비밀번호 변경에 실패했습니다.");
         }
     }
     
