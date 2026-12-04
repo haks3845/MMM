@@ -9,429 +9,356 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <title>내 정보 - RECHARGETECH</title>
-<style>
-:root {
-	--bg-color: #F2F6FA;
-	--card-bg: #FFFFFF;
-	--primary-blue: #1A73E8;
-	--primary-hover: #1557B0;
-	--soft-blue-bg: #EBF3FE;
-	--text-main: #1E293B;
-	--text-sub: #64748B;
-	--border-color: #E2E8F0;
-	--input-bg: #F8FAFC;
-}
 
-body {
-	background-color: var(--bg-color) !important;
-	color: var(--text-main);
-	font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui,
-		Roboto, sans-serif;
-}
-
-.mypage-wrapper {
-	max-width: 760px;
-	margin: 44px auto 80px;
-}
-
-.mypage-card {
-	background: var(--card-bg);
-	border-radius: 16px;
-	padding: 36px 40px;
-	box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
-	border: 1px solid rgba(226, 232, 240, 0.8);
-}
-
-.mypage-badge {
-	display: inline-block;
-	background-color: var(--soft-blue-bg);
-	color: var(--primary-blue);
-	font-size: 12px;
-	font-weight: 700;
-	padding: 4px 12px;
-	border-radius: 20px;
-	margin-bottom: 10px;
-}
-
-.profile-summary-box {
-	background-color: var(--input-bg);
-	border: 1px solid var(--border-color);
-	border-radius: 12px;
-	padding: 20px 24px;
-}
-
-.power-section-box {
-	background: linear-gradient(180deg, #F8FBFF 0%, #F2F6FA 100%);
-	border: 1px solid #DCE8F8;
-	border-radius: 14px;
-	padding: 22px 24px;
-}
-
-.power-stat-card {
-	background-color: var(--card-bg);
-	border: 1px solid var(--border-color);
-	border-radius: 12px;
-	padding: 12px 14px;
-	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-}
-
-/* ===== 감축 모드 ON/OFF 토글 스위치 버튼 ===== */
-#drStatusBadge {
-	display: inline-flex;
-	align-items: center;
-	gap: 10px;
-	border: 0;
-	border-radius: 999px;
-	padding: 6px 14px 6px 8px;
-	font-family: inherit;
-	font-size: 13px;
-	font-weight: 700;
-	cursor: pointer;
-	transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
-}
-
-#drStatusBadge:disabled {
-	opacity: 0.6;
-	cursor: wait;
-}
-
-#drStatusBadge .dr-switch {
-	position: relative;
-	flex-shrink: 0;
-	width: 38px;
-	height: 22px;
-	border-radius: 999px;
-	background-color: #94A3B8;
-	transition: background-color 0.2s;
-}
-
-#drStatusBadge .dr-switch::after {
-	content: '';
-	position: absolute;
-	top: 3px;
-	left: 3px;
-	width: 16px;
-	height: 16px;
-	border-radius: 50%;
-	background-color: #FFFFFF;
-	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
-	transition: transform 0.2s;
-}
-
-/* OFF 상태 */
-#drStatusBadge.dr-badge-off {
-	background-color: #E2E8F0;
-	color: #334155;
-}
-
-#drStatusBadge.dr-badge-off:hover:not(:disabled) {
-	background-color: #CBD5E1;
-}
-
-/* ON 상태 */
-#drStatusBadge.dr-badge-on {
-	background-color: #DCFCE7;
-	color: #15803D;
-	box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
-}
-
-#drStatusBadge.dr-badge-on:hover:not(:disabled) {
-	background-color: #BBF7D0;
-}
-
-#drStatusBadge.dr-badge-on .dr-switch {
-	background-color: #16A34A;
-}
-
-#drStatusBadge.dr-badge-on .dr-switch::after {
-	transform: translateX(16px);
-}
-
-.power-chart-canvas-wrap {
-	position: relative;
-	height: 250px;
-	background-color: var(--card-bg);
-	border: 1px solid var(--border-color);
-	border-radius: 12px;
-	padding: 14px 16px;
-	box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-}
-
-.info-label {
-	font-size: 12px;
-	color: var(--text-sub);
-	font-weight: 600;
-}
-
-.info-value {
-	font-size: 15px;
-	color: var(--text-main);
-	font-weight: 700;
-}
-
-.btn-edit-profile {
-	background-color: var(--primary-blue);
-	border-color: var(--primary-blue);
-	color: #fff;
-	font-weight: 700;
-	font-size: 14px;
-	border-radius: 8px;
-	padding: 10px 18px;
-	text-decoration: none;
-}
-
-.btn-edit-profile:hover {
-	background-color: var(--primary-hover);
-	border-color: var(--primary-hover);
-	color: #fff;
-}
-
-.nav-tabs .nav-link {
-	color: var(--text-sub);
-	font-weight: 700;
-	border: none;
-	border-bottom: 2px solid transparent;
-}
-
-.nav-tabs .nav-link.active {
-	color: var(--primary-blue);
-	background: transparent;
-	border-bottom: 2px solid var(--primary-blue);
-}
-
-.activity-item {
-	border: 1px solid var(--border-color);
-	border-radius: 10px;
-	padding: 14px 18px;
-	background-color: #FFFFFF;
-	transition: border-color 0.2s, background-color 0.2s;
-}
-
-.activity-item:hover {
-	border-color: rgba(26, 115, 232, 0.35);
-	background-color: var(--input-bg);
-}
-
-.activity-title {
-	font-size: 15px;
-	font-weight: 700;
-	color: var(--text-main);
-	text-decoration: none;
-}
-
-.activity-title:hover {
-	color: var(--primary-blue);
-}
-
-.activity-meta {
-	font-size: 12px;
-	color: var(--text-sub);
-}
-
-@media ( max-width : 640px) {
-	.mypage-card {
-		padding: 28px 20px;
-		margin: 24px 12px 60px;
-	}
-	.power-section-box {
-		padding: 18px 16px;
-	}
-	.power-chart-canvas-wrap {
-		height: 215px;
-		padding: 10px;
-	}
-}
-</style>
+<!-- <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RECHARGETECH - 마이페이지 대시보드</title>
+<link rel="stylesheet" href="mypage_bento.css" /> -->
+<link rel="stylesheet" href="/css/mypage_bento.css" th:href="@{/css/mypage_bento.css}" />
 </head>
 
 <body>
 
 	<header th:replace="~{common/header :: header}"></header>
-
-	<div class="container">
-		<main class="mypage-wrapper">
-			<div class="mypage-card">
-				<!-- 상단 헤더 및 내 정보 수정 이동 버튼 -->
-				<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-					<div>
-						<span class="mypage-badge">RECHARGETECH 멤버십</span>
-						<h2 class="fw-bold mb-1" style="font-size: 26px;">내 정보</h2>
-						<p class="text-muted small mb-0">회원 요약 정보, 실시간 전력 사용 현황, 작성한 게시글·댓글을 확인하세요</p>
-					</div>
-					<a href="/mypage/edit" class="btn btn-edit-profile">내 정보 수정</a>
-				</div>
-
-				<!-- 기본 회원 요약 -->
-				<div class="profile-summary-box mb-4">
-					<div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4">
-						<!-- [여기 추가] 프로필 사진 + 사진 선택 / 저장 버튼 -->
-						<div class="d-flex flex-column align-items-center" style="min-width: 120px;">
-							<img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 사진" style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color); background: #fff;">
-							<div class="d-flex gap-1 mt-2">
-								<label for="profileFileInput" class="btn btn-sm btn-outline-secondary" style="font-size: 12px; cursor: pointer;"> 사진 선택 </label>
-								<button type="button" id="uploadProfileImgBtn" class="btn btn-sm btn-primary" style="font-size: 12px; background-color: var(--primary-blue); border-color: var(--primary-blue);">저장</button>
-							</div>
-							<input type="file" id="profileFileInput" accept="image/*" class="d-none" />
-							<div id="profileUploadMsg" class="small text-muted mt-1 text-center" style="font-size: 11px;"></div>
-						</div>
-
-						<!-- [기존 내용 유지] 아이디 / 이름·닉네임 / 이메일 + 가입일/수정일 추가 -->
-						<div class="flex-grow-1 w-100">
-							<div class="row g-3">
-								<div class="col-sm-4">
-									<div class="info-label">아이디</div>
-									<div class="info-value mt-1" id="summaryId">-</div>
-								</div>
-								<div class="col-sm-4">
-									<div class="info-label">이름 / 닉네임</div>
-									<div class="info-value mt-1" id="summaryNameNick">-</div>
-								</div>
-								<div class="col-sm-4">
-									<div class="info-label">이메일</div>
-									<div class="info-value mt-1 text-break" id="summaryEmail">-</div>
-								</div>
-							</div>
-
-							<!-- 여기에 가입일 / 최근 수정일 메타 정보 추가 -->
-							<div class="d-flex flex-wrap gap-3 mt-3 pt-2 border-top small text-muted" style="font-size: 12px;">
-								<span>가입일: <strong class="fw-semibold text-secondary" id="summaryEnrollDate">-</strong></span> 
-								<span class="text-black-50">|</span>
-								<span>최근 정보 수정일: <strong	class="fw-semibold text-secondary" id="summaryUpdateDate">-</strong></span>
-							</div>
-						</div><!-- 1. row g-3 flex-grow-1 닫기 -->
-					</div><!-- 2. d-flex flex-column flex-sm-row 닫기 -->
-				</div><!-- 2. d-flex flex-column flex-sm-row 닫기 -->
-				
-				<!-- 실시간 전기 사용 현황 (작성글/댓글 탭 위 배치) -->
-				<section class="power-section-box mb-4" aria-label="실시간 전기 사용 현황">
-					<div
-						class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-						<div>
-							<h3 class="fw-bold mb-1" style="font-size: 17px;">실시간 전기 사용 현황</h3>
-							<p class="text-muted small mb-0">라즈베리파이 계측 데이터 기준 전력·전류·누적량 추이</p>
-						</div>
-						<button type="button" id="drStatusBadge" class="dr-badge-off" title="클릭하여 감축 모드 전환">
-							<span class="dr-switch"></span>
-							<span id="drStatusText">감축	모드 OFF</span>
-						</button>
-					</div>
-
-					<div class="row g-2 mb-3">
-						<div class="col-4">
-							<div class="power-stat-card">
-								<div class="info-label">현재 전력</div>
-								<div class="info-value mt-1">
-									<span id="currentWattText">-</span> <span class="small fw-semibold text-muted">W</span>
-								</div>
-							</div>
-						</div>
-						<div class="col-4">
-							<div class="power-stat-card">
-								<div class="info-label">현재 전류</div>
-								<div class="info-value mt-1">
-									<span id="currentAmpText">-</span> <span class="small fw-semibold text-muted">A</span>
-								</div>
-							</div>
-						</div>
-						<div class="col-4">
-							<div class="power-stat-card">
-								<div class="info-label">누적 사용량</div>
-								<div class="info-value mt-1">
-									<span id="cumulativeEnergyText">-</span> <span class="small fw-semibold text-muted">Wh</span>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					<div class="power-chart-canvas-wrap">
-						<canvas id="realtimePowerChart"></canvas>
-					</div>
-					<div class="d-flex justify-content-between align-items-center mt-2 px-1">
-						<span class="small text-muted" id="deviceIdText">기기: -</span> 
-						<span class="small text-muted" id="lastUpdateText">최근 수신: -</span>
-					</div>
-				</section>
-
-				<!-- 작성한 게시글 / 댓글 탭 -->
-				<ul class="nav nav-tabs mb-3" id="activityTab" role="tablist">
-					<li class="nav-item" role="presentation">
-						<button class="nav-link active" id="posts-tab" data-bs-toggle="tab" data-bs-target="#posts-pane" type="button" role="tab">
-							작성한 게시글 <span class="badge rounded-pill text-bg-light ms-1" id="postCount">0</span>
-						</button>
-					</li>
-					<li class="nav-item" role="presentation">
-						<button class="nav-link" id="comments-tab" data-bs-toggle="tab"	data-bs-target="#comments-pane" type="button" role="tab">
-							작성한 댓글 <span class="badge rounded-pill text-bg-light ms-1" id="commentCount">0</span>
-						</button>
-					</li>
-				</ul>
-				
-				<div class="tab-content" id="activityTabContent">
-				    <!-- 1. 게시글 목록 탭 -->
-				    <div class="tab-pane fade show active" id="posts-pane" role="tabpanel">
-				        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-				            <div class="d-flex align-items-center gap-2">
-				                <div class="form-check mb-0">
-				                    <input class="form-check-input" type="checkbox" id="selectAllPosts">
-				                    <label class="form-check-label small text-muted" for="selectAllPosts">전체 선택</label>
-				                </div>
-				                <button type="button" class="btn btn-sm btn-outline-danger" id="deleteSelectedPostsBtn" disabled>
-				                    선택 삭제
-				                </button>
-				            </div>
-				
-				            <div class="input-group input-group-sm" style="max-width: 320px;">
-				                <input type="text" id="postSearchInput" class="form-control" placeholder="제목 또는 내용 검색">
-				                <button class="btn btn-outline-secondary" type="button" id="postSearchBtn">검색</button>
-				                <button class="btn btn-outline-danger d-none" type="button" id="postResetBtn">전체 목록</button>
-				            </div>
-				        </div>
-				 
-				        <div id="myPostsList" class="d-flex flex-column gap-2">
-				            <div class="text-center text-muted py-4 small">게시글을 불러오는 중입니다...</div>
-				        </div>
-				
-				        <nav class="mt-3" aria-label="게시글 페이지 탐색">
-				            <ul class="pagination pagination-sm justify-content-center mb-0" id="postsPagination"></ul>
-				        </nav>
-				    </div>
-				
-				    <!-- 2. 댓글 목록 탭 -->
-				    <div class="tab-pane fade" id="comments-pane" role="tabpanel">
-				        
-				        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-				            <div class="d-flex align-items-center gap-2">
-				                <div class="form-check mb-0">
-				                    <input class="form-check-input" type="checkbox" id="selectAllComments">
-				                    <label class="form-check-label small text-muted" for="selectAllComments">전체 선택</label>
-				                </div>
-				                <button type="button" class="btn btn-sm btn-outline-danger" id="deleteSelectedCommentsBtn" disabled>
-				                    선택 삭제
-				                </button>
-				            </div>
-				
-				            <div class="input-group input-group-sm" style="max-width: 340px;">
-				                <input type="text" id="commentSearchInput" class="form-control" placeholder="댓글 내용 또는 게시글 제목 검색">
-				                <button class="btn btn-outline-secondary" type="button" id="commentSearchBtn">검색</button>
-				                <button class="btn btn-outline-danger d-none" type="button" id="commentResetBtn">전체 목록</button>
-				            </div>
-				        </div>
-				   
-				        <div id="myCommentsList" class="d-flex flex-column gap-2">
-				            <div class="text-center text-muted py-4 small">댓글을 불러오는 중입니다...</div>
-				        </div>
-				
-				        <nav class="mt-3" aria-label="댓글 페이지 탐색">
-				            <ul class="pagination pagination-sm justify-content-center mb-0" id="commentsPagination"></ul>
-				        </nav>
-				    </div>
-				</div><!-- activityTabContent -->
-			</div><!-- 1. mypage-card 닫기 -->
-		</main><!-- 2. mypage-wrapper 닫기 -->
-	</div><!-- 3. container 닫기 -->
 	
+	  <div class="page-wrapper">
+    <div class="mypage-layout">
 
+      <!-- [좌측] 사이드바 네비게이션 -->
+      <aside class="sidebar">
+        <div class="sidebar-header">👤 마이페이지</div>
+        <nav class="nav-list">
+          <a href="#" class="nav-item active"><span class="nav-item-left">🏠 내 정보</span></a>
+          <a href="#" class="nav-item"><span class="nav-item-left">📝 내 게시글</span></a>
+          <a href="#" class="nav-item"><span class="nav-item-left">💬 내 댓글</span></a>
+          <a href="#" class="nav-item">
+            <span class="nav-item-left">✉️ 쪽지함</span>
+            <span class="badge-pill">3</span>
+          </a>
+          <a href="#" class="nav-item"><span class="nav-item-left">🔖 스크랩</span></a>
+          <a href="/mypage/edit" class="nav-item"><span class="nav-item-left">⚙️ 회원정보 수정</span></a>
+          <a href="#" class="nav-item"><span class="nav-item-left">🔒 비밀번호 변경</span></a>
+          <a href="#" class="nav-item"><span class="nav-item-left">🚪 회원 탈퇴</span></a>
+        </nav>
+
+        <!-- 관리자 메뉴 아코디언 -->
+        <div class="admin-sidebar-box" id="admin-sidebar-section">
+          <button type="button" class="admin-toggle-btn" id="admin-accordion-btn">
+            <span>👑 관리자 메뉴</span>
+            <span id="accordion-arrow">▲</span>
+          </button>
+          <div class="admin-sub-list" id="admin-sub-menu">
+            <a href="#" class="admin-sub-item">📄 게시글 관리</a>
+            <a href="#" class="admin-sub-item">💬 댓글 관리</a>
+            <a href="#" class="admin-sub-item">👥 회원 관리</a>
+            <a href="#" class="admin-sub-item">⚠️ 신고 관리</a>
+            <a href="#" class="admin-sub-item">📊 통계 및 현황</a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- [우측] 벤토 그리드 메인 대시보드 -->
+      <main class="dashboard-main">
+        <header class="dashboard-title-area">
+          <h1>마이페이지</h1>
+          <p>내 활동 내역과 계정 정보, 전력 사용 현황을 한눈에 확인하세요.</p>
+        </header>
+
+        <div class="bento-grid">
+
+          <!-- [1행] 프로필 + 4칸 활동 통계 -->
+          <section class="card row-profile">
+            <div class="profile-left">
+              <div class="avatar-wrapper">
+              	<img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 이미지" />
+                <label class="camera-btn" title="프로필 사진 변경">
+                  📷
+                  <input type="file" id="avatar-file-input" accept="image/*" hidden />
+                </label>
+              </div>
+              <div>
+                <div class="profile-info-row">
+                  <span class="profile-nickname" id="summaryNameNick">에코라이프</span>
+                 <!--  <span class="profile-nickname">에코라이프</span> -->
+                  <span class="role-badge">일반회원</span>
+                </div>
+                <p class="profile-bio">전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡</p>
+                <div class="profile-dates">
+				  <span>📅 가입일 <span id="summaryEnrollDate">-</span></span>
+				  <span>🕒 최근 정보 수정일 <span id="summaryUpdatedDate">-</span></span>
+				</div>
+                
+              </div>
+            </div>
+
+            <button type="button" onclick="location.href='/mypage/edit'" class="btn-edit-profile">✏️ 내 정보 수정</button>
+
+            <div class="profile-stats">
+              <div class="stat-box">
+                <span class="stat-icon">📄</span>
+                <span class="stat-label">작성한 글</span>
+                <strong class="stat-num">17</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-icon">💬</span>
+                <span class="stat-label">작성한 댓글</span>
+                <strong class="stat-num">29</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-icon">🔖</span>
+                <span class="stat-label">스크랩</span>
+                <strong class="stat-num">8</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-icon">✉️</span>
+                <span class="stat-label">받은 쪽지</span>
+                <strong class="stat-num">3</strong>
+              </div>
+            </div>
+          </section>
+
+          <!-- [2행] 실시간 전기 사용 현황 + 최근 게시글/댓글 -->
+          <div class="row-middle">
+            <!-- 실시간 전력 카드 -->
+            <section class="card">
+              <div class="card-top-bar">
+                <div>
+                  <h2 class="card-heading">⚡ 실시간 전기 사용 현황</h2>
+                  <p class="card-sub">라즈베리파이 계측 데이터 기준 전력·전류·누적량 추이</p>
+                </div>
+                <button type="button" id="drStatusBadge" class="eco-pill" onclick="toggleReduction()">
+                <!-- <label class="eco-pill" id="eco-pill-btn">
+                  <input type="checkbox" id="eco-mode-chk" hidden /> -->
+                  <span id="eco-pill-text">감축 모드 OFF</span>
+                </button>>
+              </div>
+
+              <div class="mini-metrics">
+                <div class="mini-metric-item">
+                  <span class="mini-metric-icon">🔌</span>
+                  <div>
+                    <span class="mini-metric-label">현재 전력</span>
+                    <strong class="mini-metric-val" id="currentPowerVal">- W</strong>
+                    <!-- <strong class="mini-metric-val">- W</strong>-->                  </div>
+                </div>
+                <div class="mini-metric-item">
+                  <span class="mini-metric-icon">⚡</span>
+                  <div>
+                    <span class="mini-metric-label">현재 전류</span>
+                    <strong class="mini-metric-val" id="currentAmpVal">- A</strong>
+                   <!--  <strong class="mini-metric-val">- A</strong> -->
+                  </div>
+                </div>
+                <div class="mini-metric-item">
+                  <span class="mini-metric-icon">🔋</span>
+                  <div>
+                    <span class="mini-metric-label">누적 사용량</span>
+                    <strong class="mini-metric-val" id="totalEnergyVal">- Wh</strong>
+                    <!-- <strong class="mini-metric-val">- Wh</strong> -->
+                  </div>
+                </div>
+              </div>
+			  
+			  <!-- 기존 Chart.js가 그려지는 canvas -->
+			  <div class="chart-box" style="padding: 10px; border-style: solid; border-color: #f1f5f9;">
+			    <canvas id="realtimePowerChart"></canvas>
+			  </div>
+			
+			  <div class="power-footer">
+			    <span>기기 : <span id="deviceNameVal">-</span></span>
+			    <span>최근 수신 : <span id="lastReceivedVal">-</span></span>
+			  </div>
+			</section>
+             
+            <!-- 작성한 게시글 / 댓글 카드 -->
+            <section class="card">
+              <div class="card-top-bar">
+                <div class="mini-tabs">
+                  <button type="button" class="mini-tab-btn active" data-target="tab-posts">작성한 게시글 <span id="postCount">0</span>
+                  </button>
+                  <button type="button" class="mini-tab-btn" data-target="tab-comments">작성한 댓글 <span id="commentCount">0</span></button>
+                </div>
+                <a href="#" class="more-link">전체보기 &gt;</a>
+              </div>
+
+              <ul id="tab-posts" class="compact-post-list">
+              <ul id="tab-comments" class="compact-post-list hidden"></ul>
+             
+                <li class="compact-post-item">
+                  <div>
+                    <div><span class="tag-green">자유</span><a href="#" class="compact-title">이영훈 바보</a></div>
+                    <div class="compact-sub">조회수 5</div>
+                  </div>
+                  <span class="compact-date">2026-12-04</span>
+                </li>
+                <li class="compact-post-item">
+                  <div>
+                    <div><span class="tag-green">자유</span><a href="#" class="compact-title">게시글 작성 11</a></div>
+                    <div class="compact-sub">조회수 2</div>
+                  </div>
+                  <span class="compact-date">2026-12-04</span>
+                </li>
+                <li class="compact-post-item">
+                  <div>
+                    <div><span class="tag-green">자유</span><a href="#" class="compact-title">게시글 작성 10</a></div>
+                    <div class="compact-sub">조회수 2</div>
+                  </div>
+                  <span class="compact-date">2026-12-04</span>
+                </li>
+                <li class="compact-post-item">
+                  <div>
+                    <div><span class="tag-green">자유</span><a href="#" class="compact-title">게시글 작성 9</a></div>
+                    <div class="compact-sub">조회수 2</div>
+                  </div>
+                  <span class="compact-date">2026-12-04</span>
+                </li>
+              </ul>
+
+              <ul id="tab-comments" class="compact-post-list hidden">
+                <li class="compact-post-item">
+                  <div>
+                    <div><span class="tag-green">댓글</span><a href="#" class="compact-title">절약 팁 정말 유익하네요!</a></div>
+                    <div class="compact-sub">원문: LED 조명 교체 후기</div>
+                  </div>
+                  <span class="compact-date">2026-12-04</span>
+                </li>
+              </ul>
+            </section>
+          </div>
+            <!-- [3행] 알림 + 쪽지함 + 관리자 페이지 -->
+          <div class="row-bottom">
+            <!-- 알림 카드 -->
+            <section class="card">
+              <div class="card-top-bar">
+                <h2 class="card-heading">🔔 알림</h2>
+                <a href="#" class="more-link">전체보기 &gt;</a>
+              </div>
+              <ul class="noti-list">
+                <li class="noti-item">
+                  <span><i class="dot-blue"></i>새 쪽지가 도착했습니다.</span>
+                  <span class="time-ago">10분 전</span>
+                </li>
+                <li class="noti-item">
+                  <span><i class="dot-blue"></i>내 게시글에 댓글이 등록되었습니다.</span>
+                  <span class="time-ago">1시간 전</span>
+                </li>
+                <li class="noti-item">
+                  <span><i class="dot-blue"></i>스크랩한 게시글이 수정되었습니다.</span>
+                  <span class="time-ago">어제</span>
+                </li>
+              </ul>
+            </section>
+
+            <!-- 쪽지함 카드 -->
+            <section class="card">
+              <div class="card-top-bar">
+                <h2 class="card-heading">✉️ 쪽지함</h2>
+                <a href="#" class="more-link">전체보기 &gt;</a>
+              </div>
+              <div>
+                <div class="msg-item">
+                  <div class="msg-left">
+                    <div class="msg-avatar">👤</div>
+                    <div>
+                      <div class="msg-sender">전기요금제로님</div>
+                      <div class="msg-preview">네, 확인했습니다! 감사합니다 :)</div>
+                    </div>
+                  </div>
+                  <div class="msg-right">
+                    <span class="time-ago">10분 전</span>
+                    <span class="unread-dot">1</span>
+                  </div>
+                </div>
+                <div class="msg-item">
+                  <div class="msg-left">
+                    <div class="msg-avatar">👤</div>
+                    <div>
+                      <div class="msg-sender">행복한감자님</div>
+                      <div class="msg-preview">DR 알람 관련해서 여쭤볼게 있어요.</div>
+                    </div>
+                  </div>
+                  <div class="msg-right">
+                    <span class="time-ago">2시간 전</span>
+                  </div>
+                </div>
+                <div class="msg-item">
+                  <div class="msg-left">
+                    <div class="msg-avatar">👤</div>
+                    <div>
+                      <div class="msg-sender">배고픈토끼님</div>
+                      <div class="msg-preview">자료 공유해주셔서 감사합니다!</div>
+                    </div>
+                  </div>
+                  <div class="msg-right">
+                    <span class="time-ago">어제</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 관리자 페이지 카드 -->
+            <section class="card" id="admin-card-section">
+              <div class="card-top-bar">
+                <h2 class="card-heading">👑 관리자 페이지</h2>
+                <a href="#" class="btn-admin-go">바로가기 &gt;</a>
+              </div>
+              <div class="admin-quick-grid">
+                <a href="#" class="admin-quick-btn">
+                  <span class="admin-quick-icon">📄</span>
+                  <span>게시글 관리</span>
+                </a>
+                <a href="#" class="admin-quick-btn">
+                  <span class="admin-quick-icon">💬</span>
+                  <span>댓글 관리</span>
+                </a>
+                <a href="#" class="admin-quick-btn">
+                  <span class="admin-quick-icon">👤</span>
+                  <span>회원 관리</span>
+                </a>
+                <a href="#" class="admin-quick-btn">
+                  <span class="admin-quick-icon">📊</span>
+                  <span>통계 및 현황</span>
+                </a>
+              </div>
+            </section>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
 	<script>
+		// 1. 좌측 관리자 메뉴 아코디언
+	    const adminBtn = document.getElementById('admin-accordion-btn');
+	    const adminMenu = document.getElementById('admin-sub-menu');
+	    const arrow = document.getElementById('accordion-arrow');
+	
+	    adminBtn.addEventListener('click', () => {
+	      adminMenu.classList.toggle('collapsed');
+	      arrow.textContent = adminMenu.classList.contains('collapsed') ? '▼' : '▲';
+	    });
+	
+	    // 2. 게시글 / 댓글 탭 전환
+	    const miniTabs = document.querySelectorAll('.mini-tab-btn');
+	    miniTabs.forEach(btn => {
+	      btn.addEventListener('click', () => {
+	        miniTabs.forEach(b => b.classList.remove('active'));
+	        btn.classList.add('active');
+	        document.getElementById('tab-posts').classList.add('hidden');
+	        document.getElementById('tab-comments').classList.add('hidden');
+	        document.getElementById(btn.dataset.target).classList.remove('hidden');
+	      });
+	    });
+		// 4. 프로필 사진 변경 미리보기
+		document.getElementById('avatar-file-input').addEventListener('change', (e) => {
+		  const file = e.target.files[0];
+		  if (!file) return;
+		  const reader = new FileReader();
+		  reader.onload = (ev) => {
+		  document.getElementById('user-avatar-img').src = ev.target.result;
+		  };
+		  reader.readAsDataURL(file);
+		});
 	
 		function resolveProfileUrl(profileValue) {
 			if (!profileValue || !String(profileValue).trim()) {
@@ -473,18 +400,25 @@ body {
 		            return res.json();
 		        })
 		        .then(data => {
-		            const imgEl = document.getElementById('summaryProfileImg');
-		            if (imgEl && data.profileImg) {
-		                const rawProfile = `http://${window.location.hostname}:8080` + data.profileImg;
-		                imgEl.src = resolveProfileUrl(rawProfile);
-		            }
+		        	 const imgEl = document.getElementById('summaryProfileImg');
+		             if (imgEl && data.profileImg) {
+		               const rawProfile = `http://${window.location.hostname}:8080` + data.profileImg;
+		               imgEl.src = resolveProfileUrl(rawProfile);
+		             }
 
-		            document.getElementById('summaryId').textContent = data.memberId || '-';
-		            const name = data.memberName || '-';
-		            const nick = data.nickName ? `(${data.nickName})` : '';
-		            document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
-		            document.getElementById('summaryEmail').textContent = data.email || '-';
-
+		             if (document.getElementById('summaryId')) {
+		               document.getElementById('summaryId').textContent = data.memberId || '-';
+		             }
+		             const name = data.memberName || '-';
+		             const nick = data.nickname ? `(${data.nickname})` : '';
+		             if (document.getElementById('summaryNameNick')) {
+		               document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
+		             }
+		             if (document.getElementById('summaryEmail')) {
+		               document.getElementById('summaryEmail').textContent = data.email || '-';
+		             }
+		       
+ 
 		            // 가입일 및 최근 수정일 표시 추가
 		            document.getElementById('summaryEnrollDate').textContent = formatDateOnly(data.enrollDate);
 		            document.getElementById('summaryUpdateDate').textContent = formatDateOnly(data.updateDate);
@@ -609,156 +543,108 @@ body {
 		}
 		
 		// 내 게시글 조회 (페이지 + 검색어)
-		const loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
-		    currentPostKeyword = keyword;
-		    const container = document.getElementById('myPostsList');
-		    const countBadge = document.getElementById('postCount');
-		    const resetBtn = document.getElementById('postResetBtn')
-			
-		    // 검색어가 있을 때만 초기화 버튼 표시
-		    if (resetBtn) {
-		        resetBtn.classList.toggle('d-none', !keyword);
-		    }
-		    
-		    const url = `/api/member/posts?page=${page}&keyword=${encodeURIComponent(keyword)}`;
-
-		    fetch(url)
-		        .then(res => {
-		            if (!res.ok) throw new Error('내 게시글 조회 실패');
-		            return res.json();
-		        })
-		        .then(data => {
-		            const list = Array.isArray(data.list) ? data.list : [];
-		            const totalCount = data.totalCount ?? 0;
-		            const totalPages = data.totalPages ?? 1;
-		            const currentPage = data.currentPage ?? 1;
-
-		            // 검색 중이 아닐 때만 전체 게시글 수 배지 갱신 (원하시면 항상 totalCount로 두셔도 됩니다)
-		            if (!keyword) {
-		                countBadge.textContent = totalCount;
-		            }
-
-		            if (list.length === 0) {
-		                const emptyMsg = keyword ? `'${escapeHtml(keyword)}'에 대한 검색 결과가 없습니다.` : '작성한 게시글이 없습니다.';
-		                container.innerHTML = `<div class="text-center text-muted py-4 small">${emptyMsg}</div>`;
-		                renderPagination('postsPagination', 1, 0, 'loadMyPosts');
-		                setupCheckboxSync('selectAllPosts', 'post-checkbox', 'deleteSelectedPostsBtn');
-		                return;
-		            }
-
-		            container.innerHTML = list.map(post => {
-		                const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
-		                const typeBadge = getBoardTypeBadge(post.boardType);
-		                const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음', keyword);
-		                const createdAt = escapeHtml(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
-		                const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
-		                const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
-
-		                return `
-		                <div class="activity-item d-flex justify-content-between align-items-center p-3 border rounded">
-			                <div class="d-flex align-items-center gap-3">
-			                    <input class="form-check-input post-checkbox mt-0" type="checkbox" value="${postId}">
-			                    <div>
-			                        <div class="d-flex align-items-center">
-			                            ${typeBadge}
-			                            <a href="${href}" class="fw-semibold text-decoration-none text-dark">${title}</a>
-			                        </div>
-			                        <div class="small text-muted mt-1">조회수 ${viewCount}</div>
-			                    </div>
-			                </div>
-			                <span class="small text-muted">${createdAt}</span>
-			            </div>`;
-	/* 	                <div class="activity-item d-flex justify-content-between align-items-center p-3 border rounded">
-		                    <div>
-			                    <div class="d-flex align-items-center">
-	                     			${typeBadge}
-		                        	<a href="${href}" class="fw-semibold text-decoration-none text-dark">${title}</a>
-		                        </div>
-		                        <div class="small text-muted mt-1">조회수 ${viewCount}</div>
-		                    </div>
-		                    <span class="small text-muted">${createdAt}</span>
-		                </div>`; */
-		            }).join('');
-
-		            renderPagination('postsPagination', currentPage, totalPages, 'loadMyPosts');
-		            setupCheckboxSync('selectAllPosts', 'post-checkbox', 'deleteSelectedPostsBtn');
-		        })
-		        .catch(err => {
-		            console.error(err);
-		            container.innerHTML = '<div class="text-center text-danger py-4 small">게시글을 불러오는 중 오류가 발생했습니다.</div>';
-		        });
-		}
+		  const loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
+		  currentPostKeyword = keyword;
+		  const container = document.getElementById('tab-posts');
+		  const countBadge = document.getElementById('postCount');
+		
+		  const url = `/api/member/posts?page=${page}&keyword=${encodeURIComponent(keyword)}`;
+		
+		  fetch(url)
+		    .then(res => {
+		      if (!res.ok) throw new Error('내 게시글 조회 실패');
+		      return res.json();
+		    })
+		    .then(data => {
+		      const list = Array.isArray(data.list) ? data.list : [];
+		      const totalCount = data.totalCount ?? 0;
+		
+		      if (countBadge) countBadge.textContent = totalCount;
+		      // 상단 프로필 통계 '작성한 글' 숫자도 동시 업데이트
+		      const topPostStat = document.querySelectorAll('.profile-stats .stat-num')[0];
+		      if (topPostStat) topPostStat.textContent = totalCount;
+		
+		      if (list.length === 0) {
+		        container.innerHTML = `<li class="compact-post-item" style="justify-content:center;color:#94a3b8;font-size:12.5px;">작성한 게시글이 없습니다.</li>`;
+		        return;
+		      }
+		
+		      // 대시보드용 최신 4개만 출력
+		      container.innerHTML = list.slice(0, 4).map(post => {
+		        const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
+		        const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
+		        const createdAt = formatDateOnly(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
+		        const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
+		        const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+		
+		        return `
+		          <li class="compact-post-item">
+		            <div>
+		              <div><span class="tag-green">자유</span><a href="${href}" class="compact-title">${title}</a></div>
+		              <div class="compact-sub">조회수 ${viewCount}</div>
+		            </div>
+		            <span class="compact-date">${createdAt}</span>
+		          </li>`;
+		      }).join('');
+		    })
+		    .catch(err => {
+		      console.error(err);
+		      container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">게시글을 불러오는 중 오류가 발생했습니다.</li>`;
+		    });
+		};
 
 		// 내 댓글 조회 (페이지)
 		let currentCommentKeyword = '';
 		const loadMyComments = (page = 1, keyword = currentCommentKeyword) => {
-			currentCommentKeyword = keyword;
-			const container = document.getElementById('myCommentsList');
-		    const countBadge = document.getElementById('commentCount');
-		    const resetBtn = document.getElementById('commentResetBtn');
+			  currentCommentKeyword = keyword;
+			  const container = document.getElementById('tab-comments');
+			  const countBadge = document.getElementById('commentCount');
+
+			  const url = `/api/member/comments?page=${page}&keyword=${encodeURIComponent(keyword)}`;
+
+			  fetch(url)
+			    .then(res => {
+			      if (!res.ok) throw new Error('내 댓글 조회 실패');
+			      return res.json();
+			    })
+			    .then(data => {
+			      const list = Array.isArray(data.list) ? data.list : [];
+			      const totalCount = data.totalCount ?? 0;
+
+			      if (countBadge) countBadge.textContent = totalCount;
+			      // 상단 프로필 통계 '작성한 댓글' 숫자도 동시 업데이트
+			      const topCommentStat = document.querySelectorAll('.profile-stats .stat-num')[1];
+			      if (topCommentStat) topCommentStat.textContent = totalCount;
+
+			      if (list.length === 0) {
+			        container.innerHTML = `<li class="compact-post-item" style="justify-content:center;color:#94a3b8;font-size:12.5px;">작성한 댓글이 없습니다.</li>`;
+			        return;
+			      }
+
+			      // 대시보드용 최신 4개만 출력
+			      container.innerHTML = list.slice(0, 4).map(comment => {
+			        const postId = comment.boardNo ?? '';
+			        const content = escapeHtml(comment.content ?? '');
+			        const postTitle = escapeHtml(comment.postTitle ?? '원본 게시글');
+			        const createdAt = formatDateOnly(comment.createdAt ?? '');
+			        const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+
+			        return `
+			          <li class="compact-post-item">
+			            <div>
+			              <div><span class="tag-green">댓글</span><a href="${href}" class="compact-title">${content}</a></div>
+			              <div class="compact-sub">원문: ${postTitle}</div>
+			            </div>
+			            <span class="compact-date">${createdAt}</span>
+			          </li>`;
+			      }).join('');
+			    })
+			    .catch(err => {
+			      console.error(err);
+			      container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">댓글을 불러오는 중 오류가 발생했습니다.</li>`;
+			    });
+			};
 		    
-		    // 검색어가 있을 때만 초기화 버튼 표시
-		    if (resetBtn) {
-		        resetBtn.classList.toggle('d-none', !keyword);
-		    }
-		    
-		    const url = `/api/member/comments?page=${page}&keyword=${encodeURIComponent(keyword)}`;
-		    
-		    fetch(url)
-	        .then(res => {
-	            if (!res.ok) throw new Error('내 댓글 조회 실패');
-	            return res.json();
-	        })
-	        .then(data => {
-	            const list = Array.isArray(data.list) ? data.list : [];
-	            const totalCount = data.totalCount ?? 0;
-	            const totalPages = data.totalPages ?? 1;
-	            const currentPage = data.currentPage ?? 1;
-
-	            if (!keyword) {
-	                countBadge.textContent = totalCount;
-	            }
-
-	            if (list.length === 0) {
-	                const emptyMsg = keyword ? `'${escapeHtml(keyword)}'에 대한 검색 결과가 없습니다.` : '작성한 댓글이 없습니다.';
-	                container.innerHTML = `<div class="text-center text-muted py-4 small">${emptyMsg}</div>`;
-	                renderPagination('commentsPagination', 1, 0, 'loadMyComments');
-	                setupCheckboxSync('selectAllComments', 'comment-checkbox', 'deleteSelectedCommentsBtn');
-	                return;
-	            }
-
-	            container.innerHTML = list.map(comment => {
-	                const postId = comment.boardNo ?? '';
-	                const content = escapeHtml(comment.content ?? '', keyword);
-	                const postTitle = escapeHtml(comment.postTitle ?? '원본 게시글', keyword);
-	                const createdAt = escapeHtml(comment.createdAt ?? '');
-	                const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
-	                const comNo = comment.comNo ?? '';
-	                
-	                return `
-	                <div class="activity-item d-flex justify-content-between align-items-center p-3 border rounded">
-		                <div class="d-flex align-items-center gap-3">
-		                    <input class="form-check-input comment-checkbox mt-0" type="checkbox" value="${comNo}">
-		                    <div>
-		                        <a href="${href}" class="fw-semibold text-decoration-none text-dark">${content}</a>
-		                        <div class="small text-muted mt-1">게시글: ${postTitle}</div>
-		                    </div>
-		                </div>
-		                <span class="small text-muted">${createdAt}</span>
-		            </div>`;
-	            }).join('');
-
-	            renderPagination('commentsPagination', currentPage, totalPages, 'loadMyComments');
-	            setupCheckboxSync('selectAllComments', 'comment-checkbox', 'deleteSelectedCommentsBtn');
-	        })
-	        .catch(err => {
-	            console.error(err);
-	            container.innerHTML = '<div class="text-center text-danger py-4 small">댓글을 불러오는 중 오류가 발생했습니다.</div>';
-	        });
-		}
-		    
-	
-
 		// 검색 버튼 클릭 및 엔터키 이벤트 등록
 		document.addEventListener('DOMContentLoaded', () => {
 			const searchInput = document.getElementById('postSearchInput');
@@ -874,168 +760,52 @@ body {
 			    }
 		});
 		
-		/* function loadMyPosts() {
-			const container = document.getElementById('myPostsList');
-			const countBadge = document.getElementById('postCount');
-
-			fetch('/api/member/posts')
-				.then(res => {
-					if (!res.ok) throw new Error('내 게시글 조회 실패');
-					return res.json();
-				})
-				.then(posts => {
-					const list = Array.isArray(posts) ? posts : [];
-					countBadge.textContent = list.length;
-
-					if (list.length === 0) {
-						container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 게시글이 없습니다.</div>';
-						return;
-					}
-
-					container.innerHTML = list.map(post => {
-						const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
-						const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
-						const createdAt = escapeHtml(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
-						// ?? : null과 undefined만 비어있다고 취급, (예 : 조회수가 0일 때 0 ?? 10은 0을 유지)
-						// || 는 0, ""(빈문자열), false 같은 값도 거짓(false)으로 보고 뒤로 넘김.(예: 조회수가 0일 때 0 || 10은 10이 되어버림) 
-						// 그래서 숫자(0이 유효한 값인 조회수 등)나 문자열을 다룰 때는 ??를 쓰는 것이 안전합니다.
-						const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
-						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
-
-						return `
-						<div class="activity-item d-flex justify-content-between align-items-center gap-2">
-							<a href="${href}" class="activity-title text-truncate">${title}</a>
-							<div class="activity-meta text-nowrap">
-								<span>조회 ${viewCount}</span>
-								${createdAt ? `<span class="ms-2">${createdAt}</span>` : ''}
-							</div>
-						</div>
-					`;
-					}).join('');
-				})
-				.catch(err => {
-					console.error('내 게시글 오류:', err);
-					container.innerHTML = '<div class="text-center text-muted py-4 small">게시글 목록을 불러올 수 없습니다.</div>';
-				});
-		} */
-
-		/* function loadMyComments() {
-			const container = document.getElementById('myCommentsList');
-			const countBadge = document.getElementById('commentCount');
-
-			fetch('/api/member/comments')
-				.then(res => {
-					if (!res.ok) throw new Error('내 댓글 조회 실패');
-					return res.json();
-				})
-				.then(comments => {
-					const list = Array.isArray(comments) ? comments : [];
-					countBadge.textContent = list.length;
-
-					if (list.length === 0) {
-						container.innerHTML = '<div class="text-center text-muted py-4 small">작성한 댓글이 없습니다.</div>';
-						return;
-					}
-
-					container.innerHTML = list.map(cmt => {
-						const postId = cmt.boardNo ?? cmt.boardId ?? cmt.postId ?? '';
-						const content = escapeHtml(cmt.replyContent ?? cmt.content ?? cmt.commentContent ?? '');
-						const postTitle = escapeHtml(cmt.boardTitle ?? cmt.postTitle ?? '원문 보기');
-						const createdAt = escapeHtml(cmt.createDate ?? cmt.createdAt ?? cmt.regDate ?? '');
-						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
-
-						return `
-						<div class="activity-item">
-							<div class="activity-title mb-1">${content}</div>
-							<div class="activity-meta d-flex justify-content-between align-items-center">
-								<a href="${href}" class="text-decoration-none text-primary">게시글: ${postTitle}</a>
-								<span>${createdAt}</span>
-							</div>
-						</div>
-					`;
-					}).join('');
-
-				})
-				.catch(err => {
-					console.error('내 댓글 오류:', err);
-					container.innerHTML = '<div class="text-center text-muted py-4 small">댓글 목록을 불러올 수 없습니다.</div>';
-				});
-		} */
-
 		// 프로필 사진
 		function initProfileUpload() {
-			const fileInput = document.getElementById('profileFileInput');
-			const uploadBtn = document.getElementById('uploadProfileImgBtn');
-			const imgEl = document.getElementById('summaryProfileImg');
-			const msgEl = document.getElementById('profileUploadMsg');
-			if (!fileInput || !uploadBtn || !imgEl) return;
-
-			let previewObjectUrl = null;
-
-			fileInput.addEventListener('change', () => {
-				const file = fileInput.files && fileInput.files[0];
-				if (!file) return;
-
-				if (!file.type || !file.type.startsWith('image/')) {
-					if (msgEl) msgEl.textContent = '이미지 파일만 선택해 주세요.';
-					fileInput.value = '';
-					return;
-				}
-
-				if (previewObjectUrl) {
-					URL.revokeObjectURL(previewObjectUrl);
-				}
-				previewObjectUrl = URL.createObjectURL(file);
-				imgEl.src = previewObjectUrl;
-				if (msgEl) msgEl.textContent = '선택됨: ' + file.name;
-			});
-
-			uploadBtn.addEventListener('click', () => {
-				const file = fileInput.files && fileInput.files[0];
-				if (!file) {
-					if (msgEl) msgEl.textContent = '먼저 사진을 선택해 주세요.';
-					return;
-				}
-
-				const formData = new FormData();
-				formData.append('file', file);
-
-				uploadBtn.disabled = true;
-				if (msgEl) msgEl.textContent = '업로드 중...';
-
-				fetch('/api/member/profile-img', {
-					method: 'POST',
-					body: formData
-				})
-					.then(async (res) => {
-						const text = await res.text();
-						if (!res.ok) {
-							throw new Error(text || '프로필 사진 업로드 실패');
-						}
-						try {
-							return JSON.parse(text);
-						} catch {
-							return {profileImg: text};
-						}
-					})
-					.then((data) => {
-						const rawPath = (data && (data.profileImg || data.webPath || data.path)) || '';
-						const resolved = resolveProfileUrl(rawPath);
-						imgEl.src = resolved + (resolved.includes('?') ? '&' : '?') + 't=' + Date.now();
-						fileInput.value = '';
-						if (msgEl) msgEl.textContent = '저장되었습니다.';
-					})
-					.catch((err) => {
-						console.error('프로필 업로드 오류:', err);
-						if (msgEl) msgEl.textContent = err.message || '업로드 중 오류가 발생했습니다.';
-					})
-					.finally(() => {
-						uploadBtn.disabled = false;
-					});
-			});
-		}
-
+		  const fileInput = document.getElementById('profileFileInput');
+		  const imgEl = document.getElementById('summaryProfileImg');
+		  if (!fileInput || !imgEl) return;
 		
+		  fileInput.addEventListener('change', () => {
+		    const file = fileInput.files && fileInput.files[0];
+		    if (!file) return;
+		
+		    if (!file.type || !file.type.startsWith('image/')) {
+		      alert('이미지 파일만 선택해 주세요.');
+		      fileInput.value = '';
+		      return;
+		    }
+		
+		    // 1) 즉시 미리보기 반영
+		    imgEl.src = URL.createObjectURL(file);
+		
+		    // 2) 서버로 즉시 업로드
+		    const formData = new FormData();
+		    formData.append('file', file);
+		
+		    fetch('/api/member/profile-img', {
+		      method: 'POST',
+		      body: formData
+		    })
+		      .then(async (res) => {
+		        const text = await res.text();
+		        if (!res.ok) throw new Error(text || '프로필 사진 업로드 실패');
+		        try { return JSON.parse(text); } catch { return { profileImg: text }; }
+		      })
+		      .then((data) => {
+		        const rawPath = (data && (data.profileImg || data.webPath || data.path)) || '';
+		        if (rawPath) {
+		          const resolved = resolveProfileUrl(rawPath);
+		          imgEl.src = resolved + (resolved.includes('?') ? '&' : '?') + 't=' + Date.now();
+		        }
+		        fileInput.value = '';
+		      })
+		      .catch((err) => {
+		        console.error('프로필 업로드 오류:', err);
+		        alert(err.message || '업로드 중 오류가 발생했습니다.');
+		      });
+		  });
+		}
 
 		let realtimeChart = null;
 		let drRequested = false; // 서버에 저장된 감축 요청 상태
@@ -1153,7 +923,8 @@ body {
 			if (!badge || !text) return;
 
 			if (isDrActive) {
-				badge.className = 'dr-badge-on';
+				badge.className = 'eco-pill on';
+				//badge.className = 'dr-badge-on';
 				text.textContent = '감축 모드 ON';
 				if (realtimeChart) {
 					const ctx = realtimeChart.ctx;
@@ -1163,9 +934,11 @@ body {
 					realtimeChart.data.datasets[0].borderColor = '#16A34A';
 					realtimeChart.data.datasets[0].backgroundColor = drGrad;
 					realtimeChart.data.datasets[0].pointBorderColor = '#16A34A';
+					realtimeChart.update();
 				}
 			} else {
-				badge.className = 'dr-badge-off';
+				badge.className = 'eco-pill';
+				//badge.className = 'dr-badge-off';
 				text.textContent = '감축 모드 OFF';
 				if (realtimeChart) {
 					const ctx = realtimeChart.ctx;
@@ -1175,6 +948,7 @@ body {
 					realtimeChart.data.datasets[0].borderColor = '#1A73E8';
 					realtimeChart.data.datasets[0].backgroundColor = normalGrad;
 					realtimeChart.data.datasets[0].pointBorderColor = '#1A73E8';
+					realtimeChart.update();
 				}
 			}
 		}
@@ -1240,11 +1014,32 @@ body {
 					const amp = Number(latest.currentAmp ?? 0);
 					const energy = Number(latest.cumulativeEnergy ?? 0);
 
-					document.getElementById('currentWattText').textContent = watt.toFixed(1);
+					if (document.getElementById('currentPowerVal')) {
+						  document.getElementById('currentPowerVal').textContent = `${watt.toFixed(1)} W`;
+						}
+						if (document.getElementById('currentAmpVal')) {
+						  document.getElementById('currentAmpVal').textContent = `${amp.toFixed(2)} A`;
+						}
+						if (document.getElementById('totalEnergyVal')) {
+						  document.getElementById('totalEnergyVal').textContent = `${energy.toFixed(2)} Wh`;
+						}
+						if (document.getElementById('deviceNameVal')) {
+						  document.getElementById('deviceNameVal').textContent = latest.deviceId || '-';
+						}
+						if (document.getElementById('lastReceivedVal')) {
+						  document.getElementById('lastReceivedVal').textContent = latest.timestamp || '-';
+						}
+						
+						const lastUpdateEl = document.getElementById('lastUpdateText');
+						if (lastUpdateEl) {
+						    lastUpdateEl.textContent = `최근 수신: ${latest.timestamp || '-'}`;
+						}
+						
+					/* document.getElementById('currentWattText').textContent = watt.toFixed(1);
 					document.getElementById('currentAmpText').textContent = amp.toFixed(2);
 					document.getElementById('cumulativeEnergyText').textContent = energy.toFixed(2);
-					document.getElementById('deviceIdText').textContent = `기기: ${latest.deviceId || '-'}`;
-					document.getElementById('lastUpdateText').textContent = `최근 수신: ${latest.timestamp || '-'}`;
+					document.getElementById('deviceIdText').textContent = `기기: ${latest.deviceId || '-'}`; 
+					document.getElementById('lastUpdateText').textContent = `최근 수신: ${latest.timestamp || '-'}`;*/
 
 					realtimeChart.data.labels = rows.map(item => item.timestamp || '');
 					realtimeChart.data.datasets[0].data = rows.map(item => Number(item.currentWatt ?? 0));
@@ -1252,8 +1047,6 @@ body {
 				})
 				.catch(err => console.error('실시간 전력 오류:', err));
 		}
-
-
 
 		document.addEventListener('DOMContentLoaded', () => {
 			initRealtimeChart();
