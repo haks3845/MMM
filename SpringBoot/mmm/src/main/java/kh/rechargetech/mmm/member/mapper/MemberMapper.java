@@ -42,10 +42,18 @@ public interface MemberMapper {
 	// 회원탈퇴
 	int deleteMember(String memberId);
 	
-	//페이지네이션
+	// 내정보조회 게시글 페이지네이션
 	int countPostsByMemberId(Map<String, Object> params);
 	List<Map<String, Object>> findPostsByMemberId(Map<String, Object> params);
-
+	
+	// 내정보조회 댓글 페이지네이션
 	int countCommentsByMemberId(Map<String, Object> memberId);
 	List<Map<String, Object>> findCommentsByMemberId(Map<String, Object> params);
+	
+	// 내정보조회 댓글 선삭제
+	void deleteRepliesByBoardNos(Map<String, Object> params);
+	// 내정보조회 게시글 삭제
+	int deleteMyPosts(Map<String, Object> params);
+	// 내정보조회 댓글 삭젠
+	int deleteMyComments(Map<String, Object> params);
 }

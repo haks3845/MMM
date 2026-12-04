@@ -25,14 +25,6 @@
 	</select>
 
 	<!-- 3. 회원가입 INSERT (테이블 컬럼명에 맞게 수정하세요) -->
-	<!-- <insert id="enrollMember" parameterType="Member">
-    	INSERT INTO MEMBER (
-        	MEMBER_ID, MEMBER_PWD, MEMBER_NAME, NICKNAME, STATUS, IS_ADMIN, ENROLL_DATE, UPDATE_DATEGENDER, AGE, PHONE, ADDRESS
-    	) VALUES (
-        	#{id}, #{pwd}, #{name}, #{nickName}, #{email}, #{gender}, #{age}, #{phone}, #{address}
-    	)
-	</insert> -->
-	
 	<insert id="enrollMember" parameterType="kh.rechargetech.mmm.member.model.vo.Member">
     	INSERT INTO MEMBER (MEMBER_NO, MEMBER_ID, MEMBER_PW, MEMBER_NAME, NICKNAME, EMAIL, GENDER,
     				    	AGE, PHONE, ADDRESS, ENROLL_DATE, UPDATE_DATE, STATUS, IS_ADMIN) 
@@ -47,35 +39,6 @@
 	    	FROM MEMBER
 	    WHERE EMAIL = #{email}
 	</select>
-	
-	<!-- 내 게시글 조회 -->
-	<!-- <select id="findPostsByMemberId" parameterType="string" resultType="map">
-	    SELECT 
-	        B.BOARD_NO AS "boardNo",
-	        B.BOARD_TYPE AS "boardType",
-	        B.BOARD_TITLE AS "boardTitle",
-	        B.BOARD_COUNT AS "boardCount",
-	        TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD') AS "boardDate"
-	    FROM BOARD B
-	    JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
-	    WHERE M.MEMBER_ID = #{memberId}
-	    ORDER BY B.BOARD_DATE DESC, B.BOARD_NO DESC
-	</select> -->
-
-	<!-- 내 댓글 조회 -->
-	<!-- <select id="findCommentsByMemberId" parameterType="string" resultType="map">
-	    SELECT 
-	        R.COM_NO AS "comNo",
-	        R.BOARD_NO AS "boardNo",
-	        R.COM_CON AS "content",
-	        B.BOARD_TITLE AS "postTitle",
-	        TO_CHAR(R.COM_DATE, 'YYYY-MM-DD') AS "createdAt"
-	    FROM REPLY R
-	    JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
-	    JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
-	    WHERE M.MEMBER_ID = #{memberId}
-	    ORDER BY R.COM_DATE DESC, R.COM_NO DESC
-	</select> -->
 	
 	<!-- 프로필 사진 추가 -->
 	<update id="updateProfileImg">
@@ -151,8 +114,8 @@
 	    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
 	</select>
 	
-	<!-- 2-1. 내 댓글 총 개수 조회 --><!-- 내 댓글 총 개수 조회 (검색 포함) -->
-	<select id="countCommentsByMemberId" parameterType="string" resultType="int">
+	<!-- 2-1. 내 댓글 총 개수 조회 (검색 포함) -->
+	<select id="countCommentsByMemberId" parameterType="map" resultType="int">
 	    SELECT COUNT(*)
 	    FROM REPLY R
 	    JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
@@ -164,7 +127,7 @@
 	    </if>
 	</select>
 	
-	<!-- 2-2. 내 댓글 목록 조회 (10개씩 페이징) --><!-- 내 댓글 목록 조회 (10개씩 페이징 + 검색) -->
+	<!-- 2-2. 내 댓글 목록 조회 (10개씩 페이징 + 검색) -->
 	<select id="findCommentsByMemberId" parameterType="map" resultType="map">
 	    SELECT 
 	        R.COM_NO AS "comNo",
@@ -184,4 +147,38 @@
 	    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
 	</select>
 	
+	<!-- 선택된 게시글들의 댓글 선삭제 -->
+	<delete id="deleteRepliesByBoardNos" parameterType="map">
+	    DELETE FROM REPLY
+	    WHERE BOARD_NO IN
+	    <foreach collection="boardNos" item="no" open="(" separator="," close=")">
+	        #{no}
+	    </foreach>
+	    AND BOARD_NO IN (
+	        SELECT B.BOARD_NO 
+	        FROM BOARD B 
+	        JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO 
+	        WHERE M.MEMBER_ID = #{memberId}
+	    )
+	</delete>
+	
+	<!-- 내 게시글 선택 삭제 -->
+	<delete id="deleteMyPosts" parameterType="map">
+	    DELETE FROM BOARD
+	    WHERE MEMBER_NO = (SELECT MEMBER_NO FROM MEMBER WHERE MEMBER_ID = #{memberId})
+	      AND BOARD_NO IN
+	      <foreach collection="boardNos" item="no" open="(" separator="," close=")">
+	          #{no}
+	      </foreach>
+	</delete>
+	
+	<!-- 내 댓글 선택 삭제 -->
+	<delete id="deleteMyComments" parameterType="map">
+	    DELETE FROM REPLY
+	    WHERE MEMBER_NO = (SELECT MEMBER_NO FROM MEMBER WHERE MEMBER_ID = #{memberId})
+	      AND COM_NO IN
+	      <foreach collection="comNos" item="no" open="(" separator="," close=")">
+	          #{no}
+	      </foreach>
+	</delete>
 </mapper>

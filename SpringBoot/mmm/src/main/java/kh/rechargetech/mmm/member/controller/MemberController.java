@@ -2,6 +2,7 @@ package kh.rechargetech.mmm.member.controller;
 
 import java.io.File;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import kh.rechargetech.mmm.board.controller.BoardController;
@@ -220,7 +221,6 @@ public class MemberController {
         }
         return ResponseEntity.ok(memberService.findCommentsByMemberId(loginUser.getMemberId(), page, keyword));
     }
-    
     
 	// 프로필 사진 업로드
     @PostMapping("/profile-img")
@@ -500,5 +500,38 @@ public class MemberController {
         }
     }
     
+    // 내정보조회에서 게시글 삭제
+    @PostMapping("/posts/delete")
+    public ResponseEntity<?> deleteMyPosts(@RequestBody List<Integer> boardNos, @SessionAttribute(name = "loginUser", required = false) Member loginUser) {
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+        if (boardNos == null || boardNos.isEmpty()) {
+            return ResponseEntity.badRequest().body("삭제할 게시글을 선택해주세요.");
+        }
+
+        int deletedCount = memberService.deleteMyPosts(loginUser.getMemberId(), boardNos);
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
+        result.put("deletedCount", deletedCount);
+        return ResponseEntity.ok(result);
+    }
+    
+    // 내정보조회에서 댓글 삭제
+    @PostMapping("/comments/delete")
+    public ResponseEntity<?> deleteMyComments(@RequestBody List<Integer> comNos, @SessionAttribute(name = "loginUser", required = false) Member loginUser) {
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+        if (comNos == null || comNos.isEmpty()) {
+            return ResponseEntity.badRequest().body("삭제할 댓글을 선택해주세요.");
+        }
+
+        int deletedCount = memberService.deleteMyComments(loginUser.getMemberId(), comNos);
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
+        result.put("deletedCount", deletedCount);
+        return ResponseEntity.ok(result);
+    }
    
 }

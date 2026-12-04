@@ -266,20 +266,17 @@ body {
 					<div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4">
 						<!-- [여기 추가] 프로필 사진 + 사진 선택 / 저장 버튼 -->
 						<div class="d-flex flex-column align-items-center" style="min-width: 120px;">
-							<img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 사진"
-								style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color); background: #fff;">
-
+							<img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 사진" style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color); background: #fff;">
 							<div class="d-flex gap-1 mt-2">
 								<label for="profileFileInput" class="btn btn-sm btn-outline-secondary" style="font-size: 12px; cursor: pointer;"> 사진 선택 </label>
 								<button type="button" id="uploadProfileImgBtn" class="btn btn-sm btn-primary" style="font-size: 12px; background-color: var(--primary-blue); border-color: var(--primary-blue);">저장</button>
 							</div>
-
 							<input type="file" id="profileFileInput" accept="image/*" class="d-none" />
 							<div id="profileUploadMsg" class="small text-muted mt-1 text-center" style="font-size: 11px;"></div>
 						</div>
 
 						<!-- [기존 내용 유지] 아이디 / 이름·닉네임 / 이메일 + 가입일/수정일 추가 -->
-						<div class="row g-3 flex-grow-1 w-100">
+						<div class="flex-grow-1 w-100">
 							<div class="row g-3">
 								<div class="col-sm-4">
 									<div class="info-label">아이디</div>
@@ -294,27 +291,28 @@ body {
 									<div class="info-value mt-1 text-break" id="summaryEmail">-</div>
 								</div>
 							</div>
-							
-							<!-- 여기에 가입일 / 최근 수정일 메타 정보 추가 -->
-							    <div class="d-flex flex-wrap gap-3 mt-3 pt-2 border-top small text-muted" style="font-size: 12px;">
-							        <span>가입일: <strong class="fw-semibold text-secondary" id="summaryEnrollDate">-</strong></span>
-							        <span class="text-black-50">|</span>
-							        <span>최근 정보 수정일: <strong class="fw-semibold text-secondary" id="summaryUpdateDate">-</strong></span>
-							    </div>
-							</div>
-						</div>
-					</div>
-				</div>
 
+							<!-- 여기에 가입일 / 최근 수정일 메타 정보 추가 -->
+							<div class="d-flex flex-wrap gap-3 mt-3 pt-2 border-top small text-muted" style="font-size: 12px;">
+								<span>가입일: <strong class="fw-semibold text-secondary" id="summaryEnrollDate">-</strong></span> 
+								<span class="text-black-50">|</span>
+								<span>최근 정보 수정일: <strong	class="fw-semibold text-secondary" id="summaryUpdateDate">-</strong></span>
+							</div>
+						</div><!-- 1. row g-3 flex-grow-1 닫기 -->
+					</div><!-- 2. d-flex flex-column flex-sm-row 닫기 -->
+				</div><!-- 2. d-flex flex-column flex-sm-row 닫기 -->
+				
 				<!-- 실시간 전기 사용 현황 (작성글/댓글 탭 위 배치) -->
 				<section class="power-section-box mb-4" aria-label="실시간 전기 사용 현황">
-					<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+					<div
+						class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
 						<div>
 							<h3 class="fw-bold mb-1" style="font-size: 17px;">실시간 전기 사용 현황</h3>
 							<p class="text-muted small mb-0">라즈베리파이 계측 데이터 기준 전력·전류·누적량 추이</p>
 						</div>
 						<button type="button" id="drStatusBadge" class="dr-badge-off" title="클릭하여 감축 모드 전환">
-							<span class="dr-switch"></span> <span id="drStatusText">감축 모드 OFF</span>
+							<span class="dr-switch"></span>
+							<span id="drStatusText">감축	모드 OFF</span>
 						</button>
 					</div>
 
@@ -349,7 +347,8 @@ body {
 						<canvas id="realtimePowerChart"></canvas>
 					</div>
 					<div class="d-flex justify-content-between align-items-center mt-2 px-1">
-						<span class="small text-muted" id="deviceIdText">기기: -</span> <span class="small text-muted" id="lastUpdateText">최근 수신: -</span>
+						<span class="small text-muted" id="deviceIdText">기기: -</span> 
+						<span class="small text-muted" id="lastUpdateText">최근 수신: -</span>
 					</div>
 				</section>
 
@@ -361,65 +360,77 @@ body {
 						</button>
 					</li>
 					<li class="nav-item" role="presentation">
-						<button class="nav-link" id="comments-tab" data-bs-toggle="tab" data-bs-target="#comments-pane" type="button" role="tab">
+						<button class="nav-link" id="comments-tab" data-bs-toggle="tab"	data-bs-target="#comments-pane" type="button" role="tab">
 							작성한 댓글 <span class="badge rounded-pill text-bg-light ms-1" id="commentCount">0</span>
 						</button>
 					</li>
 				</ul>
-			
-			<div class="tab-content" id="activityTabContent">
-			    <!-- 게시글 목록 -->
-			    <div class="tab-pane fade show active" id="posts-pane" role="tabpanel">
-			        <!-- 검색창 영역 --> <!-- 1. 검색창을 목록 바로 위에 배치 -->
-			        <div class="d-flex justify-content-end mb-3">
-			            <div class="input-group input-group-sm" style="max-width: 320px;">
-					        <input type="text" id="postSearchInput" class="form-control" placeholder="제목 또는 내용 검색">
-					        <button class="btn btn-outline-secondary" type="button" id="postSearchBtn">검색</button>
-					        <button class="btn btn-outline-danger d-none" type="button" id="postResetBtn">전체 목록</button>
-					    </div>
-			            
-			            <!-- <div class="input-group input-group-sm" style="max-width: 280px;">
-			                <input type="text" id="postSearchInput" class="form-control" placeholder="제목 또는 내용 검색">
-			                <button class="btn btn-outline-secondary" type="button" id="postSearchBtn">검색</button>
-			            </div> -->
-			        </div>
-			        <!-- 2. 기존 게시글 목록 컨테이너 -->
-			        <div id="myPostsList" class="d-flex flex-column gap-2">
-			            <div class="text-center text-muted py-4 small">게시글을 불러오는 중입니다...</div>
-			        </div>
-			        <!-- 게시글 페이지네이션 --> <!-- 3. 게시글 페이지네이션을 목록 바로 아래에 배치 -->
-			        <nav class="mt-3" aria-label="게시글 페이지 탐색">
-			            <ul class="pagination pagination-sm justify-content-center mb-0" id="postsPagination"></ul>
-			        </nav>
-			    </div>
-			    <!-- 댓글 목록 -->
-			    <div class="tab-pane fade" id="comments-pane" role="tabpanel">
-			        <!-- 검색창 영역 -->
-				    <div class="d-flex justify-content-end mb-3">
-				        <div class="input-group input-group-sm" style="max-width: 340px;">
-					        <input type="text" id="commentSearchInput" class="form-control" placeholder="댓글 내용 또는 게시글 제목 검색">
-					        <button class="btn btn-outline-secondary" type="button" id="commentSearchBtn">검색</button>
-					        <button class="btn btn-outline-danger d-none" type="button" id="commentResetBtn">전체 목록 </button>
-					    </div>
-				        <!-- <div class="input-group input-group-sm" style="max-width: 280px;">
-				            <input type="text" id="commentSearchInput" class="form-control" placeholder="댓글 내용 또는 게시글 제목 검색">
-				            <button class="btn btn-outline-secondary" type="button" id="commentSearchBtn">검색</button>
-				        </div> -->
+				
+				<div class="tab-content" id="activityTabContent">
+				    <!-- 1. 게시글 목록 탭 -->
+				    <div class="tab-pane fade show active" id="posts-pane" role="tabpanel">
+				        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+				            <div class="d-flex align-items-center gap-2">
+				                <div class="form-check mb-0">
+				                    <input class="form-check-input" type="checkbox" id="selectAllPosts">
+				                    <label class="form-check-label small text-muted" for="selectAllPosts">전체 선택</label>
+				                </div>
+				                <button type="button" class="btn btn-sm btn-outline-danger" id="deleteSelectedPostsBtn" disabled>
+				                    선택 삭제
+				                </button>
+				            </div>
+				
+				            <div class="input-group input-group-sm" style="max-width: 320px;">
+				                <input type="text" id="postSearchInput" class="form-control" placeholder="제목 또는 내용 검색">
+				                <button class="btn btn-outline-secondary" type="button" id="postSearchBtn">검색</button>
+				                <button class="btn btn-outline-danger d-none" type="button" id="postResetBtn">전체 목록</button>
+				            </div>
+				        </div>
+				 
+				        <div id="myPostsList" class="d-flex flex-column gap-2">
+				            <div class="text-center text-muted py-4 small">게시글을 불러오는 중입니다...</div>
+				        </div>
+				
+				        <nav class="mt-3" aria-label="게시글 페이지 탐색">
+				            <ul class="pagination pagination-sm justify-content-center mb-0" id="postsPagination"></ul>
+				        </nav>
 				    </div>
-			        <!-- 기존 댓글 목록 컨테이너 -->
-			        <div id="myCommentsList" class="d-flex flex-column gap-2">
-			            <div class="text-center text-muted py-4 small">댓글을 불러오는 중입니다...</div>
-			        </div>
-			        <!-- 댓글 페이지네이션 --><!-- 댓글 페이지네이션을 목록 바로 아래에 배치 -->
-			        <nav class="mt-3" aria-label="댓글 페이지 탐색">
-			            <ul class="pagination pagination-sm justify-content-center mb-0" id="commentsPagination"></ul>
-			        </nav>
-			    </div>
-			</div>
-			
-		</main>
-	</div>
+				
+				    <!-- 2. 댓글 목록 탭 -->
+				    <div class="tab-pane fade" id="comments-pane" role="tabpanel">
+				        
+				        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+				            <div class="d-flex align-items-center gap-2">
+				                <div class="form-check mb-0">
+				                    <input class="form-check-input" type="checkbox" id="selectAllComments">
+				                    <label class="form-check-label small text-muted" for="selectAllComments">전체 선택</label>
+				                </div>
+				                <button type="button" class="btn btn-sm btn-outline-danger" id="deleteSelectedCommentsBtn" disabled>
+				                    선택 삭제
+				                </button>
+				            </div>
+				
+				            <div class="input-group input-group-sm" style="max-width: 340px;">
+				                <input type="text" id="commentSearchInput" class="form-control" placeholder="댓글 내용 또는 게시글 제목 검색">
+				                <button class="btn btn-outline-secondary" type="button" id="commentSearchBtn">검색</button>
+				                <button class="btn btn-outline-danger d-none" type="button" id="commentResetBtn">전체 목록</button>
+				            </div>
+				        </div>
+				   
+				        <div id="myCommentsList" class="d-flex flex-column gap-2">
+				            <div class="text-center text-muted py-4 small">댓글을 불러오는 중입니다...</div>
+				        </div>
+				
+				        <nav class="mt-3" aria-label="댓글 페이지 탐색">
+				            <ul class="pagination pagination-sm justify-content-center mb-0" id="commentsPagination"></ul>
+				        </nav>
+				    </div>
+				</div><!-- activityTabContent -->
+			</div><!-- 1. mypage-card 닫기 -->
+		</main><!-- 2. mypage-wrapper 닫기 -->
+	</div><!-- 3. container 닫기 -->
 	
+
 	<script>
 	
 		function resolveProfileUrl(profileValue) {
@@ -435,30 +446,6 @@ body {
 			return `/uploads/profile/${encodeURIComponent(val)}`;
 		}
 
-		function loadProfileSummary() {
-			fetch('/api/member/me')
-				.then(res => {
-					if (!res.ok) throw new Error('회원 요약 조회 실패');
-					return res.json();
-				})
-				.then(data => {
-					const imgEl = document.getElementById('summaryProfileImg');
-					if (imgEl) {
-						console.log(data);
-						const rawProfile = `http://${window.location.hostname}:8080` + data.profileImg;
-						imgEl.src = resolveProfileUrl(rawProfile);
-					}
-
-					document.getElementById('summaryId').textContent = data.memberId || '-';
-					const name = data.memberName || '-';
-					const nick = data.nickName ? `(${data.nickName})` : '';
-					document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
-					document.getElementById('summaryEmail').textContent = data.email || '-';
-
-				})
-				.catch(err => console.error('회원 요약 오류:', err));
-		}
-
 		function escapeHtml(str) {
 			if (!str) return '';
 			return String(str)
@@ -469,7 +456,7 @@ body {
 		}
 		
 		// 날짜 문자열을 YYYY-MM-DD 형식으로 깔끔하게 변환하는 함수
-		function formatDateOnly(dateValue) {
+		const formatDateOnly = (dateValue) => {
 		    if (!dateValue) return '-';
 		    const str = String(dateValue).trim();
 		    // '2026-11-26T14:30:00' 또는 '2026-11-26 14:30:00' 형태면 앞 10자리만 추출
@@ -479,7 +466,7 @@ body {
 		    return str;
 		}
 
-		function loadProfileSummary() {
+		const loadProfileSummary = () => {
 		    fetch('/api/member/me')
 		        .then(res => {
 		            if (!res.ok) throw new Error('회원 요약 조회 실패');
@@ -537,7 +524,7 @@ body {
 		let currentPostKeyword = '';
 
 		// 공통 페이지네이션 버튼 생성 함수 (5개 단위 블록)
-		function renderPagination(containerId, currentPage, totalPages, onPageClickFnName) {
+		const renderPagination = (containerId, currentPage, totalPages, onPageClickFnName) => {
 		    const navEl = document.getElementById(containerId);
 		    if (!navEl) return;
 
@@ -576,7 +563,7 @@ body {
 		}
 		
 		// 검색어 하이라이팅 유틸 함수 (필요 시 escapeHtml 아래에 배치)
-		function highlightKeyword(text, keyword) {
+		const highlightKeyword = (text, keyword) => {
 		    const safeText = escapeHtml(text);
 		    if (!keyword || !keyword.trim()) return safeText;
 
@@ -585,8 +572,44 @@ body {
 		    return safeText.replace(regex, '<mark class="bg-warning-subtle text-dark px-1 rounded">$1</mark>');
 		}
 		
+		// 체크박스 상태 및 삭제 버튼 활성화 동기화
+		const setupCheckboxSync = (selectAllId, itemClass, deleteBtnId) => {
+		    const selectAllEl = document.getElementById(selectAllId);
+		    const deleteBtnEl = document.getElementById(deleteBtnId);
+		    const itemCheckboxes = document.querySelectorAll(`.${itemClass}`);
+
+		    if (selectAllEl) {
+		        selectAllEl.checked = false;
+		        selectAllEl.disabled = itemCheckboxes.length === 0;
+		    }
+		    if (deleteBtnEl) {
+		        deleteBtnEl.disabled = true;
+		        deleteBtnEl.textContent = '선택 삭제';
+		    }
+
+		    const updateState = () => {
+		        const checkedItems = document.querySelectorAll(`.${itemClass}:checked`);
+		        if (selectAllEl) {
+		            selectAllEl.checked = itemCheckboxes.length > 0 && checkedItems.length === itemCheckboxes.length;
+		        }
+		        if (deleteBtnEl) {
+		            deleteBtnEl.disabled = checkedItems.length === 0;
+		            deleteBtnEl.textContent = checkedItems.length > 0 ? `선택 삭제 (${checkedItems.length})` : '선택 삭제';
+		        }
+		    };
+
+		    itemCheckboxes.forEach(cb => cb.addEventListener('change', updateState));
+
+		    if (selectAllEl) {
+		        selectAllEl.onchange = () => {
+		            itemCheckboxes.forEach(cb => cb.checked = selectAllEl.checked);
+		            updateState();
+		        };
+		    }
+		}
+		
 		// 내 게시글 조회 (페이지 + 검색어)
-		function loadMyPosts(page = 1, keyword = currentPostKeyword) {
+		const loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
 		    currentPostKeyword = keyword;
 		    const container = document.getElementById('myPostsList');
 		    const countBadge = document.getElementById('postCount');
@@ -619,19 +642,33 @@ body {
 		                const emptyMsg = keyword ? `'${escapeHtml(keyword)}'에 대한 검색 결과가 없습니다.` : '작성한 게시글이 없습니다.';
 		                container.innerHTML = `<div class="text-center text-muted py-4 small">${emptyMsg}</div>`;
 		                renderPagination('postsPagination', 1, 0, 'loadMyPosts');
+		                setupCheckboxSync('selectAllPosts', 'post-checkbox', 'deleteSelectedPostsBtn');
 		                return;
 		            }
 
 		            container.innerHTML = list.map(post => {
 		                const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
 		                const typeBadge = getBoardTypeBadge(post.boardType);
-		                const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
+		                const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음', keyword);
 		                const createdAt = escapeHtml(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
 		                const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
 		                const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
 
 		                return `
 		                <div class="activity-item d-flex justify-content-between align-items-center p-3 border rounded">
+			                <div class="d-flex align-items-center gap-3">
+			                    <input class="form-check-input post-checkbox mt-0" type="checkbox" value="${postId}">
+			                    <div>
+			                        <div class="d-flex align-items-center">
+			                            ${typeBadge}
+			                            <a href="${href}" class="fw-semibold text-decoration-none text-dark">${title}</a>
+			                        </div>
+			                        <div class="small text-muted mt-1">조회수 ${viewCount}</div>
+			                    </div>
+			                </div>
+			                <span class="small text-muted">${createdAt}</span>
+			            </div>`;
+	/* 	                <div class="activity-item d-flex justify-content-between align-items-center p-3 border rounded">
 		                    <div>
 			                    <div class="d-flex align-items-center">
 	                     			${typeBadge}
@@ -640,10 +677,11 @@ body {
 		                        <div class="small text-muted mt-1">조회수 ${viewCount}</div>
 		                    </div>
 		                    <span class="small text-muted">${createdAt}</span>
-		                </div>`;
+		                </div>`; */
 		            }).join('');
 
 		            renderPagination('postsPagination', currentPage, totalPages, 'loadMyPosts');
+		            setupCheckboxSync('selectAllPosts', 'post-checkbox', 'deleteSelectedPostsBtn');
 		        })
 		        .catch(err => {
 		            console.error(err);
@@ -653,7 +691,7 @@ body {
 
 		// 내 댓글 조회 (페이지)
 		let currentCommentKeyword = '';
-		function loadMyComments(page = 1, keyword = currentCommentKeyword) {
+		const loadMyComments = (page = 1, keyword = currentCommentKeyword) => {
 			currentCommentKeyword = keyword;
 			const container = document.getElementById('myCommentsList');
 		    const countBadge = document.getElementById('commentCount');
@@ -685,27 +723,33 @@ body {
 	                const emptyMsg = keyword ? `'${escapeHtml(keyword)}'에 대한 검색 결과가 없습니다.` : '작성한 댓글이 없습니다.';
 	                container.innerHTML = `<div class="text-center text-muted py-4 small">${emptyMsg}</div>`;
 	                renderPagination('commentsPagination', 1, 0, 'loadMyComments');
+	                setupCheckboxSync('selectAllComments', 'comment-checkbox', 'deleteSelectedCommentsBtn');
 	                return;
 	            }
 
 	            container.innerHTML = list.map(comment => {
 	                const postId = comment.boardNo ?? '';
-	                const content = escapeHtml(comment.content ?? '');
-	                const postTitle = escapeHtml(comment.postTitle ?? '원본 게시글');
+	                const content = escapeHtml(comment.content ?? '', keyword);
+	                const postTitle = escapeHtml(comment.postTitle ?? '원본 게시글', keyword);
 	                const createdAt = escapeHtml(comment.createdAt ?? '');
 	                const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
-
+	                const comNo = comment.comNo ?? '';
+	                
 	                return `
 	                <div class="activity-item d-flex justify-content-between align-items-center p-3 border rounded">
-	                    <div>
-	                        <a href="${href}" class="fw-semibold text-decoration-none text-dark">${content}</a>
-	                        <div class="small text-muted mt-1">게시글: ${postTitle}</div>
-	                    </div>
-	                    <span class="small text-muted">${createdAt}</span>
-	                </div>`;
+		                <div class="d-flex align-items-center gap-3">
+		                    <input class="form-check-input comment-checkbox mt-0" type="checkbox" value="${comNo}">
+		                    <div>
+		                        <a href="${href}" class="fw-semibold text-decoration-none text-dark">${content}</a>
+		                        <div class="small text-muted mt-1">게시글: ${postTitle}</div>
+		                    </div>
+		                </div>
+		                <span class="small text-muted">${createdAt}</span>
+		            </div>`;
 	            }).join('');
 
 	            renderPagination('commentsPagination', currentPage, totalPages, 'loadMyComments');
+	            setupCheckboxSync('selectAllComments', 'comment-checkbox', 'deleteSelectedCommentsBtn');
 	        })
 	        .catch(err => {
 	            console.error(err);
@@ -764,6 +808,68 @@ body {
 			        commentResetBtn.addEventListener('click', () => {
 			            commentSearchInput.value = '';
 			            loadMyComments(1, '');
+			        });
+			    }
+			    const deleteSelectedPostsBtn = document.getElementById('deleteSelectedPostsBtn');
+			    if (deleteSelectedPostsBtn) {
+			        deleteSelectedPostsBtn.addEventListener('click', () => {
+			            const checkedIds = Array.from(document.querySelectorAll('.post-checkbox:checked'))
+			                                    .map(cb => Number(cb.value));
+			            if (checkedIds.length === 0) return;
+
+			            if (!confirm(`선택한 게시글 ${checkedIds.length}개를 정말 삭제하시겠습니까?\n(게시글에 달린 댓글도 함께 삭제됩니다.)`)) {
+			                return;
+			            }
+
+			            fetch('/api/member/posts/delete', {
+			                method: 'POST',
+			                headers: { 'Content-Type': 'application/json' },
+			                body: JSON.stringify(checkedIds)
+			            })
+			            .then(res => {
+			                if (!res.ok) throw new Error('게시글 삭제 실패');
+			                return res.json();
+			            })
+			            .then(() => {
+			                alert('선택한 게시글이 삭제되었습니다.');
+			                loadMyPosts(1, currentPostKeyword);
+			                loadMyComments(1, currentCommentKeyword);
+			            })
+			            .catch(err => {
+			                console.error(err);
+			                alert('게시글 삭제 중 오류가 발생했습니다.');
+			            });
+			        });
+			    }
+
+			    const deleteSelectedCommentsBtn = document.getElementById('deleteSelectedCommentsBtn');
+			    if (deleteSelectedCommentsBtn) {
+			        deleteSelectedCommentsBtn.addEventListener('click', () => {
+			            const checkedIds = Array.from(document.querySelectorAll('.comment-checkbox:checked'))
+			                                    .map(cb => Number(cb.value));
+			            if (checkedIds.length === 0) return;
+
+			            if (!confirm(`선택한 댓글 ${checkedIds.length}개를 정말 삭제하시겠습니까?`)) {
+			                return;
+			            }
+
+			            fetch('/api/member/comments/delete', {
+			                method: 'POST',
+			                headers: { 'Content-Type': 'application/json' },
+			                body: JSON.stringify(checkedIds)
+			            })
+			            .then(res => {
+			                if (!res.ok) throw new Error('댓글 삭제 실패');
+			                return res.json();
+			            })
+			            .then(() => {
+			                alert('선택한 댓글이 삭제되었습니다.');
+			                loadMyComments(1, currentCommentKeyword);
+			            })
+			            .catch(err => {
+			                console.error(err);
+			                alert('댓글 삭제 중 오류가 발생했습니다.');
+			            });
 			        });
 			    }
 		});

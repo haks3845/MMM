@@ -7,12 +7,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 //import org.springframework.http.HttpStatus;
 //import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 //import org.springframework.web.bind.annotation.PostMapping;
 //import org.springframework.web.bind.annotation.RequestParam;
 //import org.springframework.web.bind.annotation.SessionAttribute;
@@ -161,6 +161,31 @@ public class MemberService {
 	    result.put("totalPages", totalPages);
 	    result.put("currentPage", page);
 	    return result;
+	}
+	
+	// 내정보조회에서 게시글 삭제
+	@Transactional
+	public int deleteMyPosts(String memberId, List<Integer> boardNos) {
+	    if (boardNos == null || boardNos.isEmpty()) return 0;
+
+	    Map<String, Object> params = new HashMap<>();
+	    params.put("memberId", memberId);
+	    params.put("boardNos", boardNos);
+
+	    memberMapper.deleteRepliesByBoardNos(params);
+	    return memberMapper.deleteMyPosts(params);
+	}
+	
+	// 내정보조회에서 댓글 삭제
+	@Transactional
+	public int deleteMyComments(String memberId, List<Integer> comNos) {
+	    if (comNos == null || comNos.isEmpty()) return 0;
+
+	    Map<String, Object> params = new HashMap<>();
+	    params.put("memberId", memberId);
+	    params.put("comNos", comNos);
+
+	    return memberMapper.deleteMyComments(params);
 	}
 	
 
