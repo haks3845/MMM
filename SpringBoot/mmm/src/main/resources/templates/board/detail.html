@@ -298,12 +298,12 @@
 	}
 	
 	.comment {
-		padding: 17px 0;
-		border-bottom: 1px solid #e2edf7;
+	    padding: 11px 0;
+	    border-bottom: 1px solid #e2edf7;
 	}
 	
 	.comment:first-of-type {
-		border-top: 1px solid #e2edf7;
+	    border-top: 1px solid #e2edf7;
 	}
 	
 	.comment-top {
@@ -324,20 +324,49 @@
 	}
 	
 	.comment-body {
-		margin: 10px 0;
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
+	    margin: 6px 0 4px;
+	    white-space: pre-wrap;
+	    overflow-wrap: anywhere;
 	}
 	
 	/* 댓글 수정 및 삭제 버튼 배치 */
 	.comment-actions {
-		justify-content: flex-end;
-		gap: 6px;
-		margin-top: 10px;
+	    justify-content: flex-end;
+	    gap: 12px;
+	    margin-top: 2px;
 	}
 	
 	.comment-actions form {
-		margin: 0;
+	    margin: 0;
+	}
+	
+	/* 댓글 및 대댓글 텍스트형 버튼 */
+	.comment-actions .btn {
+	    min-height: 24px;
+	    padding: 2px 3px;
+	    border: none;
+	    background: transparent;
+	    box-shadow: none;
+	    color: #647990;
+	    font-size: 12px;
+	    font-weight: 500;
+	}
+	
+	/* 답글 버튼 */
+	.comment-actions .reply-answer-btn {
+	    margin-left: 0;
+	    color: #007bb8;
+	}
+	
+	/* 삭제 및 관리자 숨김 버튼 */
+	.comment-actions .btn-danger {
+	    color: #bd3d3d;
+	}
+	
+	/* 댓글 버튼 마우스 효과 */
+	.comment-actions .btn:hover {
+	    background: transparent;
+	    text-decoration: underline;
 	}
 	
 	/* 댓글 수정 버튼 */
@@ -465,19 +494,25 @@
 	.article-actions {
 		align-items: flex-start;
 	}
-
-	/* 대댓글 영역 / REQ-BRD-016 */
+}
+	/* 대댓글 영역 */
 	.child-comment {
-		margin-left: 28px;
-		padding: 14px 16px;
-		background: #f5f9fc;
-		border-left: 2px solid #b4ddf9;
+	    margin-left: 20px;
+	    padding: 10px 14px;
+	    background: #f5f9fc;
+	    border-left: 2px solid #b4ddf9;
 	}
 
 	/* 대댓글 화살표 */
 	.reply-arrow {
-		color: #0088c8;
-		margin-right: 6px;
+	    color: #0088c8;
+	    margin-right: 6px;
+	}
+	
+	/* 대댓글 답변 대상 닉네임 */
+	.reply-mention {
+	    color: #007bb8;
+	    font-weight: 500;
 	}
 
 	/* 답글 버튼 */
@@ -510,7 +545,45 @@
 		font-size: 13px;
 		font-style: italic;
 	}
-}
+	
+	/* 댓글 페이징 */
+	.pagination {
+	    display: flex;
+	    justify-content: center;
+	    align-items: center;
+	    gap: 6px;
+	    flex-wrap: wrap;
+	    margin-top: 22px;
+	}
+	
+	.page {
+	    display: inline-flex;
+	    align-items: center;
+	    justify-content: center;
+	    min-width: 34px;
+	    height: 34px;
+	    padding: 0 8px;
+	    border: 1px solid #d6e6f6;
+	    border-radius: 7px;
+	    color: #486177;
+	    background: #fff;
+	}
+	
+	.page.active {
+	    background: var(--grad);
+	    border-color: #2387dc;
+	    color: white;
+	    font-weight: 700;
+	}
+	
+	.page.disabled {
+	    color: #b6c4d1;
+	    background: #f8fafc;
+	}
+	
+	.page:not(.disabled):hover {
+	    border-color: #76c8f2;
+	}
 </style>
 </head>
 <body>
@@ -580,72 +653,106 @@
 				</div>
 			</article>
 			<section class="card comments-card" id="comments">
-				<h2 class="section-title">댓글<span th:text="${board.replyCount}">0</span>
-				</h2>
+				<h2 class="section-title">댓글 <span th:text="${board.replyCount}">0</span>개</h2>
 				<p class="empty-comment" th:if="${#lists.isEmpty(replyList)}">아직 등록된 댓글이 없습니다. 첫 댓글을 남겨보세요.</p>
 				<article class="comment" th:each="reply : ${replyList}" th:classappend="${reply.parentComNo != null ? 'child-comment' : ''}" th:with="replyOwner=${reply.comStatus == 'Y' and viewerMemberNo != null and viewerMemberNo == reply.memberNo}">
-					<!-- 삭제된 부모 댓글 -->
-					<p class="deleted-comment" th:if="${reply.comStatus == 'D'}">삭제된 댓글입니다.</p>
-					<!-- 관리자가 숨김 처리한 부모 댓글 -->
-					<p class="deleted-comment" th:if="${reply.comStatus == 'N'}">관리자에 의해 숨김 처리된 댓글입니다.</p>
-					<!-- 정상 댓글 및 대댓글 -->
-					<th:block th:if="${reply.comStatus == 'Y'}">
-					<div class="comment-top">
-						<strong>
-						    <span class="reply-arrow" th:if="${reply.parentComNo != null}">↳</span>
-						    <span th:text="${reply.nickname}">작성자</span>
-						</strong><span class="comment-time"> <span th:text="${reply.comModDate != null ? reply.comModDate : reply.comDate}"></span>
-							<span th:if="${reply.comModDate != null}">· 수정됨</span>
-							<!-- 답글 작성 버튼 -->
-							<button type="button" class="btn btn-sm reply-edit-btn reply-answer-btn" th:if="${loggedIn}" aria-expanded="false" onclick="toggleChildReply(this)">답글</button>
-						</span>
-					</div>
-					<p class="comment-body" th:text="${reply.comCon}">댓글 내용</p>
-					<!-- 댓글 작성자 본인만 수정 및 삭제 가능 -->
-					<th:block th:if="${replyOwner}">
-						<!-- 댓글 수정 및 삭제 버튼 -->
-						<div class="comment-actions">
-							<button type="button" class="btn btn-sm reply-edit-btn" aria-expanded="false" onclick="toggleReplyEdit(this)">수정</button>
-							<form method="post" class="inline-form" th:action="@{/board/reply/delete}" data-confirm="댓글을 삭제하시겠습니까?">
-								<input type="hidden" name="boardNo" th:value="${board.boardNo}">
-								<input type="hidden" name="comNo" th:value="${reply.comNo}">
-								<button type="submit" class="btn btn-danger btn-sm">삭제</button>
-							</form>
-						</div>
-						<!-- 댓글 수정 입력창 -->
-						<div class="reply-edit-panel" hidden="hidden">
-							<form method="post" th:action="@{/board/reply/update}">
-								<input type="hidden" name="boardNo" th:value="${board.boardNo}">
-								<input type="hidden" name="comNo" th:value="${reply.comNo}">
-								<textarea name="comCon" th:text="${reply.comCon}" required></textarea>
-								<div class="form-actions">
-									<button type="submit" class="btn btn-primary btn-sm">수정 저장</button>
-								</div>
-							</form>
-						</div>
-					</th:block>
-					<!-- 관리자 댓글 숨김 처리 / REQ-BRD-012 -->
-					<div class="comment-actions" th:if="${session.loginUser != null and session.loginUser.isAdmin == 'Y'}">
-						<form method="post" class="inline-form" th:action="@{/board/reply/admin/delete}" data-confirm="댓글을 숨김 처리하시겠습니까?" data-reply-hide>
-							<input type="hidden" name="boardNo" th:value="${board.boardNo}">
-							<input type="hidden" name="comNo" th:value="${reply.comNo}">
-							<button class="btn btn-danger btn-sm" type="submit">관리자 숨김</button>
-						</form>
-					</div>
-					<!-- 대댓글 작성 입력창 -->
-				<div class="child-reply-panel" th:if="${loggedIn}" hidden="hidden">
-				    <form method="post" th:action="@{/board/reply/insert}">
-				        <input type="hidden" name="boardNo" th:value="${board.boardNo}">
-				        <input type="hidden" name="parentComNo" th:value="${reply.comNo}">
-				        <label th:text="|@${reply.nickname} 님에게 답글 작성|"></label>
-				        <textarea name="comCon" placeholder="답글을 입력하세요." aria-label="답글 내용" required></textarea>
-				        <div class="form-actions">
-				            <button type="submit" class="btn btn-primary btn-sm">답글 등록</button>
+				    <!-- 삭제된 부모 댓글 -->
+				    <p class="deleted-comment" th:if="${reply.comStatus == 'D'}">삭제된 댓글입니다.</p>
+				    <!-- 관리자가 숨김 처리한 부모 댓글 -->
+				    <p class="deleted-comment" th:if="${reply.comStatus == 'N'}">관리자에 의해 숨김 처리된 댓글입니다.</p>
+				    <!-- 정상 댓글 및 대댓글 -->
+				    <th:block th:if="${reply.comStatus == 'Y'}">
+				        <!-- 댓글 작성자 및 작성일 -->
+				        <div class="comment-top">
+				            <strong>
+				                <span class="reply-arrow" th:if="${reply.parentComNo != null}">↳</span>
+				                <span th:text="${reply.nickname}">작성자</span>
+				            </strong>
+				            <span class="comment-time">
+				                <span th:text="${reply.comModDate != null ? reply.comModDate : reply.comDate}"></span>
+				                <span th:if="${reply.comModDate != null}">· 수정됨</span>
+				            </span>
 				        </div>
-				    </form>
-				</div>
-				</th:block>
+				        <!-- 댓글 내용 및 답변 대상 닉네임 강조 -->
+				        <p class="comment-body" th:with="hasMention=${reply.parentComNo != null and reply.comCon != null and #strings.startsWith(reply.comCon, '@') and #strings.indexOf(reply.comCon, ' ') > 1}"><span class="reply-mention" th:if="${hasMention}" th:text="${#strings.substringBefore(reply.comCon, ' ')}"></span><span th:if="${hasMention}" th:text="${#strings.substring(reply.comCon, #strings.indexOf(reply.comCon, ' '))}"></span><span th:unless="${hasMention}" th:text="${reply.comCon}"></span></p>
+				        <!-- 답글, 수정, 삭제, 관리자 숨김 버튼 -->
+				        <div class="comment-actions" th:if="${loggedIn}">
+				            <!-- 답글 작성 버튼 -->
+				            <button type="button" class="btn btn-sm reply-edit-btn reply-answer-btn" aria-expanded="false" onclick="toggleChildReply(this)">답글</button>
+				            <!-- 댓글 작성자 본인만 수정 및 삭제 가능 -->
+				            <th:block th:if="${replyOwner}">
+				                <!-- 댓글 수정 버튼 -->
+				                <button type="button" class="btn btn-sm reply-edit-btn" aria-expanded="false" onclick="toggleReplyEdit(this)">수정</button>
+				                <!-- 댓글 삭제 버튼 -->
+				                <form method="post" class="inline-form" th:action="@{/board/reply/delete}" data-confirm="댓글을 삭제하시겠습니까?">
+				                    <input type="hidden" name="boardNo" th:value="${board.boardNo}">
+				                    <input type="hidden" name="comNo" th:value="${reply.comNo}">
+				                    <!-- 현재 댓글 페이지 번호 전달 -->
+				                    <input type="hidden" name="replyPage" th:value="${replyPage}">
+				                    <button type="submit" class="btn btn-danger btn-sm">삭제</button>
+				                </form>
+				            </th:block>
+				            <!-- 관리자 댓글 숨김 처리 / REQ-BRD-012 -->
+				            <th:block th:if="${session.loginUser != null and session.loginUser.isAdmin == 'Y'}">
+				                <form method="post" class="inline-form" th:action="@{/board/reply/admin/delete}" data-confirm="댓글을 숨김 처리하시겠습니까?" data-reply-hide>
+				                    <input type="hidden" name="boardNo" th:value="${board.boardNo}">
+				                    <input type="hidden" name="comNo" th:value="${reply.comNo}">
+				                    <button class="btn btn-danger btn-sm" type="submit">관리자 숨김</button>
+				                </form>
+				            </th:block>
+				        </div>
+				        <!-- 댓글 수정 입력창 -->
+				        <div class="reply-edit-panel" th:if="${replyOwner}" hidden="hidden">
+				            <form method="post" th:action="@{/board/reply/update}">
+				                <input type="hidden" name="boardNo" th:value="${board.boardNo}">
+				                <input type="hidden" name="comNo" th:value="${reply.comNo}">
+				                <!-- 현재 댓글 페이지 번호 전달 -->
+				                <input type="hidden" name="replyPage" th:value="${replyPage}">
+				                <textarea name="comCon" th:text="${reply.comCon}" required></textarea>
+				                <div class="form-actions">
+				                    <button type="submit" class="btn btn-primary btn-sm">수정 저장</button>
+				                </div>
+				            </form>
+				        </div>
+				        <!-- 대댓글 작성 입력창 -->
+				        <div class="child-reply-panel" th:if="${loggedIn}" hidden="hidden">
+				            <form method="post" th:action="@{/board/reply/insert}">
+				                <input type="hidden" name="boardNo" th:value="${board.boardNo}">
+				                <input type="hidden" name="parentComNo" th:value="${reply.comNo}">
+				                <!-- 현재 댓글 페이지 번호 전달 -->
+				                <input type="hidden" name="replyPage" th:value="${replyPage}">
+				                <label th:text="|@${reply.nickname} 님에게 답글 작성|"></label>
+				                <textarea name="comCon" placeholder="답글을 입력하세요." aria-label="답글 내용" required></textarea>
+				                <div class="form-actions">
+				                    <button type="submit" class="btn btn-primary btn-sm">답글 등록</button>
+				                </div>
+				            </form>
+				        </div>
+				    </th:block>
 				</article>
+				<!-- 댓글 페이징 -->
+		        <nav class="pagination" aria-label="댓글 페이지" th:if="${replyMaxPage != null and replyMaxPage > 1}" th:with="start=${replyPage > 2 ? replyPage - 2 : 1}, end=${replyPage + 2 < replyMaxPage ? replyPage + 2 : replyMaxPage}">
+		            <!-- 첫 페이지 및 이전 페이지 비활성화 -->
+		            <span class="page disabled" th:if="${replyPage == 1}">«</span>
+		            <span class="page disabled" th:if="${replyPage == 1}">‹</span>
+		            <!-- 첫 페이지 및 이전 페이지 이동 -->
+		            <th:block th:if="${replyPage > 1}">
+		                <a class="page" aria-label="첫 페이지" th:href="@{/board/detail#comments(boardNo=${board.boardNo},replyPage=1)}">«</a>
+		                <a class="page" aria-label="이전 페이지" th:href="@{/board/detail#comments(boardNo=${board.boardNo},replyPage=${replyPage - 1})}">‹</a>
+		            </th:block>
+		            <!-- 페이지 번호 -->
+		            <th:block th:each="p : ${#numbers.sequence(start,end)}">
+		                <a class="page" th:classappend="${p == replyPage ? 'active' : ''}" th:attr="aria-current=${p == replyPage ? 'page' : null}" th:href="@{/board/detail#comments(boardNo=${board.boardNo},replyPage=${p})}" th:text="${p}">1</a>
+		            </th:block>
+		            <!-- 다음 페이지 및 마지막 페이지 이동 -->
+		            <th:block th:if="${replyPage < replyMaxPage}">
+		                <a class="page" aria-label="다음 페이지" th:href="@{/board/detail#comments(boardNo=${board.boardNo},replyPage=${replyPage + 1})}">›</a>
+		                <a class="page" aria-label="마지막 페이지" th:href="@{/board/detail#comments(boardNo=${board.boardNo},replyPage=${replyMaxPage})}">»</a>
+		            </th:block>
+		            <!-- 다음 페이지 및 마지막 페이지 비활성화 -->
+		            <span class="page disabled" th:if="${replyPage == replyMaxPage}">›</span>
+		            <span class="page disabled" th:if="${replyPage == replyMaxPage}">»</span>
+		        </nav>
 				<!-- 댓글 작성 -->
 				<form class="comment-compose" method="post" th:if="${loggedIn}" th:action="@{/board/reply/insert}">
 					<input type="hidden" name="boardNo" th:value="${board.boardNo}">

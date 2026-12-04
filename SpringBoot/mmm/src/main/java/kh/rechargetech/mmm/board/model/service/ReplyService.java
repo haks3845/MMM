@@ -18,8 +18,21 @@ public class ReplyService {
 	public List<Reply> selectReplyList(int boardNo) {
 		return replyMapper.selectReplyList(boardNo);
 	}
+	
+	// 전체 부모 댓글 그룹 개수 조회
+	public int selectReplyGroupCount(int boardNo) {
+	    return replyMapper.selectReplyGroupCount(boardNo);
+	}
+	// 댓글 페이지 이동 
+	public List<Reply> selectReplyPage(int boardNo, int replyPage, int replyLimit) {
+	    // 조회 시작 행
+	    int startRow = (replyPage - 1) * replyLimit + 1;
+	    // 조회 마지막 행
+	    int endRow = replyPage * replyLimit;
+	    return replyMapper.selectReplyPage(boardNo, startRow, endRow);
+	}
 
-	// 댓글 및 대댓글 작성 / REQ-BRD-009
+	// 댓글 및 대댓글 작성
 	public int insertReply(Reply reply) {
 		// 일반 댓글 작성
 		if (reply.getParentComNo() == null) {

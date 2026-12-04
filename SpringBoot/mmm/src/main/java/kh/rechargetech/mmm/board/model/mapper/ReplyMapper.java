@@ -32,4 +32,10 @@ public interface ReplyMapper {
 
 	// 대댓글 작성
 	int insertChildReply(Reply reply, int targetComNo);
+	
+	 // 전체 부모 댓글 그룹 개수 조회 
+    int selectReplyGroupCount(int boardNo);
+
+    // 댓글 페이지 이동 
+    List<Reply> selectReplyPage(int boardNo, int startRow, int endRow);
 }

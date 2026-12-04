@@ -39,7 +39,7 @@ public class BoardController {
 
 	// 게시글 상세 조회 및 댓글 조회 / REQ-BRD-002, REQ-BRD-008 + 조회수 증가, 추천 및 비추천 정보 조회
 	@GetMapping("/detail")
-	public String selectBoardDetail(@RequestParam("boardNo") int boardNo, Model model, HttpSession session) {
+	public String selectBoardDetail(@RequestParam("boardNo") int boardNo, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, Model model, HttpSession session) {
 		// 게시글 상세 조회
 		Board board = boardService.selectBoardDetail(boardNo);
 		// 로그인 회원 확인
@@ -68,22 +68,38 @@ public class BoardController {
 				}
 			}
 			// 게시글이 존재하는 경우 댓글 조회
-			if (board != null) {
-				List<Reply> replyList = replyService.selectReplyList(boardNo);
-				model.addAttribute("replyList", replyList);
-				// 추천 및 비추천 개수 조회
-				int upCount = boardService.selectUpCount(boardNo);
-				int downCount = boardService.selectDownCount(boardNo);
-				// 로그인 회원의 추천 상태 조회
-				String myVote = null;
-				if (loginUser != null) {
-					myVote = boardService.selectMyVote(boardNo, loginUser.getMemberNo());
-				}
-				// 추천 및 비추천 데이터 전달
-				model.addAttribute("upCount", upCount);
-				model.addAttribute("downCount", downCount);
-				model.addAttribute("myVote", myVote);
+			// 댓글 페이징
+			// 한 페이지에 보여줄 부모 댓글 그룹 개수
+			int replyLimit = 10;
+			// 전체 부모 댓글 그룹 개수 조회
+			int replyGroupCount = replyService.selectReplyGroupCount(boardNo);
+			// 전체 댓글 페이지 개수
+			int replyMaxPage = Math.max(1, (int) Math.ceil((double) replyGroupCount / replyLimit));
+			// 현재 댓글 페이지 범위 제한
+			replyPage = Math.max(1, Math.min(replyPage, replyMaxPage));
+			// 현재 페이지 댓글 및 대댓글 조회
+			List<Reply> replyList = replyService.selectReplyPage(boardNo, replyPage, replyLimit);
+			// 댓글 페이징 정보 전달
+			model.addAttribute("replyList", replyList);
+			model.addAttribute("replyPage", replyPage);
+			model.addAttribute("replyMaxPage", replyMaxPage);
+			// 댓글 페이징 테스트
+			System.out.println("전체 댓글 그룹 수 : " + replyGroupCount);
+			System.out.println("현재 댓글 페이지 : " + replyPage);
+			System.out.println("전체 댓글 페이지 : " + replyMaxPage);
+			System.out.println("현재 조회된 댓글 및 대댓글 수 : " + replyList.size());
+			// 추천 및 비추천 개수 조회
+			int upCount = boardService.selectUpCount(boardNo);
+			int downCount = boardService.selectDownCount(boardNo);
+			// 로그인 회원의 추천 상태 조회
+			String myVote = null;
+			if (loginUser != null) {
+				myVote = boardService.selectMyVote(boardNo, loginUser.getMemberNo());
 			}
+			// 추천 및 비추천 데이터 전달
+			model.addAttribute("upCount", upCount);
+			model.addAttribute("downCount", downCount);
+			model.addAttribute("myVote", myVote);
 		}
 		model.addAttribute("board", board);
 		// 인기 게시글 조회
