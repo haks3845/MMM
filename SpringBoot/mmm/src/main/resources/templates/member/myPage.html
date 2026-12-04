@@ -356,35 +356,23 @@ body {
 						</button>
 					</li>
 				</ul>
-
-			<!-- 	<div class="tab-content" id="activityTabContent">
-					게시글 목록
-					<div class="tab-pane fade show active" id="posts-pane" role="tabpanel">
-						<div id="myPostsList" class="d-flex flex-column gap-2">
-							<div class="text-center text-muted py-4 small">게시글을 불러오는 중입니다...</div>
-						</div>
-					</div>
-
-					댓글 목록
-					<div class="tab-pane fade" id="comments-pane" role="tabpanel">
-						<div id="myCommentsList" class="d-flex flex-column gap-2">
-							<div class="text-center text-muted py-4 small">댓글을 불러오는 중입니다...</div>
-						</div>
-					</div>
-				</div>
-			</div> -->
 			
 			<div class="tab-content" id="activityTabContent">
 			    <!-- 게시글 목록 -->
 			    <div class="tab-pane fade show active" id="posts-pane" role="tabpanel">
 			        <!-- 검색창 영역 --> <!-- 1. 검색창을 목록 바로 위에 배치 -->
 			        <div class="d-flex justify-content-end mb-3">
-			            <div class="input-group input-group-sm" style="max-width: 280px;">
+			            <div class="input-group input-group-sm" style="max-width: 320px;">
+					        <input type="text" id="postSearchInput" class="form-control" placeholder="제목 또는 내용 검색">
+					        <button class="btn btn-outline-secondary" type="button" id="postSearchBtn">검색</button>
+					        <button class="btn btn-outline-danger d-none" type="button" id="postResetBtn">전체 목록</button>
+					    </div>
+			            
+			            <!-- <div class="input-group input-group-sm" style="max-width: 280px;">
 			                <input type="text" id="postSearchInput" class="form-control" placeholder="제목 또는 내용 검색">
 			                <button class="btn btn-outline-secondary" type="button" id="postSearchBtn">검색</button>
-			            </div>
+			            </div> -->
 			        </div>
-			
 			        <!-- 2. 기존 게시글 목록 컨테이너 -->
 			        <div id="myPostsList" class="d-flex flex-column gap-2">
 			            <div class="text-center text-muted py-4 small">게시글을 불러오는 중입니다...</div>
@@ -394,17 +382,20 @@ body {
 			            <ul class="pagination pagination-sm justify-content-center mb-0" id="postsPagination"></ul>
 			        </nav>
 			    </div>
-			
 			    <!-- 댓글 목록 -->
 			    <div class="tab-pane fade" id="comments-pane" role="tabpanel">
 			        <!-- 검색창 영역 -->
 				    <div class="d-flex justify-content-end mb-3">
-				        <div class="input-group input-group-sm" style="max-width: 280px;">
+				        <div class="input-group input-group-sm" style="max-width: 340px;">
+					        <input type="text" id="commentSearchInput" class="form-control" placeholder="댓글 내용 또는 게시글 제목 검색">
+					        <button class="btn btn-outline-secondary" type="button" id="commentSearchBtn">검색</button>
+					        <button class="btn btn-outline-danger d-none" type="button" id="commentResetBtn">전체 목록</button>
+					    </div>
+				        <!-- <div class="input-group input-group-sm" style="max-width: 280px;">
 				            <input type="text" id="commentSearchInput" class="form-control" placeholder="댓글 내용 또는 게시글 제목 검색">
 				            <button class="btn btn-outline-secondary" type="button" id="commentSearchBtn">검색</button>
-				        </div>
+				        </div> -->
 				    </div>
-			        
 			        <!-- 기존 댓글 목록 컨테이너 -->
 			        <div id="myCommentsList" class="d-flex flex-column gap-2">
 			            <div class="text-center text-muted py-4 small">댓글을 불러오는 중입니다...</div>
@@ -415,12 +406,14 @@ body {
 			        </nav>
 			    </div>
 			</div>
+			
 		</main>
 	</div>
 	
-	
-	
 	<script>
+	
+			
+	
 		function resolveProfileUrl(profileValue) {
 			if (!profileValue || !String(profileValue).trim()) {
 				return '/images/profile_default.png';
@@ -467,7 +460,33 @@ body {
 				.replace(/"/g, '&quot;');
 		}
 		
-		
+		const getBoardTypeBadge = (boardType) => {
+		    if (!boardType) return '';
+		    const type = String(boardType).trim().toUpperCase();
+
+		    let label = escapeHtml(boardType);
+		    let badgeClass = 'text-bg-secondary';
+
+		    switch (type) {
+		        case '1':
+		            label = '공지';
+		            badgeClass = 'text-bg-danger';
+		            break;
+
+		        case '2':
+		            label = 'DR';
+		            badgeClass = 'text-bg-primary';
+		            break;
+
+		        case '3':
+		            label = '자유';
+		            badgeClass = 'text-bg-success';
+		            break;
+		    }
+
+		    return `<span class="badge ${badgeClass} me-2" style="font-size: 11px;">${label}</span>`;
+		}
+				
 		//페이지네이션 적용
 		let currentPostKeyword = '';
 
@@ -509,13 +528,29 @@ body {
 
 		    navEl.innerHTML = html;
 		}
+		
+		// 검색어 하이라이팅 유틸 함수 (필요 시 escapeHtml 아래에 배치)
+		function highlightKeyword(text, keyword) {
+		    const safeText = escapeHtml(text);
+		    if (!keyword || !keyword.trim()) return safeText;
 
+		    const escapedKeyword = escapeHtml(keyword.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		    const regex = new RegExp(`(${escapedKeyword})`, 'gi');
+		    return safeText.replace(regex, '<mark class="bg-warning-subtle text-dark px-1 rounded">$1</mark>');
+		}
+		
 		// 내 게시글 조회 (페이지 + 검색어)
 		function loadMyPosts(page = 1, keyword = currentPostKeyword) {
 		    currentPostKeyword = keyword;
 		    const container = document.getElementById('myPostsList');
 		    const countBadge = document.getElementById('postCount');
-
+		    const resetBtn = document.getElementById('postResetBtn')
+			
+		    // 검색어가 있을 때만 초기화 버튼 표시
+		    if (resetBtn) {
+		        resetBtn.classList.toggle('d-none', !keyword);
+		    }
+		    
 		    const url = `/api/member/posts?page=${page}&keyword=${encodeURIComponent(keyword)}`;
 
 		    fetch(url)
@@ -543,6 +578,7 @@ body {
 
 		            container.innerHTML = list.map(post => {
 		                const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
+		                const typeBadge = getBoardTypeBadge(post.boardType);
 		                const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
 		                const createdAt = escapeHtml(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
 		                const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
@@ -551,7 +587,10 @@ body {
 		                return `
 		                <div class="activity-item d-flex justify-content-between align-items-center p-3 border rounded">
 		                    <div>
-		                        <a href="${href}" class="fw-semibold text-decoration-none text-dark">${title}</a>
+			                    <div class="d-flex align-items-center">
+	                     			${typeBadge}
+		                        	<a href="${href}" class="fw-semibold text-decoration-none text-dark">${title}</a>
+		                        </div>
 		                        <div class="small text-muted mt-1">조회수 ${viewCount}</div>
 		                    </div>
 		                    <span class="small text-muted">${createdAt}</span>
@@ -572,7 +611,13 @@ body {
 			currentCommentKeyword = keyword;
 			const container = document.getElementById('myCommentsList');
 		    const countBadge = document.getElementById('commentCount');
-			
+		    const resetBtn = document.getElementById('commentResetBtn');
+		    
+		    // 검색어가 있을 때만 초기화 버튼 표시
+		    if (resetBtn) {
+		        resetBtn.classList.toggle('d-none', !keyword);
+		    }
+		    
 		    const url = `/api/member/comments?page=${page}&keyword=${encodeURIComponent(keyword)}`;
 		    
 		    fetch(url)
@@ -626,9 +671,15 @@ body {
 
 		// 검색 버튼 클릭 및 엔터키 이벤트 등록
 		document.addEventListener('DOMContentLoaded', () => {
-		    const searchInput = document.getElementById('postSearchInput');
+			const searchInput = document.getElementById('postSearchInput');
 		    const searchBtn = document.getElementById('postSearchBtn');
-
+		    const postResetBtn = document.getElementById('postResetBtn');
+		   
+		    const commentSearchInput = document.getElementById('commentSearchInput');
+		    const commentSearchBtn = document.getElementById('commentSearchBtn');
+		    const commentResetBtn = document.getElementById('commentResetBtn');
+			
+		    // 게시글 검색 초기화 버튼
 		    if (searchBtn && searchInput) {
 		        searchBtn.addEventListener('click', () => {
 		            loadMyPosts(1, searchInput.value.trim());
@@ -640,23 +691,35 @@ body {
 		                loadMyPosts(1, searchInput.value.trim());
 		            }
 		        });
-		    }
+		     }
 		    
-		    const commentSearchInput = document.getElementById('commentSearchInput');
-		    const commentSearchBtn = document.getElementById('commentSearchBtn');
+		  	  if (postResetBtn && searchInput) {
+			        postResetBtn.addEventListener('click', () => {
+			            searchInput.value = '';
+			            loadMyPosts(1, '');
+			        });
+		 	   }
 
-		    if (commentSearchBtn && commentSearchInput) {
-		        commentSearchBtn.addEventListener('click', () => {
-		            loadMyComments(1, commentSearchInput.value.trim());
-		        });
-
-		        commentSearchInput.addEventListener('keydown', (e) => {
-		            if (e.key === 'Enter') {
-		                e.preventDefault();
-		                loadMyComments(1, commentSearchInput.value.trim());
-		            }
-		        });
-		    }
+		   		// 댓글 검색 초기화 버튼
+		   		if (commentSearchBtn && commentSearchInput) {
+			        commentSearchBtn.addEventListener('click', () => {
+			            loadMyComments(1, commentSearchInput.value.trim());
+			        });
+	
+			        commentSearchInput.addEventListener('keydown', (e) => {
+			            if (e.key === 'Enter') {
+			                e.preventDefault();
+			                loadMyComments(1, commentSearchInput.value.trim());
+			            }
+			        });
+		  		}
+		   		
+			    if (commentResetBtn && commentSearchInput) {
+			        commentResetBtn.addEventListener('click', () => {
+			            commentSearchInput.value = '';
+			            loadMyComments(1, '');
+			        });
+			    }
 		});
 		
 		/* function loadMyPosts() {
