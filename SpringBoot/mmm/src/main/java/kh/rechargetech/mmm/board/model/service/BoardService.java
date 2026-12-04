@@ -128,4 +128,19 @@ public class BoardService {
 	public int adminDeleteBoard(int boardNo) {
 	    return boardMapper.adminDeleteBoard(boardNo);
 	}
+	
+	// 추천 인기 게시글 조회
+	public List<Board> selectPopularUpList() {
+	    return boardMapper.selectPopularUpList();
+	}
+
+	// 댓글 인기 게시글 조회
+	public List<Board> selectPopularReplyList() {
+	    return boardMapper.selectPopularReplyList();
+	}
+
+	// 조회 인기 게시글 조회
+	public List<Board> selectPopularViewList() {
+	    return boardMapper.selectPopularViewList();
+	}
 }

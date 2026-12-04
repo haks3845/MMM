@@ -86,6 +86,8 @@ public class BoardController {
 		        }
 		    }
 		    model.addAttribute("board", board);
+		    // 인기 게시글 조회
+		    addPopularBoardList(model);
 		    return "board/detail";
 		}
 		
@@ -114,6 +116,8 @@ public class BoardController {
 		    model.addAttribute("listCount", listCount);
 		    model.addAttribute("currentPage", currentPage);
 		    model.addAttribute("maxPage", maxPage);
+		    // 인기 게시글 조회
+		    addPopularBoardList(model);
 		    return "board/list";
 		}
 
@@ -134,6 +138,8 @@ public class BoardController {
 			model.addAttribute("listCount", listCount);
 			model.addAttribute("currentPage", currentPage);
 			model.addAttribute("maxPage", maxPage);
+			// 인기 게시글 조회
+			addPopularBoardList(model);
 			return "board/list";
 		}
 		
@@ -299,6 +305,16 @@ public class BoardController {
 		        ra.addFlashAttribute("errorMsg", "게시글 숨김 처리에 실패했습니다.");
 		    }
 		    return "redirect:/board/page";
+		}
+		
+		// 인기 게시글 조회
+		private void addPopularBoardList(Model model) {
+		    // 추천 인기 게시글 조회
+		    model.addAttribute("popularUpList", boardService.selectPopularUpList());
+		    // 댓글 인기 게시글 조회
+		    model.addAttribute("popularReplyList", boardService.selectPopularReplyList());
+		    // 조회 인기 게시글 조회
+		    model.addAttribute("popularViewList", boardService.selectPopularViewList());
 		}
 }
 

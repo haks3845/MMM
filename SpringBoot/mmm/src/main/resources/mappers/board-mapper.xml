@@ -244,6 +244,53 @@
 	    AND BOARD_TYPE = 3
 	    AND BOARD_STATUS = 'Y'
 	</update>
+	
+	<!-- 추천 인기 게시글 조회 -->
+	<select id="selectPopularUpList" resultType="kh.rechargetech.mmm.board.model.vo.Board">
+	    SELECT boardNo, boardTitle, boardDate, upCount
+	    FROM (SELECT B.BOARD_NO AS boardNo, B.BOARD_TITLE AS boardTitle, B.BOARD_DATE AS boardDate,
+	               (SELECT COUNT(*)
+	                FROM BOARD_VOTE V
+	                WHERE V.BOARD_NO = B.BOARD_NO
+	                AND V.VOTE_TYPE = 'LIKE') AS upCount
+	        FROM BOARD B
+	        WHERE B.BOARD_TYPE = 3
+	        AND B.BOARD_STATUS = 'Y'
+	        ORDER BY upCount DESC, boardDate DESC, boardNo DESC
+	    )
+	    WHERE ROWNUM &lt;= 5
+	    ORDER BY upCount DESC, boardDate DESC, boardNo DESC
+	</select>
+	
+	<!-- 댓글 인기 게시글 조회 -->
+	<select id="selectPopularReplyList" resultType="kh.rechargetech.mmm.board.model.vo.Board">
+	    SELECT boardNo, boardTitle, boardDate, replyCount
+	    FROM (SELECT B.BOARD_NO AS boardNo, B.BOARD_TITLE AS boardTitle, B.BOARD_DATE AS boardDate,
+	               (SELECT COUNT(*)
+	                FROM REPLY R
+	                WHERE R.BOARD_NO = B.BOARD_NO
+	                AND R.COM_STATUS = 'Y') AS replyCount
+	        FROM BOARD B
+	        WHERE B.BOARD_TYPE = 3
+	        AND B.BOARD_STATUS = 'Y'
+	        ORDER BY replyCount DESC, boardDate DESC, boardNo DESC
+	    )
+	    WHERE ROWNUM &lt;= 5
+	    ORDER BY replyCount DESC, boardDate DESC, boardNo DESC
+	</select>
+	
+	<!-- 조회 인기 게시글 조회 -->
+	<select id="selectPopularViewList" resultType="kh.rechargetech.mmm.board.model.vo.Board">
+	    SELECT boardNo, boardTitle, boardDate, boardCount
+	    FROM (SELECT B.BOARD_NO AS boardNo, B.BOARD_TITLE AS boardTitle, B.BOARD_DATE AS boardDate, NVL(B.BOARD_COUNT, 0) AS boardCount
+	        FROM BOARD B
+	        WHERE B.BOARD_TYPE = 3
+	        AND B.BOARD_STATUS = 'Y'
+	        ORDER BY boardCount DESC, boardDate DESC, boardNo DESC
+	    )
+	    WHERE ROWNUM &lt;= 5
+	    ORDER BY boardCount DESC, boardDate DESC, boardNo DESC
+	</select>
 
 </mapper>
 	

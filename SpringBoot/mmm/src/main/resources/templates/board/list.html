@@ -318,12 +318,137 @@
 				font-size: 21px;
 			}
 		}
+		
+		/* 인기 게시글 사이드바 레이아웃 */
+		.container.board-wide {
+		    max-width: 1340px;
+		    width: calc(100% - 32px);
+		    margin-left: auto;
+		    margin-right: auto;
+		}
+		
+		.board-layout {
+		    display: grid;
+		    grid-template-columns: minmax(0, 1fr) 280px;
+		    gap: 20px;
+		    align-items: start;
+		}
+		
+		.board-main {
+		    min-width: 0;
+		}
+		
+		/* 인기 게시글 사이드바 */
+		.popular-sidebar {
+		    display: flex;
+		    flex-direction: column;
+		    gap: 16px;
+		    min-width: 0;
+		    align-self: stretch;
+		}
+		
+		/* 인기 게시글 카드 */
+		.popular-card {
+		    background: #fff;
+		    border: 1px solid #dcecfb;
+		    border-radius: 12px;
+		    padding: 16px;
+		    box-shadow: 0 6px 24px #355a8410;
+		    flex: 1;
+		    display: flex;
+		    flex-direction: column;
+		}
+		
+		/* 인기 게시글 영역 제목 */
+		.popular-heading {
+		    margin: 0 0 8px;
+		    padding-bottom: 12px;
+		    border-bottom: 1px solid #dcecfb;
+		    font-size: 16px;
+		    font-weight: 700;
+		    color: #0075af;
+		}
+		
+		/* 인기 게시글 목록 */
+		.popular-list {
+		    list-style: none;
+		    padding: 0;
+		    margin: 0;
+		    flex: 1;
+		    display: flex;
+		    flex-direction: column;
+		    justify-content: space-between;
+		}
+		
+		/* 인기 게시글 한 줄 */
+		.popular-item {
+		    display: flex;
+		    align-items: center;
+		    gap: 8px;
+		    padding: 10px 0;
+		    border-bottom: 1px solid #e7eff6;
+		    font-size: 13px;
+		}
+		
+		.popular-item:last-child {
+		    border-bottom: none;
+		}
+		
+		/* 순위 번호 */
+		.popular-rank {
+		    width: 18px;
+		    flex-shrink: 0;
+		    text-align: center;
+		    font-weight: 700;
+		    color: #0088c8;
+		}
+		
+		/* 게시글 제목 */
+		.popular-link {
+		    flex: 1;
+		    min-width: 0;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		    white-space: nowrap;
+		    color: #354e67;
+		    text-decoration: none;
+		}
+		
+		.popular-link:hover {
+		    color: #0084c8;
+		    text-decoration: underline;
+		}
+		
+		/* 추천수, 댓글수, 조회수 */
+		.popular-count {
+		    flex-shrink: 0;
+		    font-size: 12px;
+		    font-weight: 700;
+		    color: #0088c8;
+		}
+		
+		/* 조회 결과가 없는 경우 */
+		.popular-empty {
+		    padding: 12px 0;
+		    color: #8294a7;
+		    font-size: 13px;
+		    text-align: center;
+		}
+		
+		/* 인기 게시글 사이드바 반응형 처리 */
+		@media (max-width: 1100px) {
+		    .board-layout {
+		        grid-template-columns: minmax(0, 1fr);
+		    }
+		}
     </style>
 </head>
 <body>
 <header th:replace="~{common/header :: header}"></header>
-<main class="container page-animation">
-    <section class="card">
+<main class="container page-animation board-wide">
+	<div class="board-layout">
+    	<div class="board-main">
+    	<section class="card">
         <div class="heading"><h1>자유게시판</h1><p>전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p></div>
         <div class="toolbar">
             <div class="count"><span th:text="${keyword != null ? '검색 결과' : '전체 게시글'}">전체 게시글</span><strong th:text="${listCount}">21</strong>개</div>
@@ -368,6 +493,47 @@
             <span class="page disabled" th:if="${currentPage == maxPage}">›</span><span class="page disabled" th:if="${currentPage == maxPage}">»</span>
         </nav>
     </section>
+        </div>
+		    <!-- 인기 게시글 사이드바 -->
+		    <aside class="popular-sidebar">
+		        <!-- 추천 인기 게시글 / REQ-BRD-013 -->
+		        <section class="popular-card">
+		            <h2 class="popular-heading">★ 추천 TOP 5</h2>
+		            <ul class="popular-list">
+		                <li class="popular-item" th:each="post, rank : ${popularUpList}">
+		                    <span class="popular-rank" th:text="${rank.count}"></span>
+		                    <a class="popular-link" th:href="@{/board/detail(boardNo=${post.boardNo})}" th:text="${post.boardTitle}" th:title="${post.boardTitle}"></a>
+		                    <span class="popular-count" th:text="${post.upCount}"></span>
+		                </li>
+		            </ul>
+		            <p class="popular-empty" th:if="${#lists.isEmpty(popularUpList)}">게시글이 없습니다.</p>
+		        </section>
+		        <!-- 댓글 인기 게시글 / REQ-BRD-014 -->
+		        <section class="popular-card">
+		            <h2 class="popular-heading">▤ 댓글 TOP 5</h2>
+		            <ul class="popular-list">
+		                <li class="popular-item" th:each="post, rank : ${popularReplyList}">
+		                    <span class="popular-rank" th:text="${rank.count}"></span>
+		                    <a class="popular-link" th:href="@{/board/detail(boardNo=${post.boardNo})}" th:text="${post.boardTitle}" th:title="${post.boardTitle}"></a>
+		                    <span class="popular-count" th:text="${post.replyCount}"></span>
+		                </li>
+		            </ul>
+		            <p class="popular-empty" th:if="${#lists.isEmpty(popularReplyList)}">게시글이 없습니다.</p>
+		        </section>
+		        <!-- 조회 인기 게시글 / REQ-BRD-015 -->
+		        <section class="popular-card">
+		            <h2 class="popular-heading">◉ 조회 TOP 5</h2>
+		            <ul class="popular-list">
+		                <li class="popular-item" th:each="post, rank : ${popularViewList}">
+		                    <span class="popular-rank" th:text="${rank.count}"></span>
+		                    <a class="popular-link" th:href="@{/board/detail(boardNo=${post.boardNo})}" th:text="${post.boardTitle}" th:title="${post.boardTitle}"></a>
+		                    <span class="popular-count" th:text="${post.boardCount}"></span>
+		                </li>
+		            </ul>
+		            <p class="popular-empty" th:if="${#lists.isEmpty(popularViewList)}">게시글이 없습니다.</p>
+		        </section>
+		    </aside>
+		</div>
     <footer class="footer">RECHARGETECH · 스마트 에너지 리워드 커뮤니티</footer>
 </main>
 <script>

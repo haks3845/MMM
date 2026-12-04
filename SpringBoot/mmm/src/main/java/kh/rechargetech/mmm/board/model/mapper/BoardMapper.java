@@ -68,5 +68,14 @@ public interface BoardMapper {
 
 	// 부적절한 게시글 숨김 처리 (관리자)
 	int adminDeleteBoard(int boardNo);
+	
+	// 추천 인기 게시글 조회 
+	List<Board> selectPopularUpList();
+
+	// 댓글 인기 게시글 조회 
+	List<Board> selectPopularReplyList();
+
+	// 조회 인기 게시글 조회 
+	List<Board> selectPopularViewList();
 
 }
