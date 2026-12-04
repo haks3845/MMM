@@ -16,91 +16,98 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/board/reply")
 @RequiredArgsConstructor
 public class ReplyController {
-    private final ReplyService replyService;
+	private final ReplyService replyService;
 
-    // 댓글 작성 / REQ-BRD-009
-    @PostMapping("/insert")
-    public String insertReply(Reply reply, HttpSession session, RedirectAttributes ra) {
-        Member loginUser = (Member) session.getAttribute("loginUser");
-        // 로그인 여부 확인
-        if (loginUser == null) {
-            ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 작성할 수 있습니다.");
-            return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
-        }
-        // 댓글 내용 확인
-        if (reply.getComCon() == null || reply.getComCon().trim().isEmpty()) {
-            ra.addFlashAttribute("errorMsg", "댓글 내용을 입력해주세요.");
-            return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
-        }
-        // 로그인한 회원의 번호 설정
-        reply.setMemberNo(loginUser.getMemberNo());
-        // 댓글 등록
-        int result = replyService.insertReply(reply);
-        if (result > 0) {
-            return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
-        } else {
-            ra.addFlashAttribute("errorMsg", "댓글을 등록할 수 없는 게시글입니다.");
-            return "redirect:/board/page";
-        }
-    }
-    
-    // 댓글 수정 / REQ-BRD-010
-    @PostMapping("/update")
-    public String updateReply(Reply reply, HttpSession session, RedirectAttributes ra) {
-        Member loginUser = (Member) session.getAttribute("loginUser");
-        // 로그인 여부 확인
-        if (loginUser == null) {
-            ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 수정할 수 있습니다.");
-            return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
-        }
-        // 댓글 내용 확인
-        if (reply.getComCon() == null || reply.getComCon().trim().isEmpty()) {
-            ra.addFlashAttribute("errorMsg", "댓글 내용을 입력해주세요.");
-            return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
-        }
-        // 로그인한 회원 번호 설정
-        reply.setMemberNo(loginUser.getMemberNo());
-        // 댓글 수정
-        int result = replyService.updateReply(reply);
-        if (result == 0) {
-            ra.addFlashAttribute("errorMsg", "댓글이 존재하지 않거나 수정 권한이 없습니다.");
-        }
-        return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
-    }
-    
-    // 댓글 삭제 / REQ-BRD-011
-    @PostMapping("/delete")
-    public String deleteReply(Reply reply, HttpSession session, RedirectAttributes ra) {
-        Member loginUser = (Member) session.getAttribute("loginUser");
-        // 로그인 여부 확인
-        if (loginUser == null) {
-            ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 삭제할 수 있습니다.");
-            return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
-        }
-        // 로그인 회원 번호 설정
-        reply.setMemberNo(loginUser.getMemberNo());
-        // 댓글 삭제
-        int result = replyService.deleteReply(reply);
-        if (result == 0) {
-            ra.addFlashAttribute("errorMsg", "댓글이 존재하지 않거나 삭제 권한이 없습니다.");
-        }
-        return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
-    }
-    
-    // 부적절한 댓글 숨김 처리 (관리자) /
-    @PostMapping("/admin/delete")
-    public String adminDeleteReply(@RequestParam("boardNo") int boardNo, @RequestParam("comNo") int comNo, HttpSession session, RedirectAttributes ra) {
-        Member loginUser = (Member) session.getAttribute("loginUser");
-        // 관리자 권한 확인
-        if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
-            ra.addFlashAttribute("errorMsg", "관리자만 이용할 수 있습니다.");
-            return "redirect:/board/detail?boardNo=" + boardNo;
-        }
-        // 댓글 숨김 처리
-        int result = replyService.adminDeleteReply(boardNo, comNo);
-        if (result == 0) {
-            ra.addFlashAttribute("errorMsg", "댓글 숨김 처리에 실패했습니다.");
-        }
-        return "redirect:/board/detail?boardNo=" + boardNo;
-    }
+	// 댓글 작성 / REQ-BRD-009
+	@PostMapping("/insert")
+	public String insertReply(Reply reply, HttpSession session, RedirectAttributes ra) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 로그인 여부 확인
+		if (loginUser == null) {
+			ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 작성할 수 있습니다.");
+			return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
+		}
+		// 댓글 내용 확인
+		if (reply.getComCon() == null || reply.getComCon().trim().isEmpty()) {
+			ra.addFlashAttribute("errorMsg", "댓글 내용을 입력해주세요.");
+			return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
+		}
+		// 로그인한 회원의 번호 설정
+		reply.setMemberNo(loginUser.getMemberNo());
+		// 댓글 및 대댓글 등록
+		int result = replyService.insertReply(reply);
+		if (result > 0) {
+			return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
+		} else {
+			// 대댓글 등록 실패
+			if (reply.getParentComNo() != null) {
+				ra.addFlashAttribute("errorMsg", "답글을 등록할 수 없는 댓글입니다.");
+				return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
+			}
+			// 일반 댓글 등록 실패
+			ra.addFlashAttribute("errorMsg", "댓글을 등록할 수 없는 게시글입니다.");
+			return "redirect:/board/page";
+		}
+	}
+
+	// 댓글 수정 / REQ-BRD-010
+	@PostMapping("/update")
+	public String updateReply(Reply reply, HttpSession session, RedirectAttributes ra) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 로그인 여부 확인
+		if (loginUser == null) {
+			ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 수정할 수 있습니다.");
+			return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
+		}
+		// 댓글 내용 확인
+		if (reply.getComCon() == null || reply.getComCon().trim().isEmpty()) {
+			ra.addFlashAttribute("errorMsg", "댓글 내용을 입력해주세요.");
+			return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
+		}
+		// 로그인한 회원 번호 설정
+		reply.setMemberNo(loginUser.getMemberNo());
+		// 댓글 수정
+		int result = replyService.updateReply(reply);
+		if (result == 0) {
+			ra.addFlashAttribute("errorMsg", "댓글이 존재하지 않거나 수정 권한이 없습니다.");
+		}
+		return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
+	}
+
+	// 댓글 삭제 / REQ-BRD-011
+	@PostMapping("/delete")
+	public String deleteReply(Reply reply, HttpSession session, RedirectAttributes ra) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 로그인 여부 확인
+		if (loginUser == null) {
+			ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 삭제할 수 있습니다.");
+			return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
+		}
+		// 로그인 회원 번호 설정
+		reply.setMemberNo(loginUser.getMemberNo());
+		// 댓글 삭제
+		int result = replyService.deleteReply(reply);
+		if (result == 0) {
+			ra.addFlashAttribute("errorMsg", "댓글이 존재하지 않거나 삭제 권한이 없습니다.");
+		}
+		return "redirect:/board/detail?boardNo=" + reply.getBoardNo();
+	}
+
+	// 부적절한 댓글 숨김 처리 (관리자) /
+	@PostMapping("/admin/delete")
+	public String adminDeleteReply(@RequestParam("boardNo") int boardNo, @RequestParam("comNo") int comNo,
+			HttpSession session, RedirectAttributes ra) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 관리자 권한 확인
+		if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
+			ra.addFlashAttribute("errorMsg", "관리자만 이용할 수 있습니다.");
+			return "redirect:/board/detail?boardNo=" + boardNo;
+		}
+		// 댓글 숨김 처리
+		int result = replyService.adminDeleteReply(boardNo, comNo);
+		if (result == 0) {
+			ra.addFlashAttribute("errorMsg", "댓글 숨김 처리에 실패했습니다.");
+		}
+		return "redirect:/board/detail?boardNo=" + boardNo;
+	}
 }

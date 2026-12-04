@@ -21,4 +21,6 @@ public class Reply {
 	private Date comDate;
 	private Date comModDate;
 	private String nickname;
+	private Integer parentComNo;
+	private String comStatus;
 }

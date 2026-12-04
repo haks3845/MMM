@@ -26,4 +26,10 @@ public interface ReplyMapper {
 
 	// 부적절한 댓글 숨김 처리 (관리자)
 	int adminDeleteReply(int boardNo, int comNo);
+	
+	// 답변 대상 댓글 조회
+	Reply selectReplyTarget(int boardNo, int comNo);
+
+	// 대댓글 작성
+	int insertChildReply(Reply reply, int targetComNo);
 }

@@ -30,291 +30,288 @@ public class BoardController {
 	private final BoardService boardService;
 	private final ReplyService replyService;
 
-		// 게시글
-		// 게시글 목록 조회 / REQ-BRD-001
-		@GetMapping("/list")
-		public String selectBoardList() {
-		    return "redirect:/board/page";
-		}
-		
-		// 게시글 상세 조회 및 댓글 조회 / REQ-BRD-002, REQ-BRD-008 + 조회수 증가, 추천 및 비추천 정보 조회
-		@GetMapping("/detail")
-		public String selectBoardDetail(@RequestParam("boardNo") int boardNo, Model model, HttpSession session) {
-		    // 게시글 상세 조회
-		    Board board = boardService.selectBoardDetail(boardNo);
-		    // 로그인 회원 확인
-		    Member loginUser = (Member) session.getAttribute("loginUser");
-		    if (board != null) {
-		        // 게시글 작성자 본인인지 확인
-		        boolean owner = loginUser != null && loginUser.getMemberNo() == board.getMemberNo();
-		        if (!owner) {
-		            // 조회한 게시글 번호 목록 가져오기
-		            synchronized (session) {
-		                @SuppressWarnings("unchecked")
-		                Set<Integer> viewedBoards = (Set<Integer>) session.getAttribute("viewedBoards");
-		                if (viewedBoards == null) {
-		                    viewedBoards = new HashSet<>();
-		                    session.setAttribute("viewedBoards", viewedBoards);
-		                }
-		                // 처음 조회하는 게시글인지 확인
-		                if (!viewedBoards.contains(boardNo)) {
-		                    int result = boardService.increaseBoardCount(boardNo);
-		                    if (result == 1) {
-		                        viewedBoards.add(boardNo);
-		                        // 증가된 조회수가 반영된 게시글 재조회
-		                        board = boardService.selectBoardDetail(boardNo);
-		                    }
-		                }
-		            }
-		        }
-		        // 게시글이 존재하는 경우 댓글 조회
-		        if (board != null) {
-		            List<Reply> replyList = replyService.selectReplyList(boardNo);
-		            model.addAttribute("replyList", replyList);
-		            // 추천 및 비추천 개수 조회
-		            int upCount = boardService.selectUpCount(boardNo);
-		            int downCount = boardService.selectDownCount(boardNo);
-		            // 로그인 회원의 추천 상태 조회
-		            String myVote = null;
-		            if (loginUser != null) {
-		                myVote = boardService.selectMyVote(boardNo, loginUser.getMemberNo());
-		            }
-		            // 추천 및 비추천 데이터 전달
-		            model.addAttribute("upCount", upCount);
-		            model.addAttribute("downCount", downCount);
-		            model.addAttribute("myVote", myVote);
-		        }
-		    }
-		    model.addAttribute("board", board);
-		    // 인기 게시글 조회
-		    addPopularBoardList(model);
-		    return "board/detail";
-		}
-		
-		// 게시글 검색 / REQ-BRD-003
-		@GetMapping("/search")
-		public String searchBoard(@RequestParam("searchType") String searchType, @RequestParam("keyword") String keyword,
-		        				  @RequestParam(value = "page", defaultValue = "1") int currentPage, Model model) {
-		    keyword = keyword.trim();
-		    // 검색어가 비어 있으면 게시판으로 이동
-		    if (keyword.isEmpty()) {
-		        return "redirect:/board/page";
-		    }
-		    // 한 페이지에 보여줄 게시글 개수
-		    int boardLimit = 10;
-		    // 검색 조건에 해당하는 전체 게시글 개수
-		    int listCount = boardService.searchBoardCount(searchType, keyword);
-		    // 전체 페이지 개수
-		    int maxPage = Math.max(1, (int) Math.ceil((double) listCount / boardLimit));
-		    // 현재 페이지 범위 제한
-		    currentPage = Math.max(1, Math.min(currentPage, maxPage));
-		    // 현재 페이지의 검색 결과 조회
-		    List<Board> boardList = boardService.searchBoard(searchType, keyword, currentPage, boardLimit);
-		    model.addAttribute("boardList", boardList);
-		    model.addAttribute("searchType", searchType);
-		    model.addAttribute("keyword", keyword);
-		    model.addAttribute("listCount", listCount);
-		    model.addAttribute("currentPage", currentPage);
-		    model.addAttribute("maxPage", maxPage);
-		    // 인기 게시글 조회
-		    addPopularBoardList(model);
-		    return "board/list";
-		}
+	// 게시글
+	// 게시글 목록 조회 / REQ-BRD-001
+	@GetMapping("/list")
+	public String selectBoardList() {
+		return "redirect:/board/page";
+	}
 
-		// 게시글 페이지 이동 / REQ-BRD-004
-		@GetMapping("/page")
-		public String selectBoardPage(@RequestParam(value = "page", defaultValue = "1") int currentPage, Model model) {
-			// 한 페이지에 보여줄 게시글 개수
-			int boardLimit = 10;
-			// 게시글 개수 조회
-			int listCount = boardService.selectBoardCount();
-			// 페이지 개수
-			int maxPage = Math.max(1, (int) Math.ceil((double) listCount / boardLimit));
-			// 현재 페이지 범위 제한
-			currentPage = Math.max(1, Math.min(currentPage, maxPage));
-			// 현재 페이지 게시글 조회
-			List<Board> boardList = boardService.selectBoardPage(currentPage, boardLimit);
-			model.addAttribute("boardList", boardList);
-			model.addAttribute("listCount", listCount);
-			model.addAttribute("currentPage", currentPage);
-			model.addAttribute("maxPage", maxPage);
-			// 인기 게시글 조회
-			addPopularBoardList(model);
-			return "board/list";
-		}
-		
-		// 게시글 작성 / REQ-BRD-005
-		// 게시글 작성 화면 이동 / 요구사항 X , 필요해서 넣은 기능
-		@GetMapping("/write")
-		public String writeBoard(HttpSession session, RedirectAttributes ra) {
-		    // 로그인 회원 정보 가져오기
-		    Member loginUser = (Member) session.getAttribute("loginUser");
-			if (loginUser == null) {
-				ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 작성할 수 있습니다.");
-			    return "redirect:/board/page";
-			    }
-			    return "board/write";
+	// 게시글 상세 조회 및 댓글 조회 / REQ-BRD-002, REQ-BRD-008 + 조회수 증가, 추천 및 비추천 정보 조회
+	@GetMapping("/detail")
+	public String selectBoardDetail(@RequestParam("boardNo") int boardNo, Model model, HttpSession session) {
+		// 게시글 상세 조회
+		Board board = boardService.selectBoardDetail(boardNo);
+		// 로그인 회원 확인
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (board != null) {
+			// 게시글 작성자 본인인지 확인
+			boolean owner = loginUser != null && loginUser.getMemberNo() == board.getMemberNo();
+			if (!owner) {
+				// 조회한 게시글 번호 목록 가져오기
+				synchronized (session) {
+					@SuppressWarnings("unchecked")
+					Set<Integer> viewedBoards = (Set<Integer>) session.getAttribute("viewedBoards");
+					if (viewedBoards == null) {
+						viewedBoards = new HashSet<>();
+						session.setAttribute("viewedBoards", viewedBoards);
+					}
+					// 처음 조회하는 게시글인지 확인
+					if (!viewedBoards.contains(boardNo)) {
+						int result = boardService.increaseBoardCount(boardNo);
+						if (result == 1) {
+							viewedBoards.add(boardNo);
+							// 증가된 조회수가 반영된 게시글 재조회
+							board = boardService.selectBoardDetail(boardNo);
+						}
+					}
+				}
 			}
-		
-		// 게시글 작성
-		@PostMapping("/insert")
-		public String insertBoard(Board board, HttpSession session) {
-		    // 로그인 회원 정보 가져오기
-		    Member loginUser = (Member) session.getAttribute("loginUser");
-		    // 로그인 여부 확인
-		    if (loginUser == null) {
-		        return "redirect:/board/page";
-		    }
-		    // 제목 및 내용 입력 확인
-		    if (board.getBoardTitle() == null
-		            || board.getBoardTitle().trim().isEmpty()
-		            || board.getBoardCon() == null
-		            || board.getBoardCon().trim().isEmpty()) {
-		        return "redirect:/board/write";
-		    }
-		    // 게시글 작성 회원 번호 설정
-		    board.setMemberNo(loginUser.getMemberNo());
-		    // 게시글 작성
-		    int result = boardService.insertBoard(board);
-		    if (result > 0) {
-		        return "redirect:/board/page";
-		    } else {
-		        return "redirect:/board/write";
-		    }
+			// 게시글이 존재하는 경우 댓글 조회
+			if (board != null) {
+				List<Reply> replyList = replyService.selectReplyList(boardNo);
+				model.addAttribute("replyList", replyList);
+				// 추천 및 비추천 개수 조회
+				int upCount = boardService.selectUpCount(boardNo);
+				int downCount = boardService.selectDownCount(boardNo);
+				// 로그인 회원의 추천 상태 조회
+				String myVote = null;
+				if (loginUser != null) {
+					myVote = boardService.selectMyVote(boardNo, loginUser.getMemberNo());
+				}
+				// 추천 및 비추천 데이터 전달
+				model.addAttribute("upCount", upCount);
+				model.addAttribute("downCount", downCount);
+				model.addAttribute("myVote", myVote);
+			}
 		}
-		
-		// 게시글 수정 REQ-BRD-006
-		// 게시글 수정 화면 이동
-		@GetMapping("/edit")
-		public String editBoard(@RequestParam("boardNo") int boardNo, HttpSession session, Model model, RedirectAttributes ra) {
-		    // 로그인 회원 정보 가져오기
-		    Member loginUser = (Member) session.getAttribute("loginUser");
-		    // 로그인 여부 확인
-		    if (loginUser == null) {
-		        ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 수정할 수 있습니다.");
-		        return "redirect:/board/page";
-		    }
-		    // 기존 게시글 정보 조회
-		    Board board = boardService.selectBoardDetail(boardNo);
-		    // 게시글 존재 여부 확인
-		    if (board == null) {
-		        ra.addFlashAttribute("errorMsg", "존재하지 않는 게시글입니다.");
-		        return "redirect:/board/page";
-		    }
-		    // 게시글 작성자 확인
-		    if (loginUser.getMemberNo() != board.getMemberNo()) {
-		        ra.addFlashAttribute("errorMsg", "본인이 작성한 게시글만 수정할 수 있습니다.");
-		        return "redirect:/board/page";
-		    }
-		    model.addAttribute("board", board);
-		    return "board/edit";
-		}
-		
-		// 게시글 수정
-		@PostMapping("/update")
-		public String updateBoard(Board board, HttpSession session, RedirectAttributes ra) {
-		    // 로그인 회원 정보 가져오기
-		    Member loginUser = (Member) session.getAttribute("loginUser");
-		    // 로그인 여부 확인
-		    if (loginUser == null) {
-		        ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 수정할 수 있습니다.");
-		        return "redirect:/board/page";
-		    }
-		    // 제목 및 내용 입력 확인
-		    if (board.getBoardTitle() == null
-		            || board.getBoardTitle().trim().isEmpty()
-		            || board.getBoardCon() == null
-		            || board.getBoardCon().trim().isEmpty()) {
-		        ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
-		        return "redirect:/board/edit?boardNo=" + board.getBoardNo();
-		    }
-		    // 로그인한 회원 번호 설정
-		    board.setMemberNo(loginUser.getMemberNo());
-		    // 게시글 수정
-		    int result = boardService.updateBoard(board);
-		    if (result > 0) {
-		        return "redirect:/board/detail?boardNo=" + board.getBoardNo();
-		    } else {
-		        ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 수정 권한이 없습니다.");
-		        return "redirect:/board/page";
-		    }
-		}
-		
-		// 게시글 삭제 / REQ-BRD-007
-		@PostMapping("/delete")
-		public String deleteBoard(@RequestParam("boardNo") int boardNo, HttpSession session, RedirectAttributes ra) {
-		    // 로그인 회원 정보 가져오기
-		    Member loginUser = (Member) session.getAttribute("loginUser");
-		    // 로그인 여부 확인
-		    if (loginUser == null) {
-		        ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 삭제할 수 있습니다.");
-		        return "redirect:/board/page";
-		    }
-		    // 로그인 회원 번호 가져오기
-		    int memberNo = loginUser.getMemberNo();
-		    // 게시글 삭제
-		    int result = boardService.deleteBoard(boardNo, memberNo);
-		    if (result <= 0) {
-		        ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 삭제 권한이 없습니다.");
-		    }
-		    return "redirect:/board/page";
-		}
-
-		// 게시글 추천 및 비추천 등록, 변경, 취소 / 요구사항X
-		@PostMapping("/vote")
-		public ResponseEntity<?> voteBoard(@RequestParam("boardNo") int boardNo, @RequestParam("voteType") String voteType, HttpSession session) {
-		    // 로그인 회원 확인
-		    Member loginUser = (Member) session.getAttribute("loginUser");
-		    if (loginUser == null) {
-		        return ResponseEntity.status(401).body(Map.of("message", "로그인 후 이용할 수 있습니다."));
-		    }
-		    // 잘못된 추천 유형 확인
-		    if (!"LIKE".equals(voteType) && !"DISLIKE".equals(voteType)) {
-		        return ResponseEntity.badRequest().body(Map.of("message", "잘못된 요청입니다."));
-		    }
-		    int memberNo = loginUser.getMemberNo();
-		    // 추천 및 비추천 처리
-		    int result = boardService.voteBoard(boardNo, memberNo, voteType);
-		    if (result == 0) {
-		        return ResponseEntity.status(403).body(Map.of("message", "추천할 수 없는 게시글입니다."));
-		    }
-		    // 변경된 추천 및 비추천 정보 조회
-		    int upCount = boardService.selectUpCount(boardNo);
-		    int downCount = boardService.selectDownCount(boardNo);
-		    String myVote = boardService.selectMyVote(boardNo, memberNo);
-		    // JSON으로 반환할 데이터
-		    Map<String, Object> response = new HashMap<>();
-		    response.put("upCount", upCount);
-		    response.put("downCount", downCount);
-		    response.put("myVote", myVote);
-		    return ResponseEntity.ok(response);
-		}
-		
-		// 부적절한 게시글 숨김 처리 (관리자) / REQ-BRD-012
-		@PostMapping("/admin/delete")
-		public String adminDeleteBoard(@RequestParam("boardNo") int boardNo, HttpSession session, RedirectAttributes ra) {
-		    Member loginUser = (Member) session.getAttribute("loginUser");
-		    // 관리자 권한 확인
-		    if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
-		        ra.addFlashAttribute("errorMsg", "관리자만 이용할 수 있습니다.");
-		        return "redirect:/board/page";
-		    }
-		    // 게시글 숨김 처리
-		    int result = boardService.adminDeleteBoard(boardNo);
-		    if (result == 0) {
-		        ra.addFlashAttribute("errorMsg", "게시글 숨김 처리에 실패했습니다.");
-		    }
-		    return "redirect:/board/page";
-		}
-		
+		model.addAttribute("board", board);
 		// 인기 게시글 조회
-		private void addPopularBoardList(Model model) {
-		    // 추천 인기 게시글 조회
-		    model.addAttribute("popularUpList", boardService.selectPopularUpList());
-		    // 댓글 인기 게시글 조회
-		    model.addAttribute("popularReplyList", boardService.selectPopularReplyList());
-		    // 조회 인기 게시글 조회
-		    model.addAttribute("popularViewList", boardService.selectPopularViewList());
-		}
-}
+		addPopularBoardList(model);
+		return "board/detail";
+	}
 
+	// 게시글 검색 / REQ-BRD-003
+	@GetMapping("/search")
+	public String searchBoard(@RequestParam("searchType") String searchType, @RequestParam("keyword") String keyword,
+			@RequestParam(value = "page", defaultValue = "1") int currentPage, Model model) {
+		keyword = keyword.trim();
+		// 검색어가 비어 있으면 게시판으로 이동
+		if (keyword.isEmpty()) {
+			return "redirect:/board/page";
+		}
+		// 한 페이지에 보여줄 게시글 개수
+		int boardLimit = 10;
+		// 검색 조건에 해당하는 전체 게시글 개수
+		int listCount = boardService.searchBoardCount(searchType, keyword);
+		// 전체 페이지 개수
+		int maxPage = Math.max(1, (int) Math.ceil((double) listCount / boardLimit));
+		// 현재 페이지 범위 제한
+		currentPage = Math.max(1, Math.min(currentPage, maxPage));
+		// 현재 페이지의 검색 결과 조회
+		List<Board> boardList = boardService.searchBoard(searchType, keyword, currentPage, boardLimit);
+		model.addAttribute("boardList", boardList);
+		model.addAttribute("searchType", searchType);
+		model.addAttribute("keyword", keyword);
+		model.addAttribute("listCount", listCount);
+		model.addAttribute("currentPage", currentPage);
+		model.addAttribute("maxPage", maxPage);
+		// 인기 게시글 조회
+		addPopularBoardList(model);
+		return "board/list";
+	}
+
+	// 게시글 페이지 이동 / REQ-BRD-004
+	@GetMapping("/page")
+	public String selectBoardPage(@RequestParam(value = "page", defaultValue = "1") int currentPage, Model model) {
+		// 한 페이지에 보여줄 게시글 개수
+		int boardLimit = 10;
+		// 게시글 개수 조회
+		int listCount = boardService.selectBoardCount();
+		// 페이지 개수
+		int maxPage = Math.max(1, (int) Math.ceil((double) listCount / boardLimit));
+		// 현재 페이지 범위 제한
+		currentPage = Math.max(1, Math.min(currentPage, maxPage));
+		// 현재 페이지 게시글 조회
+		List<Board> boardList = boardService.selectBoardPage(currentPage, boardLimit);
+		model.addAttribute("boardList", boardList);
+		model.addAttribute("listCount", listCount);
+		model.addAttribute("currentPage", currentPage);
+		model.addAttribute("maxPage", maxPage);
+		// 인기 게시글 조회
+		addPopularBoardList(model);
+		return "board/list";
+	}
+
+	// 게시글 작성 / REQ-BRD-005
+	// 게시글 작성 화면 이동 / 요구사항 X , 필요해서 넣은 기능
+	@GetMapping("/write")
+	public String writeBoard(HttpSession session, RedirectAttributes ra) {
+		// 로그인 회원 정보 가져오기
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 작성할 수 있습니다.");
+			return "redirect:/board/page";
+		}
+		return "board/write";
+	}
+
+	// 게시글 작성
+	@PostMapping("/insert")
+	public String insertBoard(Board board, HttpSession session) {
+		// 로그인 회원 정보 가져오기
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 로그인 여부 확인
+		if (loginUser == null) {
+			return "redirect:/board/page";
+		}
+		// 제목 및 내용 입력 확인
+		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null
+				|| board.getBoardCon().trim().isEmpty()) {
+			return "redirect:/board/write";
+		}
+		// 게시글 작성 회원 번호 설정
+		board.setMemberNo(loginUser.getMemberNo());
+		// 게시글 작성
+		int result = boardService.insertBoard(board);
+		if (result > 0) {
+			return "redirect:/board/page";
+		} else {
+			return "redirect:/board/write";
+		}
+	}
+
+	// 게시글 수정 REQ-BRD-006
+	// 게시글 수정 화면 이동
+	@GetMapping("/edit")
+	public String editBoard(@RequestParam("boardNo") int boardNo, HttpSession session, Model model,
+			RedirectAttributes ra) {
+		// 로그인 회원 정보 가져오기
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 로그인 여부 확인
+		if (loginUser == null) {
+			ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 수정할 수 있습니다.");
+			return "redirect:/board/page";
+		}
+		// 기존 게시글 정보 조회
+		Board board = boardService.selectBoardDetail(boardNo);
+		// 게시글 존재 여부 확인
+		if (board == null) {
+			ra.addFlashAttribute("errorMsg", "존재하지 않는 게시글입니다.");
+			return "redirect:/board/page";
+		}
+		// 게시글 작성자 확인
+		if (loginUser.getMemberNo() != board.getMemberNo()) {
+			ra.addFlashAttribute("errorMsg", "본인이 작성한 게시글만 수정할 수 있습니다.");
+			return "redirect:/board/page";
+		}
+		model.addAttribute("board", board);
+		return "board/edit";
+	}
+
+	// 게시글 수정
+	@PostMapping("/update")
+	public String updateBoard(Board board, HttpSession session, RedirectAttributes ra) {
+		// 로그인 회원 정보 가져오기
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 로그인 여부 확인
+		if (loginUser == null) {
+			ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 수정할 수 있습니다.");
+			return "redirect:/board/page";
+		}
+		// 제목 및 내용 입력 확인
+		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null
+				|| board.getBoardCon().trim().isEmpty()) {
+			ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
+			return "redirect:/board/edit?boardNo=" + board.getBoardNo();
+		}
+		// 로그인한 회원 번호 설정
+		board.setMemberNo(loginUser.getMemberNo());
+		// 게시글 수정
+		int result = boardService.updateBoard(board);
+		if (result > 0) {
+			return "redirect:/board/detail?boardNo=" + board.getBoardNo();
+		} else {
+			ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 수정 권한이 없습니다.");
+			return "redirect:/board/page";
+		}
+	}
+
+	// 게시글 삭제 / REQ-BRD-007
+	@PostMapping("/delete")
+	public String deleteBoard(@RequestParam("boardNo") int boardNo, HttpSession session, RedirectAttributes ra) {
+		// 로그인 회원 정보 가져오기
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 로그인 여부 확인
+		if (loginUser == null) {
+			ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 삭제할 수 있습니다.");
+			return "redirect:/board/page";
+		}
+		// 로그인 회원 번호 가져오기
+		int memberNo = loginUser.getMemberNo();
+		// 게시글 삭제
+		int result = boardService.deleteBoard(boardNo, memberNo);
+		if (result <= 0) {
+			ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 삭제 권한이 없습니다.");
+		}
+		return "redirect:/board/page";
+	}
+
+	// 게시글 추천 및 비추천 등록, 변경, 취소 / 요구사항X
+	@PostMapping("/vote")
+	public ResponseEntity<?> voteBoard(@RequestParam("boardNo") int boardNo, @RequestParam("voteType") String voteType,
+			HttpSession session) {
+		// 로그인 회원 확인
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			return ResponseEntity.status(401).body(Map.of("message", "로그인 후 이용할 수 있습니다."));
+		}
+		// 잘못된 추천 유형 확인
+		if (!"LIKE".equals(voteType) && !"DISLIKE".equals(voteType)) {
+			return ResponseEntity.badRequest().body(Map.of("message", "잘못된 요청입니다."));
+		}
+		int memberNo = loginUser.getMemberNo();
+		// 추천 및 비추천 처리
+		int result = boardService.voteBoard(boardNo, memberNo, voteType);
+		if (result == 0) {
+			return ResponseEntity.status(403).body(Map.of("message", "추천할 수 없는 게시글입니다."));
+		}
+		// 변경된 추천 및 비추천 정보 조회
+		int upCount = boardService.selectUpCount(boardNo);
+		int downCount = boardService.selectDownCount(boardNo);
+		String myVote = boardService.selectMyVote(boardNo, memberNo);
+		// JSON으로 반환할 데이터
+		Map<String, Object> response = new HashMap<>();
+		response.put("upCount", upCount);
+		response.put("downCount", downCount);
+		response.put("myVote", myVote);
+		return ResponseEntity.ok(response);
+	}
+
+	// 부적절한 게시글 숨김 처리 (관리자) / REQ-BRD-012
+	@PostMapping("/admin/delete")
+	public String adminDeleteBoard(@RequestParam("boardNo") int boardNo, HttpSession session, RedirectAttributes ra) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 관리자 권한 확인
+		if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
+			ra.addFlashAttribute("errorMsg", "관리자만 이용할 수 있습니다.");
+			return "redirect:/board/page";
+		}
+		// 게시글 숨김 처리
+		int result = boardService.adminDeleteBoard(boardNo);
+		if (result == 0) {
+			ra.addFlashAttribute("errorMsg", "게시글 숨김 처리에 실패했습니다.");
+		}
+		return "redirect:/board/page";
+	}
+
+	// 인기 게시글 조회
+	private void addPopularBoardList(Model model) {
+		// 추천 인기 게시글 조회
+		model.addAttribute("popularUpList", boardService.selectPopularUpList());
+		// 댓글 인기 게시글 조회
+		model.addAttribute("popularReplyList", boardService.selectPopularReplyList());
+		// 조회 인기 게시글 조회
+		model.addAttribute("popularViewList", boardService.selectPopularViewList());
+	}
+}
