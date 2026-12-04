@@ -53,6 +53,7 @@ public class MemberController {
 //        }
 //    }
     
+	//로그인
     @PostMapping("/login")
 //	public String login(@ModelAttribute Member member, HttpSession session, @RequestParam("beforeURL") String beforeURL) {	
     public ResponseEntity<?> login(@RequestBody Member member, HttpSession session) {
@@ -178,25 +179,48 @@ public class MemberController {
         return memberService.checkEmail(email);
     }
     
-    // 내 게시글 조회 API
+//    // 내 게시글 조회 API
+//    @GetMapping("/posts")
+//    public ResponseEntity<?> getMyPosts(
+//            @SessionAttribute(name = "loginUser", required = false) Member loginUser) {
+//        if (loginUser == null) {
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+//        }
+//        return ResponseEntity.ok(memberService.findPostsByMemberId(loginUser.getMemberId()));
+//    }
+//
+//    // 내 댓글 조회 API
+//    @GetMapping("/comments")
+//    public ResponseEntity<?> getMyComments(
+//            @SessionAttribute(name = "loginUser", required = false) Member loginUser) {
+//        if (loginUser == null) {
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+//        }
+//        return ResponseEntity.ok(memberService.findCommentsByMemberId(loginUser.getMemberId()));
+//    }
+    
+ // 내 게시글 조회 API (페이징 + 검색)
     @GetMapping("/posts")
-    public ResponseEntity<?> getMyPosts(
-            @SessionAttribute(name = "loginUser", required = false) Member loginUser) {
+    public ResponseEntity<?> getMyPosts(@SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            							@RequestParam(name = "page", defaultValue = "1") int page,
+            							@RequestParam(name = "keyword", defaultValue = "") String keyword) {
         if (loginUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
         }
-        return ResponseEntity.ok(memberService.findPostsByMemberId(loginUser.getMemberId()));
+        return ResponseEntity.ok(memberService.findPostsByMemberId(loginUser.getMemberId(), page, keyword));
     }
 
-    // 내 댓글 조회 API
+    // 내 댓글 조회 API (페이징)
     @GetMapping("/comments")
-    public ResponseEntity<?> getMyComments(
-            @SessionAttribute(name = "loginUser", required = false) Member loginUser) {
+    public ResponseEntity<?> getMyComments(@SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            							   @RequestParam(name = "page", defaultValue = "1") int page,
+            							   @RequestParam(name = "keyword", defaultValue = "") String keyword) {
         if (loginUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
         }
-        return ResponseEntity.ok(memberService.findCommentsByMemberId(loginUser.getMemberId()));
+        return ResponseEntity.ok(memberService.findCommentsByMemberId(loginUser.getMemberId(), page, keyword));
     }
+    
     
 	// 프로필 사진 업로드
     @PostMapping("/profile-img")

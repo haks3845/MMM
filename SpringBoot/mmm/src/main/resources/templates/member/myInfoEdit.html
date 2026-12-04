@@ -466,16 +466,7 @@ body {
 			return res.json();
 		})
 		.then(data => {
-				// loadMyInfo() 내부에서 기존 프로필 사진 반영
-			/* 	const rawProfile = data.profileImg ?? data.profile ?? '';
-				setPreviewImage(resolveProfileUrl(rawProfile)); */
-				/* const rawProfile = data.profileImg ?? data.profile ?? '';
-				const profilePreview = document.getElementById('profilePreview'); // 실제 <img> 태그 id로 수정
-				if (profilePreview && rawProfile) {
-				    profilePreview.src = rawProfile; // 또는 resolveProfileUrl(rawProfile)
-				}
-				if (resetProfileFlag) resetProfileFlag.value = 'N';  */
-				
+					
 			document.getElementById('userId').value = data.memberId || '';
 			document.getElementById('name').value = data.memberName || '';
 

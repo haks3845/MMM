@@ -357,25 +357,69 @@ body {
 					</li>
 				</ul>
 
-				<div class="tab-content" id="activityTabContent">
-					<!-- 게시글 목록 -->
+			<!-- 	<div class="tab-content" id="activityTabContent">
+					게시글 목록
 					<div class="tab-pane fade show active" id="posts-pane" role="tabpanel">
 						<div id="myPostsList" class="d-flex flex-column gap-2">
 							<div class="text-center text-muted py-4 small">게시글을 불러오는 중입니다...</div>
 						</div>
 					</div>
 
-					<!-- 댓글 목록 -->
+					댓글 목록
 					<div class="tab-pane fade" id="comments-pane" role="tabpanel">
 						<div id="myCommentsList" class="d-flex flex-column gap-2">
 							<div class="text-center text-muted py-4 small">댓글을 불러오는 중입니다...</div>
 						</div>
 					</div>
 				</div>
+			</div> -->
+			
+			<div class="tab-content" id="activityTabContent">
+			    <!-- 게시글 목록 -->
+			    <div class="tab-pane fade show active" id="posts-pane" role="tabpanel">
+			        <!-- 검색창 영역 --> <!-- 1. 검색창을 목록 바로 위에 배치 -->
+			        <div class="d-flex justify-content-end mb-3">
+			            <div class="input-group input-group-sm" style="max-width: 280px;">
+			                <input type="text" id="postSearchInput" class="form-control" placeholder="제목 또는 내용 검색">
+			                <button class="btn btn-outline-secondary" type="button" id="postSearchBtn">검색</button>
+			            </div>
+			        </div>
+			
+			        <!-- 2. 기존 게시글 목록 컨테이너 -->
+			        <div id="myPostsList" class="d-flex flex-column gap-2">
+			            <div class="text-center text-muted py-4 small">게시글을 불러오는 중입니다...</div>
+			        </div>
+			        <!-- 게시글 페이지네이션 --> <!-- 3. 게시글 페이지네이션을 목록 바로 아래에 배치 -->
+			        <nav class="mt-3" aria-label="게시글 페이지 탐색">
+			            <ul class="pagination pagination-sm justify-content-center mb-0" id="postsPagination"></ul>
+			        </nav>
+			    </div>
+			
+			    <!-- 댓글 목록 -->
+			    <div class="tab-pane fade" id="comments-pane" role="tabpanel">
+			        <!-- 검색창 영역 -->
+				    <div class="d-flex justify-content-end mb-3">
+				        <div class="input-group input-group-sm" style="max-width: 280px;">
+				            <input type="text" id="commentSearchInput" class="form-control" placeholder="댓글 내용 또는 게시글 제목 검색">
+				            <button class="btn btn-outline-secondary" type="button" id="commentSearchBtn">검색</button>
+				        </div>
+				    </div>
+			        
+			        <!-- 기존 댓글 목록 컨테이너 -->
+			        <div id="myCommentsList" class="d-flex flex-column gap-2">
+			            <div class="text-center text-muted py-4 small">댓글을 불러오는 중입니다...</div>
+			        </div>
+			        <!-- 댓글 페이지네이션 --><!-- 댓글 페이지네이션을 목록 바로 아래에 배치 -->
+			        <nav class="mt-3" aria-label="댓글 페이지 탐색">
+			            <ul class="pagination pagination-sm justify-content-center mb-0" id="commentsPagination"></ul>
+			        </nav>
+			    </div>
 			</div>
 		</main>
 	</div>
-
+	
+	
+	
 	<script>
 		function resolveProfileUrl(profileValue) {
 			if (!profileValue || !String(profileValue).trim()) {
@@ -422,8 +466,200 @@ body {
 				.replace(/>/g, '&gt;')
 				.replace(/"/g, '&quot;');
 		}
+		
+		
+		//페이지네이션 적용
+		let currentPostKeyword = '';
 
-		function loadMyPosts() {
+		// 공통 페이지네이션 버튼 생성 함수 (5개 단위 블록)
+		function renderPagination(containerId, currentPage, totalPages, onPageClickFnName) {
+		    const navEl = document.getElementById(containerId);
+		    if (!navEl) return;
+
+		    if (totalPages <= 1) {
+		        navEl.innerHTML = '';
+		        return;
+		    }
+
+		    const blockSize = 5;
+		    const startPage = Math.floor((currentPage - 1) / blockSize) * blockSize + 1;
+		    const endPage = Math.min(startPage + blockSize - 1, totalPages);
+
+		    let html = '';
+
+		    // 이전 버튼
+		    html += `
+		        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+		            <button class="page-link" type="button" onclick="${onPageClickFnName}(${currentPage - 1})">&laquo;</button>
+		        </li>`;
+
+		    // 페이지 번호 버튼
+		    for (let i = startPage; i <= endPage; i++) {
+		        html += `
+		            <li class="page-item ${i === currentPage ? 'active' : ''}">
+		                <button class="page-link" type="button" onclick="${onPageClickFnName}(${i})">${i}</button>
+		            </li>`;
+		    }
+
+		    // 다음 버튼
+		    html += `
+		        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+		            <button class="page-link" type="button" onclick="${onPageClickFnName}(${currentPage + 1})">&raquo;</button>
+		        </li>`;
+
+		    navEl.innerHTML = html;
+		}
+
+		// 내 게시글 조회 (페이지 + 검색어)
+		function loadMyPosts(page = 1, keyword = currentPostKeyword) {
+		    currentPostKeyword = keyword;
+		    const container = document.getElementById('myPostsList');
+		    const countBadge = document.getElementById('postCount');
+
+		    const url = `/api/member/posts?page=${page}&keyword=${encodeURIComponent(keyword)}`;
+
+		    fetch(url)
+		        .then(res => {
+		            if (!res.ok) throw new Error('내 게시글 조회 실패');
+		            return res.json();
+		        })
+		        .then(data => {
+		            const list = Array.isArray(data.list) ? data.list : [];
+		            const totalCount = data.totalCount ?? 0;
+		            const totalPages = data.totalPages ?? 1;
+		            const currentPage = data.currentPage ?? 1;
+
+		            // 검색 중이 아닐 때만 전체 게시글 수 배지 갱신 (원하시면 항상 totalCount로 두셔도 됩니다)
+		            if (!keyword) {
+		                countBadge.textContent = totalCount;
+		            }
+
+		            if (list.length === 0) {
+		                const emptyMsg = keyword ? `'${escapeHtml(keyword)}'에 대한 검색 결과가 없습니다.` : '작성한 게시글이 없습니다.';
+		                container.innerHTML = `<div class="text-center text-muted py-4 small">${emptyMsg}</div>`;
+		                renderPagination('postsPagination', 1, 0, 'loadMyPosts');
+		                return;
+		            }
+
+		            container.innerHTML = list.map(post => {
+		                const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
+		                const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
+		                const createdAt = escapeHtml(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
+		                const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
+		                const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+
+		                return `
+		                <div class="activity-item d-flex justify-content-between align-items-center p-3 border rounded">
+		                    <div>
+		                        <a href="${href}" class="fw-semibold text-decoration-none text-dark">${title}</a>
+		                        <div class="small text-muted mt-1">조회수 ${viewCount}</div>
+		                    </div>
+		                    <span class="small text-muted">${createdAt}</span>
+		                </div>`;
+		            }).join('');
+
+		            renderPagination('postsPagination', currentPage, totalPages, 'loadMyPosts');
+		        })
+		        .catch(err => {
+		            console.error(err);
+		            container.innerHTML = '<div class="text-center text-danger py-4 small">게시글을 불러오는 중 오류가 발생했습니다.</div>';
+		        });
+		}
+
+		// 내 댓글 조회 (페이지)
+		let currentCommentKeyword = '';
+		function loadMyComments(page = 1, keyword = currentCommentKeyword) {
+			currentCommentKeyword = keyword;
+			const container = document.getElementById('myCommentsList');
+		    const countBadge = document.getElementById('commentCount');
+			
+		    const url = `/api/member/comments?page=${page}&keyword=${encodeURIComponent(keyword)}`;
+		    
+		    fetch(url)
+	        .then(res => {
+	            if (!res.ok) throw new Error('내 댓글 조회 실패');
+	            return res.json();
+	        })
+	        .then(data => {
+	            const list = Array.isArray(data.list) ? data.list : [];
+	            const totalCount = data.totalCount ?? 0;
+	            const totalPages = data.totalPages ?? 1;
+	            const currentPage = data.currentPage ?? 1;
+
+	            if (!keyword) {
+	                countBadge.textContent = totalCount;
+	            }
+
+	            if (list.length === 0) {
+	                const emptyMsg = keyword ? `'${escapeHtml(keyword)}'에 대한 검색 결과가 없습니다.` : '작성한 댓글이 없습니다.';
+	                container.innerHTML = `<div class="text-center text-muted py-4 small">${emptyMsg}</div>`;
+	                renderPagination('commentsPagination', 1, 0, 'loadMyComments');
+	                return;
+	            }
+
+	            container.innerHTML = list.map(comment => {
+	                const postId = comment.boardNo ?? '';
+	                const content = escapeHtml(comment.content ?? '');
+	                const postTitle = escapeHtml(comment.postTitle ?? '원본 게시글');
+	                const createdAt = escapeHtml(comment.createdAt ?? '');
+	                const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+
+	                return `
+	                <div class="activity-item d-flex justify-content-between align-items-center p-3 border rounded">
+	                    <div>
+	                        <a href="${href}" class="fw-semibold text-decoration-none text-dark">${content}</a>
+	                        <div class="small text-muted mt-1">게시글: ${postTitle}</div>
+	                    </div>
+	                    <span class="small text-muted">${createdAt}</span>
+	                </div>`;
+	            }).join('');
+
+	            renderPagination('commentsPagination', currentPage, totalPages, 'loadMyComments');
+	        })
+	        .catch(err => {
+	            console.error(err);
+	            container.innerHTML = '<div class="text-center text-danger py-4 small">댓글을 불러오는 중 오류가 발생했습니다.</div>';
+	        });
+		}
+		    
+	
+
+		// 검색 버튼 클릭 및 엔터키 이벤트 등록
+		document.addEventListener('DOMContentLoaded', () => {
+		    const searchInput = document.getElementById('postSearchInput');
+		    const searchBtn = document.getElementById('postSearchBtn');
+
+		    if (searchBtn && searchInput) {
+		        searchBtn.addEventListener('click', () => {
+		            loadMyPosts(1, searchInput.value.trim());
+		        });
+
+		        searchInput.addEventListener('keydown', (e) => {
+		            if (e.key === 'Enter') {
+		                e.preventDefault();
+		                loadMyPosts(1, searchInput.value.trim());
+		            }
+		        });
+		    }
+		    
+		    const commentSearchInput = document.getElementById('commentSearchInput');
+		    const commentSearchBtn = document.getElementById('commentSearchBtn');
+
+		    if (commentSearchBtn && commentSearchInput) {
+		        commentSearchBtn.addEventListener('click', () => {
+		            loadMyComments(1, commentSearchInput.value.trim());
+		        });
+
+		        commentSearchInput.addEventListener('keydown', (e) => {
+		            if (e.key === 'Enter') {
+		                e.preventDefault();
+		                loadMyComments(1, commentSearchInput.value.trim());
+		            }
+		        });
+		    }
+		});
+		
+		/* function loadMyPosts() {
 			const container = document.getElementById('myPostsList');
 			const countBadge = document.getElementById('postCount');
 
@@ -448,7 +684,6 @@ body {
 						// ?? : null과 undefined만 비어있다고 취급, (예 : 조회수가 0일 때 0 ?? 10은 0을 유지)
 						// || 는 0, ""(빈문자열), false 같은 값도 거짓(false)으로 보고 뒤로 넘김.(예: 조회수가 0일 때 0 || 10은 10이 되어버림) 
 						// 그래서 숫자(0이 유효한 값인 조회수 등)나 문자열을 다룰 때는 ??를 쓰는 것이 안전합니다.
-						//const createdAt = escapeHtml(post.createDate ?? post.createdAt ?? post.regDate ?? '');
 						const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
 						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
 
@@ -467,9 +702,9 @@ body {
 					console.error('내 게시글 오류:', err);
 					container.innerHTML = '<div class="text-center text-muted py-4 small">게시글 목록을 불러올 수 없습니다.</div>';
 				});
-		}
+		} */
 
-		function loadMyComments() {
+		/* function loadMyComments() {
 			const container = document.getElementById('myCommentsList');
 			const countBadge = document.getElementById('commentCount');
 
@@ -510,7 +745,7 @@ body {
 					console.error('내 댓글 오류:', err);
 					container.innerHTML = '<div class="text-center text-muted py-4 small">댓글 목록을 불러올 수 없습니다.</div>';
 				});
-		}
+		} */
 
 		// 프로필 사진
 		function initProfileUpload() {

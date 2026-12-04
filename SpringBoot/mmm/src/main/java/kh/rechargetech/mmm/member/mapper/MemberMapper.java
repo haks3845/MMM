@@ -1,10 +1,10 @@
 package kh.rechargetech.mmm.member.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.springframework.web.multipart.MultipartFile;
 
 import kh.rechargetech.mmm.board.model.vo.Board;
 import kh.rechargetech.mmm.member.model.vo.Member;
@@ -20,10 +20,12 @@ public interface MemberMapper {
 	int enrollMember(Member member);
 	// 이메일 중복 확인
 	int checkEmail(String email);
+	
 	// 게시글 조회
-	List<Board> findPostsByMemberId(String memberId);
+	//List<Board> findPostsByMemberId(String memberId);
+	
 	// 댓글 조회
-	List<?> findCommentsByMemberId(String memberId);
+	//List<?> findCommentsByMemberId(String memberId);
 	
 	// 프로필 사진 업로드
 	int updateProfileImg(@Param("memberId") String memberId, @Param("profileImg") String profileImg);
@@ -39,5 +41,11 @@ public interface MemberMapper {
 	
 	// 회원탈퇴
 	int deleteMember(String memberId);
+	
+	//페이지네이션
+	int countPostsByMemberId(Map<String, Object> params);
+	List<Map<String, Object>> findPostsByMemberId(Map<String, Object> params);
 
+	int countCommentsByMemberId(Map<String, Object> memberId);
+	List<Map<String, Object>> findCommentsByMemberId(Map<String, Object> params);
 }

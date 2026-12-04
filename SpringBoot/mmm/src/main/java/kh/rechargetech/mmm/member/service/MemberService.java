@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 //import org.springframework.http.HttpStatus;
 //import org.springframework.http.ResponseEntity;
@@ -53,18 +54,18 @@ public class MemberService {
 	
 	
 	// 내 게시글 조회
-	public List<?> findPostsByMemberId(String memberId) {
-	    // 실제 BoardMapper / BoardRepository 메서드명으로 연결해 주세요.
-	    // 예: return boardMapper.selectPostsByMemberId(memberId);
-	    return memberMapper.findPostsByMemberId(memberId);
-	}
+//	public List<?> findPostsByMemberId(String memberId) {
+//	    // 실제 BoardMapper / BoardRepository 메서드명으로 연결해 주세요.
+//	    // 예: return boardMapper.selectPostsByMemberId(memberId);
+//	    return memberMapper.findPostsByMemberId(memberId);
+//	}
 
 	// 내 댓글 조회
-	public List<?> findCommentsByMemberId(String memberId) {
-	    // 실제 CommentMapper / CommentRepository 메서드명으로 연결해 주세요.
-	    // 예: return commentMapper.selectCommentsByMemberId(memberId);
-	    return memberMapper.findCommentsByMemberId(memberId);
-	}
+//	public List<?> findCommentsByMemberId(String memberId) {
+//	    // 실제 CommentMapper / CommentRepository 메서드명으로 연결해 주세요.
+//	    // 예: return commentMapper.selectCommentsByMemberId(memberId);
+//	    return memberMapper.findCommentsByMemberId(memberId);
+//	}
 	
 	// 프로필 사진 업데이트
 	public String updateProfileImg(String memberId, MultipartFile file) throws IOException {
@@ -115,6 +116,51 @@ public class MemberService {
 	// 회원 탈퇴
 	public int deleteMember(String memberId) {
 		return memberMapper.deleteMember(memberId);
+	}
+
+	// 페이지네이션
+	public Map<String, Object> findPostsByMemberId(String memberId, int page, String keyword) {
+	    int limit = 10;
+	    int offset = (page - 1) * limit;
+
+	    Map<String, Object> params = new HashMap<>();
+	    params.put("memberId", memberId);
+	    params.put("keyword", keyword != null ? keyword.trim() : "");
+	    params.put("offset", offset);
+	    params.put("limit", limit);
+
+	    int totalCount = memberMapper.countPostsByMemberId(params);
+	    List<Map<String, Object>> list = memberMapper.findPostsByMemberId(params);
+	    int totalPages = (int) Math.ceil((double) totalCount / limit);
+
+	    Map<String, Object> result = new HashMap<>();
+	    result.put("list", list);
+	    result.put("totalCount", totalCount);
+	    result.put("totalPages", totalPages);
+	    result.put("currentPage", page);
+	    return result;
+	}
+
+	public Map<String, Object> findCommentsByMemberId(String memberId, int page, String keyword) {
+	    int limit = 10;
+	    int offset = (page - 1) * limit;
+
+	    Map<String, Object> params = new HashMap<>();
+	    params.put("memberId", memberId);
+	    params.put("keyword", keyword != null ? keyword.trim() : "");
+	    params.put("offset", offset);
+	    params.put("limit", limit);
+
+	    int totalCount = memberMapper.countCommentsByMemberId(params);
+	    List<Map<String, Object>> list = memberMapper.findCommentsByMemberId(params);
+	    int totalPages = (int) Math.ceil((double) totalCount / limit);
+
+	    Map<String, Object> result = new HashMap<>();
+	    result.put("list", list);
+	    result.put("totalCount", totalCount);
+	    result.put("totalPages", totalPages);
+	    result.put("currentPage", page);
+	    return result;
 	}
 	
 
