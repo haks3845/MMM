@@ -421,7 +421,7 @@
  
 		            // 가입일 및 최근 수정일 표시 추가
 		            document.getElementById('summaryEnrollDate').textContent = formatDateOnly(data.enrollDate);
-		            document.getElementById('summaryUpdateDate').textContent = formatDateOnly(data.updateDate);
+		            document.getElementById('summaryUpdatedDate').textContent = formatDateOnly(data.updateDate);
 		        })
 		        .catch(err => console.error('회원 요약 오류:', err));
 		}
