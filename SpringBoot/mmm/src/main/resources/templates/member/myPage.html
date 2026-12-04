@@ -278,19 +278,29 @@ body {
 							<div id="profileUploadMsg" class="small text-muted mt-1 text-center" style="font-size: 11px;"></div>
 						</div>
 
-						<!-- [기존 내용 유지] 아이디 / 이름·닉네임 / 이메일 -->
+						<!-- [기존 내용 유지] 아이디 / 이름·닉네임 / 이메일 + 가입일/수정일 추가 -->
 						<div class="row g-3 flex-grow-1 w-100">
-							<div class="col-sm-4">
-								<div class="info-label">아이디</div>
-								<div class="info-value mt-1" id="summaryId">-</div>
+							<div class="row g-3">
+								<div class="col-sm-4">
+									<div class="info-label">아이디</div>
+									<div class="info-value mt-1" id="summaryId">-</div>
+								</div>
+								<div class="col-sm-4">
+									<div class="info-label">이름 / 닉네임</div>
+									<div class="info-value mt-1" id="summaryNameNick">-</div>
+								</div>
+								<div class="col-sm-4">
+									<div class="info-label">이메일</div>
+									<div class="info-value mt-1 text-break" id="summaryEmail">-</div>
+								</div>
 							</div>
-							<div class="col-sm-4">
-								<div class="info-label">이름 / 닉네임</div>
-								<div class="info-value mt-1" id="summaryNameNick">-</div>
-							</div>
-							<div class="col-sm-4">
-								<div class="info-label">이메일</div>
-								<div class="info-value mt-1 text-break" id="summaryEmail">-</div>
+							
+							<!-- 여기에 가입일 / 최근 수정일 메타 정보 추가 -->
+							    <div class="d-flex flex-wrap gap-3 mt-3 pt-2 border-top small text-muted" style="font-size: 12px;">
+							        <span>가입일: <strong class="fw-semibold text-secondary" id="summaryEnrollDate">-</strong></span>
+							        <span class="text-black-50">|</span>
+							        <span>최근 정보 수정일: <strong class="fw-semibold text-secondary" id="summaryUpdateDate">-</strong></span>
+							    </div>
 							</div>
 						</div>
 					</div>
@@ -389,7 +399,7 @@ body {
 				        <div class="input-group input-group-sm" style="max-width: 340px;">
 					        <input type="text" id="commentSearchInput" class="form-control" placeholder="댓글 내용 또는 게시글 제목 검색">
 					        <button class="btn btn-outline-secondary" type="button" id="commentSearchBtn">검색</button>
-					        <button class="btn btn-outline-danger d-none" type="button" id="commentResetBtn">전체 목록</button>
+					        <button class="btn btn-outline-danger d-none" type="button" id="commentResetBtn">전체 목록 </button>
 					    </div>
 				        <!-- <div class="input-group input-group-sm" style="max-width: 280px;">
 				            <input type="text" id="commentSearchInput" class="form-control" placeholder="댓글 내용 또는 게시글 제목 검색">
@@ -411,8 +421,6 @@ body {
 	</div>
 	
 	<script>
-	
-			
 	
 		function resolveProfileUrl(profileValue) {
 			if (!profileValue || !String(profileValue).trim()) {
@@ -460,6 +468,44 @@ body {
 				.replace(/"/g, '&quot;');
 		}
 		
+		// 날짜 문자열을 YYYY-MM-DD 형식으로 깔끔하게 변환하는 함수
+		function formatDateOnly(dateValue) {
+		    if (!dateValue) return '-';
+		    const str = String(dateValue).trim();
+		    // '2026-11-26T14:30:00' 또는 '2026-11-26 14:30:00' 형태면 앞 10자리만 추출
+		    if (str.length >= 10 && /^\d{4}-\d{2}-\d{2}/.test(str)) {
+		        return str.substring(0, 10);
+		    }
+		    return str;
+		}
+
+		function loadProfileSummary() {
+		    fetch('/api/member/me')
+		        .then(res => {
+		            if (!res.ok) throw new Error('회원 요약 조회 실패');
+		            return res.json();
+		        })
+		        .then(data => {
+		            const imgEl = document.getElementById('summaryProfileImg');
+		            if (imgEl && data.profileImg) {
+		                const rawProfile = `http://${window.location.hostname}:8080` + data.profileImg;
+		                imgEl.src = resolveProfileUrl(rawProfile);
+		            }
+
+		            document.getElementById('summaryId').textContent = data.memberId || '-';
+		            const name = data.memberName || '-';
+		            const nick = data.nickName ? `(${data.nickName})` : '';
+		            document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
+		            document.getElementById('summaryEmail').textContent = data.email || '-';
+
+		            // 가입일 및 최근 수정일 표시 추가
+		            document.getElementById('summaryEnrollDate').textContent = formatDateOnly(data.enrollDate);
+		            document.getElementById('summaryUpdateDate').textContent = formatDateOnly(data.updateDate);
+		        })
+		        .catch(err => console.error('회원 요약 오류:', err));
+		}
+		
+		// 게시판 종류 별 뱃지
 		const getBoardTypeBadge = (boardType) => {
 		    if (!boardType) return '';
 		    const type = String(boardType).trim().toUpperCase();
@@ -474,7 +520,7 @@ body {
 		            break;
 
 		        case '2':
-		            label = 'DR';
+		            label = 'DR알림';
 		            badgeClass = 'text-bg-primary';
 		            break;
 

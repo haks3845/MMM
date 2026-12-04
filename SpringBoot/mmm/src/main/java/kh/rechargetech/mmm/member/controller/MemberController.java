@@ -256,14 +256,13 @@ public class MemberController {
     
     // 회원 정보 수정
     @PostMapping("/update")
-    public ResponseEntity<Map<String, Object>> updateMember(
-            @RequestParam(value = "memberName", required = false) String memberName,
-            @RequestParam(value = "nickName", required = false) String nickName,
-            @RequestParam(value = "email", required = false) String email,
-            @RequestParam(value = "phone", required = false) String phone,
-            @RequestParam(value = "address", required = false) String address,
-            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
-            HttpSession session) {
+    public ResponseEntity<Map<String, Object>> updateMember(@RequestParam(value = "memberName", required = false) String memberName,
+            												@RequestParam(value = "nickName", required = false) String nickName,
+												            @RequestParam(value = "email", required = false) String email,
+												            @RequestParam(value = "phone", required = false) String phone,
+												            @RequestParam(value = "address", required = false) String address,
+												            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
+												            HttpSession session) {
 
         Map<String, Object> response = new HashMap<>();
 
