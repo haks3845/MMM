@@ -148,6 +148,39 @@
 .btn-modal-confirm:hover {
     background: #dc2626;
 }
+
+/* 기존 .compact-post-item 에 flex 정렬 보완 */
+.compact-post-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* 체크박스 + 텍스트 묶음 영역 */
+.item-left-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0; /* 긴 제목 말줄임표 유지 */
+}
+
+/* 개별 체크박스 크기 및 커서 */
+.item-checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #2563eb; /* 체크 색상 */
+  flex-shrink: 0;
+}
+
+/* 선택(체크)되었을 때 하이라이트 스타일 */
+.compact-post-item.selected {
+  background-color: #eff6ff !important; /* 연한 파란색 배경 */
+  border-color: #93c5fd !important;     /* 파란색 테두리 */
+}
 </style>
 
 
@@ -776,12 +809,16 @@
 		    }
 		}
 		
-		// 내 게시글 조회 (페이지 + 검색어)
+ 		// 내 게시글 조회 (페이지 + 검색어)
 		  //const loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
 		window.loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
 		  currentPostKeyword = keyword;
 		  const container = document.getElementById('tab-posts');
 		  const countBadge = document.getElementById('postCount');			// 탭 버튼 옆 숫자
+		  
+		  // 페이지 이동/새로고침 시 게시글 전체선택 체크박스 초기화 (HTML의 전체선택 input ID에 맞게 수정하세요)
+		  const selectAllPost = document.getElementById('selectAllPosts');
+		  if (selectAllPost) selectAllPost.checked = false;
 		  
 		  const url = `/api/member/posts?page=${page}&keyword=${encodeURIComponent(keyword)}`;
 		
@@ -815,6 +852,8 @@
 		
 		        return `
 		          <li class="compact-post-item">
+		            <div class="item-left-group">
+		            <input type="checkbox" class="item-checkbox post-checkbox" value="${postId}">
 		            <div>
 		              <div><span class="tag-green">자유</span><a href="${href}" class="compact-title">${title}</a></div>
 		              <div class="compact-sub">조회수 ${viewCount}</div>
@@ -842,7 +881,11 @@
 		  currentCommentKeyword = keyword;
 		  const container = document.getElementById('tab-comments');
 		  const countBadge = document.getElementById('commentCount');
-
+			
+		  // 댓글 전체선택 체크박스 초기화
+		  const selectAllComment = document.getElementById('selectAllComments');
+		  if (selectAllComment) selectAllComment.checked = false;
+		  
 		  const url = `/api/member/comments?page=${page}&keyword=${encodeURIComponent(keyword)}`;
 
 		  fetch(url)
@@ -867,7 +910,8 @@
 
 			      // 대시보드용 최신 4개만 출력
 			      container.innerHTML = list.map(comment => {
-			        const postId = comment.boardNo ?? '';
+			        const commentId = comment.commentNo ?? comment.replyNo ?? comment.id ?? ''; 
+			    	const postId = comment.boardNo ?? '';
 			        const content = escapeHtml(comment.content ?? '');
 			        const postTitle = escapeHtml(comment.postTitle ?? '원본 게시글');
 			        const createdAt = formatDateOnly(comment.createdAt ?? '');
@@ -892,7 +936,7 @@
 			      container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">댓글을 불러오는 중 오류가 발생했습니다.</li>`;
 			    });
 				
-			};
+			}; 
 		    
 		// 검색 버튼 클릭 및 엔터키 이벤트 등록
 		document.addEventListener('DOMContentLoaded', () => {
