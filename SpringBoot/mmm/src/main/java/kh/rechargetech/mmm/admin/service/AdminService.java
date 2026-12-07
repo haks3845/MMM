@@ -1,9 +1,5 @@
 package kh.rechargetech.mmm.admin.service;
 
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import kh.rechargetech.mmm.admin.mapper.AdminMapper;
-import kh.rechargetech.mmm.admin.model.vo.AdminMemberVo;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -14,6 +10,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import kh.rechargetech.mmm.admin.mapper.AdminMapper;
+import kh.rechargetech.mmm.admin.model.vo.AdminBoardVo;
+import kh.rechargetech.mmm.admin.model.vo.AdminMemberVo;
+import kh.rechargetech.mmm.admin.model.vo.PageResponseDto;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -130,5 +132,50 @@ public class AdminService {
 
     public List<AdminMemberVo> selectAllMembers() {
         return adminMapper.selectAllMembers();
+    }
+    
+    public PageResponseDto<AdminMemberVo> getPagedMembers(int page, int size, String filter) {
+        int totalCount = adminMapper.countAllMembers(filter);
+        int totalPages = (int) Math.ceil((double) totalCount / size);
+        
+        int startRow = (page - 1) * size + 1;
+        int endRow = page * size;
+        
+        List<AdminMemberVo> list = adminMapper.selectPagedMembers(startRow, endRow, filter);
+        
+        return new PageResponseDto<>(list, page, totalPages, totalCount);
+    }
+    
+    public boolean changeMemberRole(int memberNo, String isAdmin) {
+        return adminMapper.updateMemberRole(memberNo, isAdmin) > 0;
+    }
+    
+    public boolean changeMemberStatus(int memberNo, String status) {
+        return adminMapper.updateMemberStatus(memberNo, status) > 0;
+    }
+
+    public boolean kickMember(int memberNo) {
+        return adminMapper.deleteMember(memberNo) > 0;
+    }
+    
+    public PageResponseDto<AdminBoardVo> getInactiveBoards(int page, int size, Integer boardType) {
+        int totalCount = adminMapper.countInactiveBoards(boardType);
+        int totalPages = (int) Math.ceil((double) totalCount / size);
+
+        int startRow = (page - 1) * size + 1;
+        int endRow = page * size;
+
+        List<AdminBoardVo> list = adminMapper.selectInactiveBoards(startRow, endRow, boardType);
+
+        return new PageResponseDto<>(list, page, totalPages, totalCount);
+    }
+
+    public boolean restoreBoard(int boardNo) {
+        return adminMapper.restoreBoard(boardNo) > 0;
+    }
+
+    public boolean deleteBoards(List<Integer> boardNos) {
+        if (boardNos == null || boardNos.isEmpty()) return false;
+        return adminMapper.deleteBoards(boardNos) > 0;
     }
 }

@@ -2,75 +2,189 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.rechargetech.mmm.admin.mapper.AdminMapper">
 
-    <!-- 전체 가입 회원 수 -->
-    <select id="selectTotalUsers" resultType="int">
-        SELECT COUNT(*)
-        FROM MEMBER
-    </select>
+	<!-- 전체 가입 회원 수 -->
+	<select id="selectTotalUsers" resultType="int">
+		SELECT COUNT(*)
+		FROM
+		MEMBER
+	</select>
 
-    <!-- 오늘 신규 가입 회원 수 -->
-    <select id="selectTodayNewUsers" resultType="int">
+	<!-- 오늘 신규 가입 회원 수 -->
+	<select id="selectTodayNewUsers" resultType="int">
 	<![CDATA[
         SELECT COUNT(*)
         FROM MEMBER
         WHERE ENROLL_DATE >= TRUNC(SYSDATE)
           AND ENROLL_DATE < TRUNC(SYSDATE) + 1
 	]]>
-    </select>
+	</select>
 
-    <!-- 오늘 작성된 게시글 수 -->
-    <select id="selectTodayPosts" resultType="int">
+	<!-- 오늘 작성된 게시글 수 -->
+	<select id="selectTodayPosts" resultType="int">
 	<![CDATA[
         SELECT COUNT(*)
         FROM BOARD
         WHERE BOARD_DATE >= TRUNC(SYSDATE)
           AND BOARD_DATE < TRUNC(SYSDATE) + 1
 	]]>
-    </select>
+	</select>
 
-    <!-- 어제 작성된 게시글 수 -->
-    <select id="selectYesterdayPosts" resultType="int">
+	<!-- 어제 작성된 게시글 수 -->
+	<select id="selectYesterdayPosts" resultType="int">
 	<![CDATA[
         SELECT COUNT(*)
         FROM BOARD
         WHERE BOARD_DATE >= TRUNC(SYSDATE) - 1
           AND BOARD_DATE < TRUNC(SYSDATE)
 	]]>
-    </select>
+	</select>
 
-    <!-- 오늘 작성된 댓글 수 -->
-    <select id="selectTodayComments" resultType="int">
+	<!-- 오늘 작성된 댓글 수 -->
+	<select id="selectTodayComments" resultType="int">
 	<![CDATA[
         SELECT COUNT(*)
         FROM REPLY
         WHERE COM_DATE >= TRUNC(SYSDATE)
           AND COM_DATE < TRUNC(SYSDATE) + 1
 	]]>
-    </select>
+	</select>
 
-    <!-- 어제 작성된 댓글 수 -->
-    <select id="selectYesterdayComments" resultType="int">
+	<!-- 어제 작성된 댓글 수 -->
+	<select id="selectYesterdayComments" resultType="int">
 	<![CDATA[
         SELECT COUNT(*)
         FROM REPLY
         WHERE COM_DATE >= TRUNC(SYSDATE) - 1
           AND COM_DATE < TRUNC(SYSDATE)
 	]]>
-    </select>
-
-	<select id="selectAllMembers" resultType="kh.rechargetech.mmm.admin.model.vo.AdminMemberVo">
-	    SELECT 
-	        M.MEMBER_NO AS memberNo,
-	        M.MEMBER_ID AS memberId,
-	        M.EMAIL AS email,
-	        M.NICKNAME AS nickname,
-	        M.IS_ADMIN AS isAdmin,
-	        TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS enrollDate,
-	        M.STATUS AS status,
-	        (SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO) AS boardCount,
-	        (SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO) AS replyCount
-	    FROM MEMBER M
-	    ORDER BY M.MEMBER_NO DESC
 	</select>
 
+	<select id="selectAllMembers" resultType="kh.rechargetech.mmm.admin.model.vo.AdminMemberVo">
+		SELECT
+			M.MEMBER_NO AS memberNo,
+			M.MEMBER_ID AS memberId,
+			M.EMAIL AS email,
+			M.NICKNAME AS nickname,
+			M.IS_ADMIN AS isAdmin,
+			TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS enrollDate,
+			M.STATUS AS status,
+			(SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO) AS boardCount,
+			(SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO) AS
+			replyCount
+		FROM MEMBER M
+		ORDER BY M.MEMBER_NO DESC
+	</select>
+
+	<update id="updateMemberRole">
+		UPDATE MEMBER
+		SET IS_ADMIN = #{isAdmin}
+		WHERE MEMBER_NO = #{memberNo}
+	</update>
+
+	<update id="updateMemberStatus">
+		UPDATE MEMBER
+		SET STATUS = #{status}
+		WHERE MEMBER_NO = #{memberNo}
+	</update>
+
+	<delete id="deleteMember">
+		DELETE FROM MEMBER
+		WHERE MEMBER_NO = #{memberNo}
+	</delete>
+
+	<select id="countAllMembers" resultType="int">
+		SELECT COUNT(*) FROM MEMBER
+		<where>
+			<if test="filter == 'USER'">
+				AND IS_ADMIN = 'N' AND STATUS = 'Y'
+			</if>
+			<if test="filter == 'ADMIN'">
+				AND IS_ADMIN = 'Y'
+			</if>
+			<if test="filter == 'SUSPENDED'">
+				AND STATUS = 'N'
+			</if>
+		</where>
+	</select>
+
+	<select id="selectPagedMembers" resultType="kh.rechargetech.mmm.admin.model.vo.AdminMemberVo">
+		SELECT * 
+		FROM (SELECT ROWNUM AS RN, A.* 
+			  FROM (SELECT
+						M.MEMBER_NO AS memberNo,
+						M.MEMBER_ID AS memberId,
+						M.EMAIL AS email,
+						M.NICKNAME AS nickname,
+						M.IS_ADMIN AS isAdmin,
+						TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS enrollDate,
+						M.STATUS AS status,
+						(SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO) AS boardCount,
+						(SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO) AS replyCount
+					FROM MEMBER M
+					<where>
+						<if test="filter == 'USER'">
+							AND M.IS_ADMIN = 'N' AND M.STATUS = 'Y'
+						</if>
+						<if test="filter == 'ADMIN'">
+							AND M.IS_ADMIN = 'Y'
+						</if>
+						<if test="filter == 'SUSPENDED'">
+							AND M.STATUS = 'N'
+						</if>
+					</where>
+	<![CDATA[
+					ORDER BY M.MEMBER_NO DESC) A
+			  WHERE ROWNUM <= #{endRow} )
+		WHERE RN >= #{startRow}
+	]]> 
+	</select>
+	
+	<select id="countInactiveBoards" resultType="int">
+	    SELECT COUNT(*)
+	    FROM BOARD
+	    WHERE BOARD_STATUS = 'N'
+	    <if test="boardType != null and boardType != 0">
+	        AND BOARD_TYPE = #{boardType}
+	    </if>
+	</select>
+	
+	<select id="selectInactiveBoards" resultType="kh.rechargetech.mmm.admin.model.vo.AdminBoardVo">
+	    SELECT *
+	    FROM (SELECT ROWNUM AS RN, A.*
+	          FROM (SELECT 
+	                    B.BOARD_NO AS boardNo,
+	                    B.MEMBER_NO AS memberNo,
+	                    B.BOARD_TYPE AS boardType,
+	                    B.BOARD_TITLE AS boardTitle,
+	                    M.NICKNAME AS nickname,
+	                    TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
+	                    B.BOARD_COUNT AS boardCount,
+	                    B.BOARD_STATUS AS boardStatus,
+	                    (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO) AS replyCount
+	                FROM BOARD B
+	                LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+	                WHERE B.BOARD_STATUS = 'N'
+	                <if test="boardType != null and boardType != 0">
+	                    AND B.BOARD_TYPE = #{boardType}
+	                </if>
+	                ORDER BY B.BOARD_NO DESC) A
+	    <![CDATA[
+	          WHERE ROWNUM <= #{endRow})
+	    WHERE RN >= #{startRow}
+	    ]]>
+	</select>
+
+	<update id="restoreBoard">
+	    UPDATE BOARD
+	    SET BOARD_STATUS = 'Y'
+	    WHERE BOARD_NO = #{boardNo}
+	</update>
+	
+	<delete id="deleteBoards">
+	    DELETE FROM BOARD
+	    WHERE BOARD_NO IN
+	    <foreach collection="boardNos" item="no" open="(" separator="," close=")">
+	        #{no}
+	    </foreach>
+	</delete>
 </mapper>

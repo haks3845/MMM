@@ -39,15 +39,22 @@ public class BoardController {
 
 	// 게시글 상세 조회 및 댓글 조회 / REQ-BRD-002, REQ-BRD-008 + 조회수 증가, 추천 및 비추천 정보 조회
 	@GetMapping("/detail")
-	public String selectBoardDetail(@RequestParam("boardNo") int boardNo, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, Model model, HttpSession session) {
-		// 게시글 상세 조회
-		Board board = boardService.selectBoardDetail(boardNo);
+	public String selectBoardDetail(@RequestParam("boardNo") int boardNo, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, @RequestParam(value = "isPopup", defaultValue = "false") boolean isPopup,
+	        Model model, HttpSession session) {
 		// 로그인 회원 확인
 		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 현재 회원이 관리자인지 확인
+		boolean isAdminPopup = isPopup && loginUser != null && "Y".equals(loginUser.getIsAdmin());
+		
+        // 게시글 상세 조회( 관리자 / 일반회원 분기 )
+		 Board board = isAdminPopup
+		            ? boardService.selectBoardDetailForAdmin(boardNo)
+		            : boardService.selectBoardDetail(boardNo);
+        
 		if (board != null) {
 			// 게시글 작성자 본인인지 확인
 			boolean owner = loginUser != null && loginUser.getMemberNo() == board.getMemberNo();
-			if (!owner) {
+			if (!owner && !isAdminPopup) {
 				// 조회한 게시글 번호 목록 가져오기
 				synchronized (session) {
 					@SuppressWarnings("unchecked")

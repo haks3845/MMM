@@ -143,4 +143,9 @@ public class BoardService {
 	public List<Board> selectPopularViewList() {
 	    return boardMapper.selectPopularViewList();
 	}
+	
+	// 관리자 전용 게시글 상세보기
+	public Board selectBoardDetailForAdmin(int boardNo) {
+	    return boardMapper.selectBoardDetailForAdmin(boardNo);
+	}
 }

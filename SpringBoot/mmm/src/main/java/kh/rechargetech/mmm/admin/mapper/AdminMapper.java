@@ -2,6 +2,8 @@ package kh.rechargetech.mmm.admin.mapper;
 
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import kh.rechargetech.mmm.admin.model.vo.AdminBoardVo;
 import kh.rechargetech.mmm.admin.model.vo.AdminMemberVo;
 
 @Mapper
@@ -20,4 +22,22 @@ public interface AdminMapper {
     int selectYesterdayComments();
 
     List<AdminMemberVo> selectAllMembers();
+
+    int countAllMembers(@Param("filter") String filter);
+
+    List<AdminMemberVo> selectPagedMembers(@Param("startRow") int startRow, @Param("endRow") int endRow, @Param("filter") String filter);
+    
+    int updateMemberRole(@Param("memberNo") int memberNo, @Param("isAdmin") String isAdmin);
+
+    int updateMemberStatus(@Param("memberNo") int memberNo, @Param("status") String status);
+    
+    int deleteMember(@Param("memberNo") int memberNo);
+    
+    int countInactiveBoards(@Param("boardType") Integer boardType);
+    
+    List<AdminBoardVo> selectInactiveBoards(@Param("startRow") int startRow, @Param("endRow") int endRow, @Param("boardType") Integer boardType);
+    
+    int restoreBoard(@Param("boardNo") int boardNo);
+    
+    int deleteBoards(@Param("boardNos") List<Integer> boardNos);
 }

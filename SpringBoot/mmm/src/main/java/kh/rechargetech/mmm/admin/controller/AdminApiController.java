@@ -3,12 +3,18 @@ package kh.rechargetech.mmm.admin.controller;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import kh.rechargetech.mmm.admin.model.vo.AdminBoardVo;
 import kh.rechargetech.mmm.admin.model.vo.AdminMemberVo;
+import kh.rechargetech.mmm.admin.model.vo.PageResponseDto;
 import kh.rechargetech.mmm.admin.service.AdminService;
 import lombok.RequiredArgsConstructor;
 
@@ -19,9 +25,10 @@ public class AdminApiController {
 
     private final AdminService adminService;
 
+///////////////////////////////관리자 메인 대쉬보드/////////////////////////////////////////////////////////////////////////////////////////////
+
     @GetMapping("/stats/visitors")
-    public ResponseEntity<Map<String, Object>> getVisitorStats(
-            @RequestParam(name = "days", defaultValue = "7") int days) {
+    public ResponseEntity<Map<String, Object>> getVisitorStats(@RequestParam(name = "days", defaultValue = "7") int days) {
         return ResponseEntity.ok(adminService.getVisitorStats(days));
     }
 
@@ -29,11 +36,60 @@ public class AdminApiController {
     public ResponseEntity<Map<String, Object>> getSummaryStats() {
         return ResponseEntity.ok(adminService.getSummaryStats());
     }
-    
+
     @GetMapping("/allmembers")
-    @ResponseBody
-    public List<AdminMemberVo> getMemberList() {
-        System.out.println("??");
-        return adminService.selectAllMembers(); // Mapper 호출 결과 반환
+    public PageResponseDto<AdminMemberVo> getMemberList(
+            @RequestParam(name = "page", defaultValue = "1") int page, @RequestParam(name = "size", defaultValue = "10") int size, 
+            @RequestParam(name = "filter", defaultValue = "all") String filter) {
+        return adminService.getPagedMembers(page, size, filter);
+    }
+
+///////////////////////////////회원 정보 변경/////////////////////////////////////////////////////////////////////////////////////////////
+
+    // 1. 권한 변경 API
+    @PostMapping("/members/{memberNo}/role")
+    public Map<String, Object> updateRole(@PathVariable("memberNo") int memberNo, @RequestBody Map<String, String> body) {
+
+        boolean success = adminService.changeMemberRole(memberNo, body.get("isAdmin"));
+        return Map.of("success", success);
+    }
+
+    // 2. 회원 정지 / 해제 API (UPDATE)
+    @PostMapping("/members/{memberNo}/status")
+    public Map<String, Object> updateStatus(@PathVariable("memberNo") int memberNo, @RequestBody Map<String, String> body) {
+
+        boolean success = adminService.changeMemberStatus(memberNo, body.get("status"));
+        return Map.of("success", success);
+    }
+
+    // 3. 회원 강퇴 API (DELETE)
+    @DeleteMapping("/members/{memberNo}")
+    public Map<String, Object> deleteMember(@PathVariable("memberNo") int memberNo) {
+        boolean success = adminService.kickMember(memberNo);
+        return Map.of("success", success);
+    }
+
+///////////////////////////////게시판 정보 변경/////////////////////////////////////////////////////////////////////////////////////////////
+
+    // 1. 비활성(STATUS='N') 게시글 목록 조회
+    @GetMapping("/boards")
+    public PageResponseDto<AdminBoardVo> getInactiveBoardList(
+            @RequestParam(name = "page", defaultValue = "1") int page, @RequestParam(name = "size", defaultValue = "10") int size,
+            @RequestParam(name = "boardType", defaultValue = "0") int boardType) {
+        return adminService.getInactiveBoards(page, size, boardType);
+    }
+
+    // 2. 게시글 복구 (STATUS -> 'Y')
+    @PostMapping("/boards/{boardNo}/restore")
+    public Map<String, Object> restoreBoard(@PathVariable("boardNo") int boardNo) {
+        boolean success = adminService.restoreBoard(boardNo);
+        return Map.of("success", success);
+    }
+
+    // 3. 게시글 영구 삭제
+    @DeleteMapping("/boards")
+    public Map<String, Object> deleteBoards(@RequestBody List<Integer> boardNos) {
+        boolean success = adminService.deleteBoards(boardNos);
+        return Map.of("success", success);
     }
 }

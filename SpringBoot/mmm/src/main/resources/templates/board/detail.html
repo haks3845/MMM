@@ -587,7 +587,10 @@
 </style>
 </head>
 <body>
-	<header th:replace="~{common/header :: header}"></header>
+	<!-- 관리자가 띄운 팝업일때와 아닐때 헤더 노출 분기 -->
+	<th:block th:unless="${param.isPopup}">
+	    <header th:replace="~{common/header :: header}"></header>
+	</th:block>
 	<main class="container">
 		<div class="breadcrumb">
 			<a th:href="@{/board/page}">자유게시판</a><span>›</span><span>게시글상세</span>
@@ -771,6 +774,23 @@
 	<script th:if="${errorMsg != null}" th:inline="javascript">
 		alert(/*[[${errorMsg}]]*/"");
 	</script>
+	
+	<th:block th:if="${param.isPopup}">
+	    <script>
+	        // 캡처링 단계(true)에서 모든 클릭을 가로채 기존 버튼 동작을 막고 창 닫기
+	        document.addEventListener('click', (e) => {
+	            e.preventDefault();
+	            e.stopPropagation();
+	            window.close();
+	        }, true);
+	
+	        // ESC 키를 눌러도 창 닫기
+	        document.addEventListener('keydown', (e) => {
+	            if (e.key === 'Escape') window.close();
+	        });
+	    </script>
+	</th:block>
+	
 	<!-- 삭제 요청 전 확인 -->
 	<!-- 삭제 요청 전 확인 -->
 	<script>

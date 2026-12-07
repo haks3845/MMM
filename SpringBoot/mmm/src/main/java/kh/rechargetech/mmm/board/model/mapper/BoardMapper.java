@@ -3,7 +3,7 @@ package kh.rechargetech.mmm.board.model.mapper;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
-
+import org.apache.ibatis.annotations.Param;
 import kh.rechargetech.mmm.board.model.vo.Board;
 
 @Mapper
@@ -78,4 +78,6 @@ public interface BoardMapper {
 	// 조회 인기 게시글 조회 
 	List<Board> selectPopularViewList();
 
+	// 관리자 전용 게시글 상세조회
+	Board selectBoardDetailForAdmin(int boardNo);
 }
