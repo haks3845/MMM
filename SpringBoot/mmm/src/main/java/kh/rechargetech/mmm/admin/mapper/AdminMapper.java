@@ -5,6 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import kh.rechargetech.mmm.admin.model.vo.AdminBoardVo;
 import kh.rechargetech.mmm.admin.model.vo.AdminMemberVo;
+import kh.rechargetech.mmm.admin.model.vo.AdminReplyVo;
 
 @Mapper
 public interface AdminMapper {
@@ -40,4 +41,12 @@ public interface AdminMapper {
     int restoreBoard(@Param("boardNo") int boardNo);
     
     int deleteBoards(@Param("boardNos") List<Integer> boardNos);
+    
+    int countInactiveReplies();
+    
+    List<AdminReplyVo> selectInactiveReplies(@Param("startRow") int startRow, @Param("endRow") int endRow);
+    
+    int restoreReply(@Param("comNo") int comNo);
+    
+    int deleteReplies(@Param("comNos") List<Integer> comNos);
 }

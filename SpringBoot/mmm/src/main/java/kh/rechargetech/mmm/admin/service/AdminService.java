@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import kh.rechargetech.mmm.admin.mapper.AdminMapper;
 import kh.rechargetech.mmm.admin.model.vo.AdminBoardVo;
 import kh.rechargetech.mmm.admin.model.vo.AdminMemberVo;
+import kh.rechargetech.mmm.admin.model.vo.AdminReplyVo;
 import kh.rechargetech.mmm.admin.model.vo.PageResponseDto;
 import lombok.RequiredArgsConstructor;
 
@@ -177,5 +178,26 @@ public class AdminService {
     public boolean deleteBoards(List<Integer> boardNos) {
         if (boardNos == null || boardNos.isEmpty()) return false;
         return adminMapper.deleteBoards(boardNos) > 0;
+    }
+    
+    public PageResponseDto<AdminReplyVo> getInactiveReplies(int page, int size) {
+        int totalCount = adminMapper.countInactiveReplies();
+        int totalPages = (int) Math.ceil((double) totalCount / size);
+
+        int startRow = (page - 1) * size + 1;
+        int endRow = page * size;
+
+        List<AdminReplyVo> list = adminMapper.selectInactiveReplies(startRow, endRow);
+
+        return new PageResponseDto<>(list, page, totalPages, totalCount);
+    }
+
+    public boolean restoreReply(int comNo) {
+        return adminMapper.restoreReply(comNo) > 0;
+    }
+
+    public boolean deleteReplies(List<Integer> comNos) {
+        if (comNos == null || comNos.isEmpty()) return false;
+        return adminMapper.deleteReplies(comNos) > 0;
     }
 }

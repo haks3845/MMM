@@ -776,17 +776,35 @@
 	</script>
 	
 	<th:block th:if="${param.isPopup}">
-	    <script>
-	        // 캡처링 단계(true)에서 모든 클릭을 가로채 기존 버튼 동작을 막고 창 닫기
-	        document.addEventListener('click', (e) => {
-	            e.preventDefault();
-	            e.stopPropagation();
-	            window.close();
-	        }, true);
+	    <style>
+	        /* 페이지 내 모든 클릭 차단 */
+	        body * {
+	            pointer-events: none;
+	        }
 	
-	        // ESC 키를 눌러도 창 닫기
+	        /* 팀원이 만든 댓글 페이징(.pagination) 영역만 클릭 허용 */
+	        .pagination, .pagination * {
+	            pointer-events: auto !important;
+	        }
+	        .pagination a.page {
+	            cursor: pointer;
+	        }
+	    </style>
+	    <script>
+	        // ESC 키를 누르면 팝업 창 닫기
 	        document.addEventListener('keydown', (e) => {
-	            if (e.key === 'Escape') window.close();
+	            if (e.key === 'Escape') {
+	                window.close();
+	            }
+	        });
+	
+	        // #comments 해시 앞에 isPopup=true 파라미터를 안전하게 삽입
+	        document.addEventListener('DOMContentLoaded', () => {
+	            document.querySelectorAll('.pagination a.page').forEach(link => {
+	                const url = new URL(link.href);
+	                url.searchParams.set('isPopup', 'true');
+	                link.href = url.toString();
+	            });
 	        });
 	    </script>
 	</th:block>

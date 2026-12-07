@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import kh.rechargetech.mmm.admin.model.vo.AdminBoardVo;
 import kh.rechargetech.mmm.admin.model.vo.AdminMemberVo;
+import kh.rechargetech.mmm.admin.model.vo.AdminReplyVo;
 import kh.rechargetech.mmm.admin.model.vo.PageResponseDto;
 import kh.rechargetech.mmm.admin.service.AdminService;
 import lombok.RequiredArgsConstructor;
@@ -90,6 +91,30 @@ public class AdminApiController {
     @DeleteMapping("/boards")
     public Map<String, Object> deleteBoards(@RequestBody List<Integer> boardNos) {
         boolean success = adminService.deleteBoards(boardNos);
+        return Map.of("success", success);
+    }
+
+///////////////////////////////댓글 정보 변경/////////////////////////////////////////////////////////////////////////////////////////////
+    
+    // 1. 비활성(COM_STATUS='N') 댓글 목록 조회
+    @GetMapping("/replies")
+    public PageResponseDto<AdminReplyVo> getInactiveReplyList(
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size) {
+        return adminService.getInactiveReplies(page, size);
+    }
+
+    // 2. 댓글 복구 (COM_STATUS -> 'Y')
+    @PostMapping("/replies/{comNo}/restore")
+    public Map<String, Object> restoreReply(@PathVariable("comNo") int comNo) {
+        boolean success = adminService.restoreReply(comNo);
+        return Map.of("success", success);
+    }
+
+    // 3. 댓글 영구 삭제 (단건/다중 공용)
+    @DeleteMapping("/replies")
+    public Map<String, Object> deleteReplies(@RequestBody List<Integer> comNos) {
+        boolean success = adminService.deleteReplies(comNos);
         return Map.of("success", success);
     }
 }

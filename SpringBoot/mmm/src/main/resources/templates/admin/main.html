@@ -516,53 +516,29 @@
 
 			<section id="tab-comments" class="tab-section">
 				<div class="card">
-					<div class="filter-bar">
-						<div class="search-group">
-							<select>
-								<option value="all">전체 검색</option>
-								<option value="content">댓글 내용</option>
-								<option value="writer">작성자</option>
-							</select> <input type="text" placeholder="검색어를 입력하세요">
-							<button class="btn btn-primary">검색</button>
-						</div>
-						<div>
-							<button class="btn btn-danger">선택 삭제</button>
-						</div>
-					</div>
+					<div class="filter-bar" style="justify-content: flex-end;">
+    <button class="btn btn-danger" onclick="deleteSelectedReplies()">선택 삭제</button>
+</div>
 
 					<div class="table-wrap">
-						<table>
-							<thead>
-								<tr>
-									<th style="width: 40px;"><input type="checkbox"></th>
-									<th>댓글번호</th>
-									<th>댓글 내용</th>
-									<th>원문 게시글</th>
-									<th>작성자</th>
-									<th>작성일시</th>
-									<th>관리</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td><input type="checkbox"></td>
-									<td>1842</td>
-									<td>오 저도 방금 감축 모드 켜두고 대기중입니다!</td>
-									<td style="color: var(--text-gray); font-size: 13px;">오늘 피크타임 감축 성공해서...</td>
-									<td>이연학</td>
-									<td>2026-12-07 10:15</td>
-									<td><button class="btn btn-danger btn-sm">삭제</button></td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 40px;"><input type="checkbox" id="reply-check-all" onchange="toggleAllReplies(this)"></th>
+                <th>댓글번호</th>
+                <th>댓글 내용</th>
+                <th>원문 게시글</th>
+                <th>작성자</th>
+                <th>작성일시</th>
+                <th>관리</th>
+            </tr>
+        </thead>
+        <tbody id="reply-tbody">
+        </tbody>
+    </table>
+</div>
 
-					<div class="pagination">
-						<button class="page-btn active">1</button>
-						<button class="page-btn">2</button>
-						<button class="page-btn">3</button>
-						<button class="page-btn">&gt;</button>
-					</div>
+<div class="pagination" id="reply-pagination"></div>
 				</div>
 			</section>
 
@@ -573,6 +549,7 @@
 	<script th:src="@{/js/adminpage/admin-dashboard.js}"></script>
 	<script th:src="@{/js/adminpage/admin-member.js}"></script>
 	<script th:src="@{/js/adminpage/admin-board.js}"></script>
+	<script th:src="@{/js/adminpage/admin-reply.js}"></script>
 
 </body>
 

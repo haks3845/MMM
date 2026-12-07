@@ -59,6 +59,7 @@
 	]]>
 	</select>
 
+	<!-- 모든 회원 조회 -->
 	<select id="selectAllMembers" resultType="kh.rechargetech.mmm.admin.model.vo.AdminMemberVo">
 		SELECT
 			M.MEMBER_NO AS memberNo,
@@ -75,23 +76,27 @@
 		ORDER BY M.MEMBER_NO DESC
 	</select>
 
+	<!-- 회원 역할 변경 -->
 	<update id="updateMemberRole">
 		UPDATE MEMBER
 		SET IS_ADMIN = #{isAdmin}
 		WHERE MEMBER_NO = #{memberNo}
 	</update>
 
+	<!-- 회원 활동상태 변경 -->
 	<update id="updateMemberStatus">
 		UPDATE MEMBER
 		SET STATUS = #{status}
 		WHERE MEMBER_NO = #{memberNo}
 	</update>
 
+	<!-- 회원 강제 탈퇴 -->
 	<delete id="deleteMember">
 		DELETE FROM MEMBER
 		WHERE MEMBER_NO = #{memberNo}
 	</delete>
 
+	<!-- 회원 수 필터 적용 조회 -->
 	<select id="countAllMembers" resultType="int">
 		SELECT COUNT(*) FROM MEMBER
 		<where>
@@ -107,6 +112,7 @@
 		</where>
 	</select>
 
+	<!-- 페이징 처리된 회원 수 조회 -->
 	<select id="selectPagedMembers" resultType="kh.rechargetech.mmm.admin.model.vo.AdminMemberVo">
 		SELECT * 
 		FROM (SELECT ROWNUM AS RN, A.* 
@@ -139,6 +145,7 @@
 	]]> 
 	</select>
 	
+	<!-- 숨김처리 게시글 조회 -->
 	<select id="countInactiveBoards" resultType="int">
 	    SELECT COUNT(*)
 	    FROM BOARD
@@ -148,6 +155,7 @@
 	    </if>
 	</select>
 	
+	<!-- 페이징처리된 숨김처리 게시글 조회 -->
 	<select id="selectInactiveBoards" resultType="kh.rechargetech.mmm.admin.model.vo.AdminBoardVo">
 	    SELECT *
 	    FROM (SELECT ROWNUM AS RN, A.*
@@ -174,16 +182,65 @@
 	    ]]>
 	</select>
 
+	<!-- 숨김 게시글 복구 -->
 	<update id="restoreBoard">
 	    UPDATE BOARD
 	    SET BOARD_STATUS = 'Y'
 	    WHERE BOARD_NO = #{boardNo}
 	</update>
 	
+	<!-- 게시글 완전 삭제 -->
 	<delete id="deleteBoards">
 	    DELETE FROM BOARD
 	    WHERE BOARD_NO IN
 	    <foreach collection="boardNos" item="no" open="(" separator="," close=")">
+	        #{no}
+	    </foreach>
+	</delete>
+	
+	<!-- 숨김처리된 게시글 전체 조회 -->
+	<select id="countInactiveReplies" resultType="int">
+	    SELECT COUNT(*)
+	    FROM REPLY
+	    WHERE COM_STATUS = 'N'
+	</select>
+	
+	<!-- 페이징 처리된 숨김처리 댓글 조회 -->
+	<select id="selectInactiveReplies" resultType="kh.rechargetech.mmm.admin.model.vo.AdminReplyVo">
+	    SELECT *
+	    FROM (SELECT ROWNUM AS RN, A.*
+	          FROM (SELECT 
+	                    R.COM_NO AS comNo,
+	                    R.BOARD_NO AS boardNo,
+	                    R.MEMBER_NO AS memberNo,
+	                    R.COM_CON AS comCon,
+	                    B.BOARD_TITLE AS boardTitle,
+	                    M.NICKNAME AS nickname,
+	                    TO_CHAR(R.COM_DATE, 'YYYY-MM-DD HH24:MI') AS comDate,
+	                    R.COM_STATUS AS comStatus
+	                FROM REPLY R
+	                LEFT JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
+	                LEFT JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
+	                WHERE R.COM_STATUS = 'N'
+	                ORDER BY R.COM_NO DESC) A
+	    <![CDATA[
+	          WHERE ROWNUM <= #{endRow})
+	    WHERE RN >= #{startRow}
+	    ]]>
+	</select>
+	
+	<!-- 숨김처리된 댓글 복구 -->
+	<update id="restoreReply">
+	    UPDATE REPLY
+	    SET COM_STATUS = 'Y'
+	    WHERE COM_NO = #{comNo}
+	</update>
+	
+	<!-- 댓글 완전 삭제 -->
+	<delete id="deleteReplies">
+	    DELETE FROM REPLY
+	    WHERE COM_NO IN
+	    <foreach collection="comNos" item="no" open="(" separator="," close=")">
 	        #{no}
 	    </foreach>
 	</delete>
