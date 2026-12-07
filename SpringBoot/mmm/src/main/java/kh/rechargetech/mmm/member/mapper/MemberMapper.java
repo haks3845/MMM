@@ -58,5 +58,7 @@ public interface MemberMapper {
 	int deleteMyComments(Map<String, Object> params);
 	// 투표 자식 레코드 먼저 삭제
 	void deleteVotesByBoardNos(Map<String, Object> params);
+	// 자기소개
+	int updateProfileBio(Map<String, Object> params);
 	
 }

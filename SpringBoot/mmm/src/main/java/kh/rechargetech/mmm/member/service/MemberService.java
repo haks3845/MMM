@@ -170,6 +170,13 @@ public class MemberService {
 	    return memberMapper.deleteMyComments(params);
 	}
 	
+	// 자기소개 수정
+	public int updateProfileBio(String memberId, String profile) {
+	    Map<String, Object> params = new HashMap<>();
+	    params.put("memberId", memberId);
+	    params.put("profile", profile);
+	    return memberMapper.updateProfileBio(params);
+	}
 	
 
 

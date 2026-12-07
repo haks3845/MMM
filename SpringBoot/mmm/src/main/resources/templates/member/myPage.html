@@ -195,6 +195,64 @@
 			border-color: #93c5fd !important;
 			/* 파란색 테두리 */
 		}
+		
+		/* 자기소개 수정 영역 컨테이너 */
+		#profileEditBox {
+		  display: flex;
+		  align-items: center;
+		  gap: 8px;
+		  width: 100%;
+		}
+		
+		/* 자기소개 입력창 너비 확장 */
+		.profile-bio-input {
+		  width: 340px;          /* placeholder가 다 보이도록 충분히 넓힘 */
+		  min-width: 280px;
+		  padding: 6px 12px;
+		  font-size: 13.5px;
+		  color: #1e293b;
+		  background-color: #ffffff;
+		  border: 1px solid #3b82f6;
+		  border-radius: 6px;
+		  outline: none;
+		  resize : none;
+		}
+		
+		.profile-bio-input:focus {
+		  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+		}
+		
+		/* 저장 / 취소 / 수정 버튼 스타일 정리 (줄바꿈 방지) */
+		.btn-bio-save,
+		.btn-bio-cancel,
+		.btn-bio-edit {
+		  flex-shrink: 0;        /* 입력창이 넓어져도 버튼이 찌그러지지 않게 고정 */
+		  white-space: nowrap;
+		  padding: 6px 12px;
+		  font-size: 12.5px;
+		  border-radius: 6px;
+		  cursor: pointer;
+		}
+		
+		.btn-bio-save {
+		  background-color: #2563eb;
+		  color: #ffffff;
+		  border: none;
+		}
+		
+		.btn-bio-cancel {
+		  background-color: #f1f5f9;
+		  color: #475569;
+		  border: 1px solid #cbd5e1;
+		}
+		
+		.btn-bio-edit {
+		  padding: 3px 8px;
+		  font-size: 11.5px;
+		  background-color: #f8fafc;
+		  color: #64748b;
+		  border: 1px solid #e2e8f0;
+		}
 	</style>
 
 
@@ -249,12 +307,9 @@
 						style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 24px 36px; gap: 24px;">
 
 						<!-- 1. 좌측: 큰 프로필 사진 + 닉네임/소개글/가입일 -->
-						<div class="profile-left"
-							style="display: flex; align-items: center; gap: 28px; border: none; padding: 0;">
-							<label class="avatar-wrapper" title="프로필 사진 변경"
-								style="cursor: pointer; display: block; overflow: hidden; width: 150px; height: 150px; border-radius: 50%; flex-shrink: 0;">
-								<img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 이미지"
-									style="display: block; width: 100%; height: 100%; object-fit: cover;" />
+						<div class="profile-left" style="display: flex; align-items: center; gap: 28px; border: none; padding: 0;">
+							<label class="avatar-wrapper" title="프로필 사진 변경" style="cursor: pointer; display: block; overflow: hidden; width: 150px; height: 150px; border-radius: 50%; flex-shrink: 0;">
+								<img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 이미지" style="display: block; width: 100%; height: 100%; object-fit: cover;" />
 								<input type="file" id="avatar-file-input" accept="image/*" hidden />
 							</label>
 
@@ -266,7 +321,20 @@
 										style="color: #64748b; font-size: 0.95rem;"></span>
 									<span id="memberRoleBadge" class="role-badge">일반회원</span>
 								</div>
-								<p class="profile-bio" style="margin-bottom: 12px;">전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡</p>
+												
+						        <!-- ▼ 기존 <p class="profile-bio"> 대신 이 영역으로 교체 ▼ -->
+						        <div id="profileViewBox" class="profile-bio" style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+						            <span id="profileText" th:text="${session.loginUser != null and !#strings.isEmpty(session.loginUser.profile) ? session.loginUser.profile : '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡'}">
+						                전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡
+						            </span>
+						            <button type="button" id="editProfileBtn" class="btn-bio-edit" title="자기소개 수정">✏️ 수정</button>
+						        </div>
+						
+						        <div id="profileEditBox" style="margin-bottom: 12px; display: none; align-items: center; gap: 6px;">
+						            <textarea type="text" id="profileInput" class="profile-bio-input" maxlength="60" placeholder="한 줄 자기소개를 입력하세요 (최대 60자)"></textarea>
+						            <button type="button" id="saveProfileBtn" class="btn-bio-save">저장</button>
+						            <button type="button" id="cancelProfileBtn" class="btn-bio-cancel">취소</button>
+						        </div>
 								<div class="profile-dates">
 									<span>📅 가입일 <span id="summaryEnrollDate">-</span></span>
 									<span>🕒 최근 정보 수정일 <span id="summaryUpdatedDate">-</span></span>
@@ -298,7 +366,6 @@
 								<strong class="stat-num">3</strong>
 							</div>
 						</div>
-
 					</section>
 
 
@@ -684,7 +751,12 @@
 					const adminSidebar = document.getElementById('admin-sidebar-section'); // 좌측 관리자 메뉴
 					// 백엔드 관리자 필드명 확인 (isAdmin, role, memberRole 등)
 					const isAdmin = data.isAdmin === 'Y' || data.isAdmin === true || data.role === 'ADMIN' || data.memberRole === 'ADMIN';
-
+					
+					const profileTextEl = document.getElementById('profileText');
+					if (profileTextEl && data.profile) {
+					    profileTextEl.textContent = data.profile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
+					}
+					
 					if (isAdmin) {		// if(isAdmin != null)
 						// 1. 상단 배지 분홍색 변경
 						if (roleBadge) {
@@ -1460,7 +1532,79 @@
 					updateDeleteBtnState();
 				});
 			}
+			
+			// 자기소개 인라인 수정 / 취소 / 저장 (이벤트 위임)
+			document.addEventListener('click', (e) => {
+			  const profileViewBox = document.getElementById('profileViewBox');
+			  const profileEditBox = document.getElementById('profileEditBox');
+			  const profileText = document.getElementById('profileText');
+			  const profileInput = document.getElementById('profileInput');
 
+			  // 1) 수정 버튼 클릭 -> 입력 모드로 전환
+			  if (e.target.closest('#editProfileBtn')) {
+			    if (profileViewBox && profileEditBox && profileInput) {
+			      const currentText = profileText ? profileText.textContent.trim() : '';
+			      profileInput.value = (currentText === '짧은 자기소개를 입력해 보세요!') ? '' : currentText;
+			      profileViewBox.style.display = 'none';
+			      profileEditBox.style.display = 'flex';
+			      profileInput.focus();
+			    }
+			  }
+
+			  // 2) 취소 버튼 클릭 -> 보기 모드로 복귀
+			  if (e.target.closest('#cancelProfileBtn')) {
+			    if (profileViewBox && profileEditBox) {
+			      profileEditBox.style.display = 'none';
+			      profileViewBox.style.display = 'flex';
+			    }
+			  }
+
+			  // 3) 저장 버튼 클릭 -> 서버 전송
+			  if (e.target.closest('#saveProfileBtn')) {
+			    saveProfileBio();
+			  }
+			});
+
+			// 입력창에서 엔터키로 저장
+			document.addEventListener('keydown', (e) => {
+			  if (e.target && e.target.id === 'profileInput' && e.key === 'Enter') {
+			    e.preventDefault();
+			    saveProfileBio();
+			  }
+			});
+
+			// 자기소개 서버 저장 함수
+			function saveProfileBio() {
+			  const profileViewBox = document.getElementById('profileViewBox');
+			  const profileEditBox = document.getElementById('profileEditBox');
+			  const profileText = document.getElementById('profileText');
+			  const profileInput = document.getElementById('profileInput');
+
+			  if (!profileInput) return;
+			  const newProfile = profileInput.value.trim();
+
+			  fetch('/api/member/profile-bio', {
+			    method: 'POST',
+			    headers: { 'Content-Type': 'application/json' },
+			    body: JSON.stringify({ profile: newProfile })
+			  })
+			  .then(res => {
+			    if (!res.ok) throw new Error('자기소개 저장 실패');
+			    return res.json();
+			  })
+			  .then(() => {
+			    if (profileText) {
+			      profileText.textContent = newProfile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
+			    }
+			    if (profileEditBox) profileEditBox.style.display = 'none';
+			    if (profileViewBox) profileViewBox.style.display = 'flex';
+			  })
+			  .catch(err => {
+			    console.error(err);
+			    alert('자기소개 저장 중 오류가 발생했습니다.');
+			  });
+			}
+			
 			initRealtimeChart();
 			loadProfileSummary();
 			loadMyPosts();

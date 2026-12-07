@@ -230,6 +230,31 @@ public class MemberController {
 	        }
     }
     
+    // 자기소개 수정 API
+    @PostMapping("/profile-bio")
+    public ResponseEntity<?> updateProfileBio(
+            @RequestBody Map<String, String> payload,
+            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            HttpSession session) {
+        
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+
+        String profile = payload.getOrDefault("profile", "").trim();
+        if (profile.length() > 60) {
+            return ResponseEntity.badRequest().body("자기소개는 60자 이내로 입력해주세요.");
+        }
+
+        int result = memberService.updateProfileBio(loginUser.getMemberId(), profile);
+        if (result > 0) {
+            loginUser.setProfile(profile); // 세션의 loginUser 객체도 최신화
+            session.setAttribute("loginUser", loginUser);
+            return ResponseEntity.ok(Map.of("success", true, "profile", profile));
+        }
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("자기소개 저장에 실패했습니다.");
+    }
+    
     // 회원 정보 수정
     @PostMapping("/update")
     public ResponseEntity<Map<String, Object>> updateMember(@RequestParam(value = "memberName", required = false) String memberName,

@@ -182,6 +182,7 @@
 	      </foreach>
 	</delete>
 	
+	<!-- 추천 수 선삭제 -->
 	<delete id="deleteVotesByBoardNos" parameterType="map">
 	    DELETE FROM BOARD_VOTE
 	    WHERE BOARD_NO IN
@@ -189,5 +190,13 @@
 	        #{boardNo}
    		</foreach>
 	</delete>
+	
+	<!-- 자기소개 -->
+	<update id="updateProfileBio" parameterType="map">
+	    UPDATE MEMBER
+	       SET PROFILE = #{profile},
+	           UPDATE_DATE = SYSDATE
+	     WHERE MEMBER_ID = #{memberId}
+	</update>
 	
 </mapper>
