@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+	<!-- defaults.xml : 변환 규칙, 패턴 속성 및 일반적인 로거 구성 제공 -->
+	<include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+	
+	<!-- console-appender.xml : 콘솔 로그 패턴을 사용하여 ConsoleAppender 추가 -->
+	<include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+	
+	<!--  
+		Root Logger : 모든 로거들의 부모, 모든 자식 로거들의 로깅 출력이 root Logger를 통해 이루어짐
+		appender : 로그를 어디에 출력할건지 결정
+			종류 : ConsoleAppender, JDBCAppender, FileAppender, RollingFileAppender
+					콘솔창 출력		DB에 출력     한개파일출력   일정 조건마다 백업하고 새파일에 출력
+	
+		Layout : 로그를 출력할 형식
+			DateLayout, HTMLLayout, PatternLayout(디버깅에 가장 적합), SimpleLayout, XMLLayout
+			
+			%p		debug, info, warn, error, fatal 등의 priority 출력
+			%m		로그 내용 출력
+			%d		로그 이벤트가 발생한 시간 출력, %d{HH:mm:ss, SSS}와 같은 형태로 사용(SimpleDateFormat과 동일)
+			%t		로그 이벤트가 발생한 쓰레드 이름 출력
+			%%		% 표시
+			%n		개행 문자 출력
+			%c		package(카테고리) 출력
+			%c{n}	n만큼 package를 가장 하단부터 역으로 출력(ex. a.b.c.d일때 %c{2} 라면 c.d )
+			%C		클래스명 출력, 위와 마찬가지로 숫자 입력 가능
+			%F		로깅이 발생한 프로그램 파일명 출력
+			%l		로깅이 발생한 caller의 정보 출력
+			%L		로깅이 발생한 caller의 라인수 출력
+			%M		로깅이 발생한 메서드 이름 출력
+			%r		어플레이케이션 시작 이후 로깅이 발생한 시점의 시간 출력 (milliseconds)
+			
+		appender 한 횟수만큼 로그기 여러번 나온다 잘 조절해라
+	-->
+	<!-- 
+	<appender name="myConsoleAppender" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>
+				%d{yyyy-MM-dd HH:mm:ss:SSS} %n type: %-5p %n file: %F %n location: %c.%M[%L lines] %n detail: %m%n%n
+			</pattern>
+		</encoder>
+	</appender>
+	 -->
+	<appender name="myFileAppender" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<!-- 파일경로 -->
+		<file>D:/mmmFileData/logs/login.log</file>
+		<!-- 출력패턴 -->
+		<encoder>
+			<pattern>
+				%d{yyyy-MM-dd HH:mm:ss} [%p] %c{1}.%M>%L - %m%n%n
+			</pattern>		
+		</encoder>
+		<!-- Rolling중에서 선택할 정책 : TimeBased 시간에 따라 = Daily -->
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>D:/mmmFileData/logs/login.log.%d{yyyyMMdd}</fileNamePattern>
+		</rollingPolicy>
+	</appender>
+													<!--additivity : root로거를 거치지 않도록 하는 옵션 -->
+	<logger name="kh.rechargetech.mmm.common.interceptor.LogInterceptor" level="debug" additivity="false">
+		<appender-ref ref="myFileAppender" />
+	</logger>
+	
+	<root level="INFO">
+		<appender-ref ref="CONSOLE" />
+	</root>
+	
+</configuration>

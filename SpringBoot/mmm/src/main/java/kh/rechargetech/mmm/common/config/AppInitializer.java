@@ -1,4 +1,4 @@
-package kh.rechargetech.mmm.config;
+package kh.rechargetech.mmm.common.config;
 
 import jakarta.annotation.PreDestroy;
 import org.springframework.boot.ApplicationArguments;

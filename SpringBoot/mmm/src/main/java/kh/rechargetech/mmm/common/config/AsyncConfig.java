@@ -1,4 +1,4 @@
-package kh.rechargetech.mmm.config;
+package kh.rechargetech.mmm.common.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;

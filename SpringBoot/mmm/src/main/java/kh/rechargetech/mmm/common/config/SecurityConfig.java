@@ -1,4 +1,4 @@
-package kh.rechargetech.mmm.config;
+package kh.rechargetech.mmm.common.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
