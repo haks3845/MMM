@@ -230,56 +230,57 @@
         <div class="bento-grid">
 
           <!-- [1행] 프로필 + 4칸 활동 통계 -->
-          <section class="card row-profile">
-            <div class="profile-left">
-              <div class="avatar-wrapper">
-              	<img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 이미지" />
-                <label class="camera-btn" title="프로필 사진 변경">
-                  📷
-                  <input type="file" id="avatar-file-input" accept="image/*" hidden />
-                </label>
-              </div>
-              <div>
-                <div class="profile-info-row">
-                  <span class="profile-nickname" id="summaryNameNick">에코라이프</span>
-                 <!--  <span class="profile-nickname">에코라이프</span> -->
-                  <span class="profile-sub-nick" id="summaryNickname" style="color: #64748b; font-size: 0.95rem;"></span>
-                  <span id = "memberRoleBadge" class="role-badge">일반회원</span>
-                </div>
-                <p class="profile-bio">전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡</p>
-                <div class="profile-dates">
-				  <span>📅 가입일 <span id="summaryEnrollDate">-</span></span>
-				  <span>🕒 최근 정보 수정일 <span id="summaryUpdatedDate">-</span></span>
-				</div>
-                
-              </div>
-            </div>
+          <section class="card row-profile" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 24px 36px; gap: 24px;">
+    
+    <!-- 1. 좌측: 큰 프로필 사진 + 닉네임/소개글/가입일 -->
+    <div class="profile-left" style="display: flex; align-items: center; gap: 28px; border: none; padding: 0;">
+        <label class="avatar-wrapper" title="프로필 사진 변경" 
+               style="cursor: pointer; display: block; overflow: hidden; width: 150px; height: 150px; border-radius: 50%; flex-shrink: 0;">
+            <img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 이미지" 
+                 style="display: block; width: 100%; height: 100%; object-fit: cover;" />
+            <input type="file" id="avatar-file-input" accept="image/*" hidden />
+        </label>
 
-        <!--     <button type="button" onclick="location.href='/mypage/edit'" class="btn-edit-profile">✏️ 내 정보 수정</button> -->
-
-            <div class="profile-stats">
-              <div class="stat-box">
-                <span class="stat-icon">📄</span>
-                <span class="stat-label">작성한 글</span>
-                <strong class="stat-num" id = "topPostCount">17</strong>
-              </div>
-              <div class="stat-box">
-                <span class="stat-icon">💬</span>
-                <span class="stat-label">작성한 댓글</span>
-                <strong class="stat-num" id = "topCommentCount">29</strong>
-              </div>
-              <div class="stat-box">
-                <span class="stat-icon">🔖</span>
-                <span class="stat-label">스크랩</span>
-                <strong class="stat-num">8</strong>
-              </div>
-              <div class="stat-box">
-                <span class="stat-icon">✉️</span>
-                <span class="stat-label">받은 쪽지</span>
-                <strong class="stat-num">3</strong>
-              </div>
+        <div>
+            <div class="profile-info-row" style="margin-bottom: 10px;">
+                <span class="profile-nickname" id="summaryNameNick" style="font-size: 22px;">에코라이프</span>
+                <span class="profile-sub-nick" id="summaryNickname" style="color: #64748b; font-size: 0.95rem;"></span>
+                <span id="memberRoleBadge" class="role-badge">일반회원</span>
             </div>
-          </section>
+            <p class="profile-bio" style="margin-bottom: 12px;">전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡</p>
+            <div class="profile-dates">
+                <span>📅 가입일 <span id="summaryEnrollDate">-</span></span>
+                <span>🕒 최근 정보 수정일 <span id="summaryUpdatedDate">-</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 우측: 2x2 격자(Grid) 통계 박스 -->
+    <div class="profile-stats" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 36px; border: none; padding: 0; margin: 0;">
+        <div class="stat-box">
+            <span class="stat-icon">📄</span>
+            <span class="stat-label">작성한 글</span>
+            <strong class="stat-num" id="topPostCount">17</strong>
+        </div>
+        <div class="stat-box">
+            <span class="stat-icon">💬</span>
+            <span class="stat-label">작성한 댓글</span>
+            <strong class="stat-num" id="topCommentCount">29</strong>
+        </div>
+        <div class="stat-box">
+            <span class="stat-icon">🔖</span>
+            <span class="stat-label">스크랩</span>
+            <strong class="stat-num">8</strong>
+        </div>
+        <div class="stat-box">
+            <span class="stat-icon">✉️</span>
+            <span class="stat-label">받은 쪽지</span>
+            <strong class="stat-num">3</strong>
+        </div>
+    </div>
+
+</section>
+
 
           <!-- [2행] 실시간 전기 사용 현황 + 최근 게시글/댓글 -->
           <div class="row-middle">
@@ -291,9 +292,7 @@
                   <p class="card-sub">라즈베리파이 계측 데이터 기준 전력·전류·누적량 추이</p>
                 </div>
                 <button type="button" id="drStatusBadge" class="eco-pill" onclick="toggleReduction()">
-                <!--   <label class="eco-pill" id="eco-pill-btn">
-                  <input type="checkbox" id="eco-mode-chk" hidden /> -->
-                  <span id="eco-pill-text">감축 모드 OFF</span>
+                  <span id="drStatusText">감축 모드 OFF</span>
                 </button>
               </div>
 
@@ -325,7 +324,7 @@
               </div>
 			  
 			  <!-- 기존 Chart.js가 그려지는 canvas -->
-			  <div class="chart-box" style="padding: 10px; border-style: solid; border-color: #f1f5f9;">
+			  <div class="chart-box" style="padding: 10px; border-style: solid; border-color: #f1f5f9; height: 250px;">
 			    <canvas id="realtimePowerChart"></canvas>
 			  </div>
 			
