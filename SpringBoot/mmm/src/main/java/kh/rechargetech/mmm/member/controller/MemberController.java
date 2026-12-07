@@ -37,9 +37,6 @@ public class MemberController {
 	private final BCryptPasswordEncoder bcrypt;
 	private final JavaMailSender mailSender;
 
-
-
-    
     // 로그인 API
 //    @PostMapping("/login")
 //    public ResponseEntity<?> login(@RequestBody Member loginReq, HttpSession session) {
@@ -116,8 +113,7 @@ public class MemberController {
 //			throw new MemberException("회원가입을 실패했습니다.");
 //		}
 	}
-
-    
+  
     // 이메일 인증번호
     @PostMapping("email")
     public Map<String, Object> checkEmail(@RequestParam("email") String email, HttpSession session) { // 1. 반환 타입을 Map<String, Object>로 변경
@@ -180,27 +176,7 @@ public class MemberController {
         return memberService.checkEmail(email);
     }
     
-//    // 내 게시글 조회 API
-//    @GetMapping("/posts")
-//    public ResponseEntity<?> getMyPosts(
-//            @SessionAttribute(name = "loginUser", required = false) Member loginUser) {
-//        if (loginUser == null) {
-//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
-//        }
-//        return ResponseEntity.ok(memberService.findPostsByMemberId(loginUser.getMemberId()));
-//    }
-//
-//    // 내 댓글 조회 API
-//    @GetMapping("/comments")
-//    public ResponseEntity<?> getMyComments(
-//            @SessionAttribute(name = "loginUser", required = false) Member loginUser) {
-//        if (loginUser == null) {
-//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
-//        }
-//        return ResponseEntity.ok(memberService.findCommentsByMemberId(loginUser.getMemberId()));
-//    }
-    
- // 내 게시글 조회 API (페이징 + 검색)
+    // 내 게시글 조회 API (페이징 + 검색)
     @GetMapping("/posts")
     public ResponseEntity<?> getMyPosts(@SessionAttribute(name = "loginUser", required = false) Member loginUser,
             							@RequestParam(name = "page", defaultValue = "1") int page,

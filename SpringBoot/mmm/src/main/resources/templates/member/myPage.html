@@ -182,15 +182,8 @@
         <div class="admin-sidebar-box" id="admin-sidebar-section" style="display: none;">
           <button type="button" class="admin-toggle-btn" id="admin-accordion-btn">
             <span>👑 관리자 메뉴</span>
-            <span id="accordion-arrow">▲</span>
+            <!-- <span id="accordion-arrow">▲</span> -->
           </button>
-          <div class="admin-sub-list" id="admin-sub-menu">
-            <a href="#" class="admin-sub-item">📄 게시글 관리</a>
-            <a href="#" class="admin-sub-item">💬 댓글 관리</a>
-            <a href="#" class="admin-sub-item">👥 회원 관리</a>
-            <a href="#" class="admin-sub-item">⚠️ 신고 관리</a>
-            <a href="#" class="admin-sub-item">📊 통계 및 현황</a>
-          </div>
         </div>
       </aside>
 
@@ -265,10 +258,10 @@
                   <p class="card-sub">라즈베리파이 계측 데이터 기준 전력·전류·누적량 추이</p>
                 </div>
                 <button type="button" id="drStatusBadge" class="eco-pill" onclick="toggleReduction()">
-                <!-- <label class="eco-pill" id="eco-pill-btn">
+                <!--   <label class="eco-pill" id="eco-pill-btn">
                   <input type="checkbox" id="eco-mode-chk" hidden /> -->
                   <span id="eco-pill-text">감축 모드 OFF</span>
-                </button>>
+                </button>
               </div>
 
               <div class="mini-metrics">
@@ -277,7 +270,8 @@
                   <div>
                     <span class="mini-metric-label">현재 전력</span>
                     <strong class="mini-metric-val" id="currentPowerVal">- W</strong>
-                    <!-- <strong class="mini-metric-val">- W</strong>-->                  </div>
+                  	<!-- <strong class="mini-metric-val">- W</strong>-->                 
+                  </div>
                 </div>
                 <div class="mini-metric-item">
                   <span class="mini-metric-icon">⚡</span>
@@ -356,7 +350,7 @@
               </div>
             </section>
             
-					<!-- [3행] 전체 너비 1:1 반반 그리드 -->
+				<!-- [3행] 전체 너비 1:1 반반 그리드 -->
 				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; grid-column: 1 / -1;">
 				
 				  <!-- 왼쪽 반 (50%): 작성한 게시글 카드 -->
@@ -367,9 +361,23 @@
 				      </h2>
 				      <a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a>
 				    </div>
+				
+				    <!-- 게시글 전체선택 / 선택삭제 + 검색/초기화 툴바 -->
+				    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
+				      <div style="display: flex; align-items: center; gap: 6px;">
+				        <input type="checkbox" id="selectAllPosts" style="cursor: pointer;" />
+				        <label for="selectAllPosts" style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
+				        <button type="button" id="deleteSelectedPostsBtn" class="btn btn-sm btn-outline-danger" style="font-size: 12px; padding: 2px 8px;" disabled>선택 삭제</button>
+				      </div>
+				      <div style="display: flex; align-items: center; gap: 4px;">
+				        <input type="text" id="postSearchInput" class="form-control form-control-sm" placeholder="제목 검색" style="width: 130px; font-size: 12.5px;" />
+				        <button type="button" id="postSearchBtn" class="btn btn-sm btn-primary" style="font-size: 12px; white-space: nowrap;">검색</button>
+				        <button type="button" id="postResetBtn" class="btn btn-sm btn-outline-secondary" style="font-size: 12px; white-space: nowrap;">전체 목록</button>
+				      </div>
+				    </div>
+				
 				    <ul id="tab-posts" class="compact-post-list">불러오는 중...</ul>
-				    <!-- 게시글 페이지네이션 영역 추가 (ID는 JS에서 호출하는 이름과 일치시켜야 함) -->
-  					<ul id="postPagination" class="pagination" style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;"></ul>
+				    <ul id="postPagination" class="pagination" style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;"></ul>
 				  </section>
 				
 				  <!-- 오른쪽 반 (50%): 작성한 댓글 카드 -->
@@ -380,10 +388,25 @@
 				      </h2>
 				      <a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a>
 				    </div>
+				
+				    <!-- 댓글 전체선택 / 선택삭제 + 검색/초기화 툴바 -->
+				    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
+				      <div style="display: flex; align-items: center; gap: 6px;">
+				        <input type="checkbox" id="selectAllComments" style="cursor: pointer;" />
+				        <label for="selectAllComments" style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
+				        <button type="button" id="deleteSelectedCommentsBtn" class="btn btn-sm btn-outline-danger" style="font-size: 12px; padding: 2px 8px;" disabled>선택 삭제</button>
+				      </div>
+				      <div style="display: flex; align-items: center; gap: 4px;">
+				        <input type="text" id="commentSearchInput" class="form-control form-control-sm" placeholder="댓글 검색" style="width: 130px; font-size: 12.5px;" />
+				        <button type="button" id="commentSearchBtn" class="btn btn-sm btn-primary" style="font-size: 12px; white-space: nowrap;">검색</button>
+				        <button type="button" id="commentResetBtn" class="btn btn-sm btn-outline-secondary" style="font-size: 12px; white-space: nowrap;">전체 목록</button>
+				      </div>
+				    </div>
+				
 				    <ul id="tab-comments" class="compact-post-list">불러오는 중...</ul>
-				     <!-- 댓글 페이지네이션 영역 추가 (ID는 JS에서 호출하는 이름과 일치시켜야 함) -->
-  					<ul id="commentPagination" class="pagination" style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;"></ul>
+				    <ul id="commentPagination" class="pagination" style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;"></ul>
 				  </section>
+				
 				</div>
 			</div>   
           </div>
@@ -416,6 +439,19 @@
 	</div>
   
 	<script>
+	
+	const adminToggleBtn = document.getElementById('admin-accordion-btn');
+
+	if (adminToggleBtn) {
+	    adminToggleBtn.addEventListener('click', () => {
+	        location.href = '/admin/main';
+	    });
+	}
+	
+	/* document.getElementById('admin-toggle-btn').addEventListener('click', () => {
+		location.href = '/admin/main';
+	}); */
+	
 	// 회원 탈퇴 모달 열기
 	const openWithdrawModal = () => {
 	    const modal = document.getElementById('withdrawModal');
@@ -625,7 +661,6 @@
 		        .catch(err => console.error('회원 요약 오류:', err));
 		}
 		    		
-		
 		// 게시판 종류 별 뱃지
 		const getBoardTypeBadge = (boardType) => {
 		    if (!boardType) return '';
