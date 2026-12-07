@@ -919,9 +919,12 @@
 
 			        return `
 			          <li class="compact-post-item">
-			            <div>
-			              <div><span class="tag-green">댓글</span><a href="${href}" class="compact-title">${content}</a></div>
-			              <div class="compact-sub">원문: ${postTitle}</div>
+			        	<div class="item-left-group">
+				        	<input type="checkbox" class="item-checkbox comment-checkbox" value="${commentId}">
+				            <div>
+				              <div><span class="tag-green">댓글</span><a href="${href}" class="compact-title">${content}</a></div>
+				              <div class="compact-sub">원문: ${postTitle}</div>
+				            </div>
 			            </div>
 			            <span class="compact-date">${createdAt}</span>
 			          </li>`;
@@ -940,6 +943,7 @@
 		    
 		// 검색 버튼 클릭 및 엔터키 이벤트 등록
 		document.addEventListener('DOMContentLoaded', () => {
+			
 			const searchInput = document.getElementById('postSearchInput');
 		    const searchBtn = document.getElementById('postSearchBtn');
 		    const postResetBtn = document.getElementById('postResetBtn');
@@ -1346,8 +1350,74 @@
 				})
 				.catch(err => console.error('실시간 전력 오류:', err));
 		}
+		
+		// ★ 1. 버튼 활성화 상태 제어 함수 추가
+		const updateDeleteBtnState = () => {
+		  const checkedPostsCount = document.querySelectorAll('.post-checkbox:checked').length;
+		  const deletePostsBtn = document.getElementById('deleteSelectedPostsBtn');
+		  if (deletePostsBtn) {
+		    deletePostsBtn.disabled = (checkedPostsCount === 0); 	// 1개 이상 체크되면 활성화(false)
+		  }
 
+		  const checkedCommentsCount = document.querySelectorAll('.comment-checkbox:checked').length;
+		  const deleteCommentsBtn = document.getElementById('deleteSelectedCommentsBtn');
+		  if (deleteCommentsBtn) {
+		    deleteCommentsBtn.disabled = (checkedCommentsCount === 0); 	// 1개 이상 체크되면 활성화(false)
+		  }
+		};
+		
 		document.addEventListener('DOMContentLoaded', () => {
+		
+		    const updateHighlight = (checkbox) => {
+		        const li = checkbox.closest('.compact-post-item');
+		        if (li) li.classList.toggle('selected', checkbox.checked);
+		      };
+
+		      // 개별 체크박스 변경 시 하이라이트 + 상단 전체선택 동기화
+		      document.addEventListener('change', (e) => {
+		        if (e.target.classList.contains('post-checkbox')) {
+		          updateHighlight(e.target);
+		          const all = document.querySelectorAll('.post-checkbox');
+		          const checked = document.querySelectorAll('.post-checkbox:checked');
+		          const selectAllPost = document.getElementById('selectAllPosts');
+		          if (selectAllPost) selectAllPost.checked = all.length > 0 && all.length === checked.length;
+		          updateDeleteBtnState();
+		        }
+
+		        if (e.target.classList.contains('comment-checkbox')) {
+		          updateHighlight(e.target);
+		          const all = document.querySelectorAll('.comment-checkbox');
+		          const checked = document.querySelectorAll('.comment-checkbox:checked');
+		          const selectAllComment = document.getElementById('selectAllComments');
+		          if (selectAllComment) selectAllComment.checked = all.length > 0 && all.length === checked.length;
+		          updateDeleteBtnState();
+		        }
+		      });
+
+		      // 게시글 전체선택 클릭
+		      const selectAllPosts = document.getElementById('selectAllPosts');
+		      if (selectAllPosts) {
+		        selectAllPosts.addEventListener('change', (e) => {
+		          document.querySelectorAll('.post-checkbox').forEach(cb => {
+		            cb.checked = e.target.checked;
+		            updateHighlight(cb);
+		          });
+		          updateDeleteBtnState();
+		        });
+		      }
+
+		      // 댓글 전체선택 클릭
+		      const selectAllComments = document.getElementById('selectAllComments');
+		      if (selectAllComments) {
+		        selectAllComments.addEventListener('change', (e) => {
+		          document.querySelectorAll('.comment-checkbox').forEach(cb => {
+		            cb.checked = e.target.checked;
+		            updateHighlight(cb);
+		          });
+		          updateDeleteBtnState();
+		        });
+		      }
+		     
 			initRealtimeChart();
 			loadProfileSummary();
 			loadMyPosts();
