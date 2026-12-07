@@ -307,87 +307,9 @@
 			    <span>최근 수신 : <span id="lastReceivedVal">-</span></span>
 			  </div>
 			</section>
-             
-            <!-- 작성한 게시글 / 댓글 카드 -->
-            <section class="card">
-              <div class="card-top-bar">
-                <div class="mini-tabs">
-                  <button type="button" class="mini-tab-btn active" data-target="tab-posts">작성한 게시글 <span id="postCount">0</span>
-                  </button>
-                  <button type="button" class="mini-tab-btn" data-target="tab-comments">작성한 댓글 <span id="commentCount">0</span></button>
-                </div>
-                <a href="#" class="more-link">전체보기 &gt;</a>
-              </div>
-
-              <ul id="tab-posts" class="compact-post-list">불러오는 중...
-             <!--  <ul id="tab-comments" class="compact-post-list hidden"></ul> -->
-             
-               <!--  <li class="compact-post-item">
-                  <div>
-                    <div><span class="tag-green">자유</span><a href="#" class="compact-title">이영훈 바보</a></div>
-                    <div class="compact-sub">조회수 5</div>
-                  </div>
-                  <span class="compact-date">2026-12-04</span>
-                </li>
-                <li class="compact-post-item">
-                  <div>
-                    <div><span class="tag-green">자유</span><a href="#" class="compact-title">게시글 작성 11</a></div>
-                    <div class="compact-sub">조회수 2</div>
-                  </div>
-                  <span class="compact-date">2026-12-04</span>
-                </li>
-                <li class="compact-post-item">
-                  <div>
-                    <div><span class="tag-green">자유</span><a href="#" class="compact-title">게시글 작성 10</a></div>
-                    <div class="compact-sub">조회수 2</div>
-                  </div>
-                  <span class="compact-date">2026-12-04</span>
-                </li>
-                <li class="compact-post-item">
-                  <div>
-                    <div><span class="tag-green">자유</span><a href="#" class="compact-title">게시글 작성 9</a></div>
-                    <div class="compact-sub">조회수 2</div>
-                  </div>
-                  <span class="compact-date">2026-12-04</span>
-                </li> -->
-              </ul>
-
-              <ul id="tab-comments" class="compact-post-list hidden">
-                <!-- <li class="compact-post-item">
-                  <div>
-                    <div><span class="tag-green">댓글</span><a href="#" class="compact-title">절약 팁 정말 유익하네요!</a></div>
-                    <div class="compact-sub">원문: LED 조명 교체 후기</div>
-                  </div>
-                  <span class="compact-date">2026-12-04</span>
-                </li> -->
-              </ul>
-            </section>
-          </div>
-            <!-- [3행] 알림 + 쪽지함 + 관리자 페이지 -->
-          <div class="row-bottom">
-            <!-- 알림 카드 -->
-            <section class="card">
-              <div class="card-top-bar">
-                <h2 class="card-heading">🔔 알림</h2>
-                <a href="#" class="more-link">전체보기 &gt;</a>
-              </div>
-              <ul class="noti-list">
-                <li class="noti-item">
-                  <span><i class="dot-blue"></i>새 쪽지가 도착했습니다.</span>
-                  <span class="time-ago">10분 전</span>
-                </li>
-                <li class="noti-item">
-                  <span><i class="dot-blue"></i>내 게시글에 댓글이 등록되었습니다.</span>
-                  <span class="time-ago">1시간 전</span>
-                </li>
-                <li class="noti-item">
-                  <span><i class="dot-blue"></i>스크랩한 게시글이 수정되었습니다.</span>
-                  <span class="time-ago">어제</span>
-                </li>
-              </ul>
-            </section>
-
-            <!-- 쪽지함 카드 -->
+			
+             <!-- 2. [변경] 기존 '작성한 게시글/댓글' 자리에 '쪽지함' 카드 배치 -->
+		  	          <!-- 쪽지함 카드 -->
             <section class="card">
               <div class="card-top-bar">
                 <h2 class="card-heading">✉️ 쪽지함</h2>
@@ -433,34 +355,38 @@
                 </div>
               </div>
             </section>
-
-            <!-- 관리자 페이지 카드 -->
-           <!--  <section class="card" id="admin-card-section">
-              <div class="card-top-bar">
-                <h2 class="card-heading">👑 관리자 페이지</h2>
-                <a href="#" class="btn-admin-go">바로가기 &gt;</a>
-              </div>
-              <div class="admin-quick-grid">
-                <a href="#" class="admin-quick-btn">
-                  <span class="admin-quick-icon">📄</span>
-                  <span>게시글 관리</span>
-                </a>
-                <a href="#" class="admin-quick-btn">
-                  <span class="admin-quick-icon">💬</span>
-                  <span>댓글 관리</span>
-                </a>
-                <a href="#" class="admin-quick-btn">
-                  <span class="admin-quick-icon">👤</span>
-                  <span>회원 관리</span>
-                </a>
-                <a href="#" class="admin-quick-btn">
-                  <span class="admin-quick-icon">📊</span>
-                  <span>통계 및 현황</span>
-                </a>
-              </div>
-            </section> -->
+            
+					<!-- [3행] 전체 너비 1:1 반반 그리드 -->
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; grid-column: 1 / -1;">
+				
+				  <!-- 왼쪽 반 (50%): 작성한 게시글 카드 -->
+				  <section class="card" style="min-width: 0;">
+				    <div class="card-top-bar">
+				      <h2 class="card-heading" style="white-space: nowrap;">
+				        📝 작성한 게시글 <span id="postCount" style="color: #2563eb; font-size: 0.95rem;">0</span>
+				      </h2>
+				      <a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a>
+				    </div>
+				    <ul id="tab-posts" class="compact-post-list">불러오는 중...</ul>
+				    <!-- 게시글 페이지네이션 영역 추가 (ID는 JS에서 호출하는 이름과 일치시켜야 함) -->
+  					<ul id="postPagination" class="pagination" style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;"></ul>
+				  </section>
+				
+				  <!-- 오른쪽 반 (50%): 작성한 댓글 카드 -->
+				  <section class="card" style="min-width: 0;">
+				    <div class="card-top-bar">
+				      <h2 class="card-heading" style="white-space: nowrap;">
+				        💬 작성한 댓글 <span id="commentCount" style="color: #2563eb; font-size: 0.95rem;">0</span>
+				      </h2>
+				      <a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a>
+				    </div>
+				    <ul id="tab-comments" class="compact-post-list">불러오는 중...</ul>
+				     <!-- 댓글 페이지네이션 영역 추가 (ID는 JS에서 호출하는 이름과 일치시켜야 함) -->
+  					<ul id="commentPagination" class="pagination" style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;"></ul>
+				  </section>
+				</div>
+			</div>   
           </div>
-
         </div>
       </main>
     </div>
@@ -605,7 +531,7 @@
 				return '/images/profile_default.png';
 			}
 			const val = String(profileValue).trim();
-			console.log(val);
+			//console.log(val);
 			if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('/')) {
 				return val;
 			}
@@ -677,10 +603,17 @@
 		                document.getElementById('summaryId').textContent = data.memberId || '-';
 		            }
 		            const name = data.memberName || '-';
-		            const nick = data.nickname ? `(${data.nickname})` : '';
+		            const nick = data.nickName ? `(${data.nickName})` : '';
+		            // 1. 이름만 출력
 		            if (document.getElementById('summaryNameNick')) {
-		                document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
+		            	document.getElementById('summaryNameNick').textContent = name;
+		            	//document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
 		            }
+		         	// 2. 닉네임만 별도 출력
+		            if (document.getElementById('summaryNickname')) {
+		                document.getElementById('summaryNickname').textContent = nick;
+		            }
+		         
 		            if (document.getElementById('summaryEmail')) {
 		                document.getElementById('summaryEmail').textContent = data.email || '-';		// data.email ? data.email : '-'
 		            }
@@ -723,7 +656,6 @@
 				
 		//페이지네이션 적용
 		let currentPostKeyword = '';
-
 		// 공통 페이지네이션 버튼 생성 함수 (5개 단위 블록)
 		const renderPagination = (containerId, currentPage, totalPages, onPageClickFnName) => {
 		    const navEl = document.getElementById(containerId);
@@ -810,7 +742,8 @@
 		}
 		
 		// 내 게시글 조회 (페이지 + 검색어)
-		  const loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
+		  //const loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
+		window.loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
 		  currentPostKeyword = keyword;
 		  const container = document.getElementById('tab-posts');
 		  const countBadge = document.getElementById('postCount');			// 탭 버튼 옆 숫자
@@ -833,11 +766,12 @@
 		
 		      if (list.length === 0) {
 		        container.innerHTML = `<li class="compact-post-item" style="justify-content:center;color:#94a3b8;font-size:12.5px;">작성한 게시글이 없습니다.</li>`;
+		        renderPagination('postPagination', 1, 0, 'loadMyPosts');
 		        return;
 		      }
-		
-		      // 대시보드용 최신 4개만 출력
-		      container.innerHTML = list.slice(0, 4).map(post => {
+			
+		  	  // 백엔드에서 페이지당 개수를 잘라서 내려주므로 .slice(0, 4) 제거
+		      container.innerHTML = list.map(post => {
 		        const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
 		        const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
 		        const createdAt = formatDateOnly(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
@@ -853,43 +787,51 @@
 		            <span class="compact-date">${createdAt}</span>
 		          </li>`;
 		      }).join('');
+		  	  
+		  	  // 페이지네이션 버튼 생성
+		      const currentPage = data.currentPage ?? page;
+		      const totalPages = data.totalPages ?? Math.ceil(totalCount / 10);
+		      renderPagination('postPagination', currentPage, totalPages, 'loadMyPosts');
 		    })
 		    .catch(err => {
 		      console.error(err);
 		      container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">게시글을 불러오는 중 오류가 발생했습니다.</li>`;
 		    });
+			
 		};
 
 		// 내 댓글 조회 (페이지)
 		let currentCommentKeyword = '';
-		const loadMyComments = (page = 1, keyword = currentCommentKeyword) => {
-			  currentCommentKeyword = keyword;
-			  const container = document.getElementById('tab-comments');
-			  const countBadge = document.getElementById('commentCount');
+		//const loadMyComments = (page = 1, keyword = currentCommentKeyword) => {
+		window.loadMyComments = (page = 1, keyword = currentCommentKeyword) => {
+		  currentCommentKeyword = keyword;
+		  const container = document.getElementById('tab-comments');
+		  const countBadge = document.getElementById('commentCount');
 
-			  const url = `/api/member/comments?page=${page}&keyword=${encodeURIComponent(keyword)}`;
+		  const url = `/api/member/comments?page=${page}&keyword=${encodeURIComponent(keyword)}`;
 
-			  fetch(url)
-			    .then(res => {
-			      if (!res.ok) throw new Error('내 댓글 조회 실패');
+		  fetch(url)
+			.then(res => {
+				if (!res.ok) throw new Error('내 댓글 조회 실패');
 			      return res.json();
 			    })
-			    .then(data => {
-			      const list = Array.isArray(data.list) ? data.list : [];
-			      const totalCount = data.totalCount ?? 0;
+			.then(data => {
+			    const list = Array.isArray(data.list) ? data.list : [];
+			    const totalCount = data.totalCount ?? 0;
 
-			      if (countBadge) countBadge.textContent = totalCount;
-			      // 상단 프로필 통계 '작성한 댓글' 숫자도 동시 업데이트
-			      const topCommentStat = document.querySelectorAll('.profile-stats .stat-num')[1];
-			      if (topCommentStat) topCommentStat.textContent = totalCount;
+			    if (countBadge) countBadge.textContent = totalCount;
+			    // 상단 프로필 통계 '작성한 댓글' 숫자도 동시 업데이트
+			    const topCommentStat = document.querySelectorAll('.profile-stats .stat-num')[1];
+			    if (topCommentStat) topCommentStat.textContent = totalCount;
 
-			      if (list.length === 0) {
-			        container.innerHTML = `<li class="compact-post-item" style="justify-content:center;color:#94a3b8;font-size:12.5px;">작성한 댓글이 없습니다.</li>`;
-			        return;
-			      }
+			    if (list.length === 0) {
+			   		container.innerHTML = `<li class="compact-post-item" style="justify-content:center;color:#94a3b8;font-size:12.5px;">작성한 댓글이 없습니다.</li>`;
+			   		renderPagination('commentPagination', 1, 0, 'loadMyComments');	
+			    	return;
+			  	}
 
 			      // 대시보드용 최신 4개만 출력
-			      container.innerHTML = list.slice(0, 4).map(comment => {
+			      container.innerHTML = list.map(comment => {
 			        const postId = comment.boardNo ?? '';
 			        const content = escapeHtml(comment.content ?? '');
 			        const postTitle = escapeHtml(comment.postTitle ?? '원본 게시글');
@@ -905,11 +847,16 @@
 			            <span class="compact-date">${createdAt}</span>
 			          </li>`;
 			      }).join('');
-			    })
+			      // 페이지네이션 버튼 생성
+			      const currentPage = data.currentPage ?? page;
+			      const totalPages = data.totalPages ?? Math.ceil(totalCount / 10);
+			      renderPagination('commentPagination', currentPage, totalPages, 'loadMyComments');
+			   })
 			    .catch(err => {
 			      console.error(err);
 			      container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">댓글을 불러오는 중 오류가 발생했습니다.</li>`;
 			    });
+				
 			};
 		    
 		// 검색 버튼 클릭 및 엔터키 이벤트 등록

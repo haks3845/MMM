@@ -101,7 +101,7 @@ public class MemberService {
 
 	// 페이지네이션
 	public Map<String, Object> findPostsByMemberId(String memberId, int page, String keyword) {
-	    int limit = 10;
+	    int limit = 5;
 	    int offset = (page - 1) * limit;
 
 	    Map<String, Object> params = new HashMap<>();
@@ -123,7 +123,7 @@ public class MemberService {
 	}
 
 	public Map<String, Object> findCommentsByMemberId(String memberId, int page, String keyword) {
-	    int limit = 10;
+	    int limit = 5;
 	    int offset = (page - 1) * limit;
 
 	    Map<String, Object> params = new HashMap<>();
