@@ -493,8 +493,9 @@ a {
 /* [3행] 알림 + 쪽지함 + 관리자 페이지 */
 .row-bottom {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr/* repeat(3, 1fr) */;
   gap: 18px;
+  width : 100%
 }
 
 .noti-list {

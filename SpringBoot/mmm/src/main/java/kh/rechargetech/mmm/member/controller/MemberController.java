@@ -284,16 +284,14 @@ public class MemberController {
             int result = memberService.updateMember(member);
 
             if (result > 0) {
-                if (memberName != null && !memberName.isEmpty()) loginUser.setMemberName(memberName);
-                if (nickName != null && !nickName.isEmpty()) loginUser.setNickName(nickName);
-                if (email != null && !email.isEmpty()) loginUser.setEmail(email);
-                if (phone != null) loginUser.setPhone(phone);
-                if (address != null) loginUser.setAddress(address);
-                session.setAttribute("loginUser", loginUser);
+            	// DB에서 방금 수정된 최신 회원 정보(UPDATE_DATE 포함)를 다시 조회해 세션 갱신
+                Member updatedUser = memberService.selectMemberById(loginUser.getMemberId()); // 실제 서비스의 단일 조회 메서드명으로 변경
+                session.setAttribute("loginUser", updatedUser);
 
                 response.put("success", true);
                 response.put("message", "회원정보가 수정되었습니다.");
                 return ResponseEntity.ok(response);
+ 
             } else {
                 response.put("success", false);
                 response.put("message", "회원정보 수정에 실패했습니다.");

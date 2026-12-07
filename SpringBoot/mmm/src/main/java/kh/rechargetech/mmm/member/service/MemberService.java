@@ -8,17 +8,13 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
-//import org.springframework.http.HttpStatus;
-//import org.springframework.http.ResponseEntity;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-//import org.springframework.web.bind.annotation.PostMapping;
-//import org.springframework.web.bind.annotation.RequestParam;
-//import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.multipart.MultipartFile;
 
-//import jakarta.servlet.http.HttpSession;
+
 import kh.rechargetech.mmm.member.mapper.MemberMapper;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
@@ -51,21 +47,6 @@ public class MemberService {
 	public int checkEmail(String email) {
 		return memberMapper.checkEmail(email);
 	}
-	
-	
-	// 내 게시글 조회
-//	public List<?> findPostsByMemberId(String memberId) {
-//	    // 실제 BoardMapper / BoardRepository 메서드명으로 연결해 주세요.
-//	    // 예: return boardMapper.selectPostsByMemberId(memberId);
-//	    return memberMapper.findPostsByMemberId(memberId);
-//	}
-
-	// 내 댓글 조회
-//	public List<?> findCommentsByMemberId(String memberId) {
-//	    // 실제 CommentMapper / CommentRepository 메서드명으로 연결해 주세요.
-//	    // 예: return commentMapper.selectCommentsByMemberId(memberId);
-//	    return memberMapper.findCommentsByMemberId(memberId);
-//	}
 	
 	// 프로필 사진 업데이트
 	public String updateProfileImg(String memberId, MultipartFile file) throws IOException {
@@ -187,6 +168,12 @@ public class MemberService {
 
 	    return memberMapper.deleteMyComments(params);
 	}
+	
+	// 회원 정보 업데이트 날짜
+	public Member selectMemberById(String memberId) {
+		return memberMapper.selectMemberById(memberId);
+	}
+	
 	
 
 
