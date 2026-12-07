@@ -182,4 +182,12 @@
 	      </foreach>
 	</delete>
 	
+	<delete id="deleteVotesByBoardNos" parameterType="map">
+	    DELETE FROM BOARD_VOTE
+	    WHERE BOARD_NO IN
+	    <foreach collection="boardNos" item="boardNo" open="(" separator="," close=")">
+	        #{boardNo}
+   		</foreach>
+	</delete>
+	
 </mapper>

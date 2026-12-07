@@ -953,7 +953,7 @@
 
 					// 대시보드용 최신 4개만 출력
 					container.innerHTML = list.map(comment => {
-						const commentId = comment.commentNo ?? comment.replyNo ?? comment.id ?? '';
+						const commentId = comment.comNo ?? comment.replyNo ?? comment.id ?? '';
 						const postId = comment.boardNo ?? '';
 						const content = escapeHtml(comment.content ?? '');
 						const postTitle = escapeHtml(comment.postTitle ?? '원본 게시글');

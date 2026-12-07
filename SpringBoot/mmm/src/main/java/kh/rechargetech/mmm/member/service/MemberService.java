@@ -152,9 +152,10 @@ public class MemberService {
 	    Map<String, Object> params = new HashMap<>();
 	    params.put("memberId", memberId);
 	    params.put("boardNos", boardNos);
-
-	    memberMapper.deleteRepliesByBoardNos(params);
-	    return memberMapper.deleteMyPosts(params);
+	    
+	    memberMapper.deleteVotesByBoardNos(params);   // 추천/투표 자식 레코드 먼저 삭제
+	    memberMapper.deleteRepliesByBoardNos(params);	// 댓글 삭제
+	    return memberMapper.deleteMyPosts(params);		// 게시글 삭제
 	}
 	
 	// 내정보조회에서 댓글 삭제
