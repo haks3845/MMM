@@ -2,186 +2,200 @@
 <html lang="ko">
 
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<title>내 정보 - RECHARGETECH</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<script src="https://code.jquery.com/jquery-3.7.1.min.js"
+		integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+		crossorigin="anonymous" />
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+		crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<title>내 정보 - RECHARGETECH</title>
 
-<!-- <meta charset="UTF-8" />
+	<!-- <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>RECHARGETECH - 마이페이지 대시보드</title>
 <link rel="stylesheet" href="mypage_bento.css" /> -->
-<link rel="stylesheet" href="/css/mypage_bento.css" th:href="@{/css/mypage_bento.css}" />
-<style>
-/* 회원 탈퇴 모달 스타일 */
-.withdraw-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(3px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-}
+	<link rel="stylesheet" href="/css/mypage_bento.css" th:href="@{/css/mypage_bento.css}" />
+	<style>
+		/* 회원 탈퇴 모달 스타일 */
+		.withdraw-modal-backdrop {
+			position: fixed;
+			inset: 0;
+			background: rgba(15, 23, 42, 0.45);
+			backdrop-filter: blur(3px);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			z-index: 9999;
+		}
 
-.withdraw-modal-card {
-    background: #ffffff;
-    width: 100%;
-    max-width: 400px;
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
-    animation: modalFadeIn 0.2s ease-out;
-}
+		.withdraw-modal-card {
+			background: #ffffff;
+			width: 100%;
+			max-width: 400px;
+			border-radius: 16px;
+			padding: 24px;
+			box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+			animation: modalFadeIn 0.2s ease-out;
+		}
 
-@keyframes modalFadeIn {
-    from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
+		@keyframes modalFadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(-8px) scale(0.98);
+			}
 
-.withdraw-modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-}
+			to {
+				opacity: 1;
+				transform: translateY(0) scale(1);
+			}
+		}
 
-.withdraw-modal-header h3 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 700;
-    color: #1e293b;
-}
+		.withdraw-modal-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 14px;
+		}
 
-.withdraw-close-btn {
-    background: none;
-    border: none;
-    font-size: 18px;
-    color: #94a3b8;
-    cursor: pointer;
-}
+		.withdraw-modal-header h3 {
+			margin: 0;
+			font-size: 18px;
+			font-weight: 700;
+			color: #1e293b;
+		}
 
-.withdraw-warning-text {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #b91c1c;
-    padding: 12px 14px;
-    border-radius: 10px;
-    font-size: 13.5px;
-    font-weight: 600;
-    line-height: 1.5;
-    margin-bottom: 18px;
-}
+		.withdraw-close-btn {
+			background: none;
+			border: none;
+			font-size: 18px;
+			color: #94a3b8;
+			cursor: pointer;
+		}
 
-.withdraw-warning-text span {
-    font-weight: 400;
-    font-size: 12.5px;
-    color: #dc2626;
-}
+		.withdraw-warning-text {
+			background: #fef2f2;
+			border: 1px solid #fecaca;
+			color: #b91c1c;
+			padding: 12px 14px;
+			border-radius: 10px;
+			font-size: 13.5px;
+			font-weight: 600;
+			line-height: 1.5;
+			margin-bottom: 18px;
+		}
 
-.withdraw-input-group label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: #475569;
-    margin-bottom: 6px;
-}
+		.withdraw-warning-text span {
+			font-weight: 400;
+			font-size: 12.5px;
+			color: #dc2626;
+		}
 
-.withdraw-input-group input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 11px 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.2s;
-}
+		.withdraw-input-group label {
+			display: block;
+			font-size: 13px;
+			font-weight: 600;
+			color: #475569;
+			margin-bottom: 6px;
+		}
 
-.withdraw-input-group input:focus {
-    border-color: #ef4444;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
-}
+		.withdraw-input-group input {
+			width: 100%;
+			box-sizing: border-box;
+			padding: 11px 14px;
+			border: 1px solid #cbd5e1;
+			border-radius: 10px;
+			font-size: 14px;
+			outline: none;
+			transition: border-color 0.2s;
+		}
 
-.withdraw-error-msg {
-    color: #dc2626;
-    font-size: 12.5px;
-    margin-top: 6px;
-    min-height: 18px;
-}
+		.withdraw-input-group input:focus {
+			border-color: #ef4444;
+			box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+		}
 
-.withdraw-modal-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 16px;
-}
+		.withdraw-error-msg {
+			color: #dc2626;
+			font-size: 12.5px;
+			margin-top: 6px;
+			min-height: 18px;
+		}
 
-.withdraw-modal-actions button {
-    flex: 1;
-    padding: 11px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    transition: background 0.15s;
-}
+		.withdraw-modal-actions {
+			display: flex;
+			gap: 10px;
+			margin-top: 16px;
+		}
 
-.btn-modal-cancel {
-    background: #f1f5f9;
-    color: #475569;
-}
+		.withdraw-modal-actions button {
+			flex: 1;
+			padding: 11px;
+			border-radius: 10px;
+			font-size: 14px;
+			font-weight: 600;
+			cursor: pointer;
+			border: none;
+			transition: background 0.15s;
+		}
 
-.btn-modal-cancel:hover {
-    background: #e2e8f0;
-}
+		.btn-modal-cancel {
+			background: #f1f5f9;
+			color: #475569;
+		}
 
-.btn-modal-confirm {
-    background: #ef4444;
-    color: #ffffff;
-}
+		.btn-modal-cancel:hover {
+			background: #e2e8f0;
+		}
 
-.btn-modal-confirm:hover {
-    background: #dc2626;
-}
+		.btn-modal-confirm {
+			background: #ef4444;
+			color: #ffffff;
+		}
 
-/* 기존 .compact-post-item 에 flex 정렬 보완 */
-.compact-post-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
+		.btn-modal-confirm:hover {
+			background: #dc2626;
+		}
 
-/* 체크박스 + 텍스트 묶음 영역 */
-.item-left-group {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  min-width: 0; /* 긴 제목 말줄임표 유지 */
-}
+		/* 기존 .compact-post-item 에 flex 정렬 보완 */
+		.compact-post-item {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			transition: background-color 0.15s ease, border-color 0.15s ease;
+		}
 
-/* 개별 체크박스 크기 및 커서 */
-.item-checkbox {
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  accent-color: #2563eb; /* 체크 색상 */
-  flex-shrink: 0;
-}
+		/* 체크박스 + 텍스트 묶음 영역 */
+		.item-left-group {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			flex: 1;
+			min-width: 0;
+			/* 긴 제목 말줄임표 유지 */
+		}
 
-/* 선택(체크)되었을 때 하이라이트 스타일 */
-.compact-post-item.selected {
-  background-color: #eff6ff !important; /* 연한 파란색 배경 */
-  border-color: #93c5fd !important;     /* 파란색 테두리 */
-}
-</style>
+		/* 개별 체크박스 크기 및 커서 */
+		.item-checkbox {
+			width: 16px;
+			height: 16px;
+			cursor: pointer;
+			accent-color: #2563eb;
+			/* 체크 색상 */
+			flex-shrink: 0;
+		}
+
+		/* 선택(체크)되었을 때 하이라이트 스타일 */
+		.compact-post-item.selected {
+			background-color: #eff6ff !important;
+			/* 연한 파란색 배경 */
+			border-color: #93c5fd !important;
+			/* 파란색 테두리 */
+		}
+	</style>
 
 
 </head>
@@ -189,410 +203,440 @@
 <body>
 
 	<header th:replace="~{common/header :: header}"></header>
-	
-	  <div class="page-wrapper">
-    <div class="mypage-layout">
 
-      <!-- [좌측] 사이드바 네비게이션 -->
-      <aside class="sidebar">
-        <div class="sidebar-header">👤 마이페이지</div>
-        <nav class="nav-list">
-          <a href="/mypage" class="nav-item active"><span class="nav-item-left">🏠 내 정보</span></a>
-        <!--   <a href="#" class="nav-item" onclick=""><span class="nav-item-left">📝 내 게시글</span></a>
+	<div class="page-wrapper">
+		<div class="mypage-layout">
+
+			<!-- [좌측] 사이드바 네비게이션 -->
+			<aside class="sidebar">
+				<div class="sidebar-header">👤 마이페이지</div>
+				<nav class="nav-list">
+					<a href="/mypage" class="nav-item active"><span class="nav-item-left">🏠 내 정보</span></a>
+					<!--   <a href="#" class="nav-item" onclick=""><span class="nav-item-left">📝 내 게시글</span></a>
           <a href="#" class="nav-item"><span class="nav-item-left">💬 내 댓글</span></a> -->
-          <a href="#" class="nav-item">
-            <span class="nav-item-left">✉️ 쪽지함</span>
-            <span class="badge-pill">3</span>
-          </a>
-          <a href="#" class="nav-item"><span class="nav-item-left">🔖 스크랩</span></a>
-          <a href="/mypage/edit" class="nav-item"><span class="nav-item-left">⚙️ 회원정보 수정</span></a>
-          <!-- <a href="/mypage/edit#password" class="nav-item"><span class="nav-item-left">🔒 비밀번호 변경</span></a> -->
-          <a href="#" class="nav-item" onclick = "openWithdrawModal(); return false;"><span class="nav-item-left">🚪 회원 탈퇴</span></a>
-        </nav>
+					<a href="#" class="nav-item">
+						<span class="nav-item-left">✉️ 쪽지함</span>
+						<span class="badge-pill">3</span>
+					</a>
+					<a href="#" class="nav-item"><span class="nav-item-left">🔖 스크랩</span></a>
+					<a href="/mypage/edit" class="nav-item"><span class="nav-item-left">⚙️ 회원정보 수정</span></a>
+					<!-- <a href="/mypage/edit#password" class="nav-item"><span class="nav-item-left">🔒 비밀번호 변경</span></a> -->
+					<a href="#" class="nav-item" onclick="openWithdrawModal(); return false;"><span
+							class="nav-item-left">🚪 회원 탈퇴</span></a>
+				</nav>
 
-        <!-- 관리자 메뉴 아코디언 -->
-        
-        <div class="admin-sidebar-box" id="admin-sidebar-section" style="display: none;">
-          <button type="button" class="admin-toggle-btn" id="admin-accordion-btn">
-            <span>👑 관리자 메뉴</span>
-            <!-- <span id="accordion-arrow">▲</span> -->
-          </button>
-        </div>
-      </aside>
+				<!-- 관리자 메뉴 아코디언 -->
 
-      <!-- [우측] 벤토 그리드 메인 대시보드 -->
-      <main class="dashboard-main">
-        <header class="dashboard-title-area">
-          <h1>마이페이지</h1>
-          <p>내 활동 내역과 계정 정보, 전력 사용 현황을 한눈에 확인하세요.</p>
-        </header>
-
-        <div class="bento-grid">
-
-          <!-- [1행] 프로필 + 4칸 활동 통계 -->
-          <section class="card row-profile" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 24px 36px; gap: 24px;">
-    
-    <!-- 1. 좌측: 큰 프로필 사진 + 닉네임/소개글/가입일 -->
-    <div class="profile-left" style="display: flex; align-items: center; gap: 28px; border: none; padding: 0;">
-        <label class="avatar-wrapper" title="프로필 사진 변경" 
-               style="cursor: pointer; display: block; overflow: hidden; width: 150px; height: 150px; border-radius: 50%; flex-shrink: 0;">
-            <img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 이미지" 
-                 style="display: block; width: 100%; height: 100%; object-fit: cover;" />
-            <input type="file" id="avatar-file-input" accept="image/*" hidden />
-        </label>
-
-        <div>
-            <div class="profile-info-row" style="margin-bottom: 10px;">
-                <span class="profile-nickname" id="summaryNameNick" style="font-size: 22px;">에코라이프</span>
-                <span class="profile-sub-nick" id="summaryNickname" style="color: #64748b; font-size: 0.95rem;"></span>
-                <span id="memberRoleBadge" class="role-badge">일반회원</span>
-            </div>
-            <p class="profile-bio" style="margin-bottom: 12px;">전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡</p>
-            <div class="profile-dates">
-                <span>📅 가입일 <span id="summaryEnrollDate">-</span></span>
-                <span>🕒 최근 정보 수정일 <span id="summaryUpdatedDate">-</span></span>
-            </div>
-        </div>
-    </div>
-
-    <!-- 2. 우측: 2x2 격자(Grid) 통계 박스 -->
-    <div class="profile-stats" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 36px; border: none; padding: 0; margin: 0;">
-        <div class="stat-box">
-            <span class="stat-icon">📄</span>
-            <span class="stat-label">작성한 글</span>
-            <strong class="stat-num" id="topPostCount">17</strong>
-        </div>
-        <div class="stat-box">
-            <span class="stat-icon">💬</span>
-            <span class="stat-label">작성한 댓글</span>
-            <strong class="stat-num" id="topCommentCount">29</strong>
-        </div>
-        <div class="stat-box">
-            <span class="stat-icon">🔖</span>
-            <span class="stat-label">스크랩</span>
-            <strong class="stat-num">8</strong>
-        </div>
-        <div class="stat-box">
-            <span class="stat-icon">✉️</span>
-            <span class="stat-label">받은 쪽지</span>
-            <strong class="stat-num">3</strong>
-        </div>
-    </div>
-
-</section>
-
-
-          <!-- [2행] 실시간 전기 사용 현황 + 최근 게시글/댓글 -->
-          <div class="row-middle">
-            <!-- 실시간 전력 카드 -->
-            <section class="card">
-              <div class="card-top-bar">
-                <div>
-                  <h2 class="card-heading">⚡ 실시간 전기 사용 현황</h2>
-                  <p class="card-sub">라즈베리파이 계측 데이터 기준 전력·전류·누적량 추이</p>
-                </div>
-                <button type="button" id="drStatusBadge" class="eco-pill" onclick="toggleReduction()">
-                  <span id="drStatusText">감축 모드 OFF</span>
-                </button>
-              </div>
-
-              <div class="mini-metrics">
-                <div class="mini-metric-item">
-                  <span class="mini-metric-icon">🔌</span>
-                  <div>
-                    <span class="mini-metric-label">현재 전력</span>
-                    <strong class="mini-metric-val" id="currentPowerVal">- W</strong>
-                  	<!-- <strong class="mini-metric-val">- W</strong>-->                 
-                  </div>
-                </div>
-                <div class="mini-metric-item">
-                  <span class="mini-metric-icon">⚡</span>
-                  <div>
-                    <span class="mini-metric-label">현재 전류</span>
-                    <strong class="mini-metric-val" id="currentAmpVal">- A</strong>
-                   <!--  <strong class="mini-metric-val">- A</strong> -->
-                  </div>
-                </div>
-                <div class="mini-metric-item">
-                  <span class="mini-metric-icon">🔋</span>
-                  <div>
-                    <span class="mini-metric-label">누적 사용량</span>
-                    <strong class="mini-metric-val" id="totalEnergyVal">- Wh</strong>
-                    <!-- <strong class="mini-metric-val">- Wh</strong> -->
-                  </div>
-                </div>
-              </div>
-			  
-			  <!-- 기존 Chart.js가 그려지는 canvas -->
-			  <div class="chart-box" style="padding: 10px; border-style: solid; border-color: #f1f5f9; height: 250px;">
-			    <canvas id="realtimePowerChart"></canvas>
-			  </div>
-			
-			  <div class="power-footer">
-			    <span>기기 : <span id="deviceNameVal">-</span></span>
-			    <span>최근 수신 : <span id="lastReceivedVal">-</span></span>
-			  </div>
-			</section>
-			
-             <!-- 2. [변경] 기존 '작성한 게시글/댓글' 자리에 '쪽지함' 카드 배치 -->
-		  	          <!-- 쪽지함 카드 -->
-            <section class="card">
-              <div class="card-top-bar">
-                <h2 class="card-heading">✉️ 쪽지함</h2>
-                <a href="#" class="more-link">전체보기 &gt;</a>
-              </div>
-              <div>
-                <div class="msg-item">
-                  <div class="msg-left">
-                    <div class="msg-avatar">👤</div>
-                    <div>
-                      <div class="msg-sender">전기요금제로님</div>
-                      <div class="msg-preview">네, 확인했습니다! 감사합니다 :)</div>
-                    </div>
-                  </div>
-                  <div class="msg-right">
-                    <span class="time-ago">10분 전</span>
-                    <span class="unread-dot">1</span>
-                  </div>
-                </div>
-                <div class="msg-item">
-                  <div class="msg-left">
-                    <div class="msg-avatar">👤</div>
-                    <div>
-                      <div class="msg-sender">행복한감자님</div>
-                      <div class="msg-preview">DR 알람 관련해서 여쭤볼게 있어요.</div>
-                    </div>
-                  </div>
-                  <div class="msg-right">
-                    <span class="time-ago">2시간 전</span>
-                  </div>
-                </div>
-                <div class="msg-item">
-                  <div class="msg-left">
-                    <div class="msg-avatar">👤</div>
-                    <div>
-                      <div class="msg-sender">배고픈토끼님</div>
-                      <div class="msg-preview">자료 공유해주셔서 감사합니다!</div>
-                    </div>
-                  </div>
-                  <div class="msg-right">
-                    <span class="time-ago">어제</span>
-                  </div>
-                </div>
-              </div>
-            </section>
-            
-				<!-- [3행] 전체 너비 1:1 반반 그리드 -->
-				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; grid-column: 1 / -1;">
-				
-				  <!-- 왼쪽 반 (50%): 작성한 게시글 카드 -->
-				  <section class="card" style="min-width: 0;">
-				    <div class="card-top-bar">
-				      <h2 class="card-heading" style="white-space: nowrap;">
-				        📝 작성한 게시글 <span id="postCount" style="color: #2563eb; font-size: 0.95rem;">0</span>
-				      </h2>
-				      <a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a>
-				    </div>
-				
-				    <!-- 게시글 전체선택 / 선택삭제 + 검색/초기화 툴바 -->
-				    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
-				      <div style="display: flex; align-items: center; gap: 6px;">
-				        <input type="checkbox" id="selectAllPosts" style="cursor: pointer;" />
-				        <label for="selectAllPosts" style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
-				        <button type="button" id="deleteSelectedPostsBtn" class="btn btn-sm btn-outline-danger" style="font-size: 12px; padding: 2px 8px;" disabled>선택 삭제</button>
-				      </div>
-				      <div style="display: flex; align-items: center; gap: 4px;">
-				        <input type="text" id="postSearchInput" class="form-control form-control-sm" placeholder="제목 검색" style="width: 130px; font-size: 12.5px;" />
-				        <button type="button" id="postSearchBtn" class="btn btn-sm btn-primary" style="font-size: 12px; white-space: nowrap;">검색</button>
-				        <button type="button" id="postResetBtn" class="btn btn-sm btn-outline-secondary" style="font-size: 12px; white-space: nowrap;">전체 목록</button>
-				      </div>
-				    </div>
-				
-				    <ul id="tab-posts" class="compact-post-list">불러오는 중...</ul>
-				    <ul id="postPagination" class="pagination" style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;"></ul>
-				  </section>
-				
-				  <!-- 오른쪽 반 (50%): 작성한 댓글 카드 -->
-				  <section class="card" style="min-width: 0;">
-				    <div class="card-top-bar">
-				      <h2 class="card-heading" style="white-space: nowrap;">
-				        💬 작성한 댓글 <span id="commentCount" style="color: #2563eb; font-size: 0.95rem;">0</span>
-				      </h2>
-				      <a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a>
-				    </div>
-				
-				    <!-- 댓글 전체선택 / 선택삭제 + 검색/초기화 툴바 -->
-				    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
-				      <div style="display: flex; align-items: center; gap: 6px;">
-				        <input type="checkbox" id="selectAllComments" style="cursor: pointer;" />
-				        <label for="selectAllComments" style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
-				        <button type="button" id="deleteSelectedCommentsBtn" class="btn btn-sm btn-outline-danger" style="font-size: 12px; padding: 2px 8px;" disabled>선택 삭제</button>
-				      </div>
-				      <div style="display: flex; align-items: center; gap: 4px;">
-				        <input type="text" id="commentSearchInput" class="form-control form-control-sm" placeholder="댓글 검색" style="width: 130px; font-size: 12.5px;" />
-				        <button type="button" id="commentSearchBtn" class="btn btn-sm btn-primary" style="font-size: 12px; white-space: nowrap;">검색</button>
-				        <button type="button" id="commentResetBtn" class="btn btn-sm btn-outline-secondary" style="font-size: 12px; white-space: nowrap;">전체 목록</button>
-				      </div>
-				    </div>
-				
-				    <ul id="tab-comments" class="compact-post-list">불러오는 중...</ul>
-				    <ul id="commentPagination" class="pagination" style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;"></ul>
-				  </section>
-				
+				<div class="admin-sidebar-box" id="admin-sidebar-section" style="display: none;">
+					<button type="button" class="admin-toggle-btn" id="admin-accordion-btn">
+						<span>👑 관리자 메뉴</span>
+						<!-- <span id="accordion-arrow">▲</span> -->
+					</button>
 				</div>
-			</div>   
-          </div>
-        </div>
-      </main>
-    </div>
-  </div>
-  
-  	<!-- 회원 탈퇴 비밀번호 확인 모달 -->
-	<div id="withdrawModal" class="withdraw-modal-backdrop" style="display: none;">
-	    <div class="withdraw-modal-card">
-	        <div class="withdraw-modal-header">
-	            <h3>🚪 회원 탈퇴</h3>
-	            <button type="button" class="withdraw-close-btn" onclick="closeWithdrawModal()">✕</button>
-	        </div>
-	        <p class="withdraw-warning-text">
-	            정말 탈퇴하시겠습니까?<br>
-	            <span>탈퇴 시 회원 정보 및 리워드 이용 내역이 삭제되며 복구할 수 없습니다.</span>
-	        </p>
-	        <div class="withdraw-input-group">
-	            <label for="withdrawPasswordInput">본인 확인을 위해 비밀번호를 입력해 주세요</label>
-	            <input type="password" id="withdrawPasswordInput" placeholder="현재 비밀번호 입력" onkeydown="if(event.key==='Enter') submitWithdraw();">
-	            <div id="withdrawErrorMsg" class="withdraw-error-msg"></div>
-	        </div>
-	        <div class="withdraw-modal-actions">
-	            <button type="button" class="btn-modal-cancel" onclick="closeWithdrawModal()">취소</button>
-	            <button type="button" class="btn-modal-confirm" onclick="submitWithdraw()">탈퇴하기</button>
-	        </div>
-	    </div>
+			</aside>
+
+			<!-- [우측] 벤토 그리드 메인 대시보드 -->
+			<main class="dashboard-main">
+				<header class="dashboard-title-area">
+					<h1>마이페이지</h1>
+					<p>내 활동 내역과 계정 정보, 전력 사용 현황을 한눈에 확인하세요.</p>
+				</header>
+
+				<div class="bento-grid">
+
+					<!-- [1행] 프로필 + 4칸 활동 통계 -->
+					<section class="card row-profile"
+						style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 24px 36px; gap: 24px;">
+
+						<!-- 1. 좌측: 큰 프로필 사진 + 닉네임/소개글/가입일 -->
+						<div class="profile-left"
+							style="display: flex; align-items: center; gap: 28px; border: none; padding: 0;">
+							<label class="avatar-wrapper" title="프로필 사진 변경"
+								style="cursor: pointer; display: block; overflow: hidden; width: 150px; height: 150px; border-radius: 50%; flex-shrink: 0;">
+								<img id="summaryProfileImg" src="/images/profile_default.png" alt="프로필 이미지"
+									style="display: block; width: 100%; height: 100%; object-fit: cover;" />
+								<input type="file" id="avatar-file-input" accept="image/*" hidden />
+							</label>
+
+							<div>
+								<div class="profile-info-row" style="margin-bottom: 10px;">
+									<span class="profile-nickname" id="summaryNameNick"
+										style="font-size: 22px;">에코라이프</span>
+									<span class="profile-sub-nick" id="summaryNickname"
+										style="color: #64748b; font-size: 0.95rem;"></span>
+									<span id="memberRoleBadge" class="role-badge">일반회원</span>
+								</div>
+								<p class="profile-bio" style="margin-bottom: 12px;">전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡</p>
+								<div class="profile-dates">
+									<span>📅 가입일 <span id="summaryEnrollDate">-</span></span>
+									<span>🕒 최근 정보 수정일 <span id="summaryUpdatedDate">-</span></span>
+								</div>
+							</div>
+						</div>
+
+						<!-- 2. 우측: 2x2 격자(Grid) 통계 박스 -->
+						<div class="profile-stats"
+							style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 36px; border: none; padding: 0; margin: 0;">
+							<div class="stat-box">
+								<span class="stat-icon">📄</span>
+								<span class="stat-label">작성한 글</span>
+								<strong class="stat-num" id="topPostCount">17</strong>
+							</div>
+							<div class="stat-box">
+								<span class="stat-icon">💬</span>
+								<span class="stat-label">작성한 댓글</span>
+								<strong class="stat-num" id="topCommentCount">29</strong>
+							</div>
+							<div class="stat-box">
+								<span class="stat-icon">🔖</span>
+								<span class="stat-label">스크랩</span>
+								<strong class="stat-num">8</strong>
+							</div>
+							<div class="stat-box">
+								<span class="stat-icon">✉️</span>
+								<span class="stat-label">받은 쪽지</span>
+								<strong class="stat-num">3</strong>
+							</div>
+						</div>
+
+					</section>
+
+
+					<!-- [2행] 실시간 전기 사용 현황 + 최근 게시글/댓글 -->
+					<div class="row-middle">
+						<!-- 실시간 전력 카드 -->
+						<section class="card">
+							<div class="card-top-bar">
+								<div>
+									<h2 class="card-heading">⚡ 실시간 전기 사용 현황</h2>
+									<p class="card-sub">라즈베리파이 계측 데이터 기준 전력·전류·누적량 추이</p>
+								</div>
+								<button type="button" id="drStatusBadge" class="eco-pill" onclick="toggleReduction()">
+									<span id="drStatusText">감축 모드 OFF</span>
+								</button>
+							</div>
+
+							<div class="mini-metrics">
+								<div class="mini-metric-item">
+									<span class="mini-metric-icon">🔌</span>
+									<div>
+										<span class="mini-metric-label">현재 전력</span>
+										<strong class="mini-metric-val" id="currentPowerVal">- W</strong>
+										<!-- <strong class="mini-metric-val">- W</strong>-->
+									</div>
+								</div>
+								<div class="mini-metric-item">
+									<span class="mini-metric-icon">⚡</span>
+									<div>
+										<span class="mini-metric-label">현재 전류</span>
+										<strong class="mini-metric-val" id="currentAmpVal">- A</strong>
+										<!--  <strong class="mini-metric-val">- A</strong> -->
+									</div>
+								</div>
+								<div class="mini-metric-item">
+									<span class="mini-metric-icon">🔋</span>
+									<div>
+										<span class="mini-metric-label">누적 사용량</span>
+										<strong class="mini-metric-val" id="totalEnergyVal">- Wh</strong>
+										<!-- <strong class="mini-metric-val">- Wh</strong> -->
+									</div>
+								</div>
+							</div>
+
+							<!-- 기존 Chart.js가 그려지는 canvas -->
+							<div class="chart-box"
+								style="padding: 10px; border-style: solid; border-color: #f1f5f9; height: 250px;">
+								<canvas id="realtimePowerChart"></canvas>
+							</div>
+
+							<div class="power-footer">
+								<span>기기 : <span id="deviceNameVal">-</span></span>
+								<span>최근 수신 : <span id="lastReceivedVal">-</span></span>
+							</div>
+						</section>
+
+						<!-- 2. [변경] 기존 '작성한 게시글/댓글' 자리에 '쪽지함' 카드 배치 -->
+						<!-- 쪽지함 카드 -->
+						<section class="card">
+							<div class="card-top-bar">
+								<h2 class="card-heading">✉️ 쪽지함</h2>
+								<a href="#" class="more-link">전체보기 &gt;</a>
+							</div>
+							<div>
+								<div class="msg-item">
+									<div class="msg-left">
+										<div class="msg-avatar">👤</div>
+										<div>
+											<div class="msg-sender">전기요금제로님</div>
+											<div class="msg-preview">네, 확인했습니다! 감사합니다 :)</div>
+										</div>
+									</div>
+									<div class="msg-right">
+										<span class="time-ago">10분 전</span>
+										<span class="unread-dot">1</span>
+									</div>
+								</div>
+								<div class="msg-item">
+									<div class="msg-left">
+										<div class="msg-avatar">👤</div>
+										<div>
+											<div class="msg-sender">행복한감자님</div>
+											<div class="msg-preview">DR 알람 관련해서 여쭤볼게 있어요.</div>
+										</div>
+									</div>
+									<div class="msg-right">
+										<span class="time-ago">2시간 전</span>
+									</div>
+								</div>
+								<div class="msg-item">
+									<div class="msg-left">
+										<div class="msg-avatar">👤</div>
+										<div>
+											<div class="msg-sender">배고픈토끼님</div>
+											<div class="msg-preview">자료 공유해주셔서 감사합니다!</div>
+										</div>
+									</div>
+									<div class="msg-right">
+										<span class="time-ago">어제</span>
+									</div>
+								</div>
+							</div>
+						</section>
+
+						<!-- [3행] 전체 너비 1:1 반반 그리드 -->
+						<div
+							style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; grid-column: 1 / -1;">
+
+							<!-- 왼쪽 반 (50%): 작성한 게시글 카드 -->
+							<section class="card" style="min-width: 0;">
+								<div class="card-top-bar">
+									<h2 class="card-heading" style="white-space: nowrap;">
+										📝 작성한 게시글 <span id="postCount"
+											style="color: #2563eb; font-size: 0.95rem;">0</span>
+									</h2>
+									<a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a>
+								</div>
+
+								<!-- 게시글 전체선택 / 선택삭제 + 검색/초기화 툴바 -->
+								<div
+									style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
+									<div style="display: flex; align-items: center; gap: 6px;">
+										<input type="checkbox" id="selectAllPosts" style="cursor: pointer;" />
+										<label for="selectAllPosts"
+											style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
+										<button type="button" id="deleteSelectedPostsBtn"
+											class="btn btn-sm btn-outline-danger"
+											style="font-size: 12px; padding: 2px 8px;" disabled>선택 삭제</button>
+									</div>
+									<div style="display: flex; align-items: center; gap: 4px;">
+										<input type="text" id="postSearchInput" class="form-control form-control-sm"
+											placeholder="제목 검색" style="width: 130px; font-size: 12.5px;" />
+										<button type="button" id="postSearchBtn" class="btn btn-sm btn-primary"
+											style="font-size: 12px; white-space: nowrap;">검색</button>
+										<button type="button" id="postResetBtn" class="btn btn-sm btn-outline-secondary"
+											style="font-size: 12px; white-space: nowrap;">전체 목록</button>
+									</div>
+								</div>
+
+								<ul id="tab-posts" class="compact-post-list">불러오는 중...</ul>
+								<ul id="postPagination" class="pagination"
+									style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;">
+								</ul>
+							</section>
+
+							<!-- 오른쪽 반 (50%): 작성한 댓글 카드 -->
+							<section class="card" style="min-width: 0;">
+								<div class="card-top-bar">
+									<h2 class="card-heading" style="white-space: nowrap;">
+										💬 작성한 댓글 <span id="commentCount"
+											style="color: #2563eb; font-size: 0.95rem;">0</span>
+									</h2>
+									<a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a>
+								</div>
+
+								<!-- 댓글 전체선택 / 선택삭제 + 검색/초기화 툴바 -->
+								<div
+									style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
+									<div style="display: flex; align-items: center; gap: 6px;">
+										<input type="checkbox" id="selectAllComments" style="cursor: pointer;" />
+										<label for="selectAllComments"
+											style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
+										<button type="button" id="deleteSelectedCommentsBtn"
+											class="btn btn-sm btn-outline-danger"
+											style="font-size: 12px; padding: 2px 8px;" disabled>선택 삭제</button>
+									</div>
+									<div style="display: flex; align-items: center; gap: 4px;">
+										<input type="text" id="commentSearchInput" class="form-control form-control-sm"
+											placeholder="댓글 검색" style="width: 130px; font-size: 12.5px;" />
+										<button type="button" id="commentSearchBtn" class="btn btn-sm btn-primary"
+											style="font-size: 12px; white-space: nowrap;">검색</button>
+										<button type="button" id="commentResetBtn"
+											class="btn btn-sm btn-outline-secondary"
+											style="font-size: 12px; white-space: nowrap;">전체 목록</button>
+									</div>
+								</div>
+
+								<ul id="tab-comments" class="compact-post-list">불러오는 중...</ul>
+								<ul id="commentPagination" class="pagination"
+									style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;">
+								</ul>
+							</section>
+
+						</div>
+					</div>
+				</div>
+		</div>
+		</main>
 	</div>
-  
+	</div>
+
+	<!-- 회원 탈퇴 비밀번호 확인 모달 -->
+	<div id="withdrawModal" class="withdraw-modal-backdrop" style="display: none;">
+		<div class="withdraw-modal-card">
+			<div class="withdraw-modal-header">
+				<h3>🚪 회원 탈퇴</h3>
+				<button type="button" class="withdraw-close-btn" onclick="closeWithdrawModal()">✕</button>
+			</div>
+			<p class="withdraw-warning-text">
+				정말 탈퇴하시겠습니까?<br>
+				<span>탈퇴 시 회원 정보 및 리워드 이용 내역이 삭제되며 복구할 수 없습니다.</span>
+			</p>
+			<div class="withdraw-input-group">
+				<label for="withdrawPasswordInput">본인 확인을 위해 비밀번호를 입력해 주세요</label>
+				<input type="password" id="withdrawPasswordInput" placeholder="현재 비밀번호 입력"
+					onkeydown="if(event.key==='Enter') submitWithdraw();">
+				<div id="withdrawErrorMsg" class="withdraw-error-msg"></div>
+			</div>
+			<div class="withdraw-modal-actions">
+				<button type="button" class="btn-modal-cancel" onclick="closeWithdrawModal()">취소</button>
+				<button type="button" class="btn-modal-confirm" onclick="submitWithdraw()">탈퇴하기</button>
+			</div>
+		</div>
+	</div>
+
 	<script>
-	
-	const adminToggleBtn = document.getElementById('admin-accordion-btn');
 
-	if (adminToggleBtn) {
-	    adminToggleBtn.addEventListener('click', () => {
-	        location.href = '/admin/main';
-	    });
-	}
-	
-	/* document.getElementById('admin-toggle-btn').addEventListener('click', () => {
-		location.href = '/admin/main';
-	}); */
-	
-	// 회원 탈퇴 모달 열기
-	const openWithdrawModal = () => {
-	    const modal = document.getElementById('withdrawModal');
-	    const input = document.getElementById('withdrawPasswordInput');
-	    const errorMsg = document.getElementById('withdrawErrorMsg');
+		const adminToggleBtn = document.getElementById('admin-accordion-btn');
 
-	    if (input) input.value = '';
-	    if (errorMsg) errorMsg.textContent = '';
-	    if (modal) {
-	        modal.style.display = 'flex';
-	        setTimeout(() => input && input.focus(), 50); // 열리자마자 입력창 자동 포커스
-	    }
-	}
+		if (adminToggleBtn) {
+			adminToggleBtn.addEventListener('click', () => {
+				location.href = '/admin/main';
+			});
+		}
 
-	// 회원 탈퇴 모달 닫기
-	const closeWithdrawModal = () => {
-	    const modal = document.getElementById('withdrawModal');
-	    if (modal) modal.style.display = 'none';
-	}
+		/* document.getElementById('admin-toggle-btn').addEventListener('click', () => {
+			location.href = '/admin/main';
+		}); */
 
-	// 비밀번호 검증 및 탈퇴 API 호출
-	const submitWithdraw = () => {
-	    const input = document.getElementById('withdrawPasswordInput');
-	    const errorMsg = document.getElementById('withdrawErrorMsg');
-	    const password = input ? input.value : '';
+		// 회원 탈퇴 모달 열기
+		const openWithdrawModal = () => {
+			const modal = document.getElementById('withdrawModal');
+			const input = document.getElementById('withdrawPasswordInput');
+			const errorMsg = document.getElementById('withdrawErrorMsg');
 
-	    if (!password.trim()) {
-	        errorMsg.textContent = '비밀번호를 입력해 주세요.';
-	        input.focus();
-	        return;
-	    }
+			if (input) input.value = '';
+			if (errorMsg) errorMsg.textContent = '';
+			if (modal) {
+				modal.style.display = 'flex';
+				setTimeout(() => input && input.focus(), 50); // 열리자마자 입력창 자동 포커스
+			}
+		}
 
-	    const params = new URLSearchParams();
-	    params.append('password', password);
+		// 회원 탈퇴 모달 닫기
+		const closeWithdrawModal = () => {
+			const modal = document.getElementById('withdrawModal');
+			if (modal) modal.style.display = 'none';
+		}
 
-	    fetch('/api/member/withdraw', {
-	        method: 'POST',
-	        headers: {
-	            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
-	        },
-	        body: params
-	    })
-	    .then(async res => {
-	        const data = await res.json();
-	        if (!res.ok || !data.success) {
-	            throw new Error(data.message || '회원 탈퇴 처리에 실패했습니다.');
-	        }
-	        closeWithdrawModal();
-	        alert(data.message || '회원 탈퇴가 완료되었습니다.');
-	        window.location.href = '/';
-	    })
-	    .catch(err => {
-	        // 비밀번호가 틀렸을 때 창이 닫히지 않고 모달 안에 빨간 안내 문구 표시
-	        errorMsg.textContent = err.message || '오류가 발생했습니다.';
-	        input.value = '';
-	        input.focus();
-	    });
-	}
-	
+		// 비밀번호 검증 및 탈퇴 API 호출
+		const submitWithdraw = () => {
+			const input = document.getElementById('withdrawPasswordInput');
+			const errorMsg = document.getElementById('withdrawErrorMsg');
+			const password = input ? input.value : '';
+
+			if (!password.trim()) {
+				errorMsg.textContent = '비밀번호를 입력해 주세요.';
+				input.focus();
+				return;
+			}
+
+			const params = new URLSearchParams();
+			params.append('password', password);
+
+			fetch('/api/member/withdraw', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+				},
+				body: params
+			})
+				.then(async res => {
+					const data = await res.json();
+					if (!res.ok || !data.success) {
+						throw new Error(data.message || '회원 탈퇴 처리에 실패했습니다.');
+					}
+					closeWithdrawModal();
+					alert(data.message || '회원 탈퇴가 완료되었습니다.');
+					window.location.href = '/';
+				})
+				.catch(err => {
+					// 비밀번호가 틀렸을 때 창이 닫히지 않고 모달 안에 빨간 안내 문구 표시
+					errorMsg.textContent = err.message || '오류가 발생했습니다.';
+					input.value = '';
+					input.focus();
+				});
+		}
+
 		// 1. 좌측 관리자 메뉴 아코디언
-	    const adminBtn = document.getElementById('admin-accordion-btn');
-	    const adminMenu = document.getElementById('admin-sub-menu');
-	    const arrow = document.getElementById('accordion-arrow');
-		
-	    if (adminBtn && adminMenu) {
-	  	  adminBtn.addEventListener('click', () => {
-	      adminMenu.classList.toggle('collapsed');
-	      arrow.textContent = adminMenu.classList.contains('collapsed') ? '▼' : '▲';
-	    });
-	    }
-	
-	    // 2. 게시글 / 댓글 탭 전환
-	    const miniTabs = document.querySelectorAll('.mini-tab-btn');
-	    miniTabs.forEach(btn => {
-	      btn.addEventListener('click', () => {
-	        miniTabs.forEach(b => b.classList.remove('active'));
-	        btn.classList.add('active');
-	        document.getElementById('tab-posts').classList.add('hidden');
-	        document.getElementById('tab-comments').classList.add('hidden');
-	        document.getElementById(btn.dataset.target).classList.remove('hidden');
-	      });
-	    });
+		const adminBtn = document.getElementById('admin-accordion-btn');
+		const adminMenu = document.getElementById('admin-sub-menu');
+		const arrow = document.getElementById('accordion-arrow');
+
+		if (adminBtn && adminMenu) {
+			adminBtn.addEventListener('click', () => {
+				adminMenu.classList.toggle('collapsed');
+				arrow.textContent = adminMenu.classList.contains('collapsed') ? '▼' : '▲';
+			});
+		}
+
+		// 2. 게시글 / 댓글 탭 전환
+		const miniTabs = document.querySelectorAll('.mini-tab-btn');
+		miniTabs.forEach(btn => {
+			btn.addEventListener('click', () => {
+				miniTabs.forEach(b => b.classList.remove('active'));
+				btn.classList.add('active');
+				document.getElementById('tab-posts').classList.add('hidden');
+				document.getElementById('tab-comments').classList.add('hidden');
+				document.getElementById(btn.dataset.target).classList.remove('hidden');
+			});
+		});
 		// 4. 프로필 사진 변경 미리보기
 		document.getElementById('avatar-file-input').addEventListener('change', (e) => {
-		  const file = e.target.files && e.target.files[0];
-		  if (!file) return;
-		  // 1. 미리보기
-		  const reader = new FileReader();
-		  reader.onload = (ev) => {
-		  	document.getElementById('summaryProfileImg').src = ev.target.result;
-		  };
-		  reader.readAsDataURL(file);
-		  
-		  // 2. 서버 업로드
-		    const formData = new FormData();
-		    formData.append('file', file);
-		    fetch('/api/member/profile-img', { method: 'POST', body: formData })
-		        .then(async res => { 
-		        	if (!res.ok) {
-		        	throw new Error('업로드 실패')
-		        	};
-		        	return res.json();
+			const file = e.target.files && e.target.files[0];
+			if (!file) return;
+			// 1. 미리보기
+			const reader = new FileReader();
+			reader.onload = (ev) => {
+				document.getElementById('summaryProfileImg').src = ev.target.result;
+			};
+			reader.readAsDataURL(file);
+
+			// 2. 서버 업로드
+			const formData = new FormData();
+			formData.append('file', file);
+			fetch('/api/member/profile-img', {method: 'POST', body: formData})
+				.then(async res => {
+					if (!res.ok) {
+						throw new Error('업로드 실패')
+					};
+					return res.json();
 				})
-		    	.then(data => {
-		    		if(data.profileImg){
-		    			document.getElementById('summaryProfileImg').src = data.profileImg;
-		    		}
-		    	})
-		        .catch(err => alert(err.message || '프로필 사진 저장에 실패했습니다.'));
+				.then(data => {
+					if (data.profileImg) {
+						document.getElementById('summaryProfileImg').src = data.profileImg;
+					}
+				})
+				.catch(err => alert(err.message || '프로필 사진 저장에 실패했습니다.'));
 		});
 		const resolveProfileUrl = (profileValue) => {
 			if (!profileValue || !String(profileValue).trim()) {
@@ -615,241 +659,241 @@
 				.replace(/>/g, '&gt;')
 				.replace(/"/g, '&quot;');
 		}
-		
+
 		// 날짜 문자열을 YYYY-MM-DD 형식으로 깔끔하게 변환하는 함수
 		const formatDateOnly = (dateValue) => {
-		    if (!dateValue) return '-';
-		    const str = String(dateValue).trim();
-		    // '2026-11-26T14:30:00' 또는 '2026-11-26 14:30:00' 형태면 앞 10자리만 추출
-		    if (str.length >= 10 && /^\d{4}-\d{2}-\d{2}/.test(str)) {
-		        return str.substring(0, 10);
-		    }
-		    return str;
+			if (!dateValue) return '-';
+			const str = String(dateValue).trim();
+			// '2026-11-26T14:30:00' 또는 '2026-11-26 14:30:00' 형태면 앞 10자리만 추출
+			if (str.length >= 10 && /^\d{4}-\d{2}-\d{2}/.test(str)) {
+				return str.substring(0, 10);
+			}
+			return str;
 		}
 
 		const loadProfileSummary = () => {
-		    fetch('/api/member/me')
-		        .then(res => {
-		            if (!res.ok) { 
-		            	throw new Error('회원 요약 조회 실패');
-		            }
-		            return res.json();
-		        })
-		        .then(data => {
-		    		const roleBadge = document.getElementById('memberRoleBadge');
-		    		const adminSidebar = document.getElementById('admin-sidebar-section'); // 좌측 관리자 메뉴
-		    		// 백엔드 관리자 필드명 확인 (isAdmin, role, memberRole 등)
-		            const isAdmin = data.isAdmin === 'Y' || data.isAdmin === true || data.role === 'ADMIN' || data.memberRole === 'ADMIN';
-		    		
-		    		if (isAdmin) {		// if(isAdmin != null)
-		    			// 1. 상단 배지 분홍색 변경
-		    			if(roleBadge){
-		    				roleBadge.textContent = '관리자';
-		    				roleBadge.style.backgroundColor = '#fce7f3';
-		    				roleBadge.style.color = '#db2777';
-		    				roleBadge.style.border = '1px solid #fbcfe8'
-		    			}
-		    			// 2. 좌측 관리자 메뉴 표시
-		    			if(adminSidebar){
-		    				adminSidebar.style.display = 'block';
-		    			}
-		    		} else {
-		    			if(roleBadge){
-		    				roleBadge.textContent = '일반회원'
-		    			}
-		    			if(adminSidebar){
-		    				adminSidebar.style.display = 'none';
-		    			}
-		    		}
-		    		const imgEl = document.getElementById('summaryProfileImg');
-		            if (imgEl && data.profileImg) {
-		                const rawProfile = `http://${window.location.hostname}:8080` + data.profileImg;
-		                imgEl.src = resolveProfileUrl(rawProfile);
-		            }
+			fetch('/api/member/me')
+				.then(res => {
+					if (!res.ok) {
+						throw new Error('회원 요약 조회 실패');
+					}
+					return res.json();
+				})
+				.then(data => {
+					const roleBadge = document.getElementById('memberRoleBadge');
+					const adminSidebar = document.getElementById('admin-sidebar-section'); // 좌측 관리자 메뉴
+					// 백엔드 관리자 필드명 확인 (isAdmin, role, memberRole 등)
+					const isAdmin = data.isAdmin === 'Y' || data.isAdmin === true || data.role === 'ADMIN' || data.memberRole === 'ADMIN';
 
-		            if (document.getElementById('summaryId')) {
-		                document.getElementById('summaryId').textContent = data.memberId || '-';
-		            }
-		            const name = data.memberName || '-';
-		            const nick = data.nickName ? `(${data.nickName})` : '';
-		            // 1. 이름만 출력
-		            if (document.getElementById('summaryNameNick')) {
-		            	document.getElementById('summaryNameNick').textContent = name;
-		            	//document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
-		            }
-		         	// 2. 닉네임만 별도 출력
-		            if (document.getElementById('summaryNickname')) {
-		                document.getElementById('summaryNickname').textContent = nick;
-		            }
-		         
-		            if (document.getElementById('summaryEmail')) {
-		                document.getElementById('summaryEmail').textContent = data.email || '-';		// data.email ? data.email : '-'
-		            }
+					if (isAdmin) {		// if(isAdmin != null)
+						// 1. 상단 배지 분홍색 변경
+						if (roleBadge) {
+							roleBadge.textContent = '관리자';
+							roleBadge.style.backgroundColor = '#fce7f3';
+							roleBadge.style.color = '#db2777';
+							roleBadge.style.border = '1px solid #fbcfe8'
+						}
+						// 2. 좌측 관리자 메뉴 표시
+						if (adminSidebar) {
+							adminSidebar.style.display = 'block';
+						}
+					} else {
+						if (roleBadge) {
+							roleBadge.textContent = '일반회원'
+						}
+						if (adminSidebar) {
+							adminSidebar.style.display = 'none';
+						}
+					}
+					const imgEl = document.getElementById('summaryProfileImg');
+					if (imgEl && data.profileImg) {
+						const rawProfile = `http://${window.location.hostname}:8080` + data.profileImg;
+						imgEl.src = resolveProfileUrl(rawProfile);
+					}
 
-		            // 가입일 및 최근 수정일 표시 추가
-		            document.getElementById('summaryEnrollDate').textContent = formatDateOnly(data.enrollDate);
-		            document.getElementById('summaryUpdatedDate').textContent = formatDateOnly(data.updateDate);
-		        })
-		        .catch(err => console.error('회원 요약 오류:', err));
+					if (document.getElementById('summaryId')) {
+						document.getElementById('summaryId').textContent = data.memberId || '-';
+					}
+					const name = data.memberName || '-';
+					const nick = data.nickName ? `(${data.nickName})` : '';
+					// 1. 이름만 출력
+					if (document.getElementById('summaryNameNick')) {
+						document.getElementById('summaryNameNick').textContent = name;
+						//document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
+					}
+					// 2. 닉네임만 별도 출력
+					if (document.getElementById('summaryNickname')) {
+						document.getElementById('summaryNickname').textContent = nick;
+					}
+
+					if (document.getElementById('summaryEmail')) {
+						document.getElementById('summaryEmail').textContent = data.email || '-';		// data.email ? data.email : '-'
+					}
+
+					// 가입일 및 최근 수정일 표시 추가
+					document.getElementById('summaryEnrollDate').textContent = formatDateOnly(data.enrollDate);
+					document.getElementById('summaryUpdatedDate').textContent = formatDateOnly(data.updateDate);
+				})
+				.catch(err => console.error('회원 요약 오류:', err));
 		}
-		    		
+
 		// 게시판 종류 별 뱃지
 		const getBoardTypeBadge = (boardType) => {
-		    if (!boardType) return '';
-		    const type = String(boardType).trim().toUpperCase();
+			if (!boardType) return '';
+			const type = String(boardType).trim().toUpperCase();
 
-		    let label = escapeHtml(boardType);
-		    let badgeClass = 'text-bg-secondary';
+			let label = escapeHtml(boardType);
+			let badgeClass = 'text-bg-secondary';
 
-		    switch (type) {
-		        case '1':
-		            label = '공지';
-		            badgeClass = 'text-bg-danger';
-		            break;
+			switch (type) {
+				case '1':
+					label = '공지';
+					badgeClass = 'text-bg-danger';
+					break;
 
-		        case '2':
-		            label = 'DR알림';
-		            badgeClass = 'text-bg-primary';
-		            break;
+				case '2':
+					label = 'DR알림';
+					badgeClass = 'text-bg-primary';
+					break;
 
-		        case '3':
-		            label = '자유';
-		            badgeClass = 'text-bg-success';
-		            break;
-		    }
+				case '3':
+					label = '자유';
+					badgeClass = 'text-bg-success';
+					break;
+			}
 
-		    return `<span class="badge ${badgeClass} me-2" style="font-size: 11px;">${label}</span>`;
+			return `<span class="badge ${badgeClass} me-2" style="font-size: 11px;">${label}</span>`;
 		}
-				
+
 		//페이지네이션 적용
 		let currentPostKeyword = '';
 		// 공통 페이지네이션 버튼 생성 함수 (5개 단위 블록)
 		const renderPagination = (containerId, currentPage, totalPages, onPageClickFnName) => {
-		    const navEl = document.getElementById(containerId);
-		    if (!navEl) return;
+			const navEl = document.getElementById(containerId);
+			if (!navEl) return;
 
-		    if (totalPages <= 1) {
-		        navEl.innerHTML = '';
-		        return;
-		    }
+			if (totalPages <= 1) {
+				navEl.innerHTML = '';
+				return;
+			}
 
-		    const blockSize = 5;
-		    const startPage = Math.floor((currentPage - 1) / blockSize) * blockSize + 1;
-		    const endPage = Math.min(startPage + blockSize - 1, totalPages);
+			const blockSize = 5;
+			const startPage = Math.floor((currentPage - 1) / blockSize) * blockSize + 1;
+			const endPage = Math.min(startPage + blockSize - 1, totalPages);
 
-		    let html = '';
+			let html = '';
 
-		    // 이전 버튼
-		    html += `
+			// 이전 버튼
+			html += `
 		        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
 		            <button class="page-link" type="button" onclick="${onPageClickFnName}(${currentPage - 1})">&laquo;</button>
 		        </li>`;
 
-		    // 페이지 번호 버튼
-		    for (let i = startPage; i <= endPage; i++) {
-		        html += `
+			// 페이지 번호 버튼
+			for (let i = startPage; i <= endPage; i++) {
+				html += `
 		            <li class="page-item ${i === currentPage ? 'active' : ''}">
 		                <button class="page-link" type="button" onclick="${onPageClickFnName}(${i})">${i}</button>
 		            </li>`;
-		    }
+			}
 
-		    // 다음 버튼
-		    html += `
+			// 다음 버튼
+			html += `
 		        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
 		            <button class="page-link" type="button" onclick="${onPageClickFnName}(${currentPage + 1})">&raquo;</button>
 		        </li>`;
 
-		    navEl.innerHTML = html;
+			navEl.innerHTML = html;
 		}
-		
+
 		// 검색어 하이라이팅 유틸 함수 (필요 시 escapeHtml 아래에 배치)
 		const highlightKeyword = (text, keyword) => {
-		    const safeText = escapeHtml(text);
-		    if (!keyword || !keyword.trim()) return safeText;
+			const safeText = escapeHtml(text);
+			if (!keyword || !keyword.trim()) return safeText;
 
-		    const escapedKeyword = escapeHtml(keyword.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-		    const regex = new RegExp(`(${escapedKeyword})`, 'gi');
-		    return safeText.replace(regex, '<mark class="bg-warning-subtle text-dark px-1 rounded">$1</mark>');
+			const escapedKeyword = escapeHtml(keyword.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+			const regex = new RegExp(`(${escapedKeyword})`, 'gi');
+			return safeText.replace(regex, '<mark class="bg-warning-subtle text-dark px-1 rounded">$1</mark>');
 		}
-		
+
 		// 체크박스 상태 및 삭제 버튼 활성화 동기화
 		const setupCheckboxSync = (selectAllId, itemClass, deleteBtnId) => {
-		    const selectAllEl = document.getElementById(selectAllId);
-		    const deleteBtnEl = document.getElementById(deleteBtnId);
-		    const itemCheckboxes = document.querySelectorAll(`.${itemClass}`);
+			const selectAllEl = document.getElementById(selectAllId);
+			const deleteBtnEl = document.getElementById(deleteBtnId);
+			const itemCheckboxes = document.querySelectorAll(`.${itemClass}`);
 
-		    if (selectAllEl) {
-		        selectAllEl.checked = false;
-		        selectAllEl.disabled = itemCheckboxes.length === 0;
-		    }
-		    if (deleteBtnEl) {
-		        deleteBtnEl.disabled = true;
-		        deleteBtnEl.textContent = '선택 삭제';
-		    }
+			if (selectAllEl) {
+				selectAllEl.checked = false;
+				selectAllEl.disabled = itemCheckboxes.length === 0;
+			}
+			if (deleteBtnEl) {
+				deleteBtnEl.disabled = true;
+				deleteBtnEl.textContent = '선택 삭제';
+			}
 
-		    const updateState = () => {
-		        const checkedItems = document.querySelectorAll(`.${itemClass}:checked`);
-		        if (selectAllEl) {
-		            selectAllEl.checked = itemCheckboxes.length > 0 && checkedItems.length === itemCheckboxes.length;
-		        }
-		        if (deleteBtnEl) {
-		            deleteBtnEl.disabled = checkedItems.length === 0;
-		            deleteBtnEl.textContent = checkedItems.length > 0 ? `선택 삭제 (${checkedItems.length})` : '선택 삭제';
-		        }
-		    };
+			const updateState = () => {
+				const checkedItems = document.querySelectorAll(`.${itemClass}:checked`);
+				if (selectAllEl) {
+					selectAllEl.checked = itemCheckboxes.length > 0 && checkedItems.length === itemCheckboxes.length;
+				}
+				if (deleteBtnEl) {
+					deleteBtnEl.disabled = checkedItems.length === 0;
+					deleteBtnEl.textContent = checkedItems.length > 0 ? `선택 삭제 (${checkedItems.length})` : '선택 삭제';
+				}
+			};
 
-		    itemCheckboxes.forEach(cb => cb.addEventListener('change', updateState));
+			itemCheckboxes.forEach(cb => cb.addEventListener('change', updateState));
 
-		    if (selectAllEl) {
-		        selectAllEl.onchange = () => {
-		            itemCheckboxes.forEach(cb => cb.checked = selectAllEl.checked);
-		            updateState();
-		        };
-		    }
+			if (selectAllEl) {
+				selectAllEl.onchange = () => {
+					itemCheckboxes.forEach(cb => cb.checked = selectAllEl.checked);
+					updateState();
+				};
+			}
 		}
-		
- 		// 내 게시글 조회 (페이지 + 검색어)
-		  //const loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
+
+		// 내 게시글 조회 (페이지 + 검색어)
+		//const loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
 		window.loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
-		  currentPostKeyword = keyword;
-		  const container = document.getElementById('tab-posts');
-		  const countBadge = document.getElementById('postCount');			// 탭 버튼 옆 숫자
-		  
-		  // 페이지 이동/새로고침 시 게시글 전체선택 체크박스 초기화 (HTML의 전체선택 input ID에 맞게 수정하세요)
-		  const selectAllPost = document.getElementById('selectAllPosts');
-		  if (selectAllPost) selectAllPost.checked = false;
-		  
-		  const url = `/api/member/posts?page=${page}&keyword=${encodeURIComponent(keyword)}`;
-		
-		  fetch(url)
-		    .then(res => {
-		      if (!res.ok) throw new Error('내 게시글 조회 실패');
-		      return res.json();
-		    })
-		    .then(data => {
-		      const list = Array.isArray(data.list) ? data.list : [];
-		      const totalCount = data.totalCount ?? 0;
-		
-		      if (countBadge) countBadge.textContent = totalCount;
-		      // 상단 프로필 통계 '작성한 글' 숫자도 동시 업데이트
-		      const topPostStat = document.querySelectorAll('.profile-stats .stat-num')[0];
-		      if (topPostStat) topPostStat.textContent = totalCount;
-		
-		      if (list.length === 0) {
-		        container.innerHTML = `<li class="compact-post-item" style="justify-content:center;color:#94a3b8;font-size:12.5px;">작성한 게시글이 없습니다.</li>`;
-		        renderPagination('postPagination', 1, 0, 'loadMyPosts');
-		        return;
-		      }
-			
-		  	  // 백엔드에서 페이지당 개수를 잘라서 내려주므로 .slice(0, 4) 제거
-		      container.innerHTML = list.map(post => {
-		        const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
-		        const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
-		        const createdAt = formatDateOnly(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
-		        const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
-		        const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}&from=mypage` : '#';
-		
-		        return `
+			currentPostKeyword = keyword;
+			const container = document.getElementById('tab-posts');
+			const countBadge = document.getElementById('postCount');			// 탭 버튼 옆 숫자
+
+			// 페이지 이동/새로고침 시 게시글 전체선택 체크박스 초기화 (HTML의 전체선택 input ID에 맞게 수정하세요)
+			const selectAllPost = document.getElementById('selectAllPosts');
+			if (selectAllPost) selectAllPost.checked = false;
+
+			const url = `/api/member/posts?page=${page}&keyword=${encodeURIComponent(keyword)}`;
+
+			fetch(url)
+				.then(res => {
+					if (!res.ok) throw new Error('내 게시글 조회 실패');
+					return res.json();
+				})
+				.then(data => {
+					const list = Array.isArray(data.list) ? data.list : [];
+					const totalCount = data.totalCount ?? 0;
+
+					if (countBadge) countBadge.textContent = totalCount;
+					// 상단 프로필 통계 '작성한 글' 숫자도 동시 업데이트
+					const topPostStat = document.querySelectorAll('.profile-stats .stat-num')[0];
+					if (topPostStat) topPostStat.textContent = totalCount;
+
+					if (list.length === 0) {
+						container.innerHTML = `<li class="compact-post-item" style="justify-content:center;color:#94a3b8;font-size:12.5px;">작성한 게시글이 없습니다.</li>`;
+						renderPagination('postPagination', 1, 0, 'loadMyPosts');
+						return;
+					}
+
+					// 백엔드에서 페이지당 개수를 잘라서 내려주므로 .slice(0, 4) 제거
+					container.innerHTML = list.map(post => {
+						const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
+						const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
+						const createdAt = formatDateOnly(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
+						const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
+						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}&from=mypage` : '#';
+
+						return `
 		          <li class="compact-post-item">
 		            <div class="item-left-group">
 		            <input type="checkbox" class="item-checkbox post-checkbox" value="${postId}">
@@ -859,64 +903,64 @@
 		            </div>
 		            <span class="compact-date">${createdAt}</span>
 		          </li>`;
-		      }).join('');
-		  	  
-		  	  // 페이지네이션 버튼 생성
-		      const currentPage = data.currentPage ?? page;
-		      const totalPages = data.totalPages ?? Math.ceil(totalCount / 10);
-		      renderPagination('postPagination', currentPage, totalPages, 'loadMyPosts');
-		    })
-		    .catch(err => {
-		      console.error(err);
-		      container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">게시글을 불러오는 중 오류가 발생했습니다.</li>`;
-		    });
-			
+					}).join('');
+
+					// 페이지네이션 버튼 생성
+					const currentPage = data.currentPage ?? page;
+					const totalPages = data.totalPages ?? Math.ceil(totalCount / 10);
+					renderPagination('postPagination', currentPage, totalPages, 'loadMyPosts');
+				})
+				.catch(err => {
+					console.error(err);
+					container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">게시글을 불러오는 중 오류가 발생했습니다.</li>`;
+				});
+
 		};
 
 		// 내 댓글 조회 (페이지)
 		let currentCommentKeyword = '';
 		//const loadMyComments = (page = 1, keyword = currentCommentKeyword) => {
 		window.loadMyComments = (page = 1, keyword = currentCommentKeyword) => {
-		  currentCommentKeyword = keyword;
-		  const container = document.getElementById('tab-comments');
-		  const countBadge = document.getElementById('commentCount');
-			
-		  // 댓글 전체선택 체크박스 초기화
-		  const selectAllComment = document.getElementById('selectAllComments');
-		  if (selectAllComment) selectAllComment.checked = false;
-		  
-		  const url = `/api/member/comments?page=${page}&keyword=${encodeURIComponent(keyword)}`;
+			currentCommentKeyword = keyword;
+			const container = document.getElementById('tab-comments');
+			const countBadge = document.getElementById('commentCount');
 
-		  fetch(url)
-			.then(res => {
-				if (!res.ok) throw new Error('내 댓글 조회 실패');
-			      return res.json();
-			    })
-			.then(data => {
-			    const list = Array.isArray(data.list) ? data.list : [];
-			    const totalCount = data.totalCount ?? 0;
+			// 댓글 전체선택 체크박스 초기화
+			const selectAllComment = document.getElementById('selectAllComments');
+			if (selectAllComment) selectAllComment.checked = false;
 
-			    if (countBadge) countBadge.textContent = totalCount;
-			    // 상단 프로필 통계 '작성한 댓글' 숫자도 동시 업데이트
-			    const topCommentStat = document.querySelectorAll('.profile-stats .stat-num')[1];
-			    if (topCommentStat) topCommentStat.textContent = totalCount;
+			const url = `/api/member/comments?page=${page}&keyword=${encodeURIComponent(keyword)}`;
 
-			    if (list.length === 0) {
-			   		container.innerHTML = `<li class="compact-post-item" style="justify-content:center;color:#94a3b8;font-size:12.5px;">작성한 댓글이 없습니다.</li>`;
-			   		renderPagination('commentPagination', 1, 0, 'loadMyComments');	
-			    	return;
-			  	}
+			fetch(url)
+				.then(res => {
+					if (!res.ok) throw new Error('내 댓글 조회 실패');
+					return res.json();
+				})
+				.then(data => {
+					const list = Array.isArray(data.list) ? data.list : [];
+					const totalCount = data.totalCount ?? 0;
 
-			      // 대시보드용 최신 4개만 출력
-			      container.innerHTML = list.map(comment => {
-			        const commentId = comment.commentNo ?? comment.replyNo ?? comment.id ?? ''; 
-			    	const postId = comment.boardNo ?? '';
-			        const content = escapeHtml(comment.content ?? '');
-			        const postTitle = escapeHtml(comment.postTitle ?? '원본 게시글');
-			        const createdAt = formatDateOnly(comment.createdAt ?? '');
-			        const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+					if (countBadge) countBadge.textContent = totalCount;
+					// 상단 프로필 통계 '작성한 댓글' 숫자도 동시 업데이트
+					const topCommentStat = document.querySelectorAll('.profile-stats .stat-num')[1];
+					if (topCommentStat) topCommentStat.textContent = totalCount;
 
-			        return `
+					if (list.length === 0) {
+						container.innerHTML = `<li class="compact-post-item" style="justify-content:center;color:#94a3b8;font-size:12.5px;">작성한 댓글이 없습니다.</li>`;
+						renderPagination('commentPagination', 1, 0, 'loadMyComments');
+						return;
+					}
+
+					// 대시보드용 최신 4개만 출력
+					container.innerHTML = list.map(comment => {
+						const commentId = comment.commentNo ?? comment.replyNo ?? comment.id ?? '';
+						const postId = comment.boardNo ?? '';
+						const content = escapeHtml(comment.content ?? '');
+						const postTitle = escapeHtml(comment.postTitle ?? '원본 게시글');
+						const createdAt = formatDateOnly(comment.createdAt ?? '');
+						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+
+						return `
 			          <li class="compact-post-item">
 			        	<div class="item-left-group">
 				        	<input type="checkbox" class="item-checkbox comment-checkbox" value="${commentId}">
@@ -927,186 +971,186 @@
 			            </div>
 			            <span class="compact-date">${createdAt}</span>
 			          </li>`;
-			      }).join('');
-			      // 페이지네이션 버튼 생성
-			      const currentPage = data.currentPage ?? page;
-			      const totalPages = data.totalPages ?? Math.ceil(totalCount / 10);
-			      renderPagination('commentPagination', currentPage, totalPages, 'loadMyComments');
-			   })
-			    .catch(err => {
-			      console.error(err);
-			      container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">댓글을 불러오는 중 오류가 발생했습니다.</li>`;
-			    });
-				
-			}; 
-		    
+					}).join('');
+					// 페이지네이션 버튼 생성
+					const currentPage = data.currentPage ?? page;
+					const totalPages = data.totalPages ?? Math.ceil(totalCount / 10);
+					renderPagination('commentPagination', currentPage, totalPages, 'loadMyComments');
+				})
+				.catch(err => {
+					console.error(err);
+					container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">댓글을 불러오는 중 오류가 발생했습니다.</li>`;
+				});
+
+		};
+
 		// 검색 버튼 클릭 및 엔터키 이벤트 등록
 		document.addEventListener('DOMContentLoaded', () => {
-			
+
 			const searchInput = document.getElementById('postSearchInput');
-		    const searchBtn = document.getElementById('postSearchBtn');
-		    const postResetBtn = document.getElementById('postResetBtn');
-		   
-		    const commentSearchInput = document.getElementById('commentSearchInput');
-		    const commentSearchBtn = document.getElementById('commentSearchBtn');
-		    const commentResetBtn = document.getElementById('commentResetBtn');
-			
-		    // 게시글 검색 초기화 버튼
-		    if (searchBtn && searchInput) {
-		        searchBtn.addEventListener('click', () => {
-		            loadMyPosts(1, searchInput.value.trim());
-		        });
+			const searchBtn = document.getElementById('postSearchBtn');
+			const postResetBtn = document.getElementById('postResetBtn');
 
-		        searchInput.addEventListener('keydown', (e) => {
-		            if (e.key === 'Enter') {
-		                e.preventDefault();
-		                loadMyPosts(1, searchInput.value.trim());
-		            }
-		        });
-		     }
-		    
-		  	if (postResetBtn && searchInput) {
-			      postResetBtn.addEventListener('click', () => {
-			          searchInput.value = '';
-			          loadMyPosts(1, '');
-			      });
-			      
-			           
-		 	}
+			const commentSearchInput = document.getElementById('commentSearchInput');
+			const commentSearchBtn = document.getElementById('commentSearchBtn');
+			const commentResetBtn = document.getElementById('commentResetBtn');
 
-		   	// 댓글 검색 초기화 버튼
-		   	if (commentSearchBtn && commentSearchInput) {
-			    commentSearchBtn.addEventListener('click', () => {
-			           loadMyComments(1, commentSearchInput.value.trim());
-			    });
-	
-		    	commentSearchInput.addEventListener('keydown', (e) => {
-		            if (e.key === 'Enter') {
-		                e.preventDefault();
-		                loadMyComments(1, commentSearchInput.value.trim());
-		            }
-		    	 });
-		  	}
-		   		
-			    if (commentResetBtn && commentSearchInput) {
-			        commentResetBtn.addEventListener('click', () => {
-			            commentSearchInput.value = '';
-			            loadMyComments(1, '');
-			        });
-			    }
-			    const deleteSelectedPostsBtn = document.getElementById('deleteSelectedPostsBtn');
-			    if (deleteSelectedPostsBtn) {
-			        deleteSelectedPostsBtn.addEventListener('click', () => {
-			            const checkedIds = Array.from(document.querySelectorAll('.post-checkbox:checked'))
-			                                    .map(cb => Number(cb.value));
-			            if (checkedIds.length === 0) return;
+			// 게시글 검색 초기화 버튼
+			if (searchBtn && searchInput) {
+				searchBtn.addEventListener('click', () => {
+					loadMyPosts(1, searchInput.value.trim());
+				});
 
-			            if (!confirm(`선택한 게시글 ${checkedIds.length}개를 정말 삭제하시겠습니까?\n(게시글에 달린 댓글도 함께 삭제됩니다.)`)) {
-			                return;
-			            }
+				searchInput.addEventListener('keydown', (e) => {
+					if (e.key === 'Enter') {
+						e.preventDefault();
+						loadMyPosts(1, searchInput.value.trim());
+					}
+				});
+			}
 
-			            fetch('/api/member/posts/delete', {
-			                method: 'POST',
-			                headers: { 'Content-Type': 'application/json' },
-			                body: JSON.stringify(checkedIds)
-			            })
-			            .then(res => {
-			                if (!res.ok) throw new Error('게시글 삭제 실패');
-			                return res.json();
-			            })
-			            .then(() => {
-			                alert('선택한 게시글이 삭제되었습니다.');
-			                loadMyPosts(1, currentPostKeyword);
-			                loadMyComments(1, currentCommentKeyword);
-			            })
-			            .catch(err => {
-			                console.error(err);
-			                alert('게시글 삭제 중 오류가 발생했습니다.');
-			            });
-			        });
-			    }
+			if (postResetBtn && searchInput) {
+				postResetBtn.addEventListener('click', () => {
+					searchInput.value = '';
+					loadMyPosts(1, '');
+				});
 
-			    const deleteSelectedCommentsBtn = document.getElementById('deleteSelectedCommentsBtn');
-			    if (deleteSelectedCommentsBtn) {
-			        deleteSelectedCommentsBtn.addEventListener('click', () => {
-			            const checkedIds = Array.from(document.querySelectorAll('.comment-checkbox:checked'))
-			                                    .map(cb => Number(cb.value));
-			            if (checkedIds.length === 0) return;
 
-			            if (!confirm(`선택한 댓글 ${checkedIds.length}개를 정말 삭제하시겠습니까?`)) {
-			                return;
-			            }
+			}
 
-			            fetch('/api/member/comments/delete', {
-			                method: 'POST',
-			                headers: { 'Content-Type': 'application/json' },
-			                body: JSON.stringify(checkedIds)
-			            })
-			            .then(res => {
-			                if (!res.ok) throw new Error('댓글 삭제 실패');
-			                return res.json();
-			            })
-			            .then(() => {
-			                alert('선택한 댓글이 삭제되었습니다.');
-			                loadMyComments(1, currentCommentKeyword);
-			            })
-			            .catch(err => {
-			                console.error(err);
-			                alert('댓글 삭제 중 오류가 발생했습니다.');
-			            });
-			        });
-			    }
-			    
-			    loadProfileSummary();
-			    loadMyPosts(1);
-			    loadMyComments(1); 
+			// 댓글 검색 초기화 버튼
+			if (commentSearchBtn && commentSearchInput) {
+				commentSearchBtn.addEventListener('click', () => {
+					loadMyComments(1, commentSearchInput.value.trim());
+				});
+
+				commentSearchInput.addEventListener('keydown', (e) => {
+					if (e.key === 'Enter') {
+						e.preventDefault();
+						loadMyComments(1, commentSearchInput.value.trim());
+					}
+				});
+			}
+
+			if (commentResetBtn && commentSearchInput) {
+				commentResetBtn.addEventListener('click', () => {
+					commentSearchInput.value = '';
+					loadMyComments(1, '');
+				});
+			}
+			const deleteSelectedPostsBtn = document.getElementById('deleteSelectedPostsBtn');
+			if (deleteSelectedPostsBtn) {
+				deleteSelectedPostsBtn.addEventListener('click', () => {
+					const checkedIds = Array.from(document.querySelectorAll('.post-checkbox:checked'))
+						.map(cb => Number(cb.value));
+					if (checkedIds.length === 0) return;
+
+					if (!confirm(`선택한 게시글 ${checkedIds.length}개를 정말 삭제하시겠습니까?\n(게시글에 달린 댓글도 함께 삭제됩니다.)`)) {
+						return;
+					}
+
+					fetch('/api/member/posts/delete', {
+						method: 'POST',
+						headers: {'Content-Type': 'application/json'},
+						body: JSON.stringify(checkedIds)
+					})
+						.then(res => {
+							if (!res.ok) throw new Error('게시글 삭제 실패');
+							return res.json();
+						})
+						.then(() => {
+							alert('선택한 게시글이 삭제되었습니다.');
+							loadMyPosts(1, currentPostKeyword);
+							loadMyComments(1, currentCommentKeyword);
+						})
+						.catch(err => {
+							console.error(err);
+							alert('게시글 삭제 중 오류가 발생했습니다.');
+						});
+				});
+			}
+
+			const deleteSelectedCommentsBtn = document.getElementById('deleteSelectedCommentsBtn');
+			if (deleteSelectedCommentsBtn) {
+				deleteSelectedCommentsBtn.addEventListener('click', () => {
+					const checkedIds = Array.from(document.querySelectorAll('.comment-checkbox:checked'))
+						.map(cb => Number(cb.value));
+					if (checkedIds.length === 0) return;
+
+					if (!confirm(`선택한 댓글 ${checkedIds.length}개를 정말 삭제하시겠습니까?`)) {
+						return;
+					}
+
+					fetch('/api/member/comments/delete', {
+						method: 'POST',
+						headers: {'Content-Type': 'application/json'},
+						body: JSON.stringify(checkedIds)
+					})
+						.then(res => {
+							if (!res.ok) throw new Error('댓글 삭제 실패');
+							return res.json();
+						})
+						.then(() => {
+							alert('선택한 댓글이 삭제되었습니다.');
+							loadMyComments(1, currentCommentKeyword);
+						})
+						.catch(err => {
+							console.error(err);
+							alert('댓글 삭제 중 오류가 발생했습니다.');
+						});
+				});
+			}
+
+			loadProfileSummary();
+			loadMyPosts(1);
+			loadMyComments(1);
 		});
-		
+
 		// 프로필 사진
 		function initProfileUpload() {
-		  const fileInput = document.getElementById('profileFileInput');
-		  const imgEl = document.getElementById('summaryProfileImg');
-		  if (!fileInput || !imgEl) return;
-		
-		  fileInput.addEventListener('change', () => {
-		    const file = fileInput.files && fileInput.files[0];
-		    if (!file) return;
-		
-		    if (!file.type || !file.type.startsWith('image/')) {
-		      alert('이미지 파일만 선택해 주세요.');
-		      fileInput.value = '';
-		      return;
-		    }
-		
-		    // 1) 즉시 미리보기 반영
-		    imgEl.src = URL.createObjectURL(file);
-		
-		    // 2) 서버로 즉시 업로드
-		    const formData = new FormData();
-		    formData.append('file', file);
-		
-		    fetch('/api/member/profile-img', {
-		      method: 'POST',
-		      body: formData
-		    })
-		      .then(async (res) => {
-		        const text = await res.text();
-		        if (!res.ok) throw new Error(text || '프로필 사진 업로드 실패');
-		        try { return JSON.parse(text); } catch { return { profileImg: text }; }
-		      })
-		      .then((data) => {
-		        const rawPath = (data && (data.profileImg || data.webPath || data.path)) || '';
-		        if (rawPath) {
-		          const resolved = resolveProfileUrl(rawPath);
-		          imgEl.src = resolved + (resolved.includes('?') ? '&' : '?') + 't=' + Date.now();
-		        }
-		        fileInput.value = '';
-		      })
-		      .catch((err) => {
-		        console.error('프로필 업로드 오류:', err);
-		        alert(err.message || '업로드 중 오류가 발생했습니다.');
-		      });
-		  });
+			const fileInput = document.getElementById('profileFileInput');
+			const imgEl = document.getElementById('summaryProfileImg');
+			if (!fileInput || !imgEl) return;
+
+			fileInput.addEventListener('change', () => {
+				const file = fileInput.files && fileInput.files[0];
+				if (!file) return;
+
+				if (!file.type || !file.type.startsWith('image/')) {
+					alert('이미지 파일만 선택해 주세요.');
+					fileInput.value = '';
+					return;
+				}
+
+				// 1) 즉시 미리보기 반영
+				imgEl.src = URL.createObjectURL(file);
+
+				// 2) 서버로 즉시 업로드
+				const formData = new FormData();
+				formData.append('file', file);
+
+				fetch('/api/member/profile-img', {
+					method: 'POST',
+					body: formData
+				})
+					.then(async (res) => {
+						const text = await res.text();
+						if (!res.ok) throw new Error(text || '프로필 사진 업로드 실패');
+						try {return JSON.parse(text);} catch {return {profileImg: text};}
+					})
+					.then((data) => {
+						const rawPath = (data && (data.profileImg || data.webPath || data.path)) || '';
+						if (rawPath) {
+							const resolved = resolveProfileUrl(rawPath);
+							imgEl.src = resolved + (resolved.includes('?') ? '&' : '?') + 't=' + Date.now();
+						}
+						fileInput.value = '';
+					})
+					.catch((err) => {
+						console.error('프로필 업로드 오류:', err);
+						alert(err.message || '업로드 중 오류가 발생했습니다.');
+					});
+			});
 		}
 
 		let realtimeChart = null;
@@ -1317,26 +1361,26 @@
 					const energy = Number(latest.cumulativeEnergy ?? 0);
 
 					if (document.getElementById('currentPowerVal')) {
-						  document.getElementById('currentPowerVal').textContent = `${watt.toFixed(1)} W`;
-						}
-						if (document.getElementById('currentAmpVal')) {
-						  document.getElementById('currentAmpVal').textContent = `${amp.toFixed(2)} A`;
-						}
-						if (document.getElementById('totalEnergyVal')) {
-						  document.getElementById('totalEnergyVal').textContent = `${energy.toFixed(2)} Wh`;
-						}
-						if (document.getElementById('deviceNameVal')) {
-						  document.getElementById('deviceNameVal').textContent = latest.deviceId || '-';
-						}
-						if (document.getElementById('lastReceivedVal')) {
-						  document.getElementById('lastReceivedVal').textContent = latest.timestamp || '-';
-						}
-						
-						const lastUpdateEl = document.getElementById('lastUpdateText');
-						if (lastUpdateEl) {
-						    lastUpdateEl.textContent = `최근 수신: ${latest.timestamp || '-'}`;
-						}
-						
+						document.getElementById('currentPowerVal').textContent = `${watt.toFixed(1)} W`;
+					}
+					if (document.getElementById('currentAmpVal')) {
+						document.getElementById('currentAmpVal').textContent = `${amp.toFixed(2)} A`;
+					}
+					if (document.getElementById('totalEnergyVal')) {
+						document.getElementById('totalEnergyVal').textContent = `${energy.toFixed(2)} Wh`;
+					}
+					if (document.getElementById('deviceNameVal')) {
+						document.getElementById('deviceNameVal').textContent = latest.deviceId || '-';
+					}
+					if (document.getElementById('lastReceivedVal')) {
+						document.getElementById('lastReceivedVal').textContent = latest.timestamp || '-';
+					}
+
+					const lastUpdateEl = document.getElementById('lastUpdateText');
+					if (lastUpdateEl) {
+						lastUpdateEl.textContent = `최근 수신: ${latest.timestamp || '-'}`;
+					}
+
 					/* document.getElementById('currentWattText').textContent = watt.toFixed(1);
 					document.getElementById('currentAmpText').textContent = amp.toFixed(2);
 					document.getElementById('cumulativeEnergyText').textContent = energy.toFixed(2);
@@ -1349,74 +1393,74 @@
 				})
 				.catch(err => console.error('실시간 전력 오류:', err));
 		}
-		
+
 		// ★ 1. 버튼 활성화 상태 제어 함수 추가
 		const updateDeleteBtnState = () => {
-		  const checkedPostsCount = document.querySelectorAll('.post-checkbox:checked').length;
-		  const deletePostsBtn = document.getElementById('deleteSelectedPostsBtn');
-		  if (deletePostsBtn) {
-		    deletePostsBtn.disabled = (checkedPostsCount === 0); 	// 1개 이상 체크되면 활성화(false)
-		  }
+			const checkedPostsCount = document.querySelectorAll('.post-checkbox:checked').length;
+			const deletePostsBtn = document.getElementById('deleteSelectedPostsBtn');
+			if (deletePostsBtn) {
+				deletePostsBtn.disabled = (checkedPostsCount === 0); 	// 1개 이상 체크되면 활성화(false)
+			}
 
-		  const checkedCommentsCount = document.querySelectorAll('.comment-checkbox:checked').length;
-		  const deleteCommentsBtn = document.getElementById('deleteSelectedCommentsBtn');
-		  if (deleteCommentsBtn) {
-		    deleteCommentsBtn.disabled = (checkedCommentsCount === 0); 	// 1개 이상 체크되면 활성화(false)
-		  }
+			const checkedCommentsCount = document.querySelectorAll('.comment-checkbox:checked').length;
+			const deleteCommentsBtn = document.getElementById('deleteSelectedCommentsBtn');
+			if (deleteCommentsBtn) {
+				deleteCommentsBtn.disabled = (checkedCommentsCount === 0); 	// 1개 이상 체크되면 활성화(false)
+			}
 		};
-		
+
 		document.addEventListener('DOMContentLoaded', () => {
-		
-		    const updateHighlight = (checkbox) => {
-		        const li = checkbox.closest('.compact-post-item');
-		        if (li) li.classList.toggle('selected', checkbox.checked);
-		      };
 
-		      // 개별 체크박스 변경 시 하이라이트 + 상단 전체선택 동기화
-		      document.addEventListener('change', (e) => {
-		        if (e.target.classList.contains('post-checkbox')) {
-		          updateHighlight(e.target);
-		          const all = document.querySelectorAll('.post-checkbox');
-		          const checked = document.querySelectorAll('.post-checkbox:checked');
-		          const selectAllPost = document.getElementById('selectAllPosts');
-		          if (selectAllPost) selectAllPost.checked = all.length > 0 && all.length === checked.length;
-		          updateDeleteBtnState();
-		        }
+			const updateHighlight = (checkbox) => {
+				const li = checkbox.closest('.compact-post-item');
+				if (li) li.classList.toggle('selected', checkbox.checked);
+			};
 
-		        if (e.target.classList.contains('comment-checkbox')) {
-		          updateHighlight(e.target);
-		          const all = document.querySelectorAll('.comment-checkbox');
-		          const checked = document.querySelectorAll('.comment-checkbox:checked');
-		          const selectAllComment = document.getElementById('selectAllComments');
-		          if (selectAllComment) selectAllComment.checked = all.length > 0 && all.length === checked.length;
-		          updateDeleteBtnState();
-		        }
-		      });
+			// 개별 체크박스 변경 시 하이라이트 + 상단 전체선택 동기화
+			document.addEventListener('change', (e) => {
+				if (e.target.classList.contains('post-checkbox')) {
+					updateHighlight(e.target);
+					const all = document.querySelectorAll('.post-checkbox');
+					const checked = document.querySelectorAll('.post-checkbox:checked');
+					const selectAllPost = document.getElementById('selectAllPosts');
+					if (selectAllPost) selectAllPost.checked = all.length > 0 && all.length === checked.length;
+					updateDeleteBtnState();
+				}
 
-		      // 게시글 전체선택 클릭
-		      const selectAllPosts = document.getElementById('selectAllPosts');
-		      if (selectAllPosts) {
-		        selectAllPosts.addEventListener('change', (e) => {
-		          document.querySelectorAll('.post-checkbox').forEach(cb => {
-		            cb.checked = e.target.checked;
-		            updateHighlight(cb);
-		          });
-		          updateDeleteBtnState();
-		        });
-		      }
+				if (e.target.classList.contains('comment-checkbox')) {
+					updateHighlight(e.target);
+					const all = document.querySelectorAll('.comment-checkbox');
+					const checked = document.querySelectorAll('.comment-checkbox:checked');
+					const selectAllComment = document.getElementById('selectAllComments');
+					if (selectAllComment) selectAllComment.checked = all.length > 0 && all.length === checked.length;
+					updateDeleteBtnState();
+				}
+			});
 
-		      // 댓글 전체선택 클릭
-		      const selectAllComments = document.getElementById('selectAllComments');
-		      if (selectAllComments) {
-		        selectAllComments.addEventListener('change', (e) => {
-		          document.querySelectorAll('.comment-checkbox').forEach(cb => {
-		            cb.checked = e.target.checked;
-		            updateHighlight(cb);
-		          });
-		          updateDeleteBtnState();
-		        });
-		      }
-		     
+			// 게시글 전체선택 클릭
+			const selectAllPosts = document.getElementById('selectAllPosts');
+			if (selectAllPosts) {
+				selectAllPosts.addEventListener('change', (e) => {
+					document.querySelectorAll('.post-checkbox').forEach(cb => {
+						cb.checked = e.target.checked;
+						updateHighlight(cb);
+					});
+					updateDeleteBtnState();
+				});
+			}
+
+			// 댓글 전체선택 클릭
+			const selectAllComments = document.getElementById('selectAllComments');
+			if (selectAllComments) {
+				selectAllComments.addEventListener('change', (e) => {
+					document.querySelectorAll('.comment-checkbox').forEach(cb => {
+						cb.checked = e.target.checked;
+						updateHighlight(cb);
+					});
+					updateDeleteBtnState();
+				});
+			}
+
 			initRealtimeChart();
 			loadProfileSummary();
 			loadMyPosts();
