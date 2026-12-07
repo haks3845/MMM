@@ -217,6 +217,7 @@
                 <div class="profile-info-row">
                   <span class="profile-nickname" id="summaryNameNick">에코라이프</span>
                  <!--  <span class="profile-nickname">에코라이프</span> -->
+                  <span class="profile-sub-nick" id="summaryNickname" style="color: #64748b; font-size: 0.95rem;"></span>
                   <span id = "memberRoleBadge" class="role-badge">일반회원</span>
                 </div>
                 <p class="profile-bio">전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡</p>
@@ -841,7 +842,7 @@
 		        const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
 		        const createdAt = formatDateOnly(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
 		        const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
-		        const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}` : '#';
+		        const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}&from=mypage` : '#';
 		
 		        return `
 		          <li class="compact-post-item">

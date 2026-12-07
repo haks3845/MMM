@@ -182,23 +182,4 @@
 	      </foreach>
 	</delete>
 	
-	<!-- 회원 정보 업데이트 날짜 -->
-	<select id="selectMemberById" parameterType="string" resultType="kh.rechargetech.mmm.member.model.vo.Member">
-	    SELECT 
-	        MEMBER_ID,
-	        MEMBER_PWD,
-	        MEMBER_NAME,
-	        NICKNAME,
-	        EMAIL,
-	        PHONE,
-	        ADDRESS,
-	        PROFILE_IMG,
-	        IS_ADMIN,
-	        ENROLL_DATE,
-	        UPDATE_DATE,
-	        STATUS
-	    FROM MEMBER
-	    WHERE MEMBER_ID = #{memberId}
-	      AND STATUS = 'Y'
-	</select>
 </mapper>

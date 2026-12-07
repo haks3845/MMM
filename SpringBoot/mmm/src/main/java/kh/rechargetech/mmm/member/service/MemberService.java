@@ -169,11 +169,6 @@ public class MemberService {
 	    return memberMapper.deleteMyComments(params);
 	}
 	
-	// 회원 정보 업데이트 날짜
-	public Member selectMemberById(String memberId) {
-		return memberMapper.selectMemberById(memberId);
-	}
-	
 	
 
 

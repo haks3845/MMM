@@ -285,7 +285,7 @@ public class MemberController {
 
             if (result > 0) {
             	// DB에서 방금 수정된 최신 회원 정보(UPDATE_DATE 포함)를 다시 조회해 세션 갱신
-                Member updatedUser = memberService.selectMemberById(loginUser.getMemberId()); // 실제 서비스의 단일 조회 메서드명으로 변경
+                Member updatedUser = memberService.login(loginUser); // 실제 서비스의 단일 조회 메서드명으로 변경
                 session.setAttribute("loginUser", updatedUser);
 
                 response.put("success", true);

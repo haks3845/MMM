@@ -57,6 +57,4 @@ public interface MemberMapper {
 	// 내정보조회 댓글 삭젠
 	int deleteMyComments(Map<String, Object> params);
 	
-	// 회원 정보 업데이트 날짜
-	Member selectMemberById(String memberId);
 }
