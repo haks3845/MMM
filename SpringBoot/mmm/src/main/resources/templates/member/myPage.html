@@ -387,6 +387,7 @@
 	</div>
 
 	<script>
+		// 관리자 페이지로 이동
 		const adminToggleBtn = document.getElementById('admin-accordion-btn');
 
 		if (adminToggleBtn) {
@@ -395,7 +396,7 @@
 			});
 		}
 
-		// 1. 좌측 관리자 메뉴 아코디언
+		/* // 1. 좌측 관리자 메뉴 아코디언
 		const adminBtn = document.getElementById('admin-accordion-btn');
 		const adminMenu = document.getElementById('admin-sub-menu');
 		const arrow = document.getElementById('accordion-arrow');
@@ -417,19 +418,20 @@
 				document.getElementById('tab-comments').classList.add('hidden');
 				document.getElementById(btn.dataset.target).classList.remove('hidden');
 			});
-		});
-		// 4. 프로필 사진 변경 미리보기
+		}); */
+		// 프로필 사진 선택 시 즉시 미리보기 및 서버 업로드
 		document.getElementById('avatar-file-input').addEventListener('change', (e) => {
+			// 1. 선택된 파일 확인 (없으면 중단)
 			const file = e.target.files && e.target.files[0];
 			if (!file) return;
-			// 1. 미리보기
+			// 2. 로컬 파일을 읽어 화면에 즉시 미리보기 표시
 			const reader = new FileReader();
 			reader.onload = (ev) => {
 				document.getElementById('summaryProfileImg').src = ev.target.result;
 			};
 			reader.readAsDataURL(file);
 
-			// 2. 서버 업로드
+			// 3. 서버로 이미지 파일 전송 및 DB 저장
 			const formData = new FormData();
 			formData.append('file', file);
 			fetch('/api/member/profile-img', {method: 'POST', body: formData})
@@ -446,40 +448,64 @@
 				})
 				.catch(err => alert(err.message || '프로필 사진 저장에 실패했습니다.'));
 		});
+		
+		// 프로필 이미지 경로를 표준 URL 형식으로 변환하는 함수
 		const resolveProfileUrl = (profileValue) => {
+			// 값이 없거나 공백뿐이면 기본 프로필 이미지 반환
 			if (!profileValue || !String(profileValue).trim()) {
 				return '/images/profile_default.png';
 			}
 			const val = String(profileValue).trim();
-			//console.log(val);
+			// 이미 전체 URL(http/https)이거나 루트('/') 경로면 그대로 반환
 			if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('/')) {
 				return val;
 			}
-			// DB나 응답에 파일명만 들어오는 경우의 업로드 경로
+			// 파일명만 있는 경우 업로드 폴더 경로를 붙여서 반환
 			return `/uploads/profile/${encodeURIComponent(val)}`;
 		}
-
-		function escapeHtml(str) {
+		
+		// HTML 특수문자를 안전한 문자 엔티티로 변환하여 XSS(스크립트 삽입) 공격 방지
+		const escapeHtml = (str) => {
+			// 값이 비어있으면 빈 문자열 반환 (실행 코드가 한 줄뿐일 때 중괄호 생략 가능)
 			if (!str) return '';
+			// &, <, >, " 기호를 각각 HTML 안전 문자로 치환하여 반환
 			return String(str)
-				.replace(/&/g, '&amp;')
-				.replace(/</g, '&lt;')
-				.replace(/>/g, '&gt;')
-				.replace(/"/g, '&quot;');
+				.replace(/&/g, '&amp;')			// & 기호를 일반 글자로
+				.replace(/</g, '&lt;')			// lt : lessthan
+				.replace(/>/g, '&gt;')			// gr : greaterthan
+				.replace(/"/g, '&quot;');		// 더블쿼테이션("")을 일반 글자로
 		}
-
+		
+		// 검색어와 일치하는 텍스트 부분을 형광펜(<mark>) 스타일로 강조하는 함수 
+		const highlightKeyword = (text, keyword) => {
+			// 1. 원본 텍스트의 HTML 특수문자를 먼저 안전하게 변환 (XSS 방지)
+			const safeText = escapeHtml(text);
+			// 2. 검색어가 비어있으면 강조 없이 안전한 텍스트만 그대로 반환
+			if (!keyword || !keyword.trim()) return safeText;
+			// 3. 검색어에 포함된 정규식 특수문자(., *, + 등)를 일반 문자로 인식되도록 이스케이프 처리
+			const escapedKeyword = escapeHtml(keyword.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+			// 4. 대소문자 구분 없이('i') 전체 문장에서('g') 검색어를 찾는 정규식 생성
+			const regex = new RegExp(`(${escapedKeyword})`, 'gi');
+			// 5. 일치하는 단어를 부트스트랩 배경색(<mark>) 태그로 감싸서 반환
+			return safeText.replace(regex, '<mark class="bg-warning-subtle text-dark px-1 rounded">$1</mark>');
+		}
+		
 		// 날짜 문자열을 YYYY-MM-DD 형식으로 깔끔하게 변환하는 함수
 		const formatDateOnly = (dateValue) => {
+			// 값이 없으면 기본값('-') 반환
 			if (!dateValue) return '-';
 			const str = String(dateValue).trim();
-			// '2026-11-26T14:30:00' 또는 '2026-11-26 14:30:00' 형태면 앞 10자리만 추출
+			// 날짜 뒤에 시간(T14:30:00 등)이 붙어있으면 앞의 YYYY-MM-DD(10자리)만 추출
 			if (str.length >= 10 && /^\d{4}-\d{2}-\d{2}/.test(str)) {
 				return str.substring(0, 10);
 			}
+			// 위 형식에 해당하지 않으면 공백만 제거한 원본 문자열 반환
 			return str;
 		}
-
+		
+		// 로그인한 회원의 요약 정보를 서버에서 조회하여 화면에 반영하는 함수
 		const loadProfileSummary = () => {
+			// 1. 내 정보 API 호출
 			fetch('/api/member/me')
 				.then(res => {
 					if (!res.ok) {
@@ -490,27 +516,29 @@
 				.then(data => {
 					const roleBadge = document.getElementById('memberRoleBadge');
 					const adminSidebar = document.getElementById('admin-sidebar-section'); // 좌측 관리자 메뉴
-					// 백엔드 관리자 필드명 확인 (isAdmin, role, memberRole 등)
+					// 2. 관리자 권한 여부 판별 (다양한 백엔드 필드명 대응)(백엔드 관리자 필드명 확인 (isAdmin, role, memberRole 등))
 					const isAdmin = data.isAdmin === 'Y' || data.isAdmin === true || data.role === 'ADMIN' || data.memberRole === 'ADMIN';
-					
+					// 3. 한 줄 소개(자기소개) 텍스트 적용
 					const profileTextEl = document.getElementById('profileText');
 					if (profileTextEl && data.profile) {
 					    profileTextEl.textContent = data.profile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
 					}
-					
+					// 4. 권한에 따른 회원 배지 스타일 및 좌측 관리자 메뉴 노출 제어
 					if (isAdmin) {		// if(isAdmin != null)
-						// 1. 상단 배지 분홍색 변경
+						// 관리자일 경우: 배지를 분홍색 '관리자'로 변경하고 관리자 메뉴 표시
 						if (roleBadge) {
 							roleBadge.textContent = '관리자';
 							roleBadge.style.backgroundColor = '#fce7f3';
 							roleBadge.style.color = '#db2777';
 							roleBadge.style.border = '1px solid #fbcfe8'
 						}
-						// 2. 좌측 관리자 메뉴 표시
+						// 좌측 관리자 메뉴 표시
 						if (adminSidebar) {
 							adminSidebar.style.display = 'block';
 						}
 					} else {
+						// 일반회원일 경우: '일반회원' 텍스트 표시 및 관리자 메뉴 숨김
+
 						if (roleBadge) {
 							roleBadge.textContent = '일반회원'
 						}
@@ -518,32 +546,34 @@
 							adminSidebar.style.display = 'none';
 						}
 					}
+					// 5. 프로필 이미지 경로 조합 및 렌더링
 					const imgEl = document.getElementById('summaryProfileImg');
 					if (imgEl && data.profileImg) {
 						const rawProfile = `http://${window.location.hostname}:8080` + data.profileImg;
 						imgEl.src = resolveProfileUrl(rawProfile);
 					}
-
+					// 6. 회원 아이디 출력
 					if (document.getElementById('summaryId')) {
 						document.getElementById('summaryId').textContent = data.memberId || '-';
 					}
+					// 7. 이름 및 닉네임 분리 출력
 					const name = data.memberName || '-';
 					const nick = data.nickName ? `(${data.nickName})` : '';
-					// 1. 이름만 출력
+					// 7-1. 이름만 출력
 					if (document.getElementById('summaryNameNick')) {
 						document.getElementById('summaryNameNick').textContent = name;
 						//document.getElementById('summaryNameNick').textContent = `${name} ${nick}`.trim();
 					}
-					// 2. 닉네임만 별도 출력
+					// 7-2. 닉네임만 별도 출력
 					if (document.getElementById('summaryNickname')) {
 						document.getElementById('summaryNickname').textContent = nick;
 					}
-
+					// 8. 이메일 출력
 					if (document.getElementById('summaryEmail')) {
 						document.getElementById('summaryEmail').textContent = data.email || '-';		// data.email ? data.email : '-'
 					}
 
-					// 가입일 및 최근 수정일 표시 추가
+					// 9. 가입일 및 최근 수정일(YYYY-MM-DD 형식) 출력
 					document.getElementById('summaryEnrollDate').textContent = formatDateOnly(data.enrollDate);
 					document.getElementById('summaryUpdatedDate').textContent = formatDateOnly(data.updateDate);
 				})
@@ -552,12 +582,13 @@
 
 		// 게시판 종류 별 뱃지
 		const getBoardTypeBadge = (boardType) => {
+			// 값이 없으면 빈 문자열 반환
 			if (!boardType) return '';
 			const type = String(boardType).trim().toUpperCase();
-
+			// 기본 라벨과 색상 설정 (정의되지 않은 타입 대비)
 			let label = escapeHtml(boardType);
 			let badgeClass = 'text-bg-secondary';
-
+			// 게시판 타입 번호별 라벨 및 부트스트랩 배지 색상 지정
 			switch (type) {
 				case '1':
 					label = '공지';
@@ -574,34 +605,36 @@
 					badgeClass = 'text-bg-success';
 					break;
 			}
-
+			// 완성된 배지 HTML 요소 반환
 			return `<span class="badge ${badgeClass} me-2" style="font-size: 11px;">${label}</span>`;
 		}
 
 		//페이지네이션 적용
+		// 현재 게시글 검색 키워드 저장 변수
 		let currentPostKeyword = '';
 		// 공통 페이지네이션 버튼 생성 함수 (5개 단위 블록)
 		const renderPagination = (containerId, currentPage, totalPages, onPageClickFnName) => {
+			// 1. 페이지네이션을 표시할 HTML 요소 확인 (없으면 종료)
 			const navEl = document.getElementById(containerId);
 			if (!navEl) return;
-
+			// 2. 전체 페이지가 1페이지 이하면 페이지네이션 버튼 숨김 처리
 			if (totalPages <= 1) {
 				navEl.innerHTML = '';
 				return;
 			}
-
+			// 3. 현재 페이지가 속한 5개 단위 블록의 시작/끝 페이지 번호 계산 (예: 1~5, 6~10)
 			const blockSize = 5;
 			const startPage = Math.floor((currentPage - 1) / blockSize) * blockSize + 1;
 			const endPage = Math.min(startPage + blockSize - 1, totalPages);
 
 			let html = '';
-
+			// 4. 이전 페이지(«) 버튼 생성 (첫 페이지일 경우 비활성화)
 			// 이전 버튼
 			html += `
 		        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
 		            <button class="page-link" type="button" onclick="${onPageClickFnName}(${currentPage - 1})">&laquo;</button>
 		        </li>`;
-
+		    // 5. 시작~끝 페이지 번호 버튼 생성 (현재 페이지는 active 강조 표시)
 			// 페이지 번호 버튼
 			for (let i = startPage; i <= endPage; i++) {
 				html += `
@@ -609,32 +642,25 @@
 		                <button class="page-link" type="button" onclick="${onPageClickFnName}(${i})">${i}</button>
 		            </li>`;
 			}
-
+			// 6. 다음 페이지(») 버튼 생성 (마지막 페이지일 경우 비활성화)
 			// 다음 버튼
 			html += `
 		        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
 		            <button class="page-link" type="button" onclick="${onPageClickFnName}(${currentPage + 1})">&raquo;</button>
 		        </li>`;
-
+		    // 7. 조립된 페이지네이션 HTML을 화면에 렌더링
 			navEl.innerHTML = html;
 		}
 
-		// 검색어 하이라이팅 유틸 함수 (필요 시 escapeHtml 아래에 배치)
-		const highlightKeyword = (text, keyword) => {
-			const safeText = escapeHtml(text);
-			if (!keyword || !keyword.trim()) return safeText;
+		
 
-			const escapedKeyword = escapeHtml(keyword.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-			const regex = new RegExp(`(${escapedKeyword})`, 'gi');
-			return safeText.replace(regex, '<mark class="bg-warning-subtle text-dark px-1 rounded">$1</mark>');
-		}
-
-		// 체크박스 상태 및 삭제 버튼 활성화 동기화
+		// 전체 선택 체크박스, 개별 체크박스, 선택 삭제 버튼의 상태를 서로 동기화하는 함수
 		const setupCheckboxSync = (selectAllId, itemClass, deleteBtnId) => {
-			const selectAllEl = document.getElementById(selectAllId);
-			const deleteBtnEl = document.getElementById(deleteBtnId);
-			const itemCheckboxes = document.querySelectorAll(`.${itemClass}`);
-
+			// 1. 제어할 HTML 요소들 조회
+			const selectAllEl = document.getElementById(selectAllId);			// 전체 선택 체크박스
+			const deleteBtnEl = document.getElementById(deleteBtnId);			// 선택 삭제 버튼
+			const itemCheckboxes = document.querySelectorAll(`.${itemClass}`);	// 개별 항목 체크박스 목록
+			// 2. 초기 상태 세팅 (목록이 비어있으면 전체 선택 체크박스 비활성화)
 			if (selectAllEl) {
 				selectAllEl.checked = false;
 				selectAllEl.disabled = itemCheckboxes.length === 0;
@@ -643,20 +669,22 @@
 				deleteBtnEl.disabled = true;
 				deleteBtnEl.textContent = '선택 삭제';
 			}
-
+			// 3. 체크된 개수에 따라 전체 선택 여부 및 삭제 버튼 문구/활성화를 갱신하는 내부 함수
 			const updateState = () => {
 				const checkedItems = document.querySelectorAll(`.${itemClass}:checked`);
+				// 모든 개별 항목이 체크되었을 때만 '전체 선택' 체크박스 활성화
 				if (selectAllEl) {
 					selectAllEl.checked = itemCheckboxes.length > 0 && checkedItems.length === itemCheckboxes.length;
 				}
+				// 1개 이상 선택 시 삭제 버튼 활성화 및 선택 개수 표시 (예: 선택 삭제 (3))
 				if (deleteBtnEl) {
 					deleteBtnEl.disabled = checkedItems.length === 0;
 					deleteBtnEl.textContent = checkedItems.length > 0 ? `선택 삭제 (${checkedItems.length})` : '선택 삭제';
 				}
 			};
-
+			// 4. 각 개별 체크박스 클릭 시 상태 갱신 이벤트 연결
 			itemCheckboxes.forEach(cb => cb.addEventListener('change', updateState));
-
+			// 5. '전체 선택' 체크박스 클릭 시 모든 개별 체크박스 일괄 선택/해제 후 상태 갱신
 			if (selectAllEl) {
 				selectAllEl.onchange = () => {
 					itemCheckboxes.forEach(cb => cb.checked = selectAllEl.checked);
@@ -665,17 +693,16 @@
 			}
 		}
 
-		// 내 게시글 조회 (페이지 + 검색어)
-		//const loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
+		// 내 게시글 목록 조회 및 화면 렌더링 (페이지 번호 + 검색어 지원)
 		window.loadMyPosts = (page = 1, keyword = currentPostKeyword) => {
+			// 1. 현재 검색어 상태 저장 및 DOM 요소 조회
 			currentPostKeyword = keyword;
 			const container = document.getElementById('tab-posts');
 			const countBadge = document.getElementById('postCount');			// 탭 버튼 옆 숫자
-
-			// 페이지 이동/새로고침 시 게시글 전체선택 체크박스 초기화 (HTML의 전체선택 input ID에 맞게 수정하세요)
+			// 2. 페이지 이동 및 새로고침 시 '전체 선택' 체크박스 해제 초기화
 			const selectAllPost = document.getElementById('selectAllPosts');
 			if (selectAllPost) selectAllPost.checked = false;
-
+			// 3. 페이지 번호와 검색어를 쿼리스트링으로 조합하여 API 호출
 			const url = `/api/member/posts?page=${page}&keyword=${encodeURIComponent(keyword)}`;
 
 			fetch(url)
@@ -688,17 +715,18 @@
 					const totalCount = data.totalCount ?? 0;
 
 					if (countBadge) countBadge.textContent = totalCount;
-					// 상단 프로필 통계 '작성한 글' 숫자도 동시 업데이트
+					// 4. 게시글 총 개수 배지 및 상단 프로필 통계 숫자 업데이트
 					const topPostStat = document.querySelectorAll('.profile-stats .stat-num')[0];
+					// 상단 프로필 통계 '작성한 글' 숫자도 동시 업데이트
 					if (topPostStat) topPostStat.textContent = totalCount;
-
+					// 5. 조회된 게시글이 없을 경우 안내 문구 표시 및 페이지네이션 초기화
 					if (list.length === 0) {
 						container.innerHTML = `<li class="compact-post-item" style="justify-content:center;color:#94a3b8;font-size:12.5px;">작성한 게시글이 없습니다.</li>`;
 						renderPagination('postPagination', 1, 0, 'loadMyPosts');
 						return;
 					}
-
-					// 백엔드에서 페이지당 개수를 잘라서 내려주므로 .slice(0, 4) 제거
+					
+					// 6. 게시글 데이터 배열을 순회하며 HTML 리스트 아이템 생성 (다양한 백엔드 필드명 대응)				
 					container.innerHTML = list.map(post => {
 						const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
 						const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
@@ -717,31 +745,31 @@
 		            <span class="compact-date">${createdAt}</span>
 		          </li>`;
 					}).join('');
-
-					// 페이지네이션 버튼 생성
+					// 7. 하단 페이지네이션 버튼 생성
 					const currentPage = data.currentPage ?? page;
 					const totalPages = data.totalPages ?? Math.ceil(totalCount / 10);
 					renderPagination('postPagination', currentPage, totalPages, 'loadMyPosts');
 				})
 				.catch(err => {
+					// 8. 네트워크/서버 오류 발생 시 에러 메시지 출력
 					console.error(err);
 					container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">게시글을 불러오는 중 오류가 발생했습니다.</li>`;
 				});
 
 		};
-
-		// 내 댓글 조회 (페이지)
+		
+		// 현재 댓글 검색 키워드 저장 변수
 		let currentCommentKeyword = '';
-		//const loadMyComments = (page = 1, keyword = currentCommentKeyword) => {
+		// 내 댓글 목록 조회 및 화면 렌더링 (페이지 번호 + 검색어 지원)
 		window.loadMyComments = (page = 1, keyword = currentCommentKeyword) => {
+			// 1. 현재 검색어 상태 저장 및 DOM 요소 조회
 			currentCommentKeyword = keyword;
 			const container = document.getElementById('tab-comments');
 			const countBadge = document.getElementById('commentCount');
-
-			// 댓글 전체선택 체크박스 초기화
+			// 2. 페이지 이동 및 새로고침 시 댓글 '전체 선택' 체크박스 해제 초기화
 			const selectAllComment = document.getElementById('selectAllComments');
 			if (selectAllComment) selectAllComment.checked = false;
-
+			// 3. 페이지 번호와 검색어를 쿼리스트링으로 조합하여 API 호출
 			const url = `/api/member/comments?page=${page}&keyword=${encodeURIComponent(keyword)}`;
 
 			fetch(url)
@@ -752,19 +780,18 @@
 				.then(data => {
 					const list = Array.isArray(data.list) ? data.list : [];
 					const totalCount = data.totalCount ?? 0;
-
+					// 4. 댓글 총 개수 배지 및 상단 프로필 통계 숫자 업데이트
 					if (countBadge) countBadge.textContent = totalCount;
 					// 상단 프로필 통계 '작성한 댓글' 숫자도 동시 업데이트
 					const topCommentStat = document.querySelectorAll('.profile-stats .stat-num')[1];
 					if (topCommentStat) topCommentStat.textContent = totalCount;
-
+					// 5. 조회된 댓글이 없을 경우 안내 문구 표시 및 페이지네이션 초기화
 					if (list.length === 0) {
 						container.innerHTML = `<li class="compact-post-item" style="justify-content:center;color:#94a3b8;font-size:12.5px;">작성한 댓글이 없습니다.</li>`;
 						renderPagination('commentPagination', 1, 0, 'loadMyComments');
 						return;
 					}
-
-					// 대시보드용 최신 4개만 출력
+					// 6. 댓글 데이터 배열을 순회하며 HTML 리스트 아이템 생성 (다양한 백엔드 필드명 대응)
 					container.innerHTML = list.map(comment => {
 						const commentId = comment.comNo ?? comment.replyNo ?? comment.id ?? '';
 						const postId = comment.boardNo ?? '';
@@ -785,21 +812,22 @@
 			            <span class="compact-date">${createdAt}</span>
 			          </li>`;
 					}).join('');
-					// 페이지네이션 버튼 생성
+					// 7. 하단 페이지네이션 버튼 생성
 					const currentPage = data.currentPage ?? page;
 					const totalPages = data.totalPages ?? Math.ceil(totalCount / 10);
 					renderPagination('commentPagination', currentPage, totalPages, 'loadMyComments');
 				})
 				.catch(err => {
+					// 8. 네트워크/서버 오류 발생 시 에러 메시지 출력
 					console.error(err);
 					container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">댓글을 불러오는 중 오류가 발생했습니다.</li>`;
 				});
 
 		};
 
-		// 검색 버튼 클릭 및 엔터키 이벤트 등록
+		/* // HTML 문서 로딩 완료 후 검색 및 선택 삭제 이벤트 초기화
 		document.addEventListener('DOMContentLoaded', () => {
-
+			// 1. 게시글 및 댓글 검색 관련 DOM 요소 조회
 			const searchInput = document.getElementById('postSearchInput');
 			const searchBtn = document.getElementById('postSearchBtn');
 			const postResetBtn = document.getElementById('postResetBtn');
@@ -808,7 +836,7 @@
 			const commentSearchBtn = document.getElementById('commentSearchBtn');
 			const commentResetBtn = document.getElementById('commentResetBtn');
 
-			// 게시글 검색 초기화 버튼
+			// 2. 게시글 검색 실행 (검색 버튼 클릭 또는 입력창 엔터키 입력 시 1페이지부터 조회)
 			if (searchBtn && searchInput) {
 				searchBtn.addEventListener('click', () => {
 					loadMyPosts(1, searchInput.value.trim());
@@ -816,12 +844,12 @@
 
 				searchInput.addEventListener('keydown', (e) => {
 					if (e.key === 'Enter') {
-						e.preventDefault();
+						e.preventDefault();							// 폼 기본 제출(새로고침) 방지
 						loadMyPosts(1, searchInput.value.trim());
 					}
 				});
 			}
-
+			// 3. 게시글 검색 초기화 (검색창 비우고 전체 목록 1페이지 재조회)
 			if (postResetBtn && searchInput) {
 				postResetBtn.addEventListener('click', () => {
 					searchInput.value = '';
@@ -831,7 +859,7 @@
 
 			}
 
-			// 댓글 검색 초기화 버튼
+			// 4. 댓글 검색 실행 (검색 버튼 클릭 또는 입력창 엔터키 입력 시 1페이지부터 조회)
 			if (commentSearchBtn && commentSearchInput) {
 				commentSearchBtn.addEventListener('click', () => {
 					loadMyComments(1, commentSearchInput.value.trim());
@@ -839,29 +867,31 @@
 
 				commentSearchInput.addEventListener('keydown', (e) => {
 					if (e.key === 'Enter') {
-						e.preventDefault();
+						e.preventDefault();							// 폼 기본 제출(새로고침) 방지
 						loadMyComments(1, commentSearchInput.value.trim());
 					}
 				});
 			}
-
+			// 5. 댓글 검색 초기화 (검색창 비우고 전체 목록 1페이지 재조회)
 			if (commentResetBtn && commentSearchInput) {
 				commentResetBtn.addEventListener('click', () => {
 					commentSearchInput.value = '';
 					loadMyComments(1, '');
 				});
 			}
+			// 6. 선택한 게시글 일괄 삭제 처리
 			const deleteSelectedPostsBtn = document.getElementById('deleteSelectedPostsBtn');
 			if (deleteSelectedPostsBtn) {
 				deleteSelectedPostsBtn.addEventListener('click', () => {
+					// 1) 체크된 게시글 체크박스에서 게시글 번호(value)만 뽑아 숫자 배열로 변환
 					const checkedIds = Array.from(document.querySelectorAll('.post-checkbox:checked'))
 						.map(cb => Number(cb.value));
 					if (checkedIds.length === 0) return;
-
+					// 2) 사용자에게 최종 삭제 확인 창 표시 (취소 클릭 시 중단)
 					if (!confirm(`선택한 게시글 ${checkedIds.length}개를 정말 삭제하시겠습니까?\n(게시글에 달린 댓글도 함께 삭제됩니다.)`)) {
 						return;
 					}
-
+					// 3) 서버로 삭제할 게시글 번호 배열을 JSON 형태로 전송
 					fetch('/api/member/posts/delete', {
 						method: 'POST',
 						headers: {'Content-Type': 'application/json'},
@@ -872,28 +902,34 @@
 							return res.json();
 						})
 						.then(() => {
+							// 4) 삭제 성공 시 알림 후 게시글과 댓글 목록(연관 댓글 삭제 반영) 동시 새로고침
 							alert('선택한 게시글이 삭제되었습니다.');
 							loadMyPosts(1, currentPostKeyword);
 							loadMyComments(1, currentCommentKeyword);
 						})
 						.catch(err => {
+							// 5) 오류 발생 시 콘솔 기록 및 실패 알림창 표시
 							console.error(err);
 							alert('게시글 삭제 중 오류가 발생했습니다.');
 						});
 				});
 			}
-
+			
+			// 7. 선택한 댓글 일괄 삭제 처리
 			const deleteSelectedCommentsBtn = document.getElementById('deleteSelectedCommentsBtn');
 			if (deleteSelectedCommentsBtn) {
 				deleteSelectedCommentsBtn.addEventListener('click', () => {
+					// 1) 체크된 댓글 체크박스에서 댓글 번호(value)만 뽑아 숫자 배열로 변환
 					const checkedIds = Array.from(document.querySelectorAll('.comment-checkbox:checked'))
 						.map(cb => Number(cb.value));
 					if (checkedIds.length === 0) return;
-
+					
+					// 2) 사용자에게 최종 삭제 확인 창 표시 (취소 클릭 시 중단)
 					if (!confirm(`선택한 댓글 ${checkedIds.length}개를 정말 삭제하시겠습니까?`)) {
 						return;
 					}
-
+					
+					// 3) 서버로 삭제할 댓글 번호 배열을 JSON 형태로 전송
 					fetch('/api/member/comments/delete', {
 						method: 'POST',
 						headers: {'Content-Type': 'application/json'},
@@ -904,22 +940,25 @@
 							return res.json();
 						})
 						.then(() => {
+							// 4) 삭제 성공 시 알림 후 댓글 목록 1페이지 새로고침
 							alert('선택한 댓글이 삭제되었습니다.');
 							loadMyComments(1, currentCommentKeyword);
 						})
 						.catch(err => {
+							// 5) 오류 발생 시 콘솔 기록 및 실패 알림창 표시
 							console.error(err);
 							alert('댓글 삭제 중 오류가 발생했습니다.');
 						});
 				});
 			}
+			// 8. 페이지 최초 진입 시 회원 요약, 내 게시글(1페이지), 내 댓글(1페이지) 데이터 초기 로드
 
 			loadProfileSummary();
 			loadMyPosts(1);
 			loadMyComments(1);
 		});
-
-		// 프로필 사진
+ */
+		/* // 프로필 사진
 		function initProfileUpload() {
 			const fileInput = document.getElementById('profileFileInput');
 			const imgEl = document.getElementById('summaryProfileImg');
@@ -964,7 +1003,7 @@
 						alert(err.message || '업로드 중 오류가 발생했습니다.');
 					});
 			});
-		}
+		} */
 
 		let realtimeChart = null;
 		let drRequested = false; // 서버에 저장된 감축 요청 상태
@@ -1221,16 +1260,18 @@
 				deleteCommentsBtn.disabled = (checkedCommentsCount === 0); 	// 1개 이상 체크되면 활성화(false)
 			}
 		};
-
+		
+		/* // HTML 문서 로딩 완료 후 체크박스 동기화, 자기소개 수정, 실시간 전력/감축 데이터 주기적 조회 초기화
 		document.addEventListener('DOMContentLoaded', () => {
-
+			// 체크박스 선택 여부에 따라 해당 게시글/댓글 행(li)의 선택 강조(selected) 스타일 토글
 			const updateHighlight = (checkbox) => {
 				const li = checkbox.closest('.compact-post-item');
 				if (li) li.classList.toggle('selected', checkbox.checked);
 			};
 
-			// 개별 체크박스 변경 시 하이라이트 + 상단 전체선택 동기화
+			// 1. 개별 체크박스 변경 감지 (이벤트 위임): 행 하이라이트, 상단 전체선택 동기화, 삭제 버튼 상태 갱신
 			document.addEventListener('change', (e) => {
+				// 게시글 개별 체크박스 변경 시
 				if (e.target.classList.contains('post-checkbox')) {
 					updateHighlight(e.target);
 					const all = document.querySelectorAll('.post-checkbox');
@@ -1239,7 +1280,7 @@
 					if (selectAllPost) selectAllPost.checked = all.length > 0 && all.length === checked.length;
 					updateDeleteBtnState();
 				}
-
+				// 댓글 개별 체크박스 변경 시
 				if (e.target.classList.contains('comment-checkbox')) {
 					updateHighlight(e.target);
 					const all = document.querySelectorAll('.comment-checkbox');
@@ -1250,7 +1291,7 @@
 				}
 			});
 
-			// 게시글 전체선택 클릭
+			// 2. 게시글 '전체 선택' 체크박스 클릭 시 모든 게시글 일괄 선택/해제
 			const selectAllPosts = document.getElementById('selectAllPosts');
 			if (selectAllPosts) {
 				selectAllPosts.addEventListener('change', (e) => {
@@ -1262,7 +1303,7 @@
 				});
 			}
 
-			// 댓글 전체선택 클릭
+			// 3. 댓글 '전체 선택' 체크박스 클릭 시 모든 댓글 일괄 선택/해제
 			const selectAllComments = document.getElementById('selectAllComments');
 			if (selectAllComments) {
 				selectAllComments.addEventListener('change', (e) => {
@@ -1274,14 +1315,14 @@
 				});
 			}
 			
-			// 자기소개 인라인 수정 / 취소 / 저장 (이벤트 위임)
+			// 4. 자기소개 인라인 수정 / 취소 / 저장 버튼 클릭 처리 (이벤트 위임)
 			document.addEventListener('click', (e) => {
 			  const profileViewBox = document.getElementById('profileViewBox');
 			  const profileEditBox = document.getElementById('profileEditBox');
 			  const profileText = document.getElementById('profileText');
 			  const profileInput = document.getElementById('profileInput');
 
-			  // 1) 수정 버튼 클릭 -> 입력 모드로 전환
+			  // 4-1) 수정 버튼 클릭 -> 보기 영역 숨기고 입력창 표시 및 포커스
 			  if (e.target.closest('#editProfileBtn')) {
 			    if (profileViewBox && profileEditBox && profileInput) {
 			      const currentText = profileText ? profileText.textContent.trim() : '';
@@ -1292,7 +1333,7 @@
 			    }
 			  }
 
-			  // 2) 취소 버튼 클릭 -> 보기 모드로 복귀
+			  // 4-2) 취소 버튼 클릭 -> 입력창 숨기고 기존 보기 영역으로 복귀
 			  if (e.target.closest('#cancelProfileBtn')) {
 			    if (profileViewBox && profileEditBox) {
 			      profileEditBox.style.display = 'none';
@@ -1300,13 +1341,13 @@
 			    }
 			  }
 
-			  // 3) 저장 버튼 클릭 -> 서버 전송
+			  // 4-3) 저장 버튼 클릭 -> 서버에 자기소개 저장 요청
 			  if (e.target.closest('#saveProfileBtn')) {
 			    saveProfileBio();
 			  }
 			});
 
-			// 입력창에서 엔터키로 저장
+			// 6. 수정된 자기소개 텍스트를 서버 API로 전송하고 화면에 반영하는 함수
 			document.addEventListener('keydown', (e) => {
 			  if (e.target && e.target.id === 'profileInput' && e.key === 'Enter') {
 			    e.preventDefault();
@@ -1334,6 +1375,7 @@
 			    return res.json();
 			  })
 			  .then(() => {
+				// 저장 성공 시 변경된 문구(비어있으면 기본 문구) 적용 후 보기 모드로 전환
 			    if (profileText) {
 			      profileText.textContent = newProfile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
 			    }
@@ -1345,20 +1387,311 @@
 			    alert('자기소개 저장 중 오류가 발생했습니다.');
 			  });
 			}
-			
+			// 7. 페이지 초기 진입 시 차트 생성 및 회원 정보/게시글/댓글/실시간 전력 데이터 최초 로드
 			initRealtimeChart();
 			loadProfileSummary();
 			loadMyPosts();
 			loadMyComments();
 			initProfileUpload();
 			loadRealtimePower();
+			// 8. 2초 간격으로 실시간 전력 사용량 및 DR 감축 상태 주기적 갱신
 			setInterval(loadRealtimePower, 2000);
 			setInterval(loadReductionState, 2000);
 
-			// 감축 토글 버튼
+			// 9. DR 감축 모드 토글 버튼 클릭 이벤트 연결 및 초기 감축 상태 조회
 			document.getElementById('drStatusBadge').addEventListener('click', toggleReduction);
 			loadReductionState();
-		}); 
+		});  */
+		
+		// HTML 문서 로딩 완료 후 페이지 내 모든 이벤트 및 초기 데이터 로드
+		document.addEventListener('DOMContentLoaded', () => {
+
+			// ==========================================
+			// 1. 체크박스 행 하이라이트 & 선택 삭제 버튼 상태 동기화
+			// ==========================================
+			// 체크박스 선택 여부에 따라 해당 게시글/댓글 행(li)의 강조(selected) 스타일 토글
+			const updateHighlight = (checkbox) => {
+				const li = checkbox.closest('.compact-post-item');
+				if (li) li.classList.toggle('selected', checkbox.checked);
+			};
+
+			// 체크된 항목 개수에 맞춰 '선택 삭제' 버튼의 활성화 여부와 선택 개수 문구를 갱신
+			const updateDeleteBtnState = () => {
+				const checkedPosts = document.querySelectorAll('.post-checkbox:checked').length;
+				const deletePostBtn = document.getElementById('deleteSelectedPostsBtn');
+				if (deletePostBtn) {
+					deletePostBtn.disabled = checkedPosts === 0;
+					deletePostBtn.textContent = checkedPosts > 0 ? `선택 삭제 (${checkedPosts})` : '선택 삭제';
+				}
+				
+				// 댓글 삭제 버튼 상태 업데이트
+				const checkedComments = document.querySelectorAll('.comment-checkbox:checked').length;
+				const deleteCommentBtn = document.getElementById('deleteSelectedCommentsBtn');
+				if (deleteCommentBtn) {
+					deleteCommentBtn.disabled = checkedComments === 0;
+					deleteCommentBtn.textContent = checkedComments > 0 ? `선택 삭제 (${checkedComments})` : '선택 삭제';
+				}
+			};
+
+			// 개별 체크박스 변경 감지 (이벤트 위임): 행 하이라이트 + 상단 전체선택 동기화 + 삭제 버튼 갱신
+			document.addEventListener('change', (e) => {
+				// 게시글 개별 체크박스 클릭 시
+				if (e.target.classList.contains('post-checkbox')) {
+					updateHighlight(e.target);
+					const all = document.querySelectorAll('.post-checkbox');
+					const checked = document.querySelectorAll('.post-checkbox:checked');
+					const selectAllPost = document.getElementById('selectAllPosts');
+					if (selectAllPost) selectAllPost.checked = all.length > 0 && all.length === checked.length;
+					updateDeleteBtnState();
+				}
+				
+				// 댓글 개별 체크박스 클릭 시
+				if (e.target.classList.contains('comment-checkbox')) {
+					updateHighlight(e.target);
+					const all = document.querySelectorAll('.comment-checkbox');
+					const checked = document.querySelectorAll('.comment-checkbox:checked');
+					const selectAllComment = document.getElementById('selectAllComments');
+					if (selectAllComment) selectAllComment.checked = all.length > 0 && all.length === checked.length;
+					updateDeleteBtnState();
+				}
+			});
+
+			// 게시글 '전체 선택' 체크박스 클릭 시 모든 게시글 일괄 선택/해제
+			const selectAllPosts = document.getElementById('selectAllPosts');
+			if (selectAllPosts) {
+				selectAllPosts.addEventListener('change', (e) => {
+					document.querySelectorAll('.post-checkbox').forEach(cb => {
+						cb.checked = e.target.checked;
+						updateHighlight(cb);
+					});
+					updateDeleteBtnState();
+				});
+			}
+
+			// 댓글 '전체 선택' 체크박스 클릭 시 모든 댓글 일괄 선택/해제
+			const selectAllComments = document.getElementById('selectAllComments');
+			if (selectAllComments) {
+				selectAllComments.addEventListener('change', (e) => {
+					document.querySelectorAll('.comment-checkbox').forEach(cb => {
+						cb.checked = e.target.checked;
+						updateHighlight(cb);
+					});
+					updateDeleteBtnState();
+				});
+			}
+
+			// ==========================================
+			// 2. 게시글 & 댓글 검색 / 초기화 이벤트
+			// ==========================================
+				
+			// 게시글 검색(버튼 클릭, 엔터키) 및 검색 초기화	
+			const searchInput = document.getElementById('postSearchInput');
+			const searchBtn = document.getElementById('postSearchBtn');
+			const postResetBtn = document.getElementById('postResetBtn');
+
+			if (searchBtn && searchInput) {
+				searchBtn.addEventListener('click', () => loadMyPosts(1, searchInput.value.trim()));
+				searchInput.addEventListener('keydown', (e) => {
+					if (e.key === 'Enter') {
+						e.preventDefault();					// 폼 기본 새로고침 방지
+						loadMyPosts(1, searchInput.value.trim());
+					}
+				});
+			}
+			if (postResetBtn && searchInput) {
+				postResetBtn.addEventListener('click', () => {
+					searchInput.value = '';
+					loadMyPosts(1, '');
+				});
+			}
+
+			// 댓글 검색(버튼 클릭, 엔터키) 및 검색 초기화
+			const commentSearchInput = document.getElementById('commentSearchInput');
+			const commentSearchBtn = document.getElementById('commentSearchBtn');
+			const commentResetBtn = document.getElementById('commentResetBtn');
+
+			if (commentSearchBtn && commentSearchInput) {
+				commentSearchBtn.addEventListener('click', () => loadMyComments(1, commentSearchInput.value.trim()));
+				commentSearchInput.addEventListener('keydown', (e) => {
+					if (e.key === 'Enter') {
+						e.preventDefault();					// 폼 기본 새로고침 방지
+						loadMyComments(1, commentSearchInput.value.trim());
+					}
+				});
+			}
+			if (commentResetBtn && commentSearchInput) {
+				commentResetBtn.addEventListener('click', () => {
+					commentSearchInput.value = '';
+					loadMyComments(1, '');
+				});
+			}
+
+			// ==========================================
+			// 3. 선택한 게시글 & 댓글 일괄 삭제 이벤트
+			// ==========================================
+				
+			// 선택한 게시글 일괄 삭제 (연관된 댓글 목록까지 함께 새로고침)
+			const deleteSelectedPostsBtn = document.getElementById('deleteSelectedPostsBtn');
+			if (deleteSelectedPostsBtn) {
+				deleteSelectedPostsBtn.addEventListener('click', () => {
+					// 체크된 게시글 번호(value)를 숫자 배열로 추출
+					const checkedIds = Array.from(document.querySelectorAll('.post-checkbox:checked')).map(cb => Number(cb.value));
+					if (checkedIds.length === 0) return;
+					
+					// 최종 삭제 확인 후 서버에 삭제 요청
+					if (!confirm(`선택한 게시글 ${checkedIds.length}개를 정말 삭제하시겠습니까?\n(게시글에 달린 댓글도 함께 삭제됩니다.)`)) return;
+
+					fetch('/api/member/posts/delete', {
+						method: 'POST',
+						headers: {'Content-Type': 'application/json'},
+						body: JSON.stringify(checkedIds)
+					})
+						.then(res => {
+							if (!res.ok) throw new Error('게시글 삭제 실패');
+							return res.json();
+						})
+						.then(() => {
+							alert('선택한 게시글이 삭제되었습니다.');
+							loadMyPosts(1, currentPostKeyword);
+							loadMyComments(1, currentCommentKeyword);
+							updateDeleteBtnState();
+						})
+						.catch(err => {
+							console.error(err);
+							alert('게시글 삭제 중 오류가 발생했습니다.');
+						});
+				});
+			}
+			
+			// 선택한 댓글 일괄 삭제
+			const deleteSelectedCommentsBtn = document.getElementById('deleteSelectedCommentsBtn');
+			if (deleteSelectedCommentsBtn) {
+				deleteSelectedCommentsBtn.addEventListener('click', () => {
+					// 체크된 댓글 번호(value)를 숫자 배열로 추출
+					const checkedIds = Array.from(document.querySelectorAll('.comment-checkbox:checked')).map(cb => Number(cb.value));
+					if (checkedIds.length === 0) return;
+					
+					// 최종 삭제 확인 후 서버에 삭제 요청
+					if (!confirm(`선택한 댓글 ${checkedIds.length}개를 정말 삭제하시겠습니까?`)) return;
+
+					fetch('/api/member/comments/delete', {
+						method: 'POST',
+						headers: {'Content-Type': 'application/json'},
+						body: JSON.stringify(checkedIds)
+					})
+						.then(res => {
+							if (!res.ok) throw new Error('댓글 삭제 실패');
+							return res.json();
+						})
+						.then(() => {
+							alert('선택한 댓글이 삭제되었습니다.');
+							loadMyComments(1, currentCommentKeyword);
+							updateDeleteBtnState();
+						})
+						.catch(err => {
+							console.error(err);
+							alert('댓글 삭제 중 오류가 발생했습니다.');
+						});
+				});
+			}
+
+			// ==========================================
+			// 4. 자기소개 인라인 수정 / 취소 / 저장
+			// ==========================================
+			
+			// 수정/취소/저장 버튼 클릭 이벤트 위임 처리
+			document.addEventListener('click', (e) => {
+				const profileViewBox = document.getElementById('profileViewBox');
+				const profileEditBox = document.getElementById('profileEditBox');
+				const profileText = document.getElementById('profileText');
+				const profileInput = document.getElementById('profileInput');
+				
+				// 1) 수정 버튼 -> 보기 영역 숨기고 입력창 열기
+				if (e.target.closest('#editProfileBtn')) {
+					if (profileViewBox && profileEditBox && profileInput) {
+						const currentText = profileText ? profileText.textContent.trim() : '';
+						profileInput.value = (currentText === '짧은 자기소개를 입력해 보세요!') ? '' : currentText;
+						profileViewBox.style.display = 'none';
+						profileEditBox.style.display = 'flex';
+						profileInput.focus();
+					}
+				}
+				
+				// 2) 취소 버튼 -> 입력창 닫고 보기 영역으로 복귀
+				if (e.target.closest('#cancelProfileBtn')) {
+					if (profileViewBox && profileEditBox) {
+						profileEditBox.style.display = 'none';
+						profileViewBox.style.display = 'flex';
+					}
+				}
+				
+				// 3) 저장 버튼 -> 서버 저장 함수 호출
+				if (e.target.closest('#saveProfileBtn')) {
+					saveProfileBio();
+				}
+			});
+			
+			// 자기소개 입력창에서 엔터키 입력 시 즉시 저장
+			document.addEventListener('keydown', (e) => {
+				if (e.target && e.target.id === 'profileInput' && e.key === 'Enter') {
+					e.preventDefault();
+					saveProfileBio();
+				}
+			});
+			
+			// 수정된 자기소개 내용을 서버 API로 전송하고 화면에 반영
+			function saveProfileBio() {
+				const profileViewBox = document.getElementById('profileViewBox');
+				const profileEditBox = document.getElementById('profileEditBox');
+				const profileText = document.getElementById('profileText');
+				const profileInput = document.getElementById('profileInput');
+
+				if (!profileInput) return;
+				const newProfile = profileInput.value.trim();
+
+				fetch('/api/member/profile-bio', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ profile: newProfile })
+				})
+					.then(res => {
+						if (!res.ok) throw new Error('자기소개 저장 실패');
+						return res.json();
+					})
+					.then(() => {
+						// 저장 완료 후 화면 문구 갱신 및 보기 모드로 전환
+						if (profileText) {
+							profileText.textContent = newProfile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
+						}
+						if (profileEditBox) profileEditBox.style.display = 'none';
+						if (profileViewBox) profileViewBox.style.display = 'flex';
+					})
+					.catch(err => {
+						console.error(err);
+						alert('자기소개 저장 중 오류가 발생했습니다.');
+					});
+			}
+
+			// ==========================================
+			// 5. 페이지 초기 데이터 로드 및 실시간 모니터링 시작
+			// ==========================================
+				
+			// 차트 초기화 및 회원 요약, 게시글, 댓글, 실시간 전력/감축 데이터 최초 조회
+			initRealtimeChart();
+			loadProfileSummary();
+			loadMyPosts(1);
+			loadMyComments(1);
+			loadRealtimePower();
+			loadReductionState();
+			// 2초 간격으로 실시간 전력 사용량 및 DR 감축 상태 주기적 갱신
+			setInterval(loadRealtimePower, 2000);
+			setInterval(loadReductionState, 2000);
+
+			const drStatusBadge = document.getElementById('drStatusBadge');
+			if (drStatusBadge) {
+				drStatusBadge.addEventListener('click', toggleReduction);
+			}
+		});
 	</script>
 	
 	<script>
