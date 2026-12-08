@@ -39,8 +39,7 @@ public class MemberController {
 
     
 	//로그인
-    @PostMapping("/login")
-    //	public String login(@ModelAttribute Member member, HttpSession session, @RequestParam("beforeURL") String beforeURL) {	
+    @PostMapping("/login")	
     public ResponseEntity<?> login(@RequestBody Member member, HttpSession session) {
     	// 1. 입력받은 아이디로 DB에서 회원 정보 조회
 		Member loginUser = memberService.login(member);
@@ -61,6 +60,7 @@ public class MemberController {
         return ResponseEntity.ok("로그아웃 되었습니다.");
     }
     
+    // 현재 로그인한 내 정보 조회 API (로그인 상태 확인용)
     @GetMapping("/me")
     public ResponseEntity<?> me(HttpSession session) {
     	// 1. 세션에서 로그인 회원 정보 꺼내기
@@ -72,7 +72,6 @@ public class MemberController {
         // 3. 로그인 상태면 회원 정보(JSON) 반환
         return ResponseEntity.ok(loginUser);
     }
-    
     
     // 아이디 중복 확인 API
     @GetMapping("/checkId")
@@ -88,7 +87,7 @@ public class MemberController {
         return String.valueOf(count);						// 조회된 개수를 문자열로 변환해 반환
     }
     
-    // 회원가입 API (HTML <form action="/mmm/api/member/enroll" method="POST"> 처리)
+    // 회원가입 API 
     @PostMapping("/enroll")
     public ResponseEntity<String> enrollMember(Member member) {
     	// 1. 사용자가 입력한 평문 비밀번호를 BCrypt로 단방향 암호화
@@ -103,9 +102,6 @@ public class MemberController {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 								 .body("회원가입에 실패했습니다.");
 		}
-//		else {
-//			throw new MemberException("회원가입을 실패했습니다.");
-//		}
 	}
   
     // 이메일 인증번호
@@ -131,8 +127,8 @@ public class MemberController {
         // 4. 발신자, 수신자, 제목, 본문 세팅 (true: HTML 렌더링 허용)
         MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage);
         try {
-            mimeMessageHelper.setFrom("tachyon1991@gmail.com"); // 보내는 사람의 이메일
-            mimeMessageHelper.setTo(email);                      // 받는 사람의 이메일
+            mimeMessageHelper.setFrom("tachyon1991@gmail.com"); 	// 보내는 사람의 이메일
+            mimeMessageHelper.setTo(email);                      	// 받는 사람의 이메일
             mimeMessageHelper.setSubject(subject);
             mimeMessageHelper.setText(body, true);
         } catch (MessagingException e) {
@@ -253,16 +249,14 @@ public class MemberController {
     
     // 자기소개 수정 API
     @PostMapping("/profile-bio")
-    public ResponseEntity<?> updateProfileBio(
-            @RequestBody Map<String, String> payload,
-            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
-            HttpSession session) {
+    public ResponseEntity<?> updateProfileBio(@RequestBody Map<String, String> payload,
+            								  @SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            								  HttpSession session) {
     	// 1. 로그인 여부 검증 (비로그인 시 401 반환)
         if (loginUser == null) {														// 비로그인 경우
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
         }
         // 2. 요청 데이터에서 자기소개 추출(null 방어 및 앞뒤 공백 제거) 후 60자 길이 제한 검증
-        //String profile = payload.getOrDefault("profile", "").trim();					// getOrDefault(key, defaultValue) : Map에서 특정 key에 해당하는 값을 꺼낼 때, 만약 그 key가 존재하지 않으면 null 대신 미리 지정해 둔 기본값(defaultValue)을 대신 돌려주는 안전 장치 메서드
         String rawProfile = payload.get("profile");
         String profile = (rawProfile != null) ? rawProfile.trim() : "";
         if (profile.length() > 60) {													// 자기소개가 60자 넘어가는 경우
@@ -272,7 +266,7 @@ public class MemberController {
         int result = memberService.updateProfileBio(loginUser.getMemberId(), profile);
         if (result > 0) {
         	// 4. 세션(loginUser) 정보 최신화 후 성공 응답(200 OK) 반환
-            loginUser.setProfile(profile); // 세션의 loginUser 객체도 최신화
+            loginUser.setProfile(profile);		// 세션의 loginUser 객체도 최신화
             session.setAttribute("loginUser", loginUser);
             return ResponseEntity.ok(Map.of("success", true, "profile", profile));
         }
@@ -367,7 +361,7 @@ public class MemberController {
         }
     }
     
-    // 이메일 인증을 통해 아이디 받고 비밀번호 변경하여 계정 찾기
+////////////////////////////// 이메일 인증을 통해 아이디 받고 비밀번호 변경하여 계정 찾기 //////////////////////////////
     // 1. 이메일 확인 후 인증번호 발송
     @PostMapping("/find/send-code")
     public ResponseEntity<Map<String, Object>> sendFindAuthCode(
@@ -495,6 +489,8 @@ public class MemberController {
         }
     }
     
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
     // 회원 탈퇴
     @PostMapping("/withdraw")
     public ResponseEntity<Map<String, Object>> withdrawMember(
