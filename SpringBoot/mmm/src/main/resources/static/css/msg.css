@@ -67,121 +67,6 @@
 	vertical-align: middle
 }
 
-.msg-sr-only {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	white-space: nowrap;
-	border: 0
-}
-
-.msg-sidebar {
-	padding-top: 18px;
-	min-width: 0
-}
-
-.msg-sidebar h2 {
-	font-size: 19px;
-	font-weight: 800;
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	margin: 0 0 22px 12px
-}
-
-.msg-sidebar h2 .msg-icon {
-	color: #725caa
-}
-
-.msg-side-nav {
-	display: grid;
-	gap: 6px
-}
-
-.msg-side-nav a, .msg-side-disabled {
-	min-height: 45px;
-	display: flex;
-	align-items: center;
-	gap: 11px;
-	padding: 11px 15px;
-	border-radius: 9px;
-	color: #465b74;
-	font-weight: 600
-}
-
-.msg-side-nav .msg-icon {
-	color: #7690af
-}
-
-.msg-side-nav a:hover {
-	background: #edf6ff
-}
-
-.msg-side-nav .is-active {
-	background: linear-gradient(100deg, #dceffa, #e4f1fe);
-	color: #087dca
-}
-
-.msg-side-nav .is-active .msg-icon {
-	color: #087dca
-}
-
-.msg-side-disabled {
-	cursor: default
-}
-
-.msg-admin {
-	margin-top: 26px;
-	border: 1px solid #d2e5fb;
-	background: rgba(255, 255, 255, .58);
-	border-radius: 12px;
-	padding: 14px 13px;
-	display: flex;
-	gap: 8px;
-	align-items: center;
-	font-weight: 700;
-	color: #246ce0
-}
-
-.msg-admin .msg-icon {
-	color: #d19a49
-}
-
-.msg-admin small {
-	margin-left: auto;
-	font-weight: 400;
-	font-size: 10px;
-	color: var(--msg-muted)
-}
-
-.msg-side-note {
-	margin: 38px 10px 0;
-	padding: 18px 13px;
-	border-top: 1px solid #d9e6f4;
-	color: #7690a9
-}
-
-.msg-side-note-icon {
-	display: block;
-	margin-bottom: 6px;
-	color: #70a7d2
-}
-
-.msg-side-note strong {
-	font-size: 13px;
-	color: #54728e
-}
-
-.msg-side-note p {
-	font-size: 12px;
-	line-height: 1.7;
-	margin-top: 5px
-}
-
 .msg-main {
 	min-width: 0
 }
@@ -1093,6 +978,26 @@
 	margin-top: 8px
 }
 
+.blade-big {
+    transform-origin: 477px 54px;
+    animation: spinBlade 8s linear infinite;
+}
+
+/* 작은 발전기 날개 회전 (조금 더 빠르게 5.5초에 한 바퀴) */
+.blade-small {
+    transform-origin: 386px 85px;
+    animation: spinBlade 5.5s linear infinite;
+}
+
+@keyframes spinBlade {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 @media ( max-width :1150px) {
 	.msg-page {
 		grid-template-columns: 170px minmax(0, 1fr);
@@ -1131,20 +1036,6 @@
 		grid-template-columns: 1fr;
 		padding: 12px;
 		gap: 10px
-	}
-	.msg-sidebar {
-		padding: 0
-	}
-	.msg-sidebar h2, .msg-side-note, .msg-admin, .msg-side-disabled {
-		display: none
-	}
-	.msg-side-nav {
-		display: flex;
-		gap: 6px
-	}
-	.msg-side-nav a {
-		min-height: 36px;
-		padding: 7px 12px
 	}
 	.msg-hero {
 		height: 98px

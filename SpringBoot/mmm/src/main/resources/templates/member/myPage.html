@@ -15,146 +15,6 @@
 
 	<link rel="stylesheet" href="/css/mypage.css" th:href="@{/css/mypage.css}" />
 	<style>
-		/* 회원 탈퇴 모달 스타일 */
-		.withdraw-modal-backdrop {
-			position: fixed;
-			inset: 0;
-			background: rgba(15, 23, 42, 0.45);
-			backdrop-filter: blur(3px);
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			z-index: 9999;
-		}
-
-		.withdraw-modal-card {
-			background: #ffffff;
-			width: 100%;
-			max-width: 400px;
-			border-radius: 16px;
-			padding: 24px;
-			box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
-			animation: modalFadeIn 0.2s ease-out;
-		}
-
-		@keyframes modalFadeIn {
-			from {
-				opacity: 0;
-				transform: translateY(-8px) scale(0.98);
-			}
-
-			to {
-				opacity: 1;
-				transform: translateY(0) scale(1);
-			}
-		}
-
-		.withdraw-modal-header {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			margin-bottom: 14px;
-		}
-
-		.withdraw-modal-header h3 {
-			margin: 0;
-			font-size: 18px;
-			font-weight: 700;
-			color: #1e293b;
-		}
-
-		.withdraw-close-btn {
-			background: none;
-			border: none;
-			font-size: 18px;
-			color: #94a3b8;
-			cursor: pointer;
-		}
-
-		.withdraw-warning-text {
-			background: #fef2f2;
-			border: 1px solid #fecaca;
-			color: #b91c1c;
-			padding: 12px 14px;
-			border-radius: 10px;
-			font-size: 13.5px;
-			font-weight: 600;
-			line-height: 1.5;
-			margin-bottom: 18px;
-		}
-
-		.withdraw-warning-text span {
-			font-weight: 400;
-			font-size: 12.5px;
-			color: #dc2626;
-		}
-
-		.withdraw-input-group label {
-			display: block;
-			font-size: 13px;
-			font-weight: 600;
-			color: #475569;
-			margin-bottom: 6px;
-		}
-
-		.withdraw-input-group input {
-			width: 100%;
-			box-sizing: border-box;
-			padding: 11px 14px;
-			border: 1px solid #cbd5e1;
-			border-radius: 10px;
-			font-size: 14px;
-			outline: none;
-			transition: border-color 0.2s;
-		}
-
-		.withdraw-input-group input:focus {
-			border-color: #ef4444;
-			box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
-		}
-
-		.withdraw-error-msg {
-			color: #dc2626;
-			font-size: 12.5px;
-			margin-top: 6px;
-			min-height: 18px;
-		}
-
-		.withdraw-modal-actions {
-			display: flex;
-			gap: 10px;
-			margin-top: 16px;
-		}
-
-		.withdraw-modal-actions button {
-			flex: 1;
-			padding: 11px;
-			border-radius: 10px;
-			font-size: 14px;
-			font-weight: 600;
-			cursor: pointer;
-			border: none;
-			transition: background 0.15s;
-		}
-
-		.btn-modal-cancel {
-			background: #f1f5f9;
-			color: #475569;
-		}
-
-		.btn-modal-cancel:hover {
-			background: #e2e8f0;
-		}
-
-		.btn-modal-confirm {
-			background: #ef4444;
-			color: #ffffff;
-		}
-
-		.btn-modal-confirm:hover {
-			background: #dc2626;
-		}
-
 		/* 기존 .compact-post-item 에 flex 정렬 보완 */
 		.compact-post-item {
 			display: flex;
@@ -261,40 +121,11 @@
 	<div class="page-wrapper">
 		<div class="mypage-layout">
 
-			<!-- [좌측] 사이드바 네비게이션 -->
-			<aside class="sidebar">
-				<div class="sidebar-header">👤 마이페이지</div>
-				<nav class="nav-list">
-					<a href="/mypage" class="nav-item active"><span class="nav-item-left">🏠 내 정보</span></a>
-					<!--   <a href="#" class="nav-item" onclick=""><span class="nav-item-left">📝 내 게시글</span></a>
-          <a href="#" class="nav-item"><span class="nav-item-left">💬 내 댓글</span></a> -->
-					<a th:href="@{/msg/list}" class="nav-item">
-						<span class="nav-item-left">✉️ 쪽지함</span>
-						<span class="badge-pill">3</span>
-					</a>
-					<a href="#" class="nav-item"><span class="nav-item-left">🔖 스크랩</span></a>
-					<a href="/mypage/edit" class="nav-item"><span class="nav-item-left">⚙️ 회원정보 수정</span></a>
-					<!-- <a href="/mypage/edit#password" class="nav-item"><span class="nav-item-left">🔒 비밀번호 변경</span></a> -->
-					<a href="#" class="nav-item" onclick="openWithdrawModal(); return false;"><span
-							class="nav-item-left">🚪 회원 탈퇴</span></a>
-				</nav>
-
-				<!-- 관리자 메뉴 아코디언 -->
-
-				<div class="admin-sidebar-box" id="admin-sidebar-section" style="display: none;">
-					<button type="button" class="admin-toggle-btn" id="admin-accordion-btn">
-						<span>👑 관리자 메뉴</span>
-						<!-- <span id="accordion-arrow">▲</span> -->
-					</button>
-				</div>
-			</aside>
+			<!--  -->
+			<th:block th:replace="~{common/myPageSidebar :: sidebar('info')}"></th:block>
 
 			<!-- [우측] 벤토 그리드 메인 대시보드 -->
 			<main class="dashboard-main">
-				<header class="dashboard-title-area">
-					<h1>마이페이지</h1>
-					<p>내 활동 내역과 계정 정보, 전력 사용 현황을 한눈에 확인하세요.</p>
-				</header>
 
 				<div class="bento-grid">
 
@@ -553,101 +384,13 @@
 	</div>
 	</div>
 
-	<!-- 회원 탈퇴 비밀번호 확인 모달 -->
-	<div id="withdrawModal" class="withdraw-modal-backdrop" style="display: none;">
-		<div class="withdraw-modal-card">
-			<div class="withdraw-modal-header">
-				<h3>🚪 회원 탈퇴</h3>
-				<button type="button" class="withdraw-close-btn" onclick="closeWithdrawModal()">✕</button>
-			</div>
-			<p class="withdraw-warning-text">
-				정말 탈퇴하시겠습니까?<br>
-				<span>탈퇴 시 회원 정보 및 리워드 이용 내역이 삭제되며 복구할 수 없습니다.</span>
-			</p>
-			<div class="withdraw-input-group">
-				<label for="withdrawPasswordInput">본인 확인을 위해 비밀번호를 입력해 주세요</label>
-				<input type="password" id="withdrawPasswordInput" placeholder="현재 비밀번호 입력"
-					onkeydown="if(event.key==='Enter') submitWithdraw();">
-				<div id="withdrawErrorMsg" class="withdraw-error-msg"></div>
-			</div>
-			<div class="withdraw-modal-actions">
-				<button type="button" class="btn-modal-cancel" onclick="closeWithdrawModal()">취소</button>
-				<button type="button" class="btn-modal-confirm" onclick="submitWithdraw()">탈퇴하기</button>
-			</div>
-		</div>
-	</div>
-
 	<script>
-
 		const adminToggleBtn = document.getElementById('admin-accordion-btn');
 
 		if (adminToggleBtn) {
 			adminToggleBtn.addEventListener('click', () => {
 				location.href = '/admin/main';
 			});
-		}
-
-		/* document.getElementById('admin-toggle-btn').addEventListener('click', () => {
-			location.href = '/admin/main';
-		}); */
-
-		// 회원 탈퇴 모달 열기
-		const openWithdrawModal = () => {
-			const modal = document.getElementById('withdrawModal');
-			const input = document.getElementById('withdrawPasswordInput');
-			const errorMsg = document.getElementById('withdrawErrorMsg');
-
-			if (input) input.value = '';
-			if (errorMsg) errorMsg.textContent = '';
-			if (modal) {
-				modal.style.display = 'flex';
-				setTimeout(() => input && input.focus(), 50); // 열리자마자 입력창 자동 포커스
-			}
-		}
-
-		// 회원 탈퇴 모달 닫기
-		const closeWithdrawModal = () => {
-			const modal = document.getElementById('withdrawModal');
-			if (modal) modal.style.display = 'none';
-		}
-
-		// 비밀번호 검증 및 탈퇴 API 호출
-		const submitWithdraw = () => {
-			const input = document.getElementById('withdrawPasswordInput');
-			const errorMsg = document.getElementById('withdrawErrorMsg');
-			const password = input ? input.value : '';
-
-			if (!password.trim()) {
-				errorMsg.textContent = '비밀번호를 입력해 주세요.';
-				input.focus();
-				return;
-			}
-
-			const params = new URLSearchParams();
-			params.append('password', password);
-
-			fetch('/api/member/withdraw', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
-				},
-				body: params
-			})
-				.then(async res => {
-					const data = await res.json();
-					if (!res.ok || !data.success) {
-						throw new Error(data.message || '회원 탈퇴 처리에 실패했습니다.');
-					}
-					closeWithdrawModal();
-					alert(data.message || '회원 탈퇴가 완료되었습니다.');
-					window.location.href = '/';
-				})
-				.catch(err => {
-					// 비밀번호가 틀렸을 때 창이 닫히지 않고 모달 안에 빨간 안내 문구 표시
-					errorMsg.textContent = err.message || '오류가 발생했습니다.';
-					input.value = '';
-					input.focus();
-				});
 		}
 
 		// 1. 좌측 관리자 메뉴 아코디언

@@ -11,57 +11,10 @@
 <body class="msg-body">
 	<header th:replace="~{common/header :: header}"></header>
 	<main class="msg-page page-animation">
-		<aside class="msg-sidebar" th:fragment="sidebar" aria-label="마이페이지 메뉴">
-			<h2>
-				<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<circle cx="12" cy="8" r="3.5" />
-					<path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-				</svg>마이페이지
-			</h2>
-			<nav class="msg-side-nav">
-				<a th:href="@{/member/mypage}" href="/member/mypage">
-					<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z" />
-					</svg>내 정보
-				</a>
-				<a class="is-active" th:href="@{/msg/list}" href="/msg/list" aria-current="page">
-					<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<rect x="3" y="5" width="18" height="14" rx="3" />
-						<path d="m3 7 9 6 9-6" />
-					</svg>쪽지함
-				</a>
-				<span class="msg-side-disabled" title="기존 마이페이지 메뉴 연동 예정">
-					<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M6 3h12v18l-6-4-6 4z" />
-					</svg>스크랩
-				</span> 
-				<span class="msg-side-disabled" title="기존 마이페이지 메뉴 연동 예정">
-					<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<circle cx="12" cy="12" r="3" />
-						<path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
-					</svg>회원정보 수정
-				</span> 
-				<span class="msg-side-disabled" title="기존 마이페이지 메뉴 연동 예정">
-					<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M10 4H4v16h6m4-12 5 4-5 4m-6-4h11" />
-					</svg>회원 탈퇴
-				</span>
-			</nav>
-			<div class="msg-admin" th:if="${session.loginUser != null and session.loginUser.isAdmin == 'Y'}">
-				<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="m3 6 5 4 4-7 4 7 5-4-2 13H5z" />
-				</svg>관리자 메뉴
-				<small>연동 예정</small>
-			</div>
-			<div class="msg-side-note">
-				<span class="msg-side-note-icon">
-					<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.5-4A8.5 8.5 0 1 1 21 11.5Z" />
-						<path d="M8 11h.01M12 11h.01M16 11h.01" stroke-width="3" />
-					</svg></span><strong>더 가까운 소통</strong>
-				<p>전기 절약의 경험과<br>유용한 정보를 나눠보세요.</p>
-			</div>
-		</aside>
+		
+		<!-- 사이드바 삽입 -->
+		<th:block th:replace="~{common/myPageSidebar :: sidebar('message')}"></th:block>
+
 		<div class="msg-main">
 			<section class="msg-hero" aria-labelledby="msg-title">
 				<div class="msg-hero-copy">
@@ -86,9 +39,23 @@
 						</defs>
 						<path fill="#d5eaf5" d="M0 120Q85 65 171 102T320 89T474 78T650 58V150H0Z" />
 						<path fill="url(#msgHill)" d="M0 150Q105 114 210 135T400 103T650 101V150Z" />
-						<g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
-						<path d="M477 128V54m0 0-32 9m32-9 8-34m-8 34 25 25M386 131V85m0 0-19 6m19-6 5-21m-5 21 16 15" />
-						</g>
+						
+						<!-- 풍력 발전기 2대 -->
+				        <g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+				            <!-- 1. 기둥 (고정) -->
+				            <path d="M477 128 V54 M386 131 V85" />
+				
+				            <!-- 2. 큰 발전기 날개 (회전) -->
+				            <g class="blade-big">
+				                <path d="M477 54 L477 22 M477 54 L449 70 M477 54 L505 70" />
+				            </g>
+				
+				            <!-- 3. 작은 발전기 날개 (회전) -->
+				            <g class="blade-small">
+				                <path d="M386 85 L386 64 M386 85 L368 95 M386 85 L404 95" />
+				            </g>
+				        </g>
+						
 						<g transform="translate(516 96) skewX(-23)">
 						<rect width="91" height="31" rx="2" fill="#91bce2" stroke="#f9fdff" />
 						<path d="M0 10h91M0 20h91M23 0v31M46 0v31M69 0v31" stroke="#eaf6ff" />

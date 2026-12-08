@@ -1,0 +1,303 @@
+@charset "UTF-8";
+
+.msg-icon {
+    width: 19px !important;
+    height: 19px !important;
+    flex: none !important;
+    vertical-align: middle !important;
+}
+
+.msg-sidebar {
+    width: 220px !important;
+    flex-shrink: 0 !important;
+    padding: 18px 0 0 0 !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+    font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+    color: #172a44 !important;
+    box-sizing: border-box !important;
+}
+
+.msg-sidebar *,
+.msg-sidebar *::before,
+.msg-sidebar *::after {
+    box-sizing: border-box !important;
+}
+
+.msg-sidebar h2 {
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    margin: 0 0 22px 12px !important;
+    padding: 0 !important;
+    line-height: 1.4 !important;
+    color: #172a44 !important;
+}
+
+.msg-sidebar h2 .msg-icon {
+    color: #725caa !important;
+}
+
+/* 메뉴 리스트 간격 고정 */
+.msg-side-nav {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* 각 메뉴 버튼 높이 45px로 완벽 고정 */
+.msg-side-nav a,
+.msg-side-disabled {
+    height: 45px !important;
+    min-height: 45px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    margin: 0 !important;
+    padding: 0 15px !important;
+    border-radius: 9px !important;
+    color: #465b74 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease;
+}
+
+.msg-side-nav .msg-icon {
+    color: #7690af !important;
+}
+
+.msg-side-nav .is-active {
+    background: linear-gradient(100deg, #dceffa, #e4f1fe) !important;
+    color: #087dca !important;
+}
+
+.msg-side-nav .is-active .msg-icon {
+    color: #087dca !important;
+}
+
+.msg-side-disabled {
+    cursor: default !important;
+}
+
+/* 관리자 메뉴 버튼 */
+.msg-admin {
+    margin: 26px 0 0 0 !important;
+    border: 1px solid #d2e5fb !important;
+    background: rgba(255, 255, 255, 0.58) !important;
+    border-radius: 12px !important;
+    padding: 14px 13px !important;
+    display: flex !important;
+    gap: 8px !important;
+    align-items: center !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    color: #246ce0 !important;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease;
+}
+
+.msg-admin:hover {
+    background: rgba(255, 255, 255, 0.9) !important;
+}
+
+.msg-admin .msg-icon {
+    color: #d19a49 !important;
+}
+
+/* 하단 안내 문구 */
+.msg-side-note {
+    margin: 38px 10px 0 !important;
+    padding: 18px 13px !important;
+    border-top: 1px solid #d9e6f4 !important;
+    color: #7690a9 !important;
+}
+
+.msg-side-note-icon {
+    display: block !important;
+    margin-bottom: 6px !important;
+    color: #70a7d2 !important;
+}
+
+.msg-side-note strong {
+    font-size: 13px !important;
+    color: #54728e !important;
+}
+
+.msg-side-note p {
+    font-size: 12px !important;
+    line-height: 1.7 !important;
+    margin: 5px 0 0 !important;
+    padding: 0 !important;
+}
+
+/* 사이드바 모바일 반응형 */
+@media (max-width: 850px) {
+    .msg-sidebar {
+        padding: 0;
+    }
+    .msg-sidebar h2,
+    .msg-side-note,
+    .msg-admin,
+    .msg-side-disabled {
+        display: none;
+    }
+    .msg-side-nav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .msg-side-nav a {
+        min-height: 36px;
+        padding: 7px 12px;
+    }
+}
+
+/* =========================================
+   2. 회원 탈퇴 모달 스타일
+   ========================================= */
+.withdraw-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.withdraw-modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    animation: modalFadeIn 0.2s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.withdraw-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.withdraw-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.withdraw-close-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #94a3b8;
+    cursor: pointer;
+}
+
+.withdraw-warning-text {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+.withdraw-warning-text span {
+    font-weight: 400;
+    font-size: 12.5px;
+    color: #dc2626;
+}
+
+.withdraw-input-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 6px;
+}
+
+.withdraw-input-group input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.withdraw-input-group input:focus {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+.withdraw-error-msg {
+    color: #dc2626;
+    font-size: 12.5px;
+    margin-top: 6px;
+    min-height: 18px;
+}
+
+.withdraw-modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.withdraw-modal-actions button {
+    flex: 1;
+    padding: 11px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s;
+}
+
+.btn-modal-cancel {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.btn-modal-cancel:hover {
+    background: #e2e8f0;
+}
+
+.btn-modal-confirm {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.btn-modal-confirm:hover {
+    background: #dc2626;
+}

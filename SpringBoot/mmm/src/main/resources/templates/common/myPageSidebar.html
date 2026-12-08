@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+
+<body>
+
+	<th:block th:fragment="sidebar(activeMenu)">
+		<!-- 외부 CSS 연결 (모달 + 사이드바 스타일) -->
+		<link rel="stylesheet" th:href="@{/css/sidebar.css}">
+
+		<!-- 1. 좌측 사이드바 영역 -->
+		<aside class="msg-sidebar" aria-label="마이페이지 메뉴">
+			<h2>
+				<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+					stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="12" cy="8" r="3.5" />
+					<path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+				</svg>
+				마이페이지
+			</h2>
+
+			<nav class="msg-side-nav">
+				<a th:href="@{/mypage}" href="/mypage" th:classappend="${activeMenu == 'info' ? 'is-active' : ''}"
+					th:attr="aria-current=${activeMenu == 'info' ? 'page' : null}"> <svg class="msg-icon"
+						viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+						stroke-linejoin="round" aria-hidden="true">
+						<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z" />
+					</svg>내 정보
+				</a> <a th:href="@{/msg/list}" href="/msg/list"
+					th:classappend="${activeMenu == 'message' ? 'is-active' : ''}"
+					th:attr="aria-current=${activeMenu == 'message' ? 'page' : null}"> <svg class="msg-icon"
+						viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+						stroke-linejoin="round" aria-hidden="true">
+						<rect x="3" y="5" width="18" height="14" rx="3" />
+						<path d="m3 7 9 6 9-6" />
+					</svg>쪽지함
+				</a> <a href="#" th:classappend="${activeMenu == 'scrap' ? 'is-active' : ''}"
+					th:attr="aria-current=${activeMenu == 'scrap' ? 'page' : null}"> <svg class="msg-icon"
+						viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+						stroke-linejoin="round" aria-hidden="true">
+						<path d="M6 3h12v18l-6-4-6 4z" />
+					</svg>스크랩
+				</a> <a th:href="@{/mypage/edit}" href="/mypage/edit"
+					th:classappend="${activeMenu == 'edit' ? 'is-active' : ''}"
+					th:attr="aria-current=${activeMenu == 'edit' ? 'page' : null}"> <svg class="msg-icon"
+						viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+						stroke-linejoin="round" aria-hidden="true">
+						<circle cx="12" cy="12" r="3" />
+						<path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
+					</svg>회원정보 수정
+				</a> <a href="#" onclick="openWithdrawModal(); return false;"> <svg class="msg-icon" viewBox="0 0 24 24"
+						fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+						stroke-linejoin="round" aria-hidden="true">
+						<path d="M10 4H4v16h6m4-12 5 4-5 4m-6-4h11" />
+					</svg>회원 탈퇴
+				</a>
+			</nav>
+
+			<a th:href="@{/admin}" href="/admin" class="msg-admin" style="text-decoration: none;"
+				th:if="${session.loginUser != null and session.loginUser.isAdmin == 'Y'}"> <svg class="msg-icon"
+					viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+					stroke-linejoin="round" aria-hidden="true">
+					<path d="m3 6 5 4 4-7 4 7 5-4-2 13H5z" />
+				</svg>관리자 메뉴
+			</a>
+
+			<div class="msg-side-note">
+				<span class="msg-side-note-icon"> <svg class="msg-icon" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.5-4A8.5 8.5 0 1 1 21 11.5Z" />
+						<path d="M8 11h.01M12 11h.01M16 11h.01" stroke-width="3" />
+					</svg></span><strong>더 가까운 소통</strong>
+				<p>
+					전기 절약의 경험과<br>유용한 정보를 나눠보세요.
+				</p>
+			</div>
+		</aside>
+
+		<!-- 2. 회원 탈퇴 비밀번호 확인 모달 -->
+		<div id="withdrawModal" class="withdraw-modal-backdrop" style="display: none;">
+			<div class="withdraw-modal-card">
+				<div class="withdraw-modal-header">
+					<h3>🚪 회원 탈퇴</h3>
+					<button type="button" class="withdraw-close-btn" onclick="closeWithdrawModal()">✕</button>
+				</div>
+				<p class="withdraw-warning-text">
+					정말 탈퇴하시겠습니까?<br> <span>탈퇴 시 회원 정보 및 리워드 이용 내역이 삭제되며 복구할 수 없습니다.</span>
+				</p>
+				<div class="withdraw-input-group">
+					<label for="withdrawPasswordInput">본인 확인을 위해 비밀번호를 입력해 주세요</label> <input type="password"
+						id="withdrawPasswordInput" placeholder="현재 비밀번호 입력"
+						onkeydown="if(event.key==='Enter') submitWithdraw();">
+					<div id="withdrawErrorMsg" class="withdraw-error-msg"></div>
+				</div>
+				<div class="withdraw-modal-actions">
+					<button type="button" class="btn-modal-cancel" onclick="closeWithdrawModal()">취소</button>
+					<button type="button" class="btn-modal-confirm" onclick="submitWithdraw()">탈퇴하기</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- 외부 JS 연결 (탈퇴 모달 제어) -->
+		<script th:src="@{/js/mypage/sidebar.js}"></script>
+	</th:block>
+
+</body>
+
+</html>

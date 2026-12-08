@@ -1,5 +1,9 @@
 @charset "UTF-8";
 /* 상단 헤더 바 */
+.top-bar, .top-bar * {
+  box-sizing: border-box;
+}
+
 .top-bar {
   background-color: #ffffff;
   border-bottom: 1px solid #dbeafe;
@@ -211,6 +215,10 @@
   height: 1px;
   background-color: #e0f2fe;
   margin: 2px 0;
+}
+
+html {
+    scrollbar-gutter: stable;
 }
 
 /* 반응형 대응 */
