@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import kh.rechargetech.mmm.admin.mapper.AdminMapper;
 import kh.rechargetech.mmm.admin.model.vo.AdminBoardVo;
 import kh.rechargetech.mmm.admin.model.vo.AdminMemberVo;
@@ -175,8 +176,14 @@ public class AdminService {
         return adminMapper.restoreBoard(boardNo) > 0;
     }
 
+    @Transactional
     public boolean deleteBoards(List<Integer> boardNos) {
-        if (boardNos == null || boardNos.isEmpty()) return false;
+        if (boardNos == null || boardNos.isEmpty()) {
+            return false;
+        }
+
+        adminMapper.deleteVotesByBoardNos(boardNos);
+        adminMapper.deleteRepliesByBoardNos(boardNos);
         return adminMapper.deleteBoards(boardNos) > 0;
     }
     

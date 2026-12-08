@@ -198,6 +198,24 @@
 	    </foreach>
 	</delete>
 	
+	<!-- 투표 자식 레코드 먼저 삭제-->
+	<delete id="deleteVotesByBoardNos">
+	    DELETE FROM BOARD_VOTE
+	    WHERE BOARD_NO IN
+	    <foreach collection="boardNos" item="boardNo" open="(" separator="," close=")">
+	        #{boardNo}
+	    </foreach>
+	</delete>
+	
+	<!-- 게시글에 달린 모든 댓글 삭제 -->
+	<delete id="deleteRepliesByBoardNos">
+	    DELETE FROM REPLY
+	    WHERE BOARD_NO IN
+	    <foreach collection="boardNos" item="no" open="(" separator="," close=")">
+	        #{no}
+	    </foreach>
+	</delete>
+	
 	<!-- 숨김처리된 게시글 전체 조회 -->
 	<select id="countInactiveReplies" resultType="int">
 	    SELECT COUNT(*)

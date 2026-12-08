@@ -49,4 +49,8 @@ public interface AdminMapper {
     int restoreReply(@Param("comNo") int comNo);
     
     int deleteReplies(@Param("comNos") List<Integer> comNos);
+
+    void deleteVotesByBoardNos(List<Integer> boardNos);
+
+    void deleteRepliesByBoardNos(List<Integer> boardNos);
 }
