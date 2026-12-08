@@ -62,16 +62,15 @@
 	<!-- 모든 회원 조회 -->
 	<select id="selectAllMembers" resultType="kh.rechargetech.mmm.admin.model.vo.AdminMemberVo">
 		SELECT
-			M.MEMBER_NO AS memberNo,
-			M.MEMBER_ID AS memberId,
-			M.EMAIL AS email,
-			M.NICKNAME AS nickname,
-			M.IS_ADMIN AS isAdmin,
+			M.MEMBER_NO,
+			M.MEMBER_ID,
+			M.EMAIL,
+			M.NICKNAME,
+			M.IS_ADMIN,
 			TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS enrollDate,
 			M.STATUS AS status,
-			(SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO) AS boardCount,
-			(SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO) AS
-			replyCount
+			(SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO),
+			(SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO)
 		FROM MEMBER M
 		ORDER BY M.MEMBER_NO DESC
 	</select>
@@ -117,15 +116,15 @@
 		SELECT * 
 		FROM (SELECT ROWNUM AS RN, A.* 
 			  FROM (SELECT
-						M.MEMBER_NO AS memberNo,
-						M.MEMBER_ID AS memberId,
-						M.EMAIL AS email,
-						M.NICKNAME AS nickname,
-						M.IS_ADMIN AS isAdmin,
-						TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS enrollDate,
-						M.STATUS AS status,
-						(SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO) AS boardCount,
-						(SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO) AS replyCount
+						M.MEMBER_NO,
+						M.MEMBER_ID,
+						M.EMAIL,
+						M.NICKNAME,
+						M.IS_ADMIN,
+						TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD'),
+						M.STATUS,
+						(SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO),
+						(SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO)
 					FROM MEMBER M
 					<where>
 						<if test="filter == 'USER'">
@@ -160,15 +159,15 @@
 	    SELECT *
 	    FROM (SELECT ROWNUM AS RN, A.*
 	          FROM (SELECT 
-	                    B.BOARD_NO AS boardNo,
-	                    B.MEMBER_NO AS memberNo,
-	                    B.BOARD_TYPE AS boardType,
-	                    B.BOARD_TITLE AS boardTitle,
-	                    M.NICKNAME AS nickname,
-	                    TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
-	                    B.BOARD_COUNT AS boardCount,
-	                    B.BOARD_STATUS AS boardStatus,
-	                    (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO) AS replyCount
+	                    B.BOARD_NO,
+	                    B.MEMBER_NO,
+	                    B.BOARD_TYPE,
+	                    B.BOARD_TITLE,
+	                    M.NICKNAME,
+	                    TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD'),
+	                    B.BOARD_COUNT,
+	                    B.BOARD_STATUS,
+	                    (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO)
 	                FROM BOARD B
 	                LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
 	                WHERE B.BOARD_STATUS = 'N'
@@ -228,14 +227,14 @@
 	    SELECT *
 	    FROM (SELECT ROWNUM AS RN, A.*
 	          FROM (SELECT 
-	                    R.COM_NO AS comNo,
-	                    R.BOARD_NO AS boardNo,
-	                    R.MEMBER_NO AS memberNo,
-	                    R.COM_CON AS comCon,
-	                    B.BOARD_TITLE AS boardTitle,
-	                    M.NICKNAME AS nickname,
-	                    TO_CHAR(R.COM_DATE, 'YYYY-MM-DD HH24:MI') AS comDate,
-	                    R.COM_STATUS AS comStatus
+	                    R.COM_NO,
+	                    R.BOARD_NO,
+	                    R.MEMBER_NO,
+	                    R.COM_CON,
+	                    B.BOARD_TITLE,
+	                    M.NICKNAME,
+	                    TO_CHAR(R.COM_DATE, 'YYYY-MM-DD HH24:MI'),
+	                    R.COM_STATUS
 	                FROM REPLY R
 	                LEFT JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
 	                LEFT JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
