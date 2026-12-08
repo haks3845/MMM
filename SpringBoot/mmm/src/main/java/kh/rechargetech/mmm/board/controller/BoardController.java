@@ -90,11 +90,6 @@ public class BoardController {
 			model.addAttribute("replyList", replyList);
 			model.addAttribute("replyPage", replyPage);
 			model.addAttribute("replyMaxPage", replyMaxPage);
-			// 댓글 페이징 테스트
-			System.out.println("전체 댓글 그룹 수 : " + replyGroupCount);
-			System.out.println("현재 댓글 페이지 : " + replyPage);
-			System.out.println("전체 댓글 페이지 : " + replyMaxPage);
-			System.out.println("현재 조회된 댓글 및 대댓글 수 : " + replyList.size());
 			// 추천 및 비추천 개수 조회
 			int upCount = boardService.selectUpCount(boardNo);
 			int downCount = boardService.selectDownCount(boardNo);
