@@ -1,10 +1,90 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
-<title>Insert title here</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>차단 회원 | RECHARGETECH</title>
+<link rel="stylesheet" th:href="@{/css/msg.css}"
+	href="../../static/css/msg.css">
+<script defer th:src="@{/js/msg.js}" src="../../static/js/msg.js"></script>
 </head>
-<body>
-
+<body class="msg-body">
+	<header th:replace="~{common/header :: header}"></header>
+	<main class="msg-page page-animation">
+		<aside th:replace="~{msg/list :: sidebar}"></aside>
+		<div class="msg-main">
+			<section class="msg-hero" aria-labelledby="msg-title">
+				<div class="msg-hero-copy">
+					<div class="msg-hero-icon">
+						<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.5-4A8.5 8.5 0 1 1 21 11.5Z" />
+							<path d="M8 11h.01M12 11h.01M16 11h.01" stroke-width="3" />
+						</svg>
+					</div>
+					<div>
+						<span class="msg-eyebrow">MY PAGE / MESSAGES</span>
+						<h1 id="msg-title">차단 회원</h1>
+						<p>개인 쪽지함의 차단 회원을 관리할 수 있습니다.</p>
+					</div>
+				</div>
+				<div class="msg-landscape" aria-hidden="true">
+					<svg viewBox="0 0 650 150" preserveAspectRatio="xMaxYMax slice">
+						<defs>
+						<linearGradient id="msgHill" x2="0" y2="1">
+						<stop stop-color="#badde9" />
+						<stop offset="1" stop-color="#e2f2ef" /></linearGradient></defs>
+						<path fill="#d5eaf5" d="M0 120Q85 65 171 102T320 89T474 78T650 58V150H0Z" />
+						<path fill="url(#msgHill)" d="M0 150Q105 114 210 135T400 103T650 101V150Z" />
+						<g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+						<path d="M477 128V54m0 0-32 9m32-9 8-34m-8 34 25 25M386 131V85m0 0-19 6m19-6 5-21m-5 21 16 15" /></g>
+						<g transform="translate(516 96) skewX(-23)">
+						<rect width="91" height="31" rx="2" fill="#91bce2" stroke="#f9fdff" />
+						<path d="M0 10h91M0 20h91M23 0v31M46 0v31M69 0v31"stroke="#eaf6ff" />
+						<path d="M12 31v12M79 31v12" stroke="#a1b8c7" stroke-width="2" /></g>
+					</svg>
+				</div>
+			</section>
+			<section class="msg-shell msg-form-shell">
+				<div class="msg-toolbar">
+					<a class="msg-back" th:href="@{/msg/list}" href="/msg/list">
+						<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"stroke-linejoin="round" aria-hidden="true">
+							<path d="m14 5-7 7 7 7M7 12h14" />
+						</svg>대화 목록
+					</a><span class="msg-preview-label">디자인 미리보기</span>
+				</div>
+				<section class="msg-block-card">
+					<header class="msg-card-title">
+						<div class="msg-small-tile">
+							<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="12" cy="12" r="9" />
+								<path d="m6 6 12 12" />
+							</svg>
+						</div>
+						<div>
+							<h2>차단 회원 관리</h2>
+							<p>차단한 회원을 확인하고 관리하는 공간입니다.</p>
+						</div>
+					</header>
+					<div class="msg-block-info">
+						<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="12" cy="12" r="9" />
+							<path d="M12 11v5m0-8h.01" />
+						</svg>실제 차단 회원 조회 및 차단 해제는 기능 구현 시 연결합니다.
+					</div>
+					<div class="msg-block-empty">
+						<div class="msg-guide-icon">
+							<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="12" cy="8" r="3.5" />
+								<path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+							</svg>
+						</div>
+						<h3>차단 회원 목록</h3>
+						<p>현재는 디자인 확인용 빈 화면입니다.</p>
+						<a class="msg-btn msg-outline" th:href="@{/msg/list}" href="/msg/list">대화 목록으로 돌아가기</a>
+					</div>
+				</section>
+			</section>
+		</div>
+	</main>
 </body>
 </html>

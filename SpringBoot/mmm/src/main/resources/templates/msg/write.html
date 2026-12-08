@@ -1,10 +1,137 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
-<title>Insert title here</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>새 쪽지 | RECHARGETECH</title>
+<link rel="stylesheet" th:href="@{/css/msg.css}"
+	href="../../static/css/msg.css">
+<script defer th:src="@{/js/msg.js}" src="../../static/js/msg.js"></script>
 </head>
-<body>
-
+<body class="msg-body">
+	<header th:replace="~{common/header :: header}"></header>
+	<main class="msg-page page-animation">
+		<aside th:replace="~{msg/list :: sidebar}"></aside>
+		<div class="msg-main">
+			<section class="msg-hero" aria-labelledby="msg-title">
+				<div class="msg-hero-copy">
+					<div class="msg-hero-icon">
+						<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.5-4A8.5 8.5 0 1 1 21 11.5Z" />
+							<path d="M8 11h.01M12 11h.01M16 11h.01" stroke-width="3" />
+						</svg>
+					</div>
+					<div>
+						<span class="msg-eyebrow">MY PAGE / MESSAGES</span>
+						<h1 id="msg-title">새 쪽지</h1>
+						<p>새로운 대화를 시작하고 회원에게 쪽지를 보내보세요.</p>
+					</div>
+				</div>
+				<div class="msg-landscape" aria-hidden="true">
+					<svg viewBox="0 0 650 150" preserveAspectRatio="xMaxYMax slice">
+						<defs>
+						<linearGradient id="msgHill" x2="0" y2="1">
+						<stop stop-color="#badde9" />
+						<stop offset="1" stop-color="#e2f2ef" />
+						</linearGradient>
+						</defs>
+						<path fill="#d5eaf5" d="M0 120Q85 65 171 102T320 89T474 78T650 58V150H0Z" />
+						<path fill="url(#msgHill)" d="M0 150Q105 114 210 135T400 103T650 101V150Z" />
+						<g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+						<path d="M477 128V54m0 0-32 9m32-9 8-34m-8 34 25 25M386 131V85m0 0-19 6m19-6 5-21m-5 21 16 15" /></g>
+						<g transform="translate(516 96) skewX(-23)">
+						<rect width="91" height="31" rx="2" fill="#91bce2" stroke="#f9fdff" />
+						<path d="M0 10h91M0 20h91M23 0v31M46 0v31M69 0v31" stroke="#eaf6ff" />
+						<path d="M12 31v12M79 31v12" stroke="#a1b8c7" stroke-width="2" /></g>
+					</svg>
+				</div>
+			</section>
+			<section class="msg-shell msg-form-shell">
+				<div class="msg-toolbar">
+					<a class="msg-back" th:href="@{/msg/list}" href="/msg/list">
+						<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="m14 5-7 7 7 7M7 12h14" />
+						</svg>대화 목록
+					</a><span class="msg-preview-label">회원 검색 연결 완료 · 발송 준비 중</span>
+				</div>
+				<div class="msg-form-layout">
+					<section class="msg-form-card">
+						<header class="msg-card-title">
+							<div class="msg-small-tile">
+								<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="m14 5 5 5M4 20l5-1 12-12-5-5L4 14z" />
+								</svg>
+							</div>
+							<div>
+								<h2>새로운 쪽지</h2>
+								<p>받는 사람을 검색하고 쪽지를 작성하세요.</p>
+							</div>
+						</header>
+						<form id="msg-recipient-form" th:attr="data-search-url=@{/msg/search}" data-search-url="/msg/search" autocomplete="off">
+							<label class="msg-label" for="msg-keyword">받는 사람</label>
+							<div class="msg-field-row">
+								<label class="msg-search">
+									<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<circle cx="10.5" cy="10.5" r="6.5" />
+										<path d="m16 16 4.5 4.5" />
+									</svg><input type="search" id="msg-keyword" name="keyword" placeholder="닉네임 또는 아이디를 입력하세요." maxlength="100"></label>
+								<button class="msg-btn msg-primary" type="submit">검색</button>
+							</div>
+							<p class="msg-field-help" id="msg-search-status" aria-live="polite">닉네임 또는 아이디로 회원을 검색할 수 있습니다.</p>
+							<div class="msg-results" id="msg-search-results" aria-label="회원 검색 결과" hidden></div>
+						</form>
+						<div class="msg-selected" id="msg-selected" hidden>
+							<div class="msg-small-tile">
+								<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="m5 12 4 4L19 6" />
+								</svg>
+							</div>
+							<div>
+								<strong id="msg-selected-name"></strong><small id="msg-selected-id"></small>
+							</div>
+							<button class="msg-icon-btn" id="msg-clear-recipient" type="button" aria-label="선택 취소">
+								<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="m6 6 12 12M18 6 6 18" />
+								</svg>
+							</button>
+						</div>
+						<div class="msg-message-field">
+							<label class="msg-label" for="msg-content">쪽지 내용</label><input type="hidden" id="msg-recipient-no" name="receiveMemberNo">
+							<textarea id="msg-content" name="content" rows="7" placeholder="전하고 싶은 메시지를 입력하세요."></textarea>
+							<p class="msg-field-help">상대를 존중하는 따뜻한 메시지를 보내주세요.</p>
+						</div>
+						<div class="msg-form-footer">
+							<a class="msg-btn msg-outline" th:href="@{/msg/list}" href="/msg/list">취소</a>
+							<button class="msg-btn msg-primary" type="button" disabled title="REQ-MSG-002 구현 예정">
+								<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
+								</svg>쪽지 보내기
+							</button>
+						</div>
+					</section>
+					<aside class="msg-guide">
+						<div class="msg-guide-icon">
+							<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.5-4A8.5 8.5 0 1 1 21 11.5Z" />
+								<path d="M8 11h.01M12 11h.01M16 11h.01" stroke-width="3" /></svg>
+						</div>
+						<h3>새로운 대화를 시작해 보세요</h3>
+						<p>전기 절약 팁이나 DR 참여 경험을 회원과 함께 나눠보세요.</p>
+						<ol>
+							<li><b>01</b><span>받는 사람 검색</span></li>
+							<li><b>02</b><span>검색 결과에서 회원 선택</span></li>
+							<li><b>03</b><span>쪽지 내용 작성</span></li>
+						</ol>
+						<div class="msg-guide-note">
+							<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="12" cy="12" r="9" />
+								<path d="M12 11v5m0-8h.01" />
+							</svg>현재 회원 검색과 선택만 실제로 동작합니다. 발송은 다음 기능에서 구현합니다.
+						</div>
+					</aside>
+				</div>
+			</section>
+		</div>
+	</main>
 </body>
 </html>

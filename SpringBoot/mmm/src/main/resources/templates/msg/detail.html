@@ -1,10 +1,62 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Insert title here</title>
-</head>
-<body>
-
-</body>
-</html>
+<!-- list.html의 우측 대화 패널로 삽입되는 Thymeleaf Fragment -->
+<section xmlns:th="http://www.thymeleaf.org" class="msg-chat"
+	th:fragment="conversation" aria-label="대화 내용">
+	<header class="msg-chat-head">
+		<span id="msg-chat-avatar" class="msg-avatar avatar-blue">전</span>
+		<div class="msg-chat-person">
+			<h2 id="msg-chat-name">전기요금제로</h2>
+			<p>1:1 개인 대화</p>
+		</div>
+		<button class="msg-icon-btn" type="button" id="msg-chat-menu" aria-label="대화 메뉴" aria-expanded="false">
+			<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<circle cx="5" cy="12" r="1" />
+				<circle cx="12" cy="12" r="1" />
+				<circle cx="19" cy="12" r="1" />
+			</svg>
+		</button>
+		<div id="msg-chat-options" class="msg-options" hidden>
+			<button type="button" disabled>채팅방 나가기 · 연동 예정</button>
+			<button type="button" disabled>회원 차단 · 연동 예정</button>
+		</div>
+	</header>
+	<div class="msg-messages" id="msg-messages" aria-live="polite">
+		<div class="msg-date">
+			<span>2026년 12월 8일 (화)</span>
+		</div>
+		<div class="msg-bubble-row">
+			<span class="msg-avatar avatar-blue msg-mini">전</span>
+			<div class="msg-bubble">안녕하세요! 게시판에 올려주신 전기 절약 경험담 잘 읽었어요.<br>국민 DR 참여 방법에 대해 궁금한 게 있습니다.</div>
+			<time>오전 10:12</time>
+		</div>
+		<div class="msg-bubble-row is-mine">
+			<div class="msg-bubble">안녕하세요 :) 도움이 되었다니 기쁘네요.<br>어떤 부분이 궁금하신가요?</div>
+			<span class="msg-bubble-meta"><span>읽음</span>
+			<time>오전 11:05</time></span>
+		</div>
+		<div class="msg-bubble-row">
+			<span class="msg-avatar avatar-blue msg-mini">전</span>
+			<div class="msg-bubble">가정에서도 쉽게 참여할 수 있는 방법이 있을까요?</div>
+			<time>오후 2:05</time>
+		</div>
+		<div class="msg-bubble-row is-mine">
+			<div class="msg-bubble">네! 전력 사용량을 확인하고 절약하는 것부터 시작하면 좋아요.<br>관련해서 궁금하신 점은 편하게 물어보세요.</div>
+			<span class="msg-bubble-meta"><span>읽음</span>
+			<time>오후 2:12</time></span>
+		</div>
+		<div class="msg-bubble-row">
+			<span class="msg-avatar avatar-blue msg-mini">전</span>
+			<div class="msg-bubble">DR 관련해서 한 가지 더 여쭤보고 싶어요.</div>
+			<time>오후 2:17</time>
+		</div>
+	</div>
+	<div class="msg-composer">
+		<label class="msg-sr-only" for="msg-reply">쪽지 내용</label>
+		<textarea id="msg-reply" rows="2" placeholder="쪽지를 입력하세요."></textarea>
+		<button type="button" class="msg-btn msg-primary" disabled title="쪽지 발송 기능 연결 예정">
+			<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
+			</svg>보내기
+		</button>
+	</div>
+	<p class="msg-compose-note">현재는 디자인 확인용입니다. 쪽지 발송 기능은 다음 단계에서 연결합니다.</p>
+</section>
