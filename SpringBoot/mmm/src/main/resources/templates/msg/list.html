@@ -6,18 +6,15 @@
 <title>쪽지함 | RECHARGETECH</title>
 <link rel="stylesheet" th:href="@{/css/msg.css}"
 	href="../../static/css/msg.css">
-<script defer th:src="@{/js/msg.js}" src="../../static/js/msg.js"></script>
+<script defer th:src="@{/js/msg/msg.js}" src="../../static/js/msg.js"></script>
 </head>
 <body class="msg-body">
 	<header th:replace="~{common/header :: header}"></header>
 	<main class="msg-page page-animation">
-		
 		<!-- 사이드바 삽입 -->
 		<th:block th:replace="~{common/myPageSidebar :: sidebar('message')}"></th:block>
-
 		<div class="msg-main">
 			<th:block th:replace="~{common/landscapeBanner :: heroBanner('MY PAGE / MESSAGES', '쪽지함', '다른 회원과 1:1로 메시지를 주고받을 수 있는 개인 쪽지함입니다.', 'message')}"></th:block>
-
 			<section class="msg-shell">
 				<div class="msg-toolbar">
 					<div>

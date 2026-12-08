@@ -6,12 +6,13 @@
 <title>차단 회원 | RECHARGETECH</title>
 <link rel="stylesheet" th:href="@{/css/msg.css}"
 	href="../../static/css/msg.css">
-<script defer th:src="@{/js/msg.js}" src="../../static/js/msg.js"></script>
+<script defer th:src="@{/js/msg/msg.js}" src="../../static/js/msg.js"></script>
 </head>
 <body class="msg-body">
 	<header th:replace="~{common/header :: header}"></header>
 	<main class="msg-page page-animation">
-		<aside th:replace="~{msg/list :: sidebar}"></aside>
+		<!-- 사이드바 삽입 -->
+		<th:block th:replace="~{common/myPageSidebar :: sidebar('message')}"></th:block>
 		<div class="msg-main">
 			<section class="msg-hero" aria-labelledby="msg-title">
 				<div class="msg-hero-copy">
