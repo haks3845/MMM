@@ -4,12 +4,9 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<script src="https://code.jquery.com/jquery-3.7.1.min.js"
-		integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-		crossorigin="anonymous" />
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-		crossorigin="anonymous"></script>
+	<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
 	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	<title>내 정보 - RECHARGETECH</title>
 
@@ -55,60 +52,60 @@
 		
 		/* 자기소개 수정 영역 컨테이너 */
 		#profileEditBox {
-		  display: flex;
-		  align-items: center;
-		  gap: 8px;
-		  width: 100%;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			width: 100%;
 		}
 		
 		/* 자기소개 입력창 너비 확장 */
 		.profile-bio-input {
-		  width: 340px;          /* placeholder가 다 보이도록 충분히 넓힘 */
-		  min-width: 280px;
-		  padding: 6px 12px;
-		  font-size: 13.5px;
-		  color: #1e293b;
-		  background-color: #ffffff;
-		  border: 1px solid #3b82f6;
-		  border-radius: 6px;
-		  outline: none;
-		  resize : none;
+			width: 340px;          /* placeholder가 다 보이도록 충분히 넓힘 */
+			min-width: 280px;
+			padding: 6px 12px;
+			font-size: 13.5px;
+			color: #1e293b;
+			background-color: #ffffff;
+			border: 1px solid #3b82f6;
+			border-radius: 6px;
+			outline: none;
+			resize : none;
 		}
 		
 		.profile-bio-input:focus {
-		  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+			box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 		}
 		
 		/* 저장 / 취소 / 수정 버튼 스타일 정리 (줄바꿈 방지) */
 		.btn-bio-save,
 		.btn-bio-cancel,
 		.btn-bio-edit {
-		  flex-shrink: 0;        /* 입력창이 넓어져도 버튼이 찌그러지지 않게 고정 */
-		  white-space: nowrap;
-		  padding: 6px 12px;
-		  font-size: 12.5px;
-		  border-radius: 6px;
-		  cursor: pointer;
+			flex-shrink: 0;        /* 입력창이 넓어져도 버튼이 찌그러지지 않게 고정 */
+			white-space: nowrap;
+			padding: 6px 12px;
+			font-size: 12.5px;
+			border-radius: 6px;
+			cursor: pointer;
 		}
 		
 		.btn-bio-save {
-		  background-color: #2563eb;
-		  color: #ffffff;
-		  border: none;
+			background-color: #2563eb;
+			color: #ffffff;
+			border: none;
 		}
 		
 		.btn-bio-cancel {
-		  background-color: #f1f5f9;
-		  color: #475569;
-		  border: 1px solid #cbd5e1;
+			background-color: #f1f5f9;
+			color: #475569;
+			border: 1px solid #cbd5e1;
 		}
 		
 		.btn-bio-edit {
-		  padding: 3px 8px;
-		  font-size: 11.5px;
-		  background-color: #f8fafc;
-		  color: #64748b;
-		  border: 1px solid #e2e8f0;
+			padding: 3px 8px;
+			font-size: 11.5px;
+			background-color: #f8fafc;
+			color: #64748b;
+			border: 1px solid #e2e8f0;
 		}
 	</style>
 
@@ -218,7 +215,6 @@
 									<div>
 										<span class="mini-metric-label">현재 전력</span>
 										<strong class="mini-metric-val" id="currentPowerVal">- W</strong>
-										<!-- <strong class="mini-metric-val">- W</strong>-->
 									</div>
 								</div>
 								<div class="mini-metric-item">
@@ -226,7 +222,6 @@
 									<div>
 										<span class="mini-metric-label">현재 전류</span>
 										<strong class="mini-metric-val" id="currentAmpVal">- A</strong>
-										<!--  <strong class="mini-metric-val">- A</strong> -->
 									</div>
 								</div>
 								<div class="mini-metric-item">
@@ -234,12 +229,10 @@
 									<div>
 										<span class="mini-metric-label">누적 사용량</span>
 										<strong class="mini-metric-val" id="totalEnergyVal">- Wh</strong>
-										<!-- <strong class="mini-metric-val">- Wh</strong> -->
 									</div>
 								</div>
 							</div>
 
-							<!-- 기존 Chart.js가 그려지는 canvas -->
 							<div class="chart-box"
 								style="padding: 10px; border-style: solid; border-color: #f1f5f9; height: 250px;">
 								<canvas id="realtimePowerChart"></canvas>
@@ -381,10 +374,11 @@
 						</div>
 					</div>
 				</div>
+			</main>
 		</div>
-		</main>
 	</div>
-	</div>
+
+	<script th:src="@{/js/mypage/mypage-raspgraph.js}"></script>
 
 	<script>
 		// 관리자 페이지로 이동
@@ -396,29 +390,6 @@
 			});
 		}
 
-		/* // 1. 좌측 관리자 메뉴 아코디언
-		const adminBtn = document.getElementById('admin-accordion-btn');
-		const adminMenu = document.getElementById('admin-sub-menu');
-		const arrow = document.getElementById('accordion-arrow');
-
-		if (adminBtn && adminMenu) {
-			adminBtn.addEventListener('click', () => {
-				adminMenu.classList.toggle('collapsed');
-				arrow.textContent = adminMenu.classList.contains('collapsed') ? '▼' : '▲';
-			});
-		}
-
-		// 2. 게시글 / 댓글 탭 전환
-		const miniTabs = document.querySelectorAll('.mini-tab-btn');
-		miniTabs.forEach(btn => {
-			btn.addEventListener('click', () => {
-				miniTabs.forEach(b => b.classList.remove('active'));
-				btn.classList.add('active');
-				document.getElementById('tab-posts').classList.add('hidden');
-				document.getElementById('tab-comments').classList.add('hidden');
-				document.getElementById(btn.dataset.target).classList.remove('hidden');
-			});
-		}); */
 		// 프로필 사진 선택 시 즉시 미리보기 및 서버 업로드
 		document.getElementById('avatar-file-input').addEventListener('change', (e) => {
 			// 1. 선택된 파일 확인 (없으면 중단)
@@ -824,588 +795,9 @@
 				});
 
 		};
-
-		/* // HTML 문서 로딩 완료 후 검색 및 선택 삭제 이벤트 초기화
-		document.addEventListener('DOMContentLoaded', () => {
-			// 1. 게시글 및 댓글 검색 관련 DOM 요소 조회
-			const searchInput = document.getElementById('postSearchInput');
-			const searchBtn = document.getElementById('postSearchBtn');
-			const postResetBtn = document.getElementById('postResetBtn');
-
-			const commentSearchInput = document.getElementById('commentSearchInput');
-			const commentSearchBtn = document.getElementById('commentSearchBtn');
-			const commentResetBtn = document.getElementById('commentResetBtn');
-
-			// 2. 게시글 검색 실행 (검색 버튼 클릭 또는 입력창 엔터키 입력 시 1페이지부터 조회)
-			if (searchBtn && searchInput) {
-				searchBtn.addEventListener('click', () => {
-					loadMyPosts(1, searchInput.value.trim());
-				});
-
-				searchInput.addEventListener('keydown', (e) => {
-					if (e.key === 'Enter') {
-						e.preventDefault();							// 폼 기본 제출(새로고침) 방지
-						loadMyPosts(1, searchInput.value.trim());
-					}
-				});
-			}
-			// 3. 게시글 검색 초기화 (검색창 비우고 전체 목록 1페이지 재조회)
-			if (postResetBtn && searchInput) {
-				postResetBtn.addEventListener('click', () => {
-					searchInput.value = '';
-					loadMyPosts(1, '');
-				});
-
-
-			}
-
-			// 4. 댓글 검색 실행 (검색 버튼 클릭 또는 입력창 엔터키 입력 시 1페이지부터 조회)
-			if (commentSearchBtn && commentSearchInput) {
-				commentSearchBtn.addEventListener('click', () => {
-					loadMyComments(1, commentSearchInput.value.trim());
-				});
-
-				commentSearchInput.addEventListener('keydown', (e) => {
-					if (e.key === 'Enter') {
-						e.preventDefault();							// 폼 기본 제출(새로고침) 방지
-						loadMyComments(1, commentSearchInput.value.trim());
-					}
-				});
-			}
-			// 5. 댓글 검색 초기화 (검색창 비우고 전체 목록 1페이지 재조회)
-			if (commentResetBtn && commentSearchInput) {
-				commentResetBtn.addEventListener('click', () => {
-					commentSearchInput.value = '';
-					loadMyComments(1, '');
-				});
-			}
-			// 6. 선택한 게시글 일괄 삭제 처리
-			const deleteSelectedPostsBtn = document.getElementById('deleteSelectedPostsBtn');
-			if (deleteSelectedPostsBtn) {
-				deleteSelectedPostsBtn.addEventListener('click', () => {
-					// 1) 체크된 게시글 체크박스에서 게시글 번호(value)만 뽑아 숫자 배열로 변환
-					const checkedIds = Array.from(document.querySelectorAll('.post-checkbox:checked'))
-						.map(cb => Number(cb.value));
-					if (checkedIds.length === 0) return;
-					// 2) 사용자에게 최종 삭제 확인 창 표시 (취소 클릭 시 중단)
-					if (!confirm(`선택한 게시글 ${checkedIds.length}개를 정말 삭제하시겠습니까?\n(게시글에 달린 댓글도 함께 삭제됩니다.)`)) {
-						return;
-					}
-					// 3) 서버로 삭제할 게시글 번호 배열을 JSON 형태로 전송
-					fetch('/api/member/posts/delete', {
-						method: 'POST',
-						headers: {'Content-Type': 'application/json'},
-						body: JSON.stringify(checkedIds)
-					})
-						.then(res => {
-							if (!res.ok) throw new Error('게시글 삭제 실패');
-							return res.json();
-						})
-						.then(() => {
-							// 4) 삭제 성공 시 알림 후 게시글과 댓글 목록(연관 댓글 삭제 반영) 동시 새로고침
-							alert('선택한 게시글이 삭제되었습니다.');
-							loadMyPosts(1, currentPostKeyword);
-							loadMyComments(1, currentCommentKeyword);
-						})
-						.catch(err => {
-							// 5) 오류 발생 시 콘솔 기록 및 실패 알림창 표시
-							console.error(err);
-							alert('게시글 삭제 중 오류가 발생했습니다.');
-						});
-				});
-			}
-			
-			// 7. 선택한 댓글 일괄 삭제 처리
-			const deleteSelectedCommentsBtn = document.getElementById('deleteSelectedCommentsBtn');
-			if (deleteSelectedCommentsBtn) {
-				deleteSelectedCommentsBtn.addEventListener('click', () => {
-					// 1) 체크된 댓글 체크박스에서 댓글 번호(value)만 뽑아 숫자 배열로 변환
-					const checkedIds = Array.from(document.querySelectorAll('.comment-checkbox:checked'))
-						.map(cb => Number(cb.value));
-					if (checkedIds.length === 0) return;
-					
-					// 2) 사용자에게 최종 삭제 확인 창 표시 (취소 클릭 시 중단)
-					if (!confirm(`선택한 댓글 ${checkedIds.length}개를 정말 삭제하시겠습니까?`)) {
-						return;
-					}
-					
-					// 3) 서버로 삭제할 댓글 번호 배열을 JSON 형태로 전송
-					fetch('/api/member/comments/delete', {
-						method: 'POST',
-						headers: {'Content-Type': 'application/json'},
-						body: JSON.stringify(checkedIds)
-					})
-						.then(res => {
-							if (!res.ok) throw new Error('댓글 삭제 실패');
-							return res.json();
-						})
-						.then(() => {
-							// 4) 삭제 성공 시 알림 후 댓글 목록 1페이지 새로고침
-							alert('선택한 댓글이 삭제되었습니다.');
-							loadMyComments(1, currentCommentKeyword);
-						})
-						.catch(err => {
-							// 5) 오류 발생 시 콘솔 기록 및 실패 알림창 표시
-							console.error(err);
-							alert('댓글 삭제 중 오류가 발생했습니다.');
-						});
-				});
-			}
-			// 8. 페이지 최초 진입 시 회원 요약, 내 게시글(1페이지), 내 댓글(1페이지) 데이터 초기 로드
-
-			loadProfileSummary();
-			loadMyPosts(1);
-			loadMyComments(1);
-		});
- */
-		/* // 프로필 사진
-		function initProfileUpload() {
-			const fileInput = document.getElementById('profileFileInput');
-			const imgEl = document.getElementById('summaryProfileImg');
-			if (!fileInput || !imgEl) return;
-
-			fileInput.addEventListener('change', () => {
-				const file = fileInput.files && fileInput.files[0];
-				if (!file) return;
-
-				if (!file.type || !file.type.startsWith('image/')) {
-					alert('이미지 파일만 선택해 주세요.');
-					fileInput.value = '';
-					return;
-				}
-
-				// 1) 즉시 미리보기 반영
-				imgEl.src = URL.createObjectURL(file);
-
-				// 2) 서버로 즉시 업로드
-				const formData = new FormData();
-				formData.append('file', file);
-
-				fetch('/api/member/profile-img', {
-					method: 'POST',
-					body: formData
-				})
-					.then(async (res) => {
-						const text = await res.text();
-						if (!res.ok) throw new Error(text || '프로필 사진 업로드 실패');
-						try {return JSON.parse(text);} catch {return {profileImg: text};}
-					})
-					.then((data) => {
-						const rawPath = (data && (data.profileImg || data.webPath || data.path)) || '';
-						if (rawPath) {
-							const resolved = resolveProfileUrl(rawPath);
-							imgEl.src = resolved + (resolved.includes('?') ? '&' : '?') + 't=' + Date.now();
-						}
-						fileInput.value = '';
-					})
-					.catch((err) => {
-						console.error('프로필 업로드 오류:', err);
-						alert(err.message || '업로드 중 오류가 발생했습니다.');
-					});
-			});
-		} */
-
-		let realtimeChart = null;
-		let drRequested = false; // 서버에 저장된 감축 요청 상태
-
-		function initRealtimeChart() {
-			const canvas = document.getElementById('realtimePowerChart');
-			if (!canvas || typeof Chart === 'undefined') return;
-
-			const ctx = canvas.getContext('2d');
-			const gradient = ctx.createLinearGradient(0, 0, 0, 220);
-			gradient.addColorStop(0, 'rgba(26, 115, 232, 0.28)');
-			gradient.addColorStop(1, 'rgba(26, 115, 232, 0.01)');
-
-			realtimeChart = new Chart(ctx, {
-				type: 'line',
-				data: {
-					labels: [],
-					datasets: [{
-						label: '소비 전력 (W)',
-						data: [],
-						borderColor: '#1A73E8',
-						backgroundColor: gradient,
-						borderWidth: 2.5,
-						tension: 0.35,
-						fill: true,
-						pointRadius: 3.5,
-						pointHoverRadius: 6,
-						pointBackgroundColor: '#FFFFFF',
-						pointBorderColor: '#1A73E8',
-						pointBorderWidth: 2
-					}]
-				},
-				options: {
-					responsive: true,
-					maintainAspectRatio: false,
-					animation: {
-						duration: 350
-					},
-					interaction: {
-						mode: 'index',
-						intersect: false
-					},
-					plugins: {
-						legend: {
-							display: true,
-							position: 'top',
-							align: 'end',
-							labels: {
-								usePointStyle: true,
-								boxWidth: 8,
-								color: '#475569',
-								font: {
-									size: 12,
-									weight: '600'
-								}
-							}
-						},
-						tooltip: {
-							backgroundColor: '#0F172A',
-							titleColor: '#F8FAFC',
-							bodyColor: '#E2E8F0',
-							padding: 10,
-							cornerRadius: 8,
-							displayColors: false,
-							callbacks: {
-								label: function (context) {
-									const val = context.parsed.y;
-									return val != null ? `사용 전력: ${Number(val).toFixed(1)} W` : '';
-								}
-							}
-						}
-					},
-					scales: {
-						x: {
-							grid: {
-								display: false
-							},
-							ticks: {
-								color: '#64748B',
-								maxTicksLimit: 7,
-								font: {
-									size: 11
-								}
-							}
-						},
-						y: {
-							beginAtZero: true,
-							suggestedMax: 2500,
-							border: {
-								display: false,
-								dash: [4, 4]
-							},
-							grid: {
-								color: 'rgba(148, 163, 184, 0.18)'
-							},
-							ticks: {
-								color: '#64748B',
-								font: {
-									size: 11
-								},
-								callback: function (value) {
-									return value + ' W';
-								}
-							}
-						}
-					}
-				}
-			});
-		}
-
-		// 파이가 실제로 보낸 drActive 값 기준으로 토글 버튼 모양/차트 색 갱신
-		function updateDrBadge(isDrActive) {
-			const badge = document.getElementById('drStatusBadge');
-			const text = document.getElementById('drStatusText');
-			if (!badge || !text) return;
-
-			if (isDrActive) {
-				badge.className = 'eco-pill on';
-				//badge.className = 'dr-badge-on';
-				text.textContent = '감축 모드 ON';
-				if (realtimeChart) {
-					const ctx = realtimeChart.ctx;
-					const drGrad = ctx.createLinearGradient(0, 0, 0, 220);
-					drGrad.addColorStop(0, 'rgba(21, 128, 61, 0.24)');
-					drGrad.addColorStop(1, 'rgba(21, 128, 61, 0.01)');
-					realtimeChart.data.datasets[0].borderColor = '#16A34A';
-					realtimeChart.data.datasets[0].backgroundColor = drGrad;
-					realtimeChart.data.datasets[0].pointBorderColor = '#16A34A';
-					realtimeChart.update();
-				}
-			} else {
-				badge.className = 'eco-pill';
-				//badge.className = 'dr-badge-off';
-				text.textContent = '감축 모드 OFF';
-				if (realtimeChart) {
-					const ctx = realtimeChart.ctx;
-					const normalGrad = ctx.createLinearGradient(0, 0, 0, 220);
-					normalGrad.addColorStop(0, 'rgba(26, 115, 232, 0.28)');
-					normalGrad.addColorStop(1, 'rgba(26, 115, 232, 0.01)');
-					realtimeChart.data.datasets[0].borderColor = '#1A73E8';
-					realtimeChart.data.datasets[0].backgroundColor = normalGrad;
-					realtimeChart.data.datasets[0].pointBorderColor = '#1A73E8';
-					realtimeChart.update();
-				}
-			}
-		}
-
-		// ===== 감축 토글 버튼 =====
-		function loadReductionState() {
-			fetch('/api/raspberry/reduction', {credentials: 'same-origin'})
-				.then(res => {
-					if (!res.ok) throw new Error('감축 상태 조회 실패');
-					return res.json();
-				})
-				.then(data => {
-					drRequested = Boolean(data.reduction);
-					updateDrBadge(drRequested);
-				})
-				.catch(err => console.error('감축 상태 조회 오류:', err));
-		}
-
-		function toggleReduction() {
-			const badge = document.getElementById('drStatusBadge');
-			badge.disabled = true;
-
-			fetch('/api/raspberry/reduction', {
-				method: 'POST',
-				credentials: 'same-origin',
-				headers: {'Content-Type': 'application/json'},
-				body: JSON.stringify({reduction: !drRequested})
-			})
-				.then(res => {
-					if (!res.ok) throw new Error('감축 설정 실패');
-					return res.json();
-				})
-				.then(data => {
-					drRequested = Boolean(data.reduction);
-					updateDrBadge(drRequested);
-				})
-				.catch(err => {
-					console.error('감축 설정 오류:', err);
-					alert('감축 설정에 실패했습니다.');
-				})
-				.finally(() => {badge.disabled = false;});
-		}
-
-		function loadRealtimePower() {
-			if (!realtimeChart) return;
-
-			const memberIdAttr = document.getElementById('summaryId')?.textContent?.trim();
-			const userId = (memberIdAttr && memberIdAttr !== '-') ? memberIdAttr : 'default';
-
-			fetch(`/api/raspberry/realtime?userId=${encodeURIComponent(userId)}`, {
-				credentials: 'same-origin'
-			})
-				.then(res => {
-					if (!res.ok) throw new Error('실시간 전력 조회 실패');
-					return res.json();
-				})
-				.then(list => {
-					const rows = Array.isArray(list) ? list : [];
-					if (rows.length === 0) return;
-
-					const latest = rows[rows.length - 1];
-					const watt = Number(latest.currentWatt ?? 0);
-					const amp = Number(latest.currentAmp ?? 0);
-					const energy = Number(latest.cumulativeEnergy ?? 0);
-
-					if (document.getElementById('currentPowerVal')) {
-						document.getElementById('currentPowerVal').textContent = `${watt.toFixed(1)} W`;
-					}
-					if (document.getElementById('currentAmpVal')) {
-						document.getElementById('currentAmpVal').textContent = `${amp.toFixed(2)} A`;
-					}
-					if (document.getElementById('totalEnergyVal')) {
-						document.getElementById('totalEnergyVal').textContent = `${energy.toFixed(2)} Wh`;
-					}
-					if (document.getElementById('deviceNameVal')) {
-						document.getElementById('deviceNameVal').textContent = latest.deviceId || '-';
-					}
-					if (document.getElementById('lastReceivedVal')) {
-						document.getElementById('lastReceivedVal').textContent = latest.timestamp || '-';
-					}
-
-					const lastUpdateEl = document.getElementById('lastUpdateText');
-					if (lastUpdateEl) {
-						lastUpdateEl.textContent = `최근 수신: ${latest.timestamp || '-'}`;
-					}
-
-					/* document.getElementById('currentWattText').textContent = watt.toFixed(1);
-					document.getElementById('currentAmpText').textContent = amp.toFixed(2);
-					document.getElementById('cumulativeEnergyText').textContent = energy.toFixed(2);
-					document.getElementById('deviceIdText').textContent = `기기: ${latest.deviceId || '-'}`; 
-					document.getElementById('lastUpdateText').textContent = `최근 수신: ${latest.timestamp || '-'}`;*/
-
-					realtimeChart.data.labels = rows.map(item => item.timestamp || '');
-					realtimeChart.data.datasets[0].data = rows.map(item => Number(item.currentWatt ?? 0));
-					realtimeChart.update();
-				})
-				.catch(err => console.error('실시간 전력 오류:', err));
-		}
-
-		// ★ 1. 버튼 활성화 상태 제어 함수 추가
-		const updateDeleteBtnState = () => {
-			const checkedPostsCount = document.querySelectorAll('.post-checkbox:checked').length;
-			const deletePostsBtn = document.getElementById('deleteSelectedPostsBtn');
-			if (deletePostsBtn) {
-				deletePostsBtn.disabled = (checkedPostsCount === 0); 	// 1개 이상 체크되면 활성화(false)
-			}
-
-			const checkedCommentsCount = document.querySelectorAll('.comment-checkbox:checked').length;
-			const deleteCommentsBtn = document.getElementById('deleteSelectedCommentsBtn');
-			if (deleteCommentsBtn) {
-				deleteCommentsBtn.disabled = (checkedCommentsCount === 0); 	// 1개 이상 체크되면 활성화(false)
-			}
-		};
-		
-		/* // HTML 문서 로딩 완료 후 체크박스 동기화, 자기소개 수정, 실시간 전력/감축 데이터 주기적 조회 초기화
-		document.addEventListener('DOMContentLoaded', () => {
-			// 체크박스 선택 여부에 따라 해당 게시글/댓글 행(li)의 선택 강조(selected) 스타일 토글
-			const updateHighlight = (checkbox) => {
-				const li = checkbox.closest('.compact-post-item');
-				if (li) li.classList.toggle('selected', checkbox.checked);
-			};
-
-			// 1. 개별 체크박스 변경 감지 (이벤트 위임): 행 하이라이트, 상단 전체선택 동기화, 삭제 버튼 상태 갱신
-			document.addEventListener('change', (e) => {
-				// 게시글 개별 체크박스 변경 시
-				if (e.target.classList.contains('post-checkbox')) {
-					updateHighlight(e.target);
-					const all = document.querySelectorAll('.post-checkbox');
-					const checked = document.querySelectorAll('.post-checkbox:checked');
-					const selectAllPost = document.getElementById('selectAllPosts');
-					if (selectAllPost) selectAllPost.checked = all.length > 0 && all.length === checked.length;
-					updateDeleteBtnState();
-				}
-				// 댓글 개별 체크박스 변경 시
-				if (e.target.classList.contains('comment-checkbox')) {
-					updateHighlight(e.target);
-					const all = document.querySelectorAll('.comment-checkbox');
-					const checked = document.querySelectorAll('.comment-checkbox:checked');
-					const selectAllComment = document.getElementById('selectAllComments');
-					if (selectAllComment) selectAllComment.checked = all.length > 0 && all.length === checked.length;
-					updateDeleteBtnState();
-				}
-			});
-
-			// 2. 게시글 '전체 선택' 체크박스 클릭 시 모든 게시글 일괄 선택/해제
-			const selectAllPosts = document.getElementById('selectAllPosts');
-			if (selectAllPosts) {
-				selectAllPosts.addEventListener('change', (e) => {
-					document.querySelectorAll('.post-checkbox').forEach(cb => {
-						cb.checked = e.target.checked;
-						updateHighlight(cb);
-					});
-					updateDeleteBtnState();
-				});
-			}
-
-			// 3. 댓글 '전체 선택' 체크박스 클릭 시 모든 댓글 일괄 선택/해제
-			const selectAllComments = document.getElementById('selectAllComments');
-			if (selectAllComments) {
-				selectAllComments.addEventListener('change', (e) => {
-					document.querySelectorAll('.comment-checkbox').forEach(cb => {
-						cb.checked = e.target.checked;
-						updateHighlight(cb);
-					});
-					updateDeleteBtnState();
-				});
-			}
-			
-			// 4. 자기소개 인라인 수정 / 취소 / 저장 버튼 클릭 처리 (이벤트 위임)
-			document.addEventListener('click', (e) => {
-			  const profileViewBox = document.getElementById('profileViewBox');
-			  const profileEditBox = document.getElementById('profileEditBox');
-			  const profileText = document.getElementById('profileText');
-			  const profileInput = document.getElementById('profileInput');
-
-			  // 4-1) 수정 버튼 클릭 -> 보기 영역 숨기고 입력창 표시 및 포커스
-			  if (e.target.closest('#editProfileBtn')) {
-			    if (profileViewBox && profileEditBox && profileInput) {
-			      const currentText = profileText ? profileText.textContent.trim() : '';
-			      profileInput.value = (currentText === '짧은 자기소개를 입력해 보세요!') ? '' : currentText;
-			      profileViewBox.style.display = 'none';
-			      profileEditBox.style.display = 'flex';
-			      profileInput.focus();
-			    }
-			  }
-
-			  // 4-2) 취소 버튼 클릭 -> 입력창 숨기고 기존 보기 영역으로 복귀
-			  if (e.target.closest('#cancelProfileBtn')) {
-			    if (profileViewBox && profileEditBox) {
-			      profileEditBox.style.display = 'none';
-			      profileViewBox.style.display = 'flex';
-			    }
-			  }
-
-			  // 4-3) 저장 버튼 클릭 -> 서버에 자기소개 저장 요청
-			  if (e.target.closest('#saveProfileBtn')) {
-			    saveProfileBio();
-			  }
-			});
-
-			// 6. 수정된 자기소개 텍스트를 서버 API로 전송하고 화면에 반영하는 함수
-			document.addEventListener('keydown', (e) => {
-			  if (e.target && e.target.id === 'profileInput' && e.key === 'Enter') {
-			    e.preventDefault();
-			    saveProfileBio();
-			  }
-			});
-
-			// 자기소개 서버 저장 함수
-			function saveProfileBio() {
-			  const profileViewBox = document.getElementById('profileViewBox');
-			  const profileEditBox = document.getElementById('profileEditBox');
-			  const profileText = document.getElementById('profileText');
-			  const profileInput = document.getElementById('profileInput');
-
-			  if (!profileInput) return;
-			  const newProfile = profileInput.value.trim();
-
-			  fetch('/api/member/profile-bio', {
-			    method: 'POST',
-			    headers: { 'Content-Type': 'application/json' },
-			    body: JSON.stringify({ profile: newProfile })
-			  })
-			  .then(res => {
-			    if (!res.ok) throw new Error('자기소개 저장 실패');
-			    return res.json();
-			  })
-			  .then(() => {
-				// 저장 성공 시 변경된 문구(비어있으면 기본 문구) 적용 후 보기 모드로 전환
-			    if (profileText) {
-			      profileText.textContent = newProfile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
-			    }
-			    if (profileEditBox) profileEditBox.style.display = 'none';
-			    if (profileViewBox) profileViewBox.style.display = 'flex';
-			  })
-			  .catch(err => {
-			    console.error(err);
-			    alert('자기소개 저장 중 오류가 발생했습니다.');
-			  });
-			}
-			// 7. 페이지 초기 진입 시 차트 생성 및 회원 정보/게시글/댓글/실시간 전력 데이터 최초 로드
-			initRealtimeChart();
-			loadProfileSummary();
-			loadMyPosts();
-			loadMyComments();
-			initProfileUpload();
-			loadRealtimePower();
-			// 8. 2초 간격으로 실시간 전력 사용량 및 DR 감축 상태 주기적 갱신
-			setInterval(loadRealtimePower, 2000);
-			setInterval(loadReductionState, 2000);
-
-			// 9. DR 감축 모드 토글 버튼 클릭 이벤트 연결 및 초기 감축 상태 조회
-			document.getElementById('drStatusBadge').addEventListener('click', toggleReduction);
-			loadReductionState();
-		});  */
 		
 		// HTML 문서 로딩 완료 후 페이지 내 모든 이벤트 및 초기 데이터 로드
 		document.addEventListener('DOMContentLoaded', () => {
-
 			// ==========================================
 			// 1. 체크박스 행 하이라이트 & 선택 삭제 버튼 상태 동기화
 			// ==========================================
@@ -1692,19 +1084,17 @@
 				drStatusBadge.addEventListener('click', toggleReduction);
 			}
 		});
-	</script>
-	
-	<script>
-    // 뒤로가기 및 앞으로가기 시 페이지 전환 애니메이션 재실행
-    window.addEventListener('pageshow', function(event) {
-        if (event.persisted) {
-            document.querySelectorAll('.page-animation').forEach(element => {
-                element.classList.remove('page-animation');
-                void element.offsetWidth;
-                element.classList.add('page-animation');
-            });
-        }
-    });
+
+	    // 뒤로가기 및 앞으로가기 시 페이지 전환 애니메이션 재실행
+	    window.addEventListener('pageshow', function(event) {
+	        if (event.persisted) {
+	            document.querySelectorAll('.page-animation').forEach(element => {
+	                element.classList.remove('page-animation');
+	                void element.offsetWidth;
+	                element.classList.add('page-animation');
+	            });
+	        }
+	    });
 	</script>
 
 </body>
