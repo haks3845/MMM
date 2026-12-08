@@ -16,54 +16,8 @@
 		<th:block th:replace="~{common/myPageSidebar :: sidebar('message')}"></th:block>
 
 		<div class="msg-main">
-			<section class="msg-hero" aria-labelledby="msg-title">
-				<div class="msg-hero-copy">
-					<div class="msg-hero-icon">
-						<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.5-4A8.5 8.5 0 1 1 21 11.5Z" />
-							<path d="M8 11h.01M12 11h.01M16 11h.01" stroke-width="3" />
-						</svg>
-					</div>
-					<div>
-						<span class="msg-eyebrow">MY PAGE / MESSAGES</span>
-						<h1 id="msg-title">쪽지함</h1>
-						<p>다른 회원과 1:1로 메시지를 주고받을 수 있는 개인 쪽지함입니다.</p>
-					</div>
-				</div>
-				<div class="msg-landscape" aria-hidden="true">
-					<svg viewBox="0 0 650 150" preserveAspectRatio="xMaxYMax slice">
-						<defs>
-						<linearGradient id="msgHill" x2="0" y2="1">
-						<stop stop-color="#badde9" />
-						<stop offset="1" stop-color="#e2f2ef" /></linearGradient>
-						</defs>
-						<path fill="#d5eaf5" d="M0 120Q85 65 171 102T320 89T474 78T650 58V150H0Z" />
-						<path fill="url(#msgHill)" d="M0 150Q105 114 210 135T400 103T650 101V150Z" />
-						
-						<!-- 풍력 발전기 2대 -->
-				        <g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
-				            <!-- 1. 기둥 (고정) -->
-				            <path d="M477 128 V54 M386 131 V85" />
-				
-				            <!-- 2. 큰 발전기 날개 (회전) -->
-				            <g class="blade-big">
-				                <path d="M477 54 L477 22 M477 54 L449 70 M477 54 L505 70" />
-				            </g>
-				
-				            <!-- 3. 작은 발전기 날개 (회전) -->
-				            <g class="blade-small">
-				                <path d="M386 85 L386 64 M386 85 L368 95 M386 85 L404 95" />
-				            </g>
-				        </g>
-						
-						<g transform="translate(516 96) skewX(-23)">
-						<rect width="91" height="31" rx="2" fill="#91bce2" stroke="#f9fdff" />
-						<path d="M0 10h91M0 20h91M23 0v31M46 0v31M69 0v31" stroke="#eaf6ff" />
-						<path d="M12 31v12M79 31v12" stroke="#a1b8c7" stroke-width="2" />
-						</g>
-					</svg>
-				</div>
-			</section>
+			<th:block th:replace="~{common/landscapeBanner :: heroBanner('MY PAGE / MESSAGES', '쪽지함', '다른 회원과 1:1로 메시지를 주고받을 수 있는 개인 쪽지함입니다.', 'message')}"></th:block>
+
 			<section class="msg-shell">
 				<div class="msg-toolbar">
 					<div>

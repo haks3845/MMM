@@ -24,20 +24,36 @@
 }
 
 body {
-	background-color: var(--bg-color) !important;
+	margin: 0;
+	min-height: 100vh;
+	background: linear-gradient(160deg, #e7f1fb 0%, #f1f6fb 45%, #edf5fc 100%) !important;
 	color: var(--text-main);
-	font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui,
-		Roboto, sans-serif;
+	font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+}
+
+.edit-page-wrapper {
+	display: flex;
+	align-items: flex-start;
+	gap: 32px;
+	max-width: 1272px;
+	box-sizing: content-box;
+	margin: 0 auto;
+	padding: 26px 32px 80px;
+}
+
+.edit-main {
+	flex: 1;
+	min-width: 0;
 }
 
 .mypage-card-wrapper {
-	max-width: 640px;
-	margin: 44px auto 80px;
+	max-width: 100%;
+	margin: 0 0 40px 0;
 	background: var(--card-bg);
-	border-radius: 16px;
-	padding: 44px 48px;
-	box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
-	border: 1px solid rgba(226, 232, 240, 0.8);
+	border-radius: 17px;
+	padding: 40px 48px;
+	box-shadow: 0 12px 32px rgba(91, 136, 179, 0.09);
+	border: 1px solid #d5e6fa;
 }
 
 .mypage-badge {
@@ -189,19 +205,18 @@ body {
 	<!-- 상단 네비게이션 바 -->
 	<header th:replace="~{common/header :: header}"></header>
 
-	<div class="container">
-		<main>
+	<div class="edit-page-wrapper">
+        
+        <!-- 1. 좌측 공통 사이드바 ('edit' 활성화) -->
+        <th:block th:replace="~{common/myPageSidebar :: sidebar('edit')}"></th:block>
+
+        <!-- 2. 우측 메인 영역 -->
+        <main class="edit-main">
+            
+            <!-- 상단 공통 히어로 배너 + 풍력발전기 -->
+            <th:block th:replace="~{common/landscapeBanner :: heroBanner('MY PAGE / SETTINGS', '회원정보 수정', '닉네임, 비밀번호 및 프로필 정보를 안전하게 변경할 수 있습니다.', 'edit')}"></th:block>
+            
 			<div class="mypage-card-wrapper">
-				<div class="d-flex justify-content-between align-items-center mb-3">
-					<a href="/mypage" class="btn btn-sm btn-light border">← 내 정보로 돌아가기</a>
-				</div>
-
-				<div class="text-center mb-4 pb-2">
-					<span class="mypage-badge">RECHARGETECH 멤버십</span>
-					<h2 class="fw-bold mb-1" style="font-size: 26px;">내 정보 수정</h2>
-					<p class="text-muted small mb-0">회원 정보를 확인하고 수정할 수 있습니다</p>
-				</div>
-
 				<!-- 1. 기본 회원 정보 수정 폼 -->
 				<form id="profileForm" onsubmit="handleProfileUpdate(event)">
 					<div class="section-title">기본 정보</div>
@@ -844,77 +859,6 @@ body {
 		});
 	}
 
-	/* // 회원 탈퇴 처리
-	function handleWithdraw() {
-		if (!confirm('정말로 회원 탈퇴를 진행하시겠습니까?')) return;
-
-		fetch('/api/member/withdraw', {
-			method: 'POST'
-		})
-		.then(async response => {
-			const message = await response.text();
-			if (response.ok) {
-				alert(message || '회원 탈퇴가 완료되었습니다.');
-				location.href = '/';
-			} else {
-				alert(message || '회원 탈퇴 처리에 실패했습니다.');
-			}
-		})
-		.catch(err => {
-			console.error('회원 탈퇴 오류:', err);
-			alert('서버 통신 중 오류가 발생했습니다.');
-		});
-	} */
-	
-	// 1. 회원 탈퇴 버튼 클릭 시 모달 창 열기
-	function handleWithdraw(event) {
-	    if (event) event.preventDefault();
-
-	    const pwInput = document.getElementById('withdrawPassword');
-	    pwInput.value = ''; // 이전 입력값 초기화
-
-	    const modal = new bootstrap.Modal(document.getElementById('withdrawModal'));
-	    modal.show();
-
-	    // 모달이 완전히 열린 후 비밀번호 입력칸에 자동 포커스
-	    document.getElementById('withdrawModal').addEventListener('shown.bs.modal', function () {
-	        pwInput.focus();
-	    }, { once: true });
-	}
-
-	// 2. 모달에서 비밀번호 입력 후 실제 탈퇴 요청 전송
-	async function submitWithdraw() {
-	    const password = document.getElementById('withdrawPassword').value;
-
-	    if (!password) {
-	        alert('현재 비밀번호를 입력해 주세요.');
-	        document.getElementById('withdrawPassword').focus();
-	        return;
-	    }
-
-	    try {
-	        const formData = new URLSearchParams();
-	        formData.append('password', password);
-
-	        const res = await fetch('/api/member/withdraw', {
-	            method: 'POST',
-	            body: formData
-	        });
-	        const data = await res.json();
-	        alert(data.message);
-
-	        if (res.ok && data.success) {
-	            location.href = '/'; // 탈퇴 완료 후 홈 화면으로 이동
-	        } else {
-	            document.getElementById('withdrawPassword').value = '';
-	            document.getElementById('withdrawPassword').focus();
-	        }
-	    } catch (err) {
-	        console.error('회원 탈퇴 오류:', err);
-	        alert('서버 통신 중 오류가 발생했습니다.');
-	    }
-	}
-	
 	document.addEventListener('DOMContentLoaded', loadMyInfo);
 	</script>
 	

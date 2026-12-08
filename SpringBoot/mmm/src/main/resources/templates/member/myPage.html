@@ -115,7 +115,6 @@
 </head>
 
 <body>
-
 	<header th:replace="~{common/header :: header}"></header>
 
 	<div class="page-wrapper">
@@ -126,6 +125,8 @@
 
 			<!-- [우측] 벤토 그리드 메인 대시보드 -->
 			<main class="dashboard-main">
+
+				<th:block th:replace="~{common/landscapeBanner :: heroBanner('MY PAGE / PROFILE', '내 정보', '회원님의 활동 내역과 실시간 전력 사용 현황을 한눈에 확인할 수 있습니다.', 'info')}"></th:block>
 
 				<div class="bento-grid">
 

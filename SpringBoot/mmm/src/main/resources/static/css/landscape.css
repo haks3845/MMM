@@ -1,0 +1,99 @@
+@charset "UTF-8";
+
+/* 공통 상단 히어로 배너 */
+.common-hero {
+    height: 112px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 15px 15px 0 0;
+    margin-bottom: 12px;
+    font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+}
+
+.common-hero-copy {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    position: relative;
+    z-index: 1;
+    padding: 0 7px;
+}
+
+.common-hero-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #d6edff, #e9f5ff);
+    display: grid;
+    place-items: center;
+    color: #1684ec;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    flex-shrink: 0;
+}
+
+.common-hero-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.common-eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: #6b9cc7;
+    margin-bottom: 2px;
+}
+
+.common-hero h1 {
+    font-size: 29px;
+    line-height: 1.25;
+    letter-spacing: -1.2px;
+    font-weight: 800;
+    color: #142b48;
+    margin: 0;
+}
+
+.common-hero p {
+    font-size: 13px;
+    color: #607a95;
+    margin: 6px 0 0;
+}
+
+/* 풍력발전기 일러스트 & 애니메이션 */
+.msg-landscape {
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    bottom: 0;
+    width: 62%;
+    height: 100%;
+    opacity: 0.78;
+    mask-image: linear-gradient(90deg, transparent, #000 30%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%);
+    pointer-events: none;
+}
+
+.msg-landscape svg {
+    height: 100%;
+    width: 100%;
+    display: block;
+}
+
+.blade-big {
+    transform-origin: 477px 54px;
+    animation: spinBlade 8s linear infinite;
+}
+
+.blade-small {
+    transform-origin: 386px 85px;
+    animation: spinBlade 5.5s linear infinite;
+}
+
+@keyframes spinBlade {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
