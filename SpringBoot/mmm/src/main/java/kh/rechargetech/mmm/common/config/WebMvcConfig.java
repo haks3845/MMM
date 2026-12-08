@@ -5,6 +5,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import kh.rechargetech.mmm.common.interceptor.LogInterceptor;
+import kh.rechargetech.mmm.common.interceptor.LoginCheckInterceptor;
 
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
@@ -16,5 +17,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
 		
 		registry.addInterceptor(new LogInterceptor())
 				.addPathPatterns("/api/member/login");
+
+		// 로그인 하고 해야 하는 기능들 에러페이지로 포워딩 인터셉터
+        registry.addInterceptor(new LoginCheckInterceptor())
+            .addPathPatterns("/admin/**", "/member/mypage/**", "/board/write")
+            .excludePathPatterns("/admin/error/need-login", "/member/login", "/css/**", "/js/**");
 	}
 }

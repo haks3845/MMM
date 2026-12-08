@@ -133,19 +133,22 @@ body {
 		<section class="error-card">
 			<div class="error-badge">RECHARGETECH 안내</div>
 			<div class="error-code" th:text="${status != null ? status : 'ERROR'}">500</div>
-			<h1 class="error-title" th:text="${error != null ? error : '일시적인 오류가 발생했습니다'}">일시적인 오류가 발생했습니다</h1>
-			<p class="error-desc">
-				서비스 이용 중 문제가 발생했습니다.<br> 잠시 후 다시 시도해 주시거나 홈으로 이동해 주세요.
-			</p>
+        	<h1 class="error-title" th:text="${error != null ? error : '일시적인 오류가 발생했습니다'}">일시적인 오류가 발생했습니다</h1>
+        	
+			<p class="error-desc" th:utext="${desc != null ? desc : '서비스 이용 중 문제가 발생했습니다.<br> 잠시 후 다시 시도해 주시거나 홈으로 이동해 주세요.'}">
+	            서비스 이용 중 문제가 발생했습니다.<br> 잠시 후 다시 시도해 주시거나 홈으로 이동해 주세요.
+	        </p>
 
 			<div class="error-meta" th:if="${path != null}">
 				요청 경로: <strong th:text="${path}">/</strong>
 			</div>
 
 			<div class="btn-group">
-				<a href="/" class="btn btn-primary">홈으로 가기</a>
-				<button type="button" class="btn btn-secondary" onclick="history.back()">이전 페이지</button>
-			</div>
+	            <a th:href="@{${btnUrl != null ? btnUrl : '/'}}" 
+	               th:text="${btnText != null ? btnText : '홈으로 가기'}" 
+	               class="btn btn-primary">홈으로 가기</a>
+	            <button type="button" class="btn btn-secondary" onclick="history.back()">이전 페이지</button>
+	        </div>
 		</section>
 	</main>
 

@@ -23,7 +23,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/api/admin")
 public class AdminApiController {
-
     private final AdminService adminService;
 
 ///////////////////////////////관리자 메인 대쉬보드/////////////////////////////////////////////////////////////////////////////////////////////
