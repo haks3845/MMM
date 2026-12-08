@@ -2,18 +2,19 @@ package kh.rechargetech.mmm.member.service;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
 
 import org.springframework.beans.factory.annotation.Value;
-
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
 
 import kh.rechargetech.mmm.member.mapper.MemberMapper;
 import kh.rechargetech.mmm.member.model.vo.Member;
@@ -99,56 +100,68 @@ public class MemberService {
 		return memberMapper.deleteMember(memberId);
 	}
 
-	// 페이지네이션
+	
+	// 1. 페이지네이션(게시글) - 외부(Controller)에서 호출
 	public Map<String, Object> findPostsByMemberId(String memberId, int page, String keyword) {
-	    int limit = 5;
-	    int offset = (page - 1) * limit;
-
-	    Map<String, Object> params = new HashMap<>();
-	    params.put("memberId", memberId);
-	    params.put("keyword", keyword != null ? keyword.trim() : "");
-	    params.put("offset", offset);
-	    params.put("limit", limit);
-
-	    int totalCount = memberMapper.countPostsByMemberId(params);
-	    List<Map<String, Object>> list = memberMapper.findPostsByMemberId(params);
-	    int totalPages = (int) Math.ceil((double) totalCount / limit);
-
-	    Map<String, Object> result = new HashMap<>();
-	    result.put("list", list);
-	    result.put("totalCount", totalCount);
-	    result.put("totalPages", totalPages);
-	    result.put("currentPage", page);
-	    return result;
+	    return paginateByMemberId(
+	            memberId, page, keyword,
+	            memberMapper::countPostsByMemberId, // 게시글 개수 조회 쿼리 전달
+	            memberMapper::findPostsByMemberId   // 게시글 목록 조회 쿼리 전달
+	    );
 	}
 
+	// 2. 페이지네이션(댓글) - 외부(Controller)에서 호출
 	public Map<String, Object> findCommentsByMemberId(String memberId, int page, String keyword) {
-	    int limit = 5;
-	    int offset = (page - 1) * limit;
+	    return paginateByMemberId(
+	            memberId, page, keyword,
+	            memberMapper::countCommentsByMemberId, // 댓글 개수 조회 쿼리 전달
+	            memberMapper::findCommentsByMemberId   // 댓글 목록 조회 쿼리 전달
+	    );
+	}
 
+	// 3. 공통 페이지네이션 처리 (내부 전용)
+	private Map<String, Object> paginateByMemberId(
+	        String memberId,
+	        int page,
+	        String keyword,
+	        ToIntFunction<Map<String, Object>> countQuery,
+	        Function<Map<String, Object>, List<Map<String, Object>>> listQuery) {
+
+	    int limit = 5;                              // 한 페이지 당 보여질 개수(5개씩 보이게)
+	    // 1. 페이지 번호 방어 로직 (1 미만일 경우 1페이지로 고정)
+	    int currentPage = Math.max(page, 1);        // ?page=0이나 ?page=-5처럼 잘못된 숫자를 입력하더라도 최소 1페이지로 안전하게 보정해 DB 에러를 막아줌
+	    int offset = (currentPage - 1) * limit;     // 건너뛸 개수 
+
+	    // 2. 데이터 전달을 위한 파라미터 세팅
 	    Map<String, Object> params = new HashMap<>();
 	    params.put("memberId", memberId);
-	    params.put("keyword", keyword != null ? keyword.trim() : "");
+	    params.put("keyword", keyword != null ? keyword.trim() : ""); // 검색어, 검색어가 없을 때 발생할 수 있는 NullPointerException 예방
 	    params.put("offset", offset);
 	    params.put("limit", limit);
 
-	    int totalCount = memberMapper.countCommentsByMemberId(params);
-	    List<Map<String, Object>> list = memberMapper.findCommentsByMemberId(params);
-	    int totalPages = (int) Math.ceil((double) totalCount / limit);
+	    // 3. 전체 개수 및 총 페이지 수 계산
+	    int totalCount = countQuery.applyAsInt(params);             // 조건(회원 ID + 검색어)에 맞는 데이터가 DB에 총 몇 개 있는지 COUNT(*) 쿼리로 먼저 세어옵니다.
+	    int totalPages = (int) Math.ceil((double) totalCount / limit); // 전체 페이지 버튼을 몇 개까지 만들어야 할지 계산합니다. Math.ceil() : 소수점 아래 숫자 올림처리
 
+	    // 4. 데이터가 0건이면 DB 목록 조회를 생략하여 성능 최적화
+	    List<Map<String, Object>> list = (totalCount > 0)? listQuery.apply(params) : Collections.emptyList(); // 검색 결과가 아예 없다면 빈 리스트([])를 즉시 넣어 DB 부하와 메모리 낭비를 줄입니다.
+
+	    // 5. 결과 반환
 	    Map<String, Object> result = new HashMap<>();
-	    result.put("list", list);
-	    result.put("totalCount", totalCount);
-	    result.put("totalPages", totalPages);
-	    result.put("currentPage", page);
+	    result.put("list", list);                   // 실제 목록 5개
+	    result.put("totalCount", totalCount);       // 전체 개수(예: "총 12건" 표시용)
+	    result.put("totalPages", totalPages);       // 총 페이지 수(예: [1][2][3] 버튼 생성용) 
+	    result.put("currentPage", currentPage);     // 현재 보고 있는 페이지(예: 현재 페이지 버튼 강조용)
 	    return result;
 	}
 	
 	// 내정보조회에서 게시글 삭제
 	@Transactional
 	public int deleteMyPosts(String memberId, List<Integer> boardNos) {
-	    if (boardNos == null || boardNos.isEmpty()) return 0;
-
+	    if (boardNos == null || boardNos.isEmpty()) {		// 게시글이 null이거나 비어있는 경우
+	    	return 0;
+	    }
+	    
 	    Map<String, Object> params = new HashMap<>();
 	    params.put("memberId", memberId);
 	    params.put("boardNos", boardNos);
