@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>새 쪽지 | RECHARGETECH</title>
-<link rel="stylesheet" th:href="@{/css/msg.css}"
-	href="../../static/css/msg.css">
-<script defer th:src="@{/js/msg/msg.js}" src="../../static/js/msg.js"></script>
+<link rel="stylesheet" th:href="@{/css/common.css}">
+<link rel="stylesheet" th:href="@{/css/msg.css}" href="../../static/css/msg.css">
+<script defer th:src="@{/js/msg/msg.js}" src="../../static/js/msg/msg.js"></script>
 </head>
 <body class="msg-body">
 	<header th:replace="~{common/header :: header}"></header>
@@ -134,5 +134,17 @@
 			</section>
 		</div>
 	</main>
+	<script>
+    // 뒤로가기 및 앞으로가기 시 페이지 전환 애니메이션 재실행
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+            document.querySelectorAll('.page-animation').forEach(element => {
+                element.classList.remove('page-animation');
+                void element.offsetWidth;
+                element.classList.add('page-animation');
+            });
+        }
+    });
+	</script>
 </body>
 </html>

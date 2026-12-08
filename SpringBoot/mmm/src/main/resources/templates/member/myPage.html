@@ -13,6 +13,7 @@
 	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	<title>내 정보 - RECHARGETECH</title>
 
+	<link rel="stylesheet" th:href="@{/css/common.css}" />
 	<link rel="stylesheet" href="/css/mypage.css" th:href="@{/css/mypage.css}" />
 	<style>
 		/* 기존 .compact-post-item 에 flex 정렬 보완 */
@@ -117,7 +118,7 @@
 <body>
 	<header th:replace="~{common/header :: header}"></header>
 
-	<div class="page-wrapper">
+	<div class="page-wrapper page-animation">
 		<div class="mypage-layout">
 
 			<!--  -->
@@ -1358,6 +1359,19 @@
 			document.getElementById('drStatusBadge').addEventListener('click', toggleReduction);
 			loadReductionState();
 		}); 
+	</script>
+	
+	<script>
+    // 뒤로가기 및 앞으로가기 시 페이지 전환 애니메이션 재실행
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+            document.querySelectorAll('.page-animation').forEach(element => {
+                element.classList.remove('page-animation');
+                void element.offsetWidth;
+                element.classList.add('page-animation');
+            });
+        }
+    });
 	</script>
 
 </body>
