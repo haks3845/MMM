@@ -1,4 +1,4 @@
-package kh.rechargetech.mmm.member.model.service;
+package kh.rechargetech.mmm.member.service;
 
 import java.io.File;
 import java.io.IOException;
