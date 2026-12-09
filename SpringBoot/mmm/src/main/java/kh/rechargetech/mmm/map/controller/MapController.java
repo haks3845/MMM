@@ -32,13 +32,14 @@ public class MapController {
     // 충전소 수동 동기화 API
     @PostMapping("/sync")
     public ResponseEntity<String> startStationSync(HttpSession session) {
-    	Member user = (Member) session.getAttribute("loginUser");
+        Member user = (Member) session.getAttribute("loginUser");
         if (user == null || !"Y".equals(user.getIsAdmin())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("관리자만 사용할 수 있습니다.");
         }
-    	
-        boolean started = evDataSyncService.triggerSync();
-        if (started) {
+
+        if (evDataSyncService.prepareSync()) {
+            // 외부(Controller)에서 호출하므로 Spring @Async 프록시가 정상 작동!
+            evDataSyncService.executeSyncAsync(); 
             return ResponseEntity.ok("충전소 데이터 백그라운드 동기화가 시작되었습니다.");
         } else {
             return ResponseEntity.status(409).body("이미 데이터 동기화가 진행 중입니다.");
@@ -47,7 +48,12 @@ public class MapController {
 
     // 충전소 동기화 중단 API
     @PostMapping("/sync/stop")
-    public ResponseEntity<String> stopStationSync() {
+    public ResponseEntity<String> stopStationSync(HttpSession session) {
+        Member user = (Member) session.getAttribute("loginUser");
+        if (user == null || !"Y".equals(user.getIsAdmin())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("관리자만 사용할 수 있습니다.");
+        }
+        
         boolean stopped = evDataSyncService.stopSync();
         if (stopped) {
             return ResponseEntity.ok("동기화 중단 요청을 보냈습니다. (1초 내 종료)");

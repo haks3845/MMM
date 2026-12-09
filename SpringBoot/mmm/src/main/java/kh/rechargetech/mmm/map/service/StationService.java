@@ -36,6 +36,7 @@ public class StationService {
     @Value("${ev.api.service-key}")
     private String serviceKey;
 
+    // 스레드가 정상적으로 데이터를 받아오면 DB에 적재함
     @Transactional
     public int insertStationList(String jsonString) {
         int result = 0;
@@ -67,6 +68,7 @@ public class StationService {
         return result;
     }
 
+    // 리액트 네이버 지도 API에 충전소 위치 핀을 찍기 위한 위치를 전달받음
     public List<StationMapPin> getPins(double minLat, double minLng, double maxLat, double maxLng, int zoom) {
         if (zoom >= 15) return stationMapper.selectStations(minLat, minLng, maxLat, maxLng);
         if (zoom >= 13) return stationMapper.selectGridClusters(minLat, minLng, maxLat, maxLng);
@@ -74,20 +76,18 @@ public class StationService {
         return stationMapper.selectSidoClusters(minLat, minLng, maxLat, maxLng);
     }
 
-    /**
-     * 충전소 클릭 시 DB의 충전기 기본 정보 + 공공데이터 실시간 상태(stat) 병합 반환
-     */
+    // 충전소 클릭 시 DB의 충전기 기본 정보 + 공공데이터 실시간 상태 병합 반환
     public List<ChargerDetail> getChargers(String statId) {
-        // 1. DB에서 충전기 기본 목록 조회
+        // DB에서 충전기 기본 목록 조회
         List<ChargerDetail> chargers = stationMapper.selectChargersByStation(statId);
         if (chargers == null || chargers.isEmpty()) {
             return chargers;
         }
 
-        // 2. 공공데이터포털 getChargerStatus 호출해서 실시간 상태 조회
+        // 공공데이터포털 getChargerStatus 호출해서 실시간 상태 조회
         Map<String, String> realtimeStatusMap = fetchRealtimeStatusMap(statId);
 
-        // 3. 실시간 상태가 있으면 DB 코드 테이블(CHARGER_STAT) 명칭으로 덮어쓰기
+        // 실시간 상태가 있으면 DB CHARGER_STAT테이블 명칭으로 덮어쓰기
         if (!realtimeStatusMap.isEmpty()) {
             // DB의 CHARGER_STAT 테이블을 <stat, statNm> 맵으로 변환
             Map<String, String> statNameMap = new HashMap<>();
@@ -99,7 +99,6 @@ public class StationService {
                 String latestStat = realtimeStatusMap.get(charger.getChgerId());
                 if (latestStat != null && !latestStat.isBlank()) {
                     charger.setStat(latestStat);
-                    // DB의 CHARGER_STAT에 등록된 명칭("사용가능" 등) 사용, 없으면 "알수없음"
                     charger.setStatNm(statNameMap.getOrDefault(latestStat, statNameMap.getOrDefault("0", "알수없음")));
                 }
             }
@@ -108,9 +107,7 @@ public class StationService {
         return chargers;
     }
 
-    /**
-     * 특정 충전소(statId)의 실시간 충전기 상태만 공공데이터 API에서 조회
-     */
+    // 특정 statId의 실시간 충전기 상태만 공공데이터 API에서 조회
     private Map<String, String> fetchRealtimeStatusMap(String statId) {
         Map<String, String> statMap = new HashMap<>();
         try {

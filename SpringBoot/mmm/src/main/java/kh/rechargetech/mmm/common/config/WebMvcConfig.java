@@ -10,6 +10,8 @@ import kh.rechargetech.mmm.common.interceptor.DirectAccessInterceptor;
 import kh.rechargetech.mmm.common.interceptor.LogInterceptor;
 import kh.rechargetech.mmm.common.interceptor.LoginCheckInterceptor;
 
+// 타 호스트 주소 매핑, 정적 파일 경로 매핑, 인터셉터 등록 
+
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 	
@@ -37,7 +39,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
 	public void addInterceptors(InterceptorRegistry registry) {
 //		registry.addInterceptor(new TestInterceptor())	// 인터셉터 등록
-//				.addPathPatterns("/**");				// 가로챌 URL패턴
+//				.addPathPatterns(String URL);			// 가로챌 URL패턴
+//              .excludePathPatterns(String URL);       // 예외인 URL패턴
 		
 		registry.addInterceptor(new LogInterceptor())
 				.addPathPatterns("/api/member/login");

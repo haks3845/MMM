@@ -4,6 +4,8 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+// 주소창 접근하는 반동분자 잡아내는 인터셉터
+
 public class DirectAccessInterceptor implements HandlerInterceptor {
 
     @Override

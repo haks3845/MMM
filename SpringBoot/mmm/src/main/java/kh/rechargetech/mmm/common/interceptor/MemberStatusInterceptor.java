@@ -9,6 +9,8 @@ import kh.rechargetech.mmm.member.mapper.MemberMapper;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 
+// 회원 상태 조회해서 이상한사람 쫒아내는 인터셉터
+
 @Component
 @RequiredArgsConstructor
 public class MemberStatusInterceptor implements HandlerInterceptor {
@@ -22,7 +24,7 @@ public class MemberStatusInterceptor implements HandlerInterceptor {
         if (session != null && session.getAttribute("loginMember") != null) {
             Member loginMember = (Member) session.getAttribute("loginMember");
 
-            // DB에서 해당 회원의 최신 상태(STATUS) 조회 (예: "Y", "N", 또는 삭제되어 null)
+            // DB에서 해당 회원 STATUS 조회
             String currentStatus = memberMapper.loginMember(loginMember).getStatus();
 
             if (currentStatus == null || !"Y".equals(currentStatus)) {

@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+// 충전기 상세정보 조회용 vo
+
 @NoArgsConstructor @AllArgsConstructor
 @Getter @Setter
 @ToString

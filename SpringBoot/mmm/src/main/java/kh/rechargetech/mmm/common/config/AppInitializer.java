@@ -5,6 +5,8 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
+// 이니셜라이저 클래스가 반드시 있어야 하는 병이 있어서 만들어둠
+
 @Component
 public class AppInitializer implements ApplicationRunner {
 

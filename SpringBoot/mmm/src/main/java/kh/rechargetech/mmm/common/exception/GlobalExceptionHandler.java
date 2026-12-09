@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+// url에 문제가 생기면 예외처리
+
 @ControllerAdvice
 public class GlobalExceptionHandler {
 

@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+// 로그인 기능 필요한곳에 함부로 접근하면 로그인하라고 알려주는 인터셉터
+
 @Component
 public class LoginCheckInterceptor implements HandlerInterceptor {
 

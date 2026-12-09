@@ -11,6 +11,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.net.URI;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+// 전기자동차 충전소 공공데이터 API를 요청하여 충전소 정보를 DB에 적재하기 위한 스레드(Async) 클래스
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -18,32 +20,31 @@ public class EvDataSyncService {
 
     private final StationService stationService;
 
+    // 공공데이터 포털 엔드포인트 url
     @Value("${ev.api.base-url}")
     private String baseUrl;
 
+    // 공공데이터 포털에서 지급받은 키값
     @Value("${ev.api.service-key}")
     private String serviceKey;
 
+    // 스레드가 접근하는 변수 작성
     private final AtomicBoolean isRunning = new AtomicBoolean(false);
     private final AtomicBoolean stopRequested = new AtomicBoolean(false);
+    // 외부 API호출을 위한 객체
     private final RestClient restClient = RestClient.create();
 
-    /**
-     * 동기화 시작 요청
-     */
-    public boolean triggerSync() {
+    // 동기화 시작 요청
+    public boolean prepareSync() {
         if (!isRunning.compareAndSet(false, true)) {
             log.warn("⚠️ 이미 데이터 동기화가 진행 중입니다.");
             return false;
         }
         stopRequested.set(false);
-        executeSyncAsync();
         return true;
     }
 
-    /**
-     * 동기화 중단 요청
-     */
+    // 동기화 중단 요청
     public boolean stopSync() {
         if (!isRunning.get()) {
             return false;
@@ -53,16 +54,15 @@ public class EvDataSyncService {
         return true;
     }
 
-    /**
-     * 백그라운드 스레드에서 실제 공공데이터 API를 호출해 적재하는 메서드
-     */
+    // 백그라운드 스레드에서 실제 공공데이터 API를 호출해 적재하는 메서드
     @Async
     public void executeSyncAsync() {
         int pageNo = 1;
         int numOfRows = 1000;
         boolean hasMoreData = true;
         int retryCount = 0;
-        final int MAX_RETRY = 10000;
+        // 이 정신나간 공짜 사이트는 API호출이 잘 안되는 시간에는 53번까지도 실패한 기록이 있다
+        final int MAX_RETRY = 100;
 
         log.info("🔄 [수동 동기화 시작] 대용량 충전소 데이터 수집을 시작합니다.");
 

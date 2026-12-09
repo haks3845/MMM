@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+//충전기 지도 위치핀용 vo
+
 @NoArgsConstructor @AllArgsConstructor
 @Getter @Setter
 @ToString
