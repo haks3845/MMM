@@ -60,5 +60,4 @@ public interface MemberMapper {
 	void deleteVotesByBoardNos(Map<String, Object> params);
 	// 자기소개
 	int updateProfileBio(Map<String, Object> params);
-	
 }
