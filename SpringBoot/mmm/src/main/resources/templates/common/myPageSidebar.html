@@ -19,7 +19,7 @@
 			</h2>
 
 			<nav class="msg-side-nav">
-				<a th:href="@{/mypage}" href="/mypage" th:classappend="${activeMenu == 'info' ? 'is-active' : ''}"
+				<a th:href="@{/member/mypage}" href="/member/mypage" th:classappend="${activeMenu == 'info' ? 'is-active' : ''}"
 					th:attr="aria-current=${activeMenu == 'info' ? 'page' : null}"> <svg class="msg-icon"
 						viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
 						stroke-linejoin="round" aria-hidden="true">
@@ -39,7 +39,7 @@
 						stroke-linejoin="round" aria-hidden="true">
 						<path d="M6 3h12v18l-6-4-6 4z" />
 					</svg>스크랩
-				</a> <a th:href="@{/mypage/edit}" href="/mypage/edit"
+				</a> <a th:href="@{/member/mypage/edit}" href="/member/mypage/edit"
 					th:classappend="${activeMenu == 'edit' ? 'is-active' : ''}"
 					th:attr="aria-current=${activeMenu == 'edit' ? 'page' : null}"> <svg class="msg-icon"
 						viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"

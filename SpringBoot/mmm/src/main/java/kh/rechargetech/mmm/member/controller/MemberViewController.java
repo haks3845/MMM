@@ -72,4 +72,19 @@ public class MemberViewController {
     public String findAccountPage() {
         return "member/findAccount";
     }
+    
+    //내 정보 수정
+    @GetMapping("/mypage/edit")
+    public String myInfoEdit(HttpSession session, Model model) {
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            model.addAttribute("status", "LOGIN REQUIRED");
+            model.addAttribute("error", "로그인 후 이용해 주세요");
+            model.addAttribute("desc", "회원 전용 서비스입니다.<br> 로그인 페이지로 이동하여 로그인 후 다시 이용해 주세요.");
+            model.addAttribute("btnText", "로그인 페이지로 이동");
+            model.addAttribute("btnUrl", "/member/login");
+            return "error/error";
+        }
+        return "member/myInfoEdit";
+    }
 }
