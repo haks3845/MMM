@@ -1,4 +1,4 @@
-package kh.rechargetech.mmm.member.service;
+package kh.rechargetech.mmm.member.model.service;
 
 import java.io.File;
 import java.io.IOException;
@@ -66,9 +66,10 @@ public class MemberService {
 	    String originalFilename = file.getOriginalFilename();
 	    String ext = "";
 	    if (originalFilename != null && originalFilename.contains(".")) {
-	        ext = originalFilename.substring(originalFilename.lastIndexOf("."));
+	        ext = originalFilename.substring(originalFilename.lastIndexOf("."));		// 확장자 추출
 	    }
-	    String savedFileName = UUID.randomUUID().toString() + ext;
+	    String savedFileName = UUID.randomUUID().toString() + ext;			// UUID(Universally Unique Identifier, 범용 고유 식별자)와 확장자 합쳐 새 파일명 만들기
+	    
 
 	    // 3. 로컬 폴더에 실제 파일 저장
 	    file.transferTo(new File(uploadDir + savedFileName));
