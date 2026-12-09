@@ -89,9 +89,8 @@
         messages.scrollTop = messages.scrollHeight;
     }
 
-	// 여기서부터 요구사항 시작 =============================================================================================================================================================
 
-    // 받는 사람 검색 및 지정 / REQ-MSG-001
+    // 받는 사람 검색 및 지정 / REQ-MSG-001, REQ-MSG-002
     const form = $('msg-recipient-form');
     // 쪽지 작성 화면에서만 실행
     if (form) {
@@ -127,6 +126,7 @@
             results.hidden = true;
             status.textContent = '닉네임 또는 아이디로 회원을 검색할 수 있습니다.';
         });
+		
         // 받는 사람 검색 / REQ-MSG-001
         form.addEventListener('submit', async e => {
             // 기본 form 제출 및 페이지 새로고침 방지
@@ -206,7 +206,7 @@
                         el('span', 'msg-result-action', '선택')
                     );
 					
-                    // 받는 사람 지정 / REQ-MSG-001
+                    // 받는 사람 지정 / REQ-MSG-002
                     button.addEventListener('click', () => {
                         // 기존에 지정된 회원 초기화
                         clearRecipient();
@@ -235,4 +235,130 @@
             }
         });
     }
+
+
+    // 채팅방 목록 조회 / REQ-MSG-003 (구현 예정)
+
+
+    // 채팅방 대화 조회 / REQ-MSG-004 (구현 예정)
+
+
+    // 쪽지 작성 / REQ-MSG-005 (write.html에서 처리)
+
+
+    // 쪽지 보내기 / REQ-MSG-006
+    const sendBtn = $('msg-send-btn');
+    // 쪽지 작성 화면에서만 실행
+    if (sendBtn) {
+        // 쪽지 발송 관련 HTML 요소 가져오기
+        const receiveMemberNo = $('msg-recipient-no');
+        const content = $('msg-content');
+        // 진행 중인 쪽지 발송 요청 관리
+        let sending = false;
+        // 쪽지 보내기 버튼 클릭
+        sendBtn.addEventListener('click', async () => {
+            // 중복 발송 요청 방지
+            if (sending) return;
+            // 받는 회원 번호 및 쪽지 내용 가져오기
+            const memberNo = receiveMemberNo.value;
+            const message = content.value;
+            // 받는 사람 지정 여부 확인
+            if (!memberNo) {
+                alert('받는 사람을 지정해주세요.');
+                $('msg-keyword').focus();
+                return;
+            }
+            // 쪽지 내용 입력 및 길이 확인
+            if (!message.trim()) {
+                alert('쪽지 내용을 입력해주세요.');
+                content.focus();
+                return;
+            }
+            if (Array.from(message).length > 2000) {
+                alert('쪽지는 2000자 이하로 입력해주세요.');
+                content.focus();
+                return;
+            }
+            // 발송 요청 중 버튼 및 내용 입력 비활성화
+            sending = true;
+            sendBtn.disabled = true;
+            content.readOnly = true;
+            try {
+                // 쪽지 발송 요청 데이터 생성
+                const params = new URLSearchParams();
+                params.set('receiveMemberNo', memberNo);
+                params.set('content', message);
+                // fetch를 이용한 비동기 쪽지 발송 요청
+                const response = await fetch(sendBtn.dataset.sendUrl, {
+                    method: 'POST',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                    },
+                    body: params,
+                    credentials: 'same-origin'
+                });
+                // 로그인 상태 및 접근 권한 확인
+                if (response.status === 401 || response.redirected) {
+                    throw new Error('로그인 상태를 확인해 주세요.');
+                }
+                if (response.status === 403) {
+                    throw new Error('쪽지 발송 요청이 거부되었습니다.');
+                }
+                // 서버에서 반환한 발송 결과 가져오기
+                const data = await response.json().catch(() => null);
+                // 쪽지 발송 성공 여부 확인
+                if (!response.ok) {
+                    throw new Error(
+                        data?.message || '쪽지 보내기에 실패했습니다.'
+                    );
+                }
+                if (!data || data.message !== '쪽지를 보냈습니다.') {
+                    throw new Error('쪽지 발송 결과를 확인할 수 없습니다.');
+                }
+                // 쪽지 발송 성공 안내 및 내용 초기화
+                alert(data.message);
+                content.value = '';
+            } catch (err) {
+                // 쪽지 발송 오류 처리
+                alert(err.message || '쪽지 발송 중 오류가 발생했습니다.');
+            } finally {
+                // 발송 요청 완료 후 입력 및 버튼 활성화
+                sending = false;
+                sendBtn.disabled = false;
+                content.readOnly = false;
+            }
+        });
+        // 발송 이벤트 등록 완료 후 버튼 활성화
+        sendBtn.disabled = false;
+    }
+
+
+    // 채팅방 생성 / REQ-MSG-007 (쪽지 발송 시 서버에서 처리)
+
+
+    // 쪽지 삭제 / REQ-MSG-008 (구현 예정)
+
+
+    // 채팅방 나가기 / REQ-MSG-009 (구현 예정)
+
+
+    // 쪽지 읽음 처리 / REQ-MSG-010 (구현 예정)
+
+
+    // 읽지 않은 쪽지 확인 / REQ-MSG-011 (구현 예정)
+
+
+    // 새 쪽지 알람 / REQ-MSG-012 (구현 예정)
+
+
+    // 쪽지 차단 / REQ-MSG-013 (구현 예정)
+
+
+    // 쪽지 차단 해제 / REQ-MSG-014 (구현 예정)
+
+
+    // 차단 회원 목록 조회 / REQ-MSG-015 (구현 예정)
+
+
 })();

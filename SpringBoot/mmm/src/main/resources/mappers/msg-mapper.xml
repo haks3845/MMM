@@ -2,6 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.rechargetech.mmm.msg.model.mapper.MsgMapper">
 	
+	<!-- 받는 사람 검색 -->
 	<select id="searchMember" resultType="map">
 	    SELECT MEMBER_NO AS "memberNo", MEMBER_ID AS "memberId", NICKNAME AS "nickname"
 	    FROM MEMBER
@@ -13,5 +14,33 @@
 	      )
 	    ORDER BY NICKNAME ASC, MEMBER_NO ASC
 	</select>
-    
+	
+	<!-- 받는 회원 존재 및 활성 상태 확인 -->
+    <select id="selectActiveMemberCount" resultType="int">
+        SELECT COUNT(*)
+        FROM MEMBER
+        WHERE MEMBER_NO = #{receiveMemberNo}
+          AND STATUS = 'Y'
+    </select>
+
+    <!-- 기존 채팅방 조회 -->
+    <select id="selectChatNo" resultType="java.lang.Integer">
+        SELECT CHAT_NO
+        FROM MSG_CHAT
+        WHERE MEMBER_NO_1 = #{param1}
+          AND MEMBER_NO_2 = #{param2}
+    </select>
+
+    <!-- 채팅방 생성 -->
+    <insert id="insertChat">
+        INSERT INTO MSG_CHAT (CHAT_NO, MEMBER_NO_1, MEMBER_NO_2)
+        VALUES (SEQ_CHAT_NO.NEXTVAL, #{param1}, #{param2})
+    </insert>
+
+    <!-- 쪽지 등록 -->
+    <insert id="insertMsg">
+        INSERT INTO MSG (MSG_NO, CHAT_NO, SEND_MEMBER_NO, CONTENT) 
+        VALUES (SEQ_MSG_NO.NEXTVAL, #{param1}, #{param2}, #{param3})
+    </insert>
+	
 </mapper>

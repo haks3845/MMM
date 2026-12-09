@@ -53,7 +53,7 @@
 						<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<path d="m14 5-7 7 7 7M7 12h14" />
 						</svg>대화 목록
-					</a><span class="msg-preview-label">회원 검색 연결 완료 · 발송 준비 중</span>
+					</a><span class="msg-preview-label">1:1 쪽지</span>
 				</div>
 				<div class="msg-form-layout">
 					<section class="msg-form-card">
@@ -103,7 +103,7 @@
 						</div>
 						<div class="msg-form-footer">
 							<a class="msg-btn msg-outline" th:href="@{/msg/list}" href="/msg/list">취소</a>
-							<button class="msg-btn msg-primary" type="button" disabled title="REQ-MSG-002 구현 예정">
+							<button class="msg-btn msg-primary" id="msg-send-btn" type="button" th:attr="data-send-url=@{/msg/send}" data-send-url="/msg/send" disabled>
 								<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 									<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
 								</svg>쪽지 보내기
@@ -114,7 +114,8 @@
 						<div class="msg-guide-icon">
 							<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.5-4A8.5 8.5 0 1 1 21 11.5Z" />
-								<path d="M8 11h.01M12 11h.01M16 11h.01" stroke-width="3" /></svg>
+								<path d="M8 11h.01M12 11h.01M16 11h.01" stroke-width="3" />
+							</svg>
 						</div>
 						<h3>새로운 대화를 시작해 보세요</h3>
 						<p>전기 절약 팁이나 DR 참여 경험을 회원과 함께 나눠보세요.</p>
@@ -127,7 +128,7 @@
 							<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<circle cx="12" cy="12" r="9" />
 								<path d="M12 11v5m0-8h.01" />
-							</svg>현재 회원 검색과 선택만 실제로 동작합니다. 발송은 다음 기능에서 구현합니다.
+							</svg>받는 사람과 쪽지 내용을 확인한 후 보내주세요.
 						</div>
 					</aside>
 				</div>

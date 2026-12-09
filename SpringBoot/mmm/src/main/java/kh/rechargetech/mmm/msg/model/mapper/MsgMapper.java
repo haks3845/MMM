@@ -10,4 +10,16 @@ public interface MsgMapper {
 
     // 받는 사람 검색
     List<Map<String, Object>> searchMember(String keyword, int memberNo);
+
+    // 받는 회원 존재 및 활성 상태 확인
+	int selectActiveMemberCount(int receiveMemberNo);
+
+	// 기존 채팅방 조회
+	Integer selectChatNo(int memberNo1, int memberNo2);
+
+	// 채팅방 생성
+	int insertChat(int memberNo1, int memberNo2);
+
+	// 쪽지 등록
+	int insertMsg(Integer chatNo, int sendMemberNo, String content);
 }

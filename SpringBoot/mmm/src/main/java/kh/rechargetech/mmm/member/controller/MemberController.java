@@ -139,7 +139,6 @@ public class MemberController {
         // 6. 기존 인증번호 초기화 후 새 인증번호를 서버 세션에 저장 (클라이언트 노출 방지)
         session.removeAttribute("signupAuthCode");
         session.setAttribute("signupAuthCode", random);  					// 1. 인증번호는 서버 세션에만 저장 (F12 개발자 도구 노출 차단!)
-        System.out.println(session.getAttribute("signupAuthCode"));
         
         // 7. 프론트엔드 타이머 표시용 유효시간(180초)을 JSON으로 반환										
         Map<String, Object> result = new HashMap<>();						// 2. JSON으로 반환할 Map 생성 및 데이터 담기

@@ -3,8 +3,11 @@ package kh.rechargetech.mmm.msg.model.service;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import kh.rechargetech.mmm.msg.model.exception.MsgException;
 import kh.rechargetech.mmm.msg.model.mapper.MsgMapper;
 import lombok.RequiredArgsConstructor;
 
@@ -17,5 +20,49 @@ public class MsgService {
     // 받는 사람 검색
     public List<Map<String, Object>> searchMember(String keyword, int memberNo) {
         return msgMapper.searchMember(keyword, memberNo);
+    }
+
+    
+    // 쪽지 보내기 
+    @Transactional
+    public void sendMsg(int sendMemberNo, int receiveMemberNo, String content) {
+        // 받는 회원 존재 및 활성 상태 확인
+        if (msgMapper.selectActiveMemberCount(receiveMemberNo) == 0) {
+            throw new MsgException("쪽지를 받을 수 없는 회원입니다.");
+        }
+        // 채팅방 회원 번호 크기순 정렬
+        int memberNo1 = Math.min(sendMemberNo, receiveMemberNo);
+        int memberNo2 = Math.max(sendMemberNo, receiveMemberNo);
+        // 기존 채팅방 조회
+        Integer chatNo = msgMapper.selectChatNo(memberNo1, memberNo2);
+        // 기존 채팅방이 없으면 새 채팅방 생성
+        if (chatNo == null) {
+            try {
+                int result = msgMapper.insertChat(memberNo1, memberNo2);
+                if (result != 1) {
+                    throw new MsgException("채팅방 생성에 실패했습니다.");
+                }
+            } catch (DuplicateKeyException e) {
+                // 동시에 채팅방이 생성된 경우 기존 채팅방 재조회
+                chatNo = msgMapper.selectChatNo(memberNo1, memberNo2);
+
+                if (chatNo == null) {
+                    throw e;
+                }
+            }
+            // 생성된 채팅방 번호 조회
+            if (chatNo == null) {
+                chatNo = msgMapper.selectChatNo(memberNo1, memberNo2);
+            }
+            if (chatNo == null) {
+                throw new MsgException("채팅방 조회에 실패했습니다.");
+            }
+        }
+        // 쪽지 등록
+        int result = msgMapper.insertMsg(chatNo, sendMemberNo, content);
+        // 쪽지 등록 결과 확인
+        if (result != 1) {
+            throw new MsgException("쪽지 보내기에 실패했습니다.");
+        }
     }
 }
