@@ -508,13 +508,10 @@ body {
 	        })
 	        .then(res => res.json())
 	        .then(data => {
-	            console.log(data);
 	        	alert('성공적으로 메일이 발송되었습니다.');
 	            const confirmDiv = $(e.target).parent().parent().next();
 	            $(confirmDiv).slideDown();
 				
-	            //confirmData = data.authCode;
-	            	
 	            startTimer(data.expireTime);
 	        })
 	        .catch(err => console.log(err));
@@ -595,7 +592,6 @@ body {
 	document.getElementById('searchAddress').addEventListener('click', ()=>{
 		 new kakao.Postcode({
 		        oncomplete: function(data) {
-		        	console.log(data);
 		        	document.getElementById('address').value = data.address;
 		        	
 					const confirmDiv = document.getElementById('detailAddress')
@@ -644,11 +640,9 @@ body {
 	
 		fetch('/api/member/checkId?id=' + encodeURIComponent(idVal))
 		.then(response => {
-			console.log('HTTP 상태코드:', response.status);
 			return response.text();
 		})
 		.then(result => {
-			console.log('서버 실제 응답값:', result);
 			if (result.trim() === '0') {
 				idCheckResult.textContent = '사용 가능한 아이디입니다.';
 				idCheckResult.className = 'form-text mt-1 text-success';
