@@ -4,6 +4,9 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -25,10 +28,13 @@ public class AdminService {
 
     private final AdminMapper adminMapper;
 
+    // 로컬 경로 및 날짜 표시 포맷 상수화
+    private static final String FILE_DIR = "D:/mmmFileData";
     private static final String LOG_DIR = "D:/mmmFileData/logs";
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter LABEL_FMT = DateTimeFormatter.ofPattern("MM/dd");
 
+    // 어제자 접속 카운트, 오늘자 접속 카운트
     public Map<String, Object> getVisitorStats(int days) {
         Map<String, Integer> dailyCountMap = new HashMap<>();
         File dir = new File(LOG_DIR);
@@ -76,17 +82,18 @@ public class AdminService {
         return result;
     }
 
+    // 전체회원/신규회원, 오늘 작성된 게시글 수/어제 작성된 게시글 수, 오늘 작성된 댓글수/어제 작성된 댓글 수
     public Map<String, Object> getSummaryStats() {
         Map<String, Object> summary = new HashMap<>();
 
-        int totalUsers = safeQuery(adminMapper::selectTotalUsers);
-        int todayNewUsers = safeQuery(adminMapper::selectTodayNewUsers);
+        int totalUsers = safeQuery(() -> adminMapper.selectTotalUsers());
+        int todayNewUsers = safeQuery(() -> adminMapper.selectTodayNewUsers());
 
-        int todayPosts = safeQuery(adminMapper::selectTodayPosts);
-        int yesterdayPosts = safeQuery(adminMapper::selectYesterdayPosts);
+        int todayPosts = safeQuery(() -> adminMapper.selectTodayPosts());
+        int yesterdayPosts = safeQuery(() -> adminMapper.selectYesterdayPosts());
 
-        int todayComments = safeQuery(adminMapper::selectTodayComments);
-        int yesterdayComments = safeQuery(adminMapper::selectYesterdayComments);
+        int todayComments = safeQuery(() -> adminMapper.selectTodayComments());
+        int yesterdayComments = safeQuery(() -> adminMapper.selectYesterdayComments());
 
         summary.put("totalUsers", totalUsers);
         summary.put("todayNewUsers", todayNewUsers);
@@ -100,20 +107,22 @@ public class AdminService {
         return summary;
     }
 
+    // 서버 상태에 따라 값이 없을때 0으로 처리하기 위한 예외처리 함수화
     @FunctionalInterface
     private interface IntSupplierWithException {
         int get() throws Exception;
     }
 
-    private int safeQuery(IntSupplierWithException supplier) {
+    private int safeQuery(IntSupplierWithException mapperQuery) {
         try {
-            return supplier.get();
+            return mapperQuery.get();
         } catch (Exception e) {
             e.printStackTrace();
             return 0;
-        }
+        }   
     }
 
+    // 로그 파일 열어다가 날짜마다 로그인 한 사람 수 집계
     private void parseLogFile(File file, Map<String, Integer> dailyCountMap) {
         try (BufferedReader br = new BufferedReader(new FileReader(file, StandardCharsets.UTF_8))) {
             String line;
@@ -132,10 +141,12 @@ public class AdminService {
         }
     }
 
+    // 전체 회원 조회
     public List<AdminMemberVo> selectAllMembers() {
         return adminMapper.selectAllMembers();
     }
     
+    // 전체 회원 조회 페이징 처리
     public PageResponseDto<AdminMemberVo> getPagedMembers(int page, int size, String filter) {
         int totalCount = adminMapper.countAllMembers(filter);
         int totalPages = (int) Math.ceil((double) totalCount / size);
@@ -148,18 +159,61 @@ public class AdminService {
         return new PageResponseDto<>(list, page, totalPages, totalCount);
     }
     
+    // 멤버 역할 변경
     public boolean changeMemberRole(int memberNo, String isAdmin) {
         return adminMapper.updateMemberRole(memberNo, isAdmin) > 0;
     }
     
+    // 멤버 활동 상태 변경
     public boolean changeMemberStatus(int memberNo, String status) {
         return adminMapper.updateMemberStatus(memberNo, status) > 0;
     }
 
+    // 멤버 db에서 삭제
     public boolean kickMember(int memberNo) {
-        return adminMapper.deleteMember(memberNo) > 0;
+     // 0단계: 삭제 전 프로필 이미지 경로 미리 확보
+        String profileImgPath = adminMapper.selectProfileImgPath(memberNo);
+
+        // 1단계: 최하위 자식 데이터 삭제
+        adminMapper.deleteMsgByMemberNo(memberNo);
+        adminMapper.deleteBoardVoteByMemberNo(memberNo);
+        adminMapper.deleteReplyByMemberNo(memberNo);
+
+        // 2단계: 중간 부모 데이터 삭제
+        adminMapper.deleteMsgChatByMemberNo(memberNo);
+        adminMapper.deleteBoardByMemberNo(memberNo);
+
+        // 3단계: 최상위 탈퇴 회원 DB 삭제
+        boolean isDeleted = adminMapper.deleteMember(memberNo) > 0;
+
+        // 4단계: DB 삭제 성공 시 서버의 실제 프로필 파일 삭제
+        if (isDeleted) {
+            deletePhysicalProfileImage(profileImgPath);
+        }
+
+        return isDeleted;
     }
     
+    private void deletePhysicalProfileImage(String dbPath) {
+        // 경로가 없거나, 공용 기본 프로필 이미지인 경우 절대 삭제하지 않음
+        if (dbPath == null || dbPath.isBlank() || dbPath.contains("default")) {
+            return;
+        }
+
+        try {
+            File prevProfile = new File(FILE_DIR, dbPath);
+            if (prevProfile.exists() && prevProfile.isFile()) {
+                prevProfile.delete();
+                System.out.println("프로필 이미지 삭제 완료");
+            }
+        } catch (Exception e) {
+            // 파일 삭제 실패가 DB 롤백으로 이어지지 않도록 로그만 남김
+            System.err.println("프로필 이미지 물리 파일 삭제 실패 ");
+            System.err.println("경로 : " + dbPath + e.getMessage());
+        }
+    }
+    
+    // 숨김처리된 게시글 조회 페이징 처리
     public PageResponseDto<AdminBoardVo> getInactiveBoards(int page, int size, Integer boardType) {
         int totalCount = adminMapper.countInactiveBoards(boardType);
         int totalPages = (int) Math.ceil((double) totalCount / size);
@@ -172,10 +226,12 @@ public class AdminService {
         return new PageResponseDto<>(list, page, totalPages, totalCount);
     }
 
+    // 게시글 상태 N -> Y
     public boolean restoreBoard(int boardNo) {
         return adminMapper.restoreBoard(boardNo) > 0;
     }
 
+    // 게시글 완전 삭제
     @Transactional
     public boolean deleteBoards(List<Integer> boardNos) {
         if (boardNos == null || boardNos.isEmpty()) {
@@ -187,6 +243,7 @@ public class AdminService {
         return adminMapper.deleteBoards(boardNos) > 0;
     }
     
+    // 숨김처리된 댓글 조회 페이징 처리
     public PageResponseDto<AdminReplyVo> getInactiveReplies(int page, int size) {
         int totalCount = adminMapper.countInactiveReplies();
         int totalPages = (int) Math.ceil((double) totalCount / size);
@@ -199,10 +256,12 @@ public class AdminService {
         return new PageResponseDto<>(list, page, totalPages, totalCount);
     }
 
+    // 댓글 상태 N -> Y
     public boolean restoreReply(int comNo) {
         return adminMapper.restoreReply(comNo) > 0;
     }
 
+    // 댓글 완전 삭제
     public boolean deleteReplies(List<Integer> comNos) {
         if (comNos == null || comNos.isEmpty()) return false;
         return adminMapper.deleteReplies(comNos) > 0;

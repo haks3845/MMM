@@ -69,8 +69,8 @@
 			M.IS_ADMIN,
 			TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS enrollDate,
 			M.STATUS AS status,
-			(SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO),
-			(SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO)
+			(SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO) AS boardCount,
+			(SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO) AS replyCount
 		FROM MEMBER M
 		ORDER BY M.MEMBER_NO DESC
 	</select>
@@ -88,6 +88,55 @@
 		SET STATUS = #{status}
 		WHERE MEMBER_NO = #{memberNo}
 	</update>
+
+	<!-- 회원 탈퇴 전 저장된 이미지 경로 가져오기 -->
+	<select id="selectProfileImgPath" parameterType="_int" resultType="string">
+	    SELECT PROFILE_IMG
+	    FROM MEMBER
+	    WHERE MEMBER_NO = #{memberNo}
+	</select>
+
+	<!-- 채팅 메시지 삭제 -->
+	<delete id="deleteMsgByMemberNo" parameterType="_int">
+	    DELETE FROM MSG
+	    WHERE CHAT_NO IN (SELECT CHAT_NO
+	        			  FROM MSG_CHAT
+	        			  WHERE MEMBER_NO_1 = #{memberNo} OR MEMBER_NO_2 = #{memberNo})
+	</delete>
+	
+	<!-- 게시글 투표 삭제 -->
+	<delete id="deleteBoardVoteByMemberNo" parameterType="_int">
+	    DELETE FROM BOARD_VOTE
+	    WHERE MEMBER_NO = #{memberNo}
+	       OR BOARD_NO IN (
+	       		SELECT BOARD_NO
+	           	FROM BOARD
+	           	WHERE MEMBER_NO = #{memberNo}
+	       )
+	</delete>
+	
+	<!-- 댓글 삭제 -->
+	<delete id="deleteReplyByMemberNo" parameterType="_int">
+	    DELETE FROM REPLY
+	    WHERE MEMBER_NO = #{memberNo}
+	       OR BOARD_NO IN (
+	           SELECT BOARD_NO
+	           FROM BOARD
+	           WHERE MEMBER_NO = #{memberNo}
+	       )
+	</delete>
+	
+	<!-- 채팅방 삭제 -->
+	<delete id="deleteMsgChatByMemberNo" parameterType="_int">
+	    DELETE FROM MMM.MSG_CHAT
+	    WHERE MEMBER_NO_1 = #{memberNo} OR MEMBER_NO_2 = #{memberNo}
+	</delete>
+	
+	<!-- 게시글 삭제 -->
+	<delete id="deleteBoardByMemberNo" parameterType="_int">
+	    DELETE FROM MMM.BOARD
+	    WHERE MEMBER_NO = #{memberNo}
+	</delete>
 
 	<!-- 회원 강제 탈퇴 -->
 	<delete id="deleteMember">
@@ -121,10 +170,10 @@
 						M.EMAIL,
 						M.NICKNAME,
 						M.IS_ADMIN,
-						TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD'),
+						TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS ENROLL_DATE,
 						M.STATUS,
-						(SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO),
-						(SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO)
+						(SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO) AS boardCount,
+						(SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO) AS replyCount
 					FROM MEMBER M
 					<where>
 						<if test="filter == 'USER'">
@@ -164,7 +213,7 @@
 	                    B.BOARD_TYPE,
 	                    B.BOARD_TITLE,
 	                    M.NICKNAME,
-	                    TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD'),
+	                    TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD') AS BOARD_DATE,
 	                    B.BOARD_COUNT,
 	                    B.BOARD_STATUS,
 	                    (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO)
@@ -233,7 +282,7 @@
 	                    R.COM_CON,
 	                    B.BOARD_TITLE,
 	                    M.NICKNAME,
-	                    TO_CHAR(R.COM_DATE, 'YYYY-MM-DD HH24:MI'),
+	                    TO_CHAR(R.COM_DATE, 'YYYY-MM-DD HH24:MI') AS COM_DATE,
 	                    R.COM_STATUS
 	                FROM REPLY R
 	                LEFT JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO

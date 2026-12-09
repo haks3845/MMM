@@ -98,8 +98,7 @@ public class AdminApiController {
     // 1. 비활성(COM_STATUS='N') 댓글 목록 조회
     @GetMapping("/replies")
     public PageResponseDto<AdminReplyVo> getInactiveReplyList(
-            @RequestParam(name = "page", defaultValue = "1") int page,
-            @RequestParam(name = "size", defaultValue = "10") int size) {
+            @RequestParam(name = "page", defaultValue = "1") int page, @RequestParam(name = "size", defaultValue = "10") int size) {
         return adminService.getInactiveReplies(page, size);
     }
 

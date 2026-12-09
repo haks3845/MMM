@@ -31,6 +31,18 @@ public interface AdminMapper {
     int updateMemberRole(@Param("memberNo") int memberNo, @Param("isAdmin") String isAdmin);
 
     int updateMemberStatus(@Param("memberNo") int memberNo, @Param("status") String status);
+
+    String selectProfileImgPath(int memberNo);
+
+    void deleteMsgByMemberNo(int memberNo);
+
+    void deleteBoardVoteByMemberNo(int memberNo);
+
+    void deleteReplyByMemberNo(int memberNo);
+
+    void deleteMsgChatByMemberNo(int memberNo);
+
+    void deleteBoardByMemberNo(int memberNo);
     
     int deleteMember(@Param("memberNo") int memberNo);
     
@@ -50,7 +62,7 @@ public interface AdminMapper {
     
     int deleteReplies(@Param("comNos") List<Integer> comNos);
 
-    void deleteVotesByBoardNos(List<Integer> boardNos);
+    void deleteVotesByBoardNos(@Param("boardNos")List<Integer> boardNos);
 
-    void deleteRepliesByBoardNos(List<Integer> boardNos);
+    void deleteRepliesByBoardNos(@Param("boardNos")List<Integer> boardNos);
 }
