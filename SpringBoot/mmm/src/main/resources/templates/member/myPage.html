@@ -311,19 +311,13 @@
 									style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
 									<div style="display: flex; align-items: center; gap: 6px;">
 										<input type="checkbox" id="selectAllPosts" style="cursor: pointer;" />
-										<label for="selectAllPosts"
-											style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
-										<button type="button" id="deleteSelectedPostsBtn"
-											class="btn btn-sm btn-outline-danger"
-											style="font-size: 12px; padding: 2px 8px;" disabled>선택 삭제</button>
+										<label for="selectAllPosts" style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
+										<button type="button" id="deleteSelectedPostsBtn" class="btn btn-sm btn-outline-danger" style="font-size: 12px; padding: 2px 8px;" disabled>선택 삭제</button>
 									</div>
 									<div style="display: flex; align-items: center; gap: 4px;">
-										<input type="text" id="postSearchInput" class="form-control form-control-sm"
-											placeholder="제목 검색" style="width: 130px; font-size: 12.5px;" />
-										<button type="button" id="postSearchBtn" class="btn btn-sm btn-primary"
-											style="font-size: 12px; white-space: nowrap;">검색</button>
-										<button type="button" id="postResetBtn" class="btn btn-sm btn-outline-secondary"
-											style="font-size: 12px; white-space: nowrap;">전체 목록</button>
+										<input type="text" id="postSearchInput" class="form-control form-control-sm" placeholder="제목 검색" style="width: 130px; font-size: 12.5px;" />
+										<button type="button" id="postSearchBtn" class="btn btn-sm btn-primary" style="font-size: 12px; white-space: nowrap;">검색</button>
+										<button type="button" id="postResetBtn" class="btn btn-sm btn-outline-secondary" style="font-size: 12px; white-space: nowrap;">전체 목록</button>
 									</div>
 								</div>
 
@@ -337,8 +331,7 @@
 							<section class="card" style="min-width: 0;">
 								<div class="card-top-bar">
 									<h2 class="card-heading" style="white-space: nowrap;">
-										💬 작성한 댓글 <span id="commentCount"
-											style="color: #2563eb; font-size: 0.95rem;">0</span>
+										💬 작성한 댓글 <span id="commentCount" style="color: #2563eb; font-size: 0.95rem;">0</span>
 									</h2>
 									<a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a>
 								</div>
@@ -347,27 +340,19 @@
 								<div
 									style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
 									<div style="display: flex; align-items: center; gap: 6px;">
-										<input type="checkbox" id="selectAllComments" style="cursor: pointer;" />
-										<label for="selectAllComments"
-											style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
-										<button type="button" id="deleteSelectedCommentsBtn"
-											class="btn btn-sm btn-outline-danger"
-											style="font-size: 12px; padding: 2px 8px;" disabled>선택 삭제</button>
+										<input type="checkbox" id="selectAllComments" style="cursor: pointer;" /> 
+										<label for="selectAllComments" style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
+										<button type="button" id="deleteSelectedCommentsBtn" class="btn btn-sm btn-outline-danger" style="font-size: 12px; padding: 2px 8px;" disabled>선택 삭제</button>
 									</div>
 									<div style="display: flex; align-items: center; gap: 4px;">
-										<input type="text" id="commentSearchInput" class="form-control form-control-sm"
-											placeholder="댓글 검색" style="width: 130px; font-size: 12.5px;" />
-										<button type="button" id="commentSearchBtn" class="btn btn-sm btn-primary"
-											style="font-size: 12px; white-space: nowrap;">검색</button>
-										<button type="button" id="commentResetBtn"
-											class="btn btn-sm btn-outline-secondary"
-											style="font-size: 12px; white-space: nowrap;">전체 목록</button>
+										<input type="text" id="commentSearchInput" class="form-control form-control-sm" placeholder="댓글 검색" style="width: 130px; font-size: 12.5px;" />
+										<button type="button" id="commentSearchBtn" class="btn btn-sm btn-primary" style="font-size: 12px; white-space: nowrap;">검색</button>
+										<button type="button" id="commentResetBtn" class="btn btn-sm btn-outline-secondary" style="font-size: 12px; white-space: nowrap;">전체 목록</button>
 									</div>
 								</div>
 
 								<ul id="tab-comments" class="compact-post-list">불러오는 중...</ul>
-								<ul id="commentPagination" class="pagination"
-									style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;">
+								<ul id="commentPagination" class="pagination" style="display: flex; justify-content: center; gap: 4px; margin-top: 15px; list-style: none; padding: 0;">
 								</ul>
 							</section>
 

@@ -248,9 +248,7 @@ body {
 							<input type="hidden" id="fullEmail" name="email">
 							<label for="emailId" class="form-label">이메일</label>
 							<div class="input-group">
-								<input type="text" class="form-control" id="emailId" name="emailId"
-									placeholder="이메일 아이디"
-									oninput="this.value = this.value.split('@')[0].replace(/\s/g, '')">
+								<input type="text" class="form-control" id="emailId" name="emailId" placeholder="이메일 아이디" oninput="this.value = this.value.split('@')[0].replace(/\s/g, '')"> 
 								<span class="input-group-text">@</span>
 								<select id="emailDomain" name="emailDomain" class="form-select"
 									style="max-width: 135px;" onchange="toggleDirectInput(this)">
@@ -305,9 +303,7 @@ body {
 							<label for="phoneInput" class="form-label">휴대전화</label>
 							<div class="input-group">
 								<span class="input-group-text">010</span>
-								<input type="text" class="form-control" id="phoneInput" maxlength="8"
-									placeholder="나머지 8자리 숫자 입력"
-									oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+								<input type="text" class="form-control" id="phoneInput" maxlength="8" placeholder="나머지 8자리 숫자 입력" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 							</div>
 							<input type="hidden" id="phone" name="phone">
 						</div>
@@ -316,24 +312,21 @@ body {
 						<div class="col-12">
 							<label for="address" class="form-label">주소</label>
 							<div class="input-group">
-								<input type="text" class="form-control" id="address" name="address"
-									placeholder="주소 검색 버튼을 눌러주세요" readonly>
+								<input type="text" class="form-control" id="address" name="address" placeholder="주소 검색 버튼을 눌러주세요" readonly>
 								<button type="button" class="btn btn-outline-success" id="searchAddress">주소 검색</button>
 							</div>
 						</div>
 
 						<div class="col-12" id="detailAddress" style="display: none;">
 							<label for="detailAddressInput" class="form-label">상세 주소</label>
-							<input type="text" class="form-control" id="detailAddressInput"
-								name="detailAddress" placeholder="상세 주소를 입력하세요">
+							<input type="text" class="form-control" id="detailAddressInput" name="detailAddress" placeholder="상세 주소를 입력하세요">
 						</div>
 
 						<!-- 마케팅 수신 동의 -->
 						<div class="col-12 mt-3">
 							<div class="p-3 terms-wrapper">
 								<div class="form-check">
-									<input class="form-check-input" type="checkbox" id="agreeMarketing"
-										name="marketingAgree" value="Y">
+									<input class="form-check-input" type="checkbox" id="agreeMarketing" name="marketingAgree" value="Y">
 									<label class="form-check-label" for="agreeMarketing">
 										<span class="text-secondary fw-bold">[선택]</span> 이벤트 및 혜택 알림 수신 동의
 									</label>
