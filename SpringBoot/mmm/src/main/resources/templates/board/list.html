@@ -826,7 +826,7 @@
 		      	<!--  <div class="bottom-bar"><a class="btn btn-primary" th:href="@{/board/write}">＋ 글쓰기</a></div> -->
 		       	<div class="bottom-bar">
 				    <!-- 공지 게시판일 때는 관리자(isAdmin == 'Y')에게만 글쓰기 버튼 노출 -->
-				    <a class="btn btn-primary" th:if="${isNotice != null and isNotice and session.loginUser != null and session.loginUser.isAdmin == 'Y'}" th:href="@{/board/admin/write}">공지 작성</a>
+				   <!--  <a class="btn btn-primary" th:if="${isNotice != null and isNotice and session.loginUser != null and session.loginUser.isAdmin == 'Y'}" th:href="@{/board/admin/write}">공지 작성</a> -->
 				    <!-- 자유게시판일 때는 기존처럼 글쓰기 버튼 노출 -->
 				    <a class="btn btn-primary" th:unless="${isNotice}" th:href="@{/board/write}">+ 글쓰기</a>
 				</div>

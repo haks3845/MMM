@@ -613,8 +613,11 @@
 					</span>
 					<h1 th:text="${board.boardTitle}">게시글 제목</h1>
 					<div class="meta">
-						<span>작성자<strong th:text="${board.nickname}">작성자</strong></span> <span>작성일<span th:text="${board.boardModDate != null ? board.boardModDate : board.boardDate}"></span>
-							<span th:if="${board.boardModDate != null}">· 수정됨</span></span> <span>댓글<strong th:text="${board.replyCount}">0</strong></span> <span>조회수<strong th:text="${board.boardCount}">0</strong></span>
+						<span>작성자<strong th:text="${board.nickname}">작성자</strong></span> 
+						<span>작성일<span th:text="${board.boardModDate != null ? board.boardModDate : board.boardDate}"></span>
+						<span th:if="${board.boardModDate != null}">수정됨</span>
+						<span th:if="${board.boardType != 2}">댓글<strong th:text="${board.replyCount}">0</strong></span>
+						<span>조회수<strong th:text="${board.boardCount}">0</strong></span>
 					</div>
 				</div>
 				<div class="article-body" th:text="${board.boardCon}">게시글 내용</div>
@@ -661,7 +664,7 @@
 					</div>
 				</div>
 			</article>
-			<section class="card comments-card" id="comments">
+			<section class="card comments-card" id="comments" th:if="${board.boardType != 2}">
 				<h2 class="section-title">댓글 <span th:text="${board.replyCount}">0</span>개</h2>
 				<p class="empty-comment" th:if="${#lists.isEmpty(replyList)}">아직 등록된 댓글이 없습니다. 첫 댓글을 남겨보세요.</p>
 				<article class="comment" th:each="reply : ${replyList}" th:classappend="${reply.parentComNo != null ? 'child-comment' : ''}" th:with="replyOwner=${reply.comStatus == 'Y' and viewerMemberNo != null and viewerMemberNo == reply.memberNo}">

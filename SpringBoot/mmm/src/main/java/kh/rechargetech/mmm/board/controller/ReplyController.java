@@ -7,7 +7,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
+import kh.rechargetech.mmm.board.model.service.BoardService;
 import kh.rechargetech.mmm.board.model.service.ReplyService;
+import kh.rechargetech.mmm.board.model.vo.Board;
 import kh.rechargetech.mmm.board.model.vo.Reply;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ReplyController {
 	private final ReplyService replyService;
+	private final BoardService boardService;
 
 	// 댓글 작성 / REQ-BRD-009
 	@PostMapping("/insert")
@@ -28,6 +31,15 @@ public class ReplyController {
 	        return "redirect:/board/detail?boardNo=" + reply.getBoardNo()
 	                + "&replyPage=" + replyPage + "#comments";
 	    }
+	    
+	    // DR알림(boardType == 2) 댓글 작성 차단 로직 추가
+        Board board = boardService.selectBoardDetail(reply.getBoardNo());		// 작성하려는 댓글이 달릴 원본 게시글의 정보를 DB에서 조회
+        if (board != null && board.getBoardType() == 2) {						// 게시글이 실제 존재하고, 해당 게시글 타입이 2번(DR알림)인지 확인 
+            ra.addFlashAttribute("errorMsg", "DR알림 게시글에는 댓글을 작성할 수 없습니다.");	// 조건이 참일 경우, 사용자에게 띄워줄 안내 메시지를 RedirectAttributes(ra)에 일회성으로 담음
+            return "redirect:/board/detail?boardNo=" + reply.getBoardNo();			// 댓글을 DB에 저장하는 아래쪽 코드를 실행하지 않고, 원래 보던 게시글 상세 페이지로 강제 이동(리다이렉트)
+        }
+        //화면(HTML/JS)에서 댓글 입력창을 숨겨두었더라도, 사용자가 개발자 도구나 API 요청으로 강제로 댓글 등록 URL을 호출할 수 있음. 이를 방지하기 위해 서버 단에서 한 번 더 안전장치로 막아주는 역할
+        
 	    // 댓글 내용 확인
 	    if (reply.getComCon() == null || reply.getComCon().trim().isEmpty()) {
 	        ra.addFlashAttribute("errorMsg", "댓글 내용을 입력해주세요.");
