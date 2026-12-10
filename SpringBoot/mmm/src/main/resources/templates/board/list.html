@@ -809,14 +809,42 @@
 		        </div>
 		        <div class="table-wrap">
 		            <table class="board-table">
-		                <colgroup><col style="width:8%"><col style="width:10%"><col style="width:36%"><col style="width:14%"><col style="width:12%"><col style="width:10%"><col style="width:10%"></colgroup>
-		                <thead><tr><th scope="col">번호</th><th scope="col">구분</th><th scope="col">제목</th><th scope="col">작성자</th><th scope="col">등록일</th><th scope="col">조회</th><th scope="col">추천</th></tr></thead>
+		                <colgroup>
+		                	<col style="width:8%">
+		                	<col style="width:10%">
+		                	<col style="width:36%">
+		                	<col style="width:14%">
+		                	<col style="width:12%">
+		                	<col style="width:10%">
+		                	<col style="width:10%">
+		                </colgroup>
+		                <thead>
+		                	<tr>
+		                		<th scope="col">번호</th>
+		                		<th scope="col">구분</th>
+		                		<th scope="col">제목</th>
+		                		<th scope="col">작성자</th>
+		                		<th scope="col">등록일</th>
+		                		<th scope="col">조회</th>
+		                		<th scope="col">추천</th>
+		                	</tr>
+		                </thead>
 		                <tbody>
 		                    <tr th:each="board, status : ${boardList}">
 		    					<td th:text="${listCount - ((currentPage - 1) * 10) - status.index}">1</td>
-		                        <td><span class="tag tag-notice" th:if="${board.boardType == 1}">공지</span><span class="tag tag-dr" th:if="${board.boardType == 2}">DR알람</span><span class="tag" th:if="${board.boardType == 3}">일반</span></td>
-		                        <td class="title-cell"><a th:href="@{/board/detail(boardNo=${board.boardNo})}" th:text="${board.boardTitle}">게시글 제목</a><span class="reply-count" th:if="${board.replyCount > 0}" th:text="|[${board.replyCount}]|">[3]</span></td>
-		                        <td th:text="${board.nickname}">작성자</td><td th:text="${board.boardDate}"></td><td th:text="${board.boardCount}">0</td><td th:text="${board.upCount}">0</td>
+		                        <td>
+		                        	<span class="tag tag-notice" th:if="${board.boardType == 1}">공지</span>
+		                        	<span class="tag tag-dr" th:if="${board.boardType == 2}">DR알람</span>
+		                        	<span class="tag" th:if="${board.boardType == 3}">일반</span>
+		                        </td>
+		                        <td class="title-cell">
+		                        	<a th:href="@{/board/detail(boardNo=${board.boardNo})}" th:text="${board.boardTitle}">게시글 제목</a>
+		                        	<span class="reply-count" th:if="${board.replyCount > 0}" th:text="|[${board.replyCount}]|">[3]</span>
+		                        </td>
+		                        <td th:text="${board.nickname}">작성자</td>
+		                        <td th:text="${board.boardDate}"></td>
+		                        <td th:text="${board.boardCount}">0</td>
+		                        <td th:text="${board.upCount}">0</td>
 		                    </tr>
 		                    <tr th:if="${#lists.isEmpty(boardList)}"><td colspan="7" class="empty" th:text="${keyword != null ? '검색 결과가 없습니다.' : '등록된 게시글이 없습니다.'}"></td></tr>
 		                </tbody>

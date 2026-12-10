@@ -47,9 +47,7 @@ public class BoardController {
 		boolean isAdminPopup = isPopup && loginUser != null && "Y".equals(loginUser.getIsAdmin());
 		
         // 게시글 상세 조회( 관리자 / 일반회원 분기 )
-		 Board board = isAdminPopup
-		            ? boardService.selectBoardDetailForAdmin(boardNo)
-		            : boardService.selectBoardDetail(boardNo);
+		Board board = isAdminPopup ? boardService.selectBoardDetailForAdmin(boardNo) : boardService.selectBoardDetail(boardNo);
         
 		if (board != null) {
 			// 게시글 작성자 본인인지 확인
@@ -104,6 +102,11 @@ public class BoardController {
 			model.addAttribute("myVote", myVote);
 		}
 		model.addAttribute("board", board);
+		
+		//게시글 타입이 1(공지) 또는 2(DR알람)인지 확인하여 모델에 전달
+		boolean isNotice = (board != null && (board.getBoardType() == 1 || board.getBoardType() == 2));
+		model.addAttribute("isNotice", isNotice);
+		
 		// 인기 게시글 조회
 		addPopularBoardList(model);
 		return "board/detail";

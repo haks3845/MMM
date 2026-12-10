@@ -34,4 +34,6 @@ public class NoticeController {
 
 	        return "board/list";
 	    }
+	 
+	 
 }
