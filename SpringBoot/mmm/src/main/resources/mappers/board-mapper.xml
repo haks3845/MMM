@@ -317,6 +317,14 @@
 	    SELECT COUNT(*)
 	    FROM BOARD
 	    WHERE BOARD_STATUS = 'Y'
+	    <choose>
+	    	<when test="boardType != null">
+	    		AND BOARD_TYPE = #{boardType}
+	    	</when>
+	    	<otherwise>
+	    		AND BOARD_TYPE IN (1,2)
+	    	</otherwise>
+	    </choose>
 	      AND BOARD_TYPE IN (1, 2)
 	</select>
 	
@@ -329,7 +337,14 @@
 	            FROM BOARD B
 	            LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
 	            WHERE B.BOARD_STATUS = 'Y'
-	              AND B.BOARD_TYPE IN (1, 2)
+	            <choose>
+	            	<when test = "boardType != null">
+	            		AND B.BOARD_TYPE = #{boardType}
+	            	</when>
+	            	<otherwise>
+	            		AND B.BOARD_TYPE IN (1,2)
+	            	</otherwise>
+	            </choose>
 	            ORDER BY B.BOARD_NO DESC
 	        ) A
 	    )

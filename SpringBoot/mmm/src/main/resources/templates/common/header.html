@@ -24,8 +24,8 @@
 			<!-- 중앙 네비게이션 -->
 			<nav class="nav-menu">
 				<a class="nav-item" th:href="@{/}">홈</a>
-				<a class="nav-item" th:href="@{/notice}">공지 및 DR알람</a>
-				<a class="nav-item" th:href="@{/board/list}">자유게시판</a>
+				<a class="nav-item" th:href="@{/notice}" th:classappend="${(requestURI != null and #strings.startsWith(requestURI, '/notice')) or (isNotice != null and isNotice)} ? 'active' : ''">공지 및 DR알람</a>
+				<a class="nav-item" th:href="@{/board/list}" th:classappend="${(requestURI != null and #strings.startsWith(requestURI, '/board')) and (isNotice == null or !isNotice)} ? 'active' : ''">자유게시판</a>
 				<a class="nav-item" href="http://localhost:3000/map">지도</a>
 			</nav>
 
