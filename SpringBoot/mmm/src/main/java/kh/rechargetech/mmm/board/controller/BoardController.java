@@ -190,6 +190,7 @@ public class BoardController {
 		}
 		// 게시글 작성 회원 번호 설정
 		board.setMemberNo(loginUser.getMemberNo());
+		board.setBoardType(3);								// 자유게시판 : boardtype 3 
 		// 게시글 작성
 		int result = boardService.insertBoard(board);
 		if (result > 0) {
@@ -332,4 +333,104 @@ public class BoardController {
 		// 조회 인기 게시글 조회
 		model.addAttribute("popularViewList", boardService.selectPopularViewList());
 	}
+	
+	// 게시글 수정 (관리자)
+	@PostMapping("/admin/update")
+	public String adminUpdateBoard(Board board, HttpSession session, RedirectAttributes ra) {
+		// 로그인 회원 정보 가져오기
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 관리자 권한 확인
+		if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
+			ra.addFlashAttribute("errorMsg", "관리자만 이용할 수 있습니다.");
+			return "redirect:/board/page";
+		}
+		// 제목 및 내용 입력 확인
+		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null
+				|| board.getBoardCon().trim().isEmpty()) {
+			ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
+			return "redirect:/board/edit?boardNo=" + board.getBoardNo();
+		}
+		// 로그인한 회원 번호 설정
+		board.setMemberNo(loginUser.getMemberNo());
+		// 게시글 수정
+		int result = boardService.updateBoard(board);
+		if (result > 0) {
+			return "redirect:/board/detail?boardNo=" + board.getBoardNo();
+		} else {
+			ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 수정 권한이 없습니다.");
+			return "redirect:/board/page";
+		}
+	}
+	
+	// 게시글 수정 REQ-BRD-006
+	// 게시글 수정 화면 이동 (관리자)
+	@GetMapping("/admin/edit")
+	public String adminEditBoard(@RequestParam("boardNo") int boardNo, HttpSession session, Model model,
+			RedirectAttributes ra) {
+		// 로그인 회원 정보 가져오기
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 관리자 권한 확인
+		if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
+			ra.addFlashAttribute("errorMsg", "관리자만 이용할 수 있습니다.");
+			return "redirect:/board/page";
+		}
+		// 기존 게시글 정보 조회
+		Board board = boardService.selectBoardDetail(boardNo);
+		// 게시글 존재 여부 확인
+		if (board == null) {
+			ra.addFlashAttribute("errorMsg", "존재하지 않는 게시글입니다.");
+			return "redirect:/board/page";
+		}
+		// 게시글 작성자 확인
+		if (loginUser.getMemberNo() != board.getMemberNo()) {
+			ra.addFlashAttribute("errorMsg", "본인이 작성한 게시글만 수정할 수 있습니다.");
+			return "redirect:/board/page";
+		}
+		model.addAttribute("board", board);
+		return "board/edit";
+	}
+	
+	// 게시글 작성 (관리자)
+	@PostMapping("/admin/insert")
+	public String adminInsertBoard(Board board, HttpSession session, RedirectAttributes ra) {
+		// 로그인 회원 정보 가져오기
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 관리자 권한 확인
+		if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
+			ra.addFlashAttribute("errorMsg", "관리자만 이용할 수 있습니다.");
+			return "redirect:/board/page";
+		}
+		// 제목 및 내용 입력 확인
+		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null	|| board.getBoardCon().trim().isEmpty()) {
+			return "redirect:/board/admin/write";	// 실패 시 관리자 작성 폼으로 복귀
+		}
+		// 게시글 작성 회원 번호 설정
+		board.setMemberNo(loginUser.getMemberNo());
+		// 화면에서 선택한 값이 1(공지)이나 2(DR알림)가 아닐 경우에만 기본값 1로 설정
+        if (board.getBoardType() != 1 && board.getBoardType() != 2) {
+            board.setBoardType(1);
+        }
+		// 게시글 작성
+		int result = boardService.insertBoard(board);
+		if (result > 0) {
+			return "redirect:/notice";				// 등록 성공 시 공지 및 DR알람 페이지로 이동
+		} else {
+			return "redirect:/board/admin/write";
+		}
+	}
+		
+	// 게시글 작성 화면 이동 (관리자)
+	@GetMapping("/admin/write")
+	public String adminWriteBoard(HttpSession session, RedirectAttributes ra, Model model) {
+		// 로그인 회원 정보 가져오기
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 관리자 권한 확인
+		if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
+			ra.addFlashAttribute("errorMsg", "관리자만 이용할 수 있습니다.");
+			return "redirect:/board/page";
+		}
+		model.addAttribute("isAdminNotice", true); // write.html에서 공지 작성임을 구분하기 위한 플래그
+		return "board/write";
+	}
+	
 }

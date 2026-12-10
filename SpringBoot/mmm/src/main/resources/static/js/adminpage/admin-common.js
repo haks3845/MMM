@@ -15,7 +15,12 @@ const tabMeta = {
     'tab-comments': {
         title: '댓글 관리',
         desc: '사용자들이 작성한 최신 댓글을 모니터링하고 부적절한 댓글을 삭제합니다.'
-    }
+    },
+	'tab-notice': {
+	    title: '공지게시글 관리',
+	    desc: '공지 및 DR알람 게시판에 노출될 공지사항을 작성하고 관리합니다.'
+	}
+	
 };
 
 // 공용 페이징 버튼 렌더링 (회원, 게시글, 댓글 공용)
@@ -79,6 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (targetId === 'tab-users' && typeof loadMemberList === 'function') loadMemberList(1);
             if (targetId === 'tab-posts' && typeof loadBoardList === 'function') loadBoardList(1);
             if (targetId === 'tab-comments' && typeof loadReplyList === 'function') loadReplyList(1);
+			if (targetId === 'tab-notice' && typeof loadNoticeList === 'function') loadNoticeList(1);
         });
     });
 });

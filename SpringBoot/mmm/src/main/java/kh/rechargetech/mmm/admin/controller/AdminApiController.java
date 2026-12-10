@@ -2,6 +2,7 @@ package kh.rechargetech.mmm.admin.controller;
 
 import java.util.List;
 import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,13 +11,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.servlet.http.HttpSession;
 import kh.rechargetech.mmm.admin.model.vo.AdminBoardVo;
 import kh.rechargetech.mmm.admin.model.vo.AdminMemberVo;
 import kh.rechargetech.mmm.admin.model.vo.AdminReplyVo;
 import kh.rechargetech.mmm.admin.model.vo.PageResponseDto;
 import kh.rechargetech.mmm.admin.service.AdminService;
+import kh.rechargetech.mmm.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -113,6 +116,30 @@ public class AdminApiController {
     @DeleteMapping("/replies")
     public Map<String, Object> deleteReplies(@RequestBody List<Integer> comNos) {
         boolean success = adminService.deleteReplies(comNos);
+        return Map.of("success", success);
+    }
+    
+    // 공지사항 목록 조회 API
+    @GetMapping("/notices")
+    public PageResponseDto<AdminBoardVo> getNoticeList(
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size) {
+        return adminService.getNotices(page, size);
+    }
+
+    // 공지사항 등록 API
+    @PostMapping("/notices")
+    public Map<String, Object> createNotice(@RequestBody Map<String, String> body, HttpSession session) {
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
+            return Map.of("success", false, "message", "관리자 권한이 필요합니다.");
+        }
+
+        boolean success = adminService.createNotice(
+                loginUser.getMemberNo(),
+                body.get("boardTitle"),
+                body.get("boardCon")
+        );
         return Map.of("success", success);
     }
 }

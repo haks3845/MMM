@@ -52,12 +52,16 @@ public interface MemberMapper {
 	
 	// 내정보조회 댓글 선삭제
 	void deleteRepliesByBoardNos(Map<String, Object> params);
+	
 	// 내정보조회 게시글 삭제
 	int deleteMyPosts(Map<String, Object> params);
+	
 	// 내정보조회 댓글 삭제
 	int deleteMyComments(Map<String, Object> params);
+	
 	// 투표 자식 레코드 먼저 삭제
 	void deleteVotesByBoardNos(Map<String, Object> params);
+	
 	// 자기소개
 	int updateProfileBio(Map<String, Object> params);
 }

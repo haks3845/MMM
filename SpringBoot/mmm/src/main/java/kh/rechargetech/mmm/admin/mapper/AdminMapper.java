@@ -65,4 +65,9 @@ public interface AdminMapper {
     void deleteVotesByBoardNos(@Param("boardNos") List<Integer> boardNos);
 
     void deleteRepliesByBoardNos(@Param("boardNos") List<Integer> boardNos);
+    
+    // 공지사항 목록 조회 및 등록
+    int countNotices();
+    List<AdminBoardVo> selectNotices(@Param("startRow") int startRow, @Param("endRow") int endRow);
+    int insertNotice(@Param("memberNo") int memberNo, @Param("boardTitle") String boardTitle, @Param("boardCon") String boardCon);
 }

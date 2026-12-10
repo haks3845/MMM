@@ -310,4 +310,42 @@
 	        #{no}
 	    </foreach>
 	</delete>
+	
+	 <!-- 공지사항 전체 개수 -->
+    <select id="countNotices" resultType="int">
+        SELECT COUNT(*)
+        FROM BOARD
+        WHERE BOARD_STATUS = 'Y'
+          AND BOARD_TYPE IN (1, 2)
+    </select>
+
+    <!-- 공지사항 페이징 목록 조회 -->
+    <select id="selectNotices" resultType="kh.rechargetech.mmm.admin.model.vo.AdminBoardVo">
+        SELECT * FROM (
+            SELECT ROWNUM AS RNUM, A.* FROM (
+                SELECT 
+                    B.BOARD_NO AS boardNo,
+                    B.BOARD_TYPE AS boardType,
+                    B.BOARD_TITLE AS boardTitle,
+                    M.NICKNAME AS nickname,
+                    TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
+                    B.BOARD_COUNT AS boardCount
+                FROM BOARD B
+                LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+                WHERE B.BOARD_STATUS = 'Y'
+                  AND B.BOARD_TYPE IN (1, 2)
+                ORDER BY B.BOARD_NO DESC
+            ) A
+        )
+        WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+    </select>
+
+    <!-- 공지사항 등록 (BOARD_TYPE = 1) -->
+    <insert id="insertNotice">
+        INSERT INTO BOARD (
+            BOARD_NO, MEMBER_NO, BOARD_TYPE, BOARD_TITLE, BOARD_CON, BOARD_DATE, BOARD_STATUS
+        ) VALUES (
+            SEQ_BOARD_NO.NEXTVAL, #{memberNo}, 1, #{boardTitle}, #{boardCon}, SYSDATE, 'Y'
+        )
+    </insert>
 </mapper>

@@ -38,7 +38,7 @@
 	    JOIN MEMBER M
 	    	ON B.MEMBER_NO = M.MEMBER_NO
 	   	WHERE B.BOARD_NO = #{boardNo}
-		AND B.BOARD_TYPE = 3
+		<!-- AND B.BOARD_TYPE = 3 -->
 		AND B.BOARD_STATUS = 'Y'
 	</select>
 	
@@ -146,7 +146,7 @@
 	<insert id="insertBoard" parameterType="kh.rechargetech.mmm.board.model.vo.Board">
 		INSERT INTO BOARD (BOARD_NO, MEMBER_NO, BOARD_TYPE, BOARD_TITLE,
         				   BOARD_CON, BOARD_MOD_DATE, BOARD_DATE)
-    	VALUES (SEQ_BOARD_NO.NEXTVAL, #{memberNo}, 3, #{boardTitle}, #{boardCon}, NULL, SYSDATE)
+    	VALUES (SEQ_BOARD_NO.NEXTVAL, #{memberNo}, #{boardType}, #{boardTitle}, #{boardCon}, NULL, SYSDATE)
 	</insert>
 	
 	<!-- 게시글 수정 -->
@@ -313,5 +313,27 @@
 	    WHERE B.BOARD_NO = #{boardNo}
 	</select>
 
+	<select id="selectNoticeCount" resultType="int">
+	    SELECT COUNT(*)
+	    FROM BOARD
+	    WHERE BOARD_STATUS = 'Y'
+	      AND BOARD_TYPE IN (1, 2)
+	</select>
+	
+	<select id="selectNoticePage" resultType="kh.rechargetech.mmm.board.model.vo.Board">
+	    SELECT * FROM (
+	        SELECT ROWNUM AS RNUM, A.* FROM (
+	            SELECT 
+	                B.BOARD_NO, B.MEMBER_NO, B.BOARD_TYPE, B.BOARD_TITLE, 
+	                B.BOARD_DATE, B.BOARD_COUNT, M.NICKNAME
+	            FROM BOARD B
+	            LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+	            WHERE B.BOARD_STATUS = 'Y'
+	              AND B.BOARD_TYPE IN (1, 2)
+	            ORDER BY B.BOARD_NO DESC
+	        ) A
+	    )
+	    WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
 </mapper>
 	

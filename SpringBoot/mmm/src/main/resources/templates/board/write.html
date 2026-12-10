@@ -254,16 +254,45 @@
 <body>
 <header th:replace="~{common/header :: header}"></header>
 <main class="container page-animation">
-    <div class="breadcrumb"><a th:href="@{/board/page}">자유게시판</a><span>›</span><span>글쓰기</span></div>
-    <section class="card">
-        <div class="heading"><h1>게시글 작성</h1><p>전기절약 경험과 유용한 정보를 함께 나눠보세요.</p></div>
-        <form method="post" th:action="@{/board/insert}">
-            <div class="form-group"><label>게시글 구분</label><span class="tag">일반</span><p class="form-help">자유게시판의 일반 게시글로 등록됩니다.</p></div>
-            <div class="form-group"><label for="boardTitle">제목</label><input type="text" id="boardTitle" name="boardTitle" placeholder="제목을 입력하세요." required></div>
-			<div class="form-group"><label for="boardCon">내용</label><textarea id="boardCon" name="boardCon" placeholder="내용을 입력하세요." required></textarea></div>
-            <div class="form-footer"><span class="muted">등록 전 제목과 내용을 확인해 주세요.</span><div class="actions"><a class="btn btn-quiet" th:href="@{/board/page}">취소</a><button class="btn btn-primary" type="submit">게시글 등록</button></div></div>
-        </form>
-    </section>
+<div class="breadcrumb">
+            <a th:href="${isAdminNotice} ? @{/notice} : @{/board/page}" th:text="${isAdminNotice} ? '공지 및 DR알람' : '자유게시판'">자유게시판</a>
+            <span>&gt;</span>
+            <span th:text="${isAdminNotice} ? '공지 작성' : '글쓰기'">글쓰기</span>
+        </div>
+        <section class="card">
+            <div class="heading">
+                <h1 th:text="${isAdminNotice} ? '공지사항 작성' : '게시글 작성'">게시글 작성</h1>
+                <p th:text="${isAdminNotice} ? '공지 및 DR알람 게시판에 노출될 공지사항을 작성합니다.' : '전기절약 경험과 유용한 정보를 함께 나눠보세요.'">전기절약 경험과 유용한 정보를 함께 나눠보세요.</p>
+            </div>
+            <form method="post" th:action="${isAdminNotice} ? @{/board/admin/insert} : @{/board/insert}">
+                <div class="form-group">
+                    <label>게시글 구분</label>
+                    <select name="boardType" th:if="${isAdminNotice}" style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
+				        <option value="1">공지</option>
+				        <option value="2">DR알림</option>
+				    </select>
+				    <!-- 일반 회원 글쓰기일 때는 기존처럼 '일반' 뱃지 표시 -->
+				    <span class="tag" th:unless="${isAdminNotice}">일반</span>
+                    <p class="form-help" th:text="${isAdminNotice} ? '공지 및 DR알람 게시판의 공지글로 등록됩니다.' : '자유게시판의 일반 게시글로 등록됩니다.'">자유게시판의 일반 게시글로 등록됩니다.</p>
+                </div>
+                <div class="form-group">
+                    <label for="boardTitle">제목</label>
+                    <input type="text" id="boardTitle" name="boardTitle" placeholder="제목을 입력하세요." required>
+                </div>
+                <div class="form-group">
+                    <label for="boardCon">내용</label>
+                    <textarea id="boardCon" name="boardCon" placeholder="내용을 입력하세요." required></textarea>
+                </div>
+                <div class="form-footer">
+                    <span class="muted">등록 전 제목과 내용을 확인해 주세요.</span>
+                    <div class="actions">
+                        <a class="btn btn-quiet" th:href="${isAdminNotice} ? @{/admin} : @{/board/page}">취소</a>
+                        <button class="btn btn-primary" type="submit" th:text="${isAdminNotice} ? '공지 등록' : '게시글 등록'">게시글 등록</button>
+                    </div>
+                </div>
+            </form>
+    
+    	</section>
     <footer class="footer">RECHARGETECH · 스마트 에너지 리워드 커뮤니티</footer>
 </main>
 </body>

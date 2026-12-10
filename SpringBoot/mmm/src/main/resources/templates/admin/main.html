@@ -371,7 +371,7 @@
 
 <body>
 	<header th:replace="~{common/header :: header}"></header>
-	
+
 	<div class="admin-container">
 		<aside class="admin-sidebar">
 			<div class="sidebar-title">👑 관리자 페이지</div>
@@ -381,6 +381,7 @@
 					<li class="menu-item" data-target="tab-users">👥 회원 관리</li>
 					<li class="menu-item" data-target="tab-posts">📄 게시글 관리</li>
 					<li class="menu-item" data-target="tab-comments">💬 댓글 관리</li>
+					<li class="menu-item" data-target="tab-notice">📄 공지게시글 관리</li>
 				</ul>
 			</div>
 		</aside>
@@ -426,7 +427,8 @@
 				<!-- 원형 그래프 제거 후 가로축 전체를 채우는 단일 차트 카드 -->
 				<div class="card">
 					<div class="card-header">
-						<span class="card-title">방문자 및 접속 추이</span> <select id="visitorDaysSelect"
+						<span class="card-title">방문자 및 접속 추이</span> <select
+							id="visitorDaysSelect"
 							style="padding: 5px 10px; font-size: 12px;">
 							<option value="7" selected>최근 7일</option>
 							<option value="30">최근 30일</option>
@@ -489,15 +491,16 @@
 								<option value="2">자유게시판</option>
 							</select>
 						</div>
-						<button class="btn btn-danger" onclick="deleteSelectedBoards()">선택 삭제</button>
+						<button class="btn btn-danger" onclick="deleteSelectedBoards()">선택
+							삭제</button>
 					</div>
 
 					<div class="table-wrap">
 						<table>
 							<thead>
 								<tr>
-									<th style="width: 40px;"><input type="checkbox" id="board-check-all"
-											onchange="toggleAllBoards(this)"></th>
+									<th style="width: 40px;"><input type="checkbox"
+										id="board-check-all" onchange="toggleAllBoards(this)"></th>
 									<th>번호</th>
 									<th>카테고리</th>
 									<th>제목</th>
@@ -518,30 +521,76 @@
 			<section id="tab-comments" class="tab-section">
 				<div class="card">
 					<div class="filter-bar" style="justify-content: flex-end;">
-    <button class="btn btn-danger" onclick="deleteSelectedReplies()">선택 삭제</button>
-</div>
-
+						<button class="btn btn-danger" onclick="deleteSelectedReplies()">선택
+							삭제</button>
+					</div>
 					<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th style="width: 40px;"><input type="checkbox" id="reply-check-all" onchange="toggleAllReplies(this)"></th>
-                <th>댓글번호</th>
-                <th>댓글 내용</th>
-                <th>원문 게시글</th>
-                <th>작성자</th>
-                <th>작성일시</th>
-                <th>관리</th>
-            </tr>
-        </thead>
-        <tbody id="reply-tbody">
-        </tbody>
-    </table>
-</div>
-
-<div class="pagination" id="reply-pagination"></div>
+						<table>
+							<thead>
+								<tr>
+									<th style="width: 40px;"><input type="checkbox"
+										id="reply-check-all" onchange="toggleAllReplies(this)"></th>
+									<th>댓글번호</th>
+									<th>댓글 내용</th>
+									<th>원문 게시글</th>
+									<th>작성자</th>
+									<th>작성일시</th>
+									<th>관리</th>
+								</tr>
+							</thead>
+							<tbody id="reply-tbody">
+							</tbody>
+						</table>
+					</div>
+					<div class="pagination" id="reply-pagination"></div>
 				</div>
 			</section>
+			
+			<section id="tab-notice" class="tab-section">
+				<div class="card">
+					<div class="filter-bar" style="justify-content: flex-end;">
+						<button class="btn btn-primary" onclick="openNoticeModal()">공지 작성</button>
+			            <button class="btn btn-danger" onclick="deleteSelectedNotices()">선택 삭제</button>
+					</div>
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr>
+									<th style="width: 40px;"><input type="checkbox"	id="notice-check-all" onchange="toggleAllNotices(this)"></th>
+									<th>번호</th>
+									<th>카테고리</th>
+									<th>제목</th>
+									<th>작성자</th>
+									<th>작성일시</th>
+									<th>관리</th>
+								</tr>
+							</thead>
+							<tbody id="notice-tbody">
+							</tbody>
+						</table>
+					</div>
+					<div class="pagination" id="notice-pagination"></div>
+				</div>
+			</section>
+			
+			<!-- 공지 작성 모달창 (main.html 하단에 추가) -->
+			<div id="notice-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center;">
+			    <div style="background:#fff; padding:24px; border-radius:12px; width:500px; max-width:90%; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
+			        <h3 style="margin-top:0; margin-bottom:16px;">공지 및 DR알람 작성</h3>
+			        <div style="margin-bottom:12px;">
+			            <label style="display:block; font-weight:bold; margin-bottom:6px;">제목</label>
+			            <input type="text" id="notice-title" placeholder="공지 제목을 입력하세요" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; box-sizing:border-box;">
+			        </div>
+			        <div style="margin-bottom:20px;">
+			            <label style="display:block; font-weight:bold; margin-bottom:6px;">내용</label>
+			            <textarea id="notice-content" rows="8" placeholder="공지 내용을 입력하세요" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; box-sizing:border-box; resize:vertical;"></textarea>
+			        </div>
+			        <div style="display:flex; justify-content:flex-end; gap:8px;">
+			            <button type="button" class="btn btn-outline" onclick="closeNoticeModal()">취소</button>
+			            <button type="button" class="btn btn-primary" onclick="submitNotice()">등록하기</button>
+			        </div>
+			    </div>
+			</div>
 
 		</main>
 	</div>
@@ -551,6 +600,7 @@
 	<script th:src="@{/js/adminpage/admin-member.js}"></script>
 	<script th:src="@{/js/adminpage/admin-board.js}"></script>
 	<script th:src="@{/js/adminpage/admin-reply.js}"></script>
+	<script th:src="@{/js/adminpage/admin-notice.js}"></script>
 
 </body>
 

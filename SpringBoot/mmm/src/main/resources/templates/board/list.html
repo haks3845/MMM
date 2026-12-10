@@ -764,8 +764,10 @@
 	            </svg>
 	        </div>
 	        <div class="board-banner-text">
-	            <h2>자유게시판</h2>
-	            <p>전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p>
+	        	<h2 th:text="${isNotice} ? '공지 및 DR알람' : '자유게시판'">자유게시판</h2>
+				<p th:text="${isNotice} ? '중요 공지사항과 에너지 절약 DR알람 소식을 확인하세요.' : '전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.'">전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p>
+	            <!-- <h2>자유게시판</h2>
+	            <p>전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p> -->
 	        </div>
 	    </div>
 	    <!-- 슬라이드 진행 표시 점 -->
@@ -778,68 +780,85 @@
 <main class="container page-animation board-wide">
 	<div class="board-layout">
     	<div class="board-main">
-    	<section class="card">
-    	<!-- 게시판 내부 제목 및 소개 문구 -->
-	    <div class="heading">
-	        <div class="heading-icon">
-	            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-	                <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7 a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5 a8.5 8.5 0 0 1 8 8z"/>
-	                <circle cx="8" cy="11.5" r=".5"/>
-	                <circle cx="12" cy="11.5" r=".5"/>
-	                <circle cx="16" cy="11.5" r=".5"/>
-	            </svg>
-	        </div>
-	        <div class="heading-text">
-	            <h1>자유게시판</h1>
-	            <p>전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p>
-	        </div>
-	    </div>
-        <div class="toolbar">
-            <div class="count"><span th:text="${keyword != null ? '검색 결과' : '전체 게시글'}">전체 게시글</span><strong th:text="${listCount}">21</strong>개</div>
-            <form class="search-form" method="get" th:action="@{/board/search}">
-                <label class="sr-only" for="searchType">검색 조건</label>
-                <select id="searchType" name="searchType"><option value="title" th:selected="${searchType == 'title'}">제목</option><option value="content" th:selected="${searchType == 'content'}">내용</option><option value="nickname" th:selected="${searchType == 'nickname'}">작성자</option></select>
-                <label class="sr-only" for="keyword">검색어</label><input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요.">
-                <button class="btn" type="submit">검색</button><a class="btn btn-quiet" th:if="${keyword != null}" th:href="@{/board/page}">초기화</a>
-            </form>
-        </div>
-        <div class="table-wrap">
-            <table class="board-table">
-                <colgroup><col style="width:8%"><col style="width:10%"><col style="width:36%"><col style="width:14%"><col style="width:12%"><col style="width:10%"><col style="width:10%"></colgroup>
-                <thead><tr><th scope="col">번호</th><th scope="col">구분</th><th scope="col">제목</th><th scope="col">작성자</th><th scope="col">등록일</th><th scope="col">조회</th><th scope="col">추천</th></tr></thead>
-                <tbody>
-                    <tr th:each="board, status : ${boardList}">
-    					<td th:text="${listCount - ((currentPage - 1) * 10) - status.index}">1</td>
-                        <td><span class="tag tag-notice" th:if="${board.boardType == 1}">공지</span><span class="tag tag-dr" th:if="${board.boardType == 2}">DR알람</span><span class="tag" th:if="${board.boardType == 3}">일반</span></td>
-                        <td class="title-cell"><a th:href="@{/board/detail(boardNo=${board.boardNo})}" th:text="${board.boardTitle}">게시글 제목</a><span class="reply-count" th:if="${board.replyCount > 0}" th:text="|[${board.replyCount}]|">[3]</span></td>
-                        <td th:text="${board.nickname}">작성자</td><td th:text="${board.boardDate}"></td><td th:text="${board.boardCount}">0</td><td th:text="${board.upCount}">0</td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(boardList)}"><td colspan="7" class="empty" th:text="${keyword != null ? '검색 결과가 없습니다.' : '등록된 게시글이 없습니다.'}"></td></tr>
-                </tbody>
-            </table>
-        </div>
-        <script th:if="${errorMsg != null}" th:inline="javascript">alert(/*[[${errorMsg}]]*/ ""); </script>
-        <div class="bottom-bar"><a class="btn btn-primary" th:href="@{/board/write}">＋ 글쓰기</a></div>
-        <nav class="pagination" aria-label="게시글 페이지" th:if="${maxPage > 1}" th:with="start=${currentPage > 2 ? currentPage - 2 : 1}, end=${currentPage + 2 < maxPage ? currentPage + 2 : maxPage}">
-            <span class="page disabled" th:if="${currentPage == 1}">«</span><span class="page disabled" th:if="${currentPage == 1}">‹</span>
-            <th:block th:if="${currentPage > 1}">
-                <a class="page" aria-label="첫 페이지" th:href="${keyword == null} ? @{/board/page(page=1)} : @{/board/search(searchType=${searchType},keyword=${keyword},page=1)}">«</a>
-                <a class="page" aria-label="이전 페이지" th:href="${keyword == null} ? @{/board/page(page=${currentPage - 1})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage - 1})}">‹</a>
-            </th:block>
-            <th:block th:each="p : ${#numbers.sequence(start,end)}">
-                <a class="page" th:if="${keyword == null}" th:classappend="${p == currentPage ? 'active' : ''}" th:attr="aria-current=${p == currentPage ? 'page' : null}" th:href="@{/board/page(page=${p})}" th:text="${p}">1</a>
-                <a class="page" th:if="${keyword != null}" th:classappend="${p == currentPage ? 'active' : ''}" th:attr="aria-current=${p == currentPage ? 'page' : null}" th:href="@{/board/search(searchType=${searchType},keyword=${keyword},page=${p})}" th:text="${p}">1</a>
-            </th:block>
-            <th:block th:if="${currentPage < maxPage}">
-                <a class="page" aria-label="다음 페이지" th:href="${keyword == null} ? @{/board/page(page=${currentPage + 1})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage + 1})}">›</a>
-                <a class="page" aria-label="마지막 페이지" th:href="${keyword == null} ? @{/board/page(page=${maxPage})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${maxPage})}">»</a>
-            </th:block>
-            <span class="page disabled" th:if="${currentPage == maxPage}">›</span><span class="page disabled" th:if="${currentPage == maxPage}">»</span>
-        </nav>
-    </section>
+	    	<section class="card">
+		    	<!-- 게시판 내부 제목 및 소개 문구 -->
+			    <div class="heading">
+			        <div class="heading-icon">
+			            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			                <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7 a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5 a8.5 8.5 0 0 1 8 8z"/>
+			                <circle cx="8" cy="11.5" r=".5"/>
+			                <circle cx="12" cy="11.5" r=".5"/>
+			                <circle cx="16" cy="11.5" r=".5"/>
+			            </svg>
+			        </div>
+			        <div class="heading-text">
+			        	<h1 th:text="${isNotice} ? '공지 및 DR알람' : '자유게시판'">자유게시판</h1>
+						<p th:text="${isNotice} ? '중요 공지사항과 에너지 절약 DR알람 소식을 확인하세요.' : '전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.'">전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p>
+			            <!-- <h1>자유게시판</h1>
+			            <p>전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p> -->
+			        </div>
+			    </div>
+		        <div class="toolbar">
+		            <div class="count"><span th:text="${keyword != null ? '검색 결과' : '전체 게시글'}">전체 게시글</span><strong th:text="${listCount}">21</strong>개</div>
+		            <form class="search-form" method="get" th:action="@{/board/search}">
+		                <label class="sr-only" for="searchType">검색 조건</label>
+		                <select id="searchType" name="searchType"><option value="title" th:selected="${searchType == 'title'}">제목</option><option value="content" th:selected="${searchType == 'content'}">내용</option><option value="nickname" th:selected="${searchType == 'nickname'}">작성자</option></select>
+		                <label class="sr-only" for="keyword">검색어</label><input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요.">
+		                <button class="btn" type="submit">검색</button><a class="btn btn-quiet" th:if="${keyword != null}" th:href="@{/board/page}">초기화</a>
+		            </form>
+		        </div>
+		        <div class="table-wrap">
+		            <table class="board-table">
+		                <colgroup><col style="width:8%"><col style="width:10%"><col style="width:36%"><col style="width:14%"><col style="width:12%"><col style="width:10%"><col style="width:10%"></colgroup>
+		                <thead><tr><th scope="col">번호</th><th scope="col">구분</th><th scope="col">제목</th><th scope="col">작성자</th><th scope="col">등록일</th><th scope="col">조회</th><th scope="col">추천</th></tr></thead>
+		                <tbody>
+		                    <tr th:each="board, status : ${boardList}">
+		    					<td th:text="${listCount - ((currentPage - 1) * 10) - status.index}">1</td>
+		                        <td><span class="tag tag-notice" th:if="${board.boardType == 1}">공지</span><span class="tag tag-dr" th:if="${board.boardType == 2}">DR알람</span><span class="tag" th:if="${board.boardType == 3}">일반</span></td>
+		                        <td class="title-cell"><a th:href="@{/board/detail(boardNo=${board.boardNo})}" th:text="${board.boardTitle}">게시글 제목</a><span class="reply-count" th:if="${board.replyCount > 0}" th:text="|[${board.replyCount}]|">[3]</span></td>
+		                        <td th:text="${board.nickname}">작성자</td><td th:text="${board.boardDate}"></td><td th:text="${board.boardCount}">0</td><td th:text="${board.upCount}">0</td>
+		                    </tr>
+		                    <tr th:if="${#lists.isEmpty(boardList)}"><td colspan="7" class="empty" th:text="${keyword != null ? '검색 결과가 없습니다.' : '등록된 게시글이 없습니다.'}"></td></tr>
+		                </tbody>
+		            </table>
+		        </div>
+		        <script th:if="${errorMsg != null}" th:inline="javascript">alert(/*[[${errorMsg}]]*/ ""); </script>
+		      	<!--  <div class="bottom-bar"><a class="btn btn-primary" th:href="@{/board/write}">＋ 글쓰기</a></div> -->
+		       	<div class="bottom-bar">
+				    <!-- 공지 게시판일 때는 관리자(isAdmin == 'Y')에게만 글쓰기 버튼 노출 -->
+				    <a class="btn btn-primary" th:if="${isNotice != null and isNotice and session.loginUser != null and session.loginUser.isAdmin == 'Y'}" th:href="@{/board/admin/write}">공지 작성</a>
+				    <!-- 자유게시판일 때는 기존처럼 글쓰기 버튼 노출 -->
+				    <a class="btn btn-primary" th:unless="${isNotice}" th:href="@{/board/write}">+ 글쓰기</a>
+				</div>
+				<nav class="pagination" aria-label="게시글 페이지" th:if="${maxPage > 1}" th:with="start=${currentPage > 2 ? currentPage - 2 : 1}, end=${currentPage + 2 < maxPage ? currentPage + 2 : maxPage}">
+					<span class="page disabled" th:if="${currentPage == 1}">&laquo;</span>
+					<span class="page disabled" th:if="${currentPage == 1}">&lsaquo;</span>
+		
+					<th:block th:if="${currentPage > 1}">
+						<!-- 첫 페이지 -->
+						<a class="page" aria-label="첫 페이지" th:href="${isNotice} ? @{/notice(page=1)} : (${keyword == null} ? @{/board/page(page=1)} : @{/board/search(searchType=${searchType},keyword=${keyword},page=1)})">&laquo;</a>
+						<!-- 이전 페이지 -->
+						<a class="page" aria-label="이전 페이지" th:href="${isNotice} ? @{/notice(page=${currentPage - 1})} : (${keyword == null} ? @{/board/page(page=${currentPage - 1})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage - 1})})">&lsaquo;</a>
+					</th:block>
+					<th:block th:each="p : ${#numbers.sequence(start,end)}">
+						<!-- 일반 페이지 번호 (공지 또는 일반 목록) -->
+						<a class="page" th:if="${keyword == null}" th:classappend="${p == currentPage ? 'active' : ''}" th:attr="aria-current=${p == currentPage ? 'page' : null}" th:href="${isNotice} ? @{/notice(page=${p})} : @{/board/page(page=${p})}" th:text="${p}">1</a>
+						<!-- 검색 결과 페이지 번호 -->
+						<a class="page" th:if="${keyword != null}" th:classappend="${p == currentPage ? 'active' : ''}"	th:attr="aria-current=${p == currentPage ? 'page' : null}" th:href="@{/board/search(searchType=${searchType},keyword=${keyword},page=${p})}" th:text="${p}">1</a>
+					</th:block>
+					<th:block th:if="${currentPage < maxPage}">
+						<!-- 다음 페이지 -->
+						<a class="page" aria-label="다음 페이지" th:href="${isNotice} ? @{/notice(page=${currentPage + 1})} : (${keyword == null} ? @{/board/page(page=${currentPage + 1})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage + 1})})">&rsaquo;</a>
+						<!-- 마지막 페이지 -->
+						<a class="page" aria-label="마지막 페이지" th:href="${isNotice} ? @{/notice(page=${maxPage})} : (${keyword == null} ? @{/board/page(page=${maxPage})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${maxPage})})">&raquo;</a>
+					</th:block>
+					<span class="page disabled" th:if="${currentPage == maxPage}">&rsaquo;</span>
+					<span class="page disabled" th:if="${currentPage == maxPage}">&raquo;</span>
+				</nav>
+			</section>
         </div>
 		    <!-- 인기 게시글 사이드바 -->
-		    <aside class="popular-sidebar">
+		    <aside class="popular-sidebar" th:if="${isNotice == null or !isNotice}">
 		        <!-- 추천 인기 게시글 / REQ-BRD-013 -->
 		        <section class="popular-card">
 		            <h2 class="popular-heading">

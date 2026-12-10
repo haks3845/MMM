@@ -266,4 +266,22 @@ public class AdminService {
         if (comNos == null || comNos.isEmpty()) return false;
         return adminMapper.deleteReplies(comNos) > 0;
     }
+    
+    // 공지사항 목록 페이징 조회
+    public PageResponseDto<AdminBoardVo> getNotices(int page, int size) {
+        int totalCount = adminMapper.countNotices();
+        int totalPages = (int) Math.ceil((double) totalCount / size);
+
+        int startRow = (page - 1) * size + 1;
+        int endRow = page * size;
+
+        List<AdminBoardVo> list = adminMapper.selectNotices(startRow, endRow);
+
+        return new PageResponseDto<>(list, page, totalPages, totalCount);
+    }
+
+    // 공지사항 등록
+    public boolean createNotice(int memberNo, String boardTitle, String boardCon) {
+        return adminMapper.insertNotice(memberNo, boardTitle, boardCon) > 0;
+    }
 }

@@ -148,4 +148,14 @@ public class BoardService {
 	public Board selectBoardDetailForAdmin(int boardNo) {
 	    return boardMapper.selectBoardDetailForAdmin(boardNo);
 	}
+	
+	public int selectNoticeCount() {
+	    return boardMapper.selectNoticeCount();
+	}
+
+	public List<Board> selectNoticePage(int currentPage, int boardLimit) {
+	    int startRow = (currentPage - 1) * boardLimit + 1;
+	    int endRow = currentPage * boardLimit;
+	    return boardMapper.selectNoticePage(startRow, endRow);
+	}
 }
