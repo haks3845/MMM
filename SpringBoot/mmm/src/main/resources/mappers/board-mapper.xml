@@ -152,10 +152,15 @@
 	<!-- 게시글 수정 -->
 	<update id="updateBoard" parameterType="kh.rechargetech.mmm.board.model.vo.Board">
 	    UPDATE BOARD
-	    SET BOARD_TITLE = #{boardTitle}, BOARD_CON = #{boardCon}, BOARD_MOD_DATE = SYSDATE
+	    	SET BOARD_TITLE = #{boardTitle}, 
+	    		BOARD_CON = #{boardCon}, 
+	    		BOARD_MOD_DATE = SYSDATE
 	    WHERE BOARD_NO = #{boardNo}
-	    AND MEMBER_NO = #{memberNo}
-	    AND BOARD_TYPE = 3
+		   	AND BOARD_TYPE = #{boardType}
+		 	<!-- 일반 게시판(3)일 때만 작성자 본인 여부를 확인 (공지사항은 관리자면 수정 가능) -->
+		    <if test="boardType == 3">
+		        AND MEMBER_NO = #{memberNo}
+		    </if>
 	</update>
 	
 	<!-- 게시글 삭제 -->
@@ -312,43 +317,24 @@
 	    JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
 	    WHERE B.BOARD_NO = #{boardNo}
 	</select>
-
-	<select id="selectNoticeCount" resultType="int">
-	    SELECT COUNT(*)
-	    FROM BOARD
-	    WHERE BOARD_STATUS = 'Y'
-	    <choose>
-	    	<when test="boardType != null">
-	    		AND BOARD_TYPE = #{boardType}
-	    	</when>
-	    	<otherwise>
-	    		AND BOARD_TYPE IN (1,2)
-	    	</otherwise>
-	    </choose>
-	      AND BOARD_TYPE IN (1, 2)
-	</select>
 	
-	<select id="selectNoticePage" resultType="kh.rechargetech.mmm.board.model.vo.Board">
-	    SELECT * FROM (
-	        SELECT ROWNUM AS RNUM, A.* FROM (
-	            SELECT 
-	                B.BOARD_NO, B.MEMBER_NO, B.BOARD_TYPE, B.BOARD_TITLE, 
-	                B.BOARD_DATE, B.BOARD_COUNT, M.NICKNAME
-	            FROM BOARD B
-	            LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
-	            WHERE B.BOARD_STATUS = 'Y'
-	            <choose>
-	            	<when test = "boardType != null">
-	            		AND B.BOARD_TYPE = #{boardType}
-	            	</when>
-	            	<otherwise>
-	            		AND B.BOARD_TYPE IN (1,2)
-	            	</otherwise>
-	            </choose>
-	            ORDER BY B.BOARD_NO DESC
-	        ) A
-	    )
-	    WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	<!-- 게시판 유형별 게시글 전체 목록 조회 (공지/이벤트/자유게시판)  -->
+	<select id="selectBoardListByType" resultType="kh.rechargetech.mmm.board.model.vo.Board">
+	    SELECT B.BOARD_NO, B.MEMBER_NO, B.BOARD_TYPE, B.BOARD_TITLE,
+	           B.BOARD_DATE, B.BOARD_COUNT, M.NICKNAME
+	    FROM BOARD B
+	    LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+	    WHERE B.BOARD_STATUS = 'Y'
+	    <choose>
+	        <when test="boardType != null">
+	            AND B.BOARD_TYPE = #{boardType}
+	        </when>
+	        <otherwise>
+	            AND B.BOARD_TYPE IN (1, 2)
+	        </otherwise>
+	    </choose>
+	    ORDER BY B.BOARD_NO DESC
 	</select>
+
 </mapper>
 	

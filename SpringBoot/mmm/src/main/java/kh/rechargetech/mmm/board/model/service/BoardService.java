@@ -149,14 +149,9 @@ public class BoardService {
 	    return boardMapper.selectBoardDetailForAdmin(boardNo);
 	}
 	
-	public int selectNoticeCount(Integer boardType) {
-		return boardMapper.selectNoticeCount(boardType);
-	}
-
-	public List<Board> selectNoticePage(int currentPage, int boardLimit, Integer boardType) {
-	    int startRow = (currentPage - 1) * boardLimit + 1;
-	    int endRow = currentPage * boardLimit;
-	    return boardMapper.selectNoticePage(startRow, endRow, boardType);
+	// 게시판 유형별 게시글 전체 목록 조회 (공지/이벤트/자유게시판) 
+	public List<Board> selectBoardListByType(Integer boardType) {
+		return boardMapper.selectBoardListByType(boardType);
 	}
 
 	

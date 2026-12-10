@@ -81,7 +81,7 @@ public interface BoardMapper {
 	// 관리자 전용 게시글 상세조회
 	Board selectBoardDetailForAdmin(int boardNo);
 	
-	int selectNoticeCount(@Param("boardType") Integer boardType);
-	
-	List<Board> selectNoticePage(@Param("startRow") int startRow, @Param("endRow") int endRow, @Param("boardType") Integer boardType);
+	// 게시판 유형별 게시글 전체 목록 조회 (공지/이벤트/자유게시판)
+	List<Board> selectBoardListByType(Integer boardType);
+
 }

@@ -384,11 +384,7 @@ public class BoardController {
 			ra.addFlashAttribute("errorMsg", "존재하지 않는 게시글입니다.");
 			return "redirect:/board/page";
 		}
-		// 게시글 작성자 확인
-		if (loginUser.getMemberNo() != board.getMemberNo()) {
-			ra.addFlashAttribute("errorMsg", "본인이 작성한 게시글만 수정할 수 있습니다.");
-			return "redirect:/board/page";
-		}
+		
 		model.addAttribute("board", board);
 		return "board/edit";
 	}
