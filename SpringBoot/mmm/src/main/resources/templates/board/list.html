@@ -369,6 +369,13 @@
 	    align-items: start;
 	}
 	
+	/* 추가: 공지게시판(사이드바 없음)일 때 1열로 넓게 확장 */
+	.board-layout.no-sidebar {
+	    grid-template-columns: minmax(0, 1fr);
+	    max-width: 1280px; /* 너무 과하게 퍼지지 않도록 적당한 최대 너비 지정 */
+	    margin: 0 auto;    /* 가운데 정렬 */
+	}
+	
 	.board-main {
 	    min-width: 0;
 	}
@@ -778,7 +785,7 @@
 		</div>
 	</section>
 <main class="container page-animation board-wide">
-	<div class="board-layout">
+	<div class="board-layout" th:classappend="${isNotice != null and isNotice} ? 'no-sidebar'">
     	<div class="board-main">
 	    	<section class="card">
 		    	<!-- 게시판 내부 제목 및 소개 문구 -->
@@ -802,23 +809,58 @@
 		            <div class="count"><span th:text="${keyword != null ? '검색 결과' : '전체 게시글'}">전체 게시글</span><strong th:text="${listCount}">21</strong>개</div>
 		            <form class="search-form" method="get" th:action="@{/board/search}">
 		                <label class="sr-only" for="searchType">검색 조건</label>
-		                <select id="searchType" name="searchType"><option value="title" th:selected="${searchType == 'title'}">제목</option><option value="content" th:selected="${searchType == 'content'}">내용</option><option value="nickname" th:selected="${searchType == 'nickname'}">작성자</option></select>
+		                <select id="searchType" name="searchType">
+		                	<option value="title" th:selected="${searchType == 'title'}">제목</option>
+		                	<option value="content" th:selected="${searchType == 'content'}">내용</option>
+		                	<option value="nickname" th:selected="${searchType == 'nickname'}">작성자</option>
+		                </select>
 		                <label class="sr-only" for="keyword">검색어</label><input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요.">
 		                <button class="btn" type="submit">검색</button><a class="btn btn-quiet" th:if="${keyword != null}" th:href="@{/board/page}">초기화</a>
 		            </form>
 		        </div>
 		        <div class="table-wrap">
 		            <table class="board-table">
-		                <colgroup><col style="width:8%"><col style="width:10%"><col style="width:36%"><col style="width:14%"><col style="width:12%"><col style="width:10%"><col style="width:10%"></colgroup>
-		                <thead><tr><th scope="col">번호</th><th scope="col">구분</th><th scope="col">제목</th><th scope="col">작성자</th><th scope="col">등록일</th><th scope="col">조회</th><th scope="col">추천</th></tr></thead>
+		                <colgroup>
+		                	<col style="width:8%">
+		                	<col style="width:10%">
+		                	<col style="width:36%">
+		                	<col style="width:14%" th:if="${isNotice == null or !isNotice}">
+		                	<col style="width:12%">
+		                	<col style="width:10%">
+		                	<col style="width:10%">
+		                </colgroup>
+		                <thead>
+		                	<tr>
+		                		<th scope="col">번호</th>
+		                		<th scope="col">구분</th>
+		                		<th scope="col">제목</th>
+		                		<th scope="col" th:if="${isNotice == null or !isNotice}">작성자</th>
+		                		<th scope="col">등록일</th>
+		                		<th scope="col">조회</th>
+		                		<th scope="col">추천</th>
+		                	</tr>
+		                </thead>
 		                <tbody>
 		                    <tr th:each="board, status : ${boardList}">
 		    					<td th:text="${listCount - ((currentPage - 1) * 10) - status.index}">1</td>
-		                        <td><span class="tag tag-notice" th:if="${board.boardType == 1}">공지</span><span class="tag tag-dr" th:if="${board.boardType == 2}">DR알람</span><span class="tag" th:if="${board.boardType == 3}">일반</span></td>
-		                        <td class="title-cell"><a th:href="@{/board/detail(boardNo=${board.boardNo})}" th:text="${board.boardTitle}">게시글 제목</a><span class="reply-count" th:if="${board.replyCount > 0}" th:text="|[${board.replyCount}]|">[3]</span></td>
-		                        <td th:text="${board.nickname}">작성자</td><td th:text="${board.boardDate}"></td><td th:text="${board.boardCount}">0</td><td th:text="${board.upCount}">0</td>
+		                        <td>
+		                        	<span class="tag tag-notice" th:if="${board.boardType == 1}">공지</span>
+		                        	<span class="tag tag-dr" th:if="${board.boardType == 2}">DR알람</span>
+		                        	<span class="tag" th:if="${board.boardType == 3}">일반</span>
+		                        </td>
+		                        <td class="title-cell">
+		                        	<a th:href="@{/board/detail(boardNo=${board.boardNo})}" th:text="${board.boardTitle}">게시글 제목</a>
+		                        	<span class="reply-count" th:if="${board.replyCount > 0}" th:text="|[${board.replyCount}]|">[3]</span>
+		                        </td>
+		                        <td th:text="${board.nickname}"	th:if="${isNotice == null or !isNotice}">작성자</td>
+		                        <td th:text="${board.boardDate}"></td>
+		                        <td th:text="${board.boardCount}">0</td>
+		                        <td th:text="${board.upCount}">0</td>
 		                    </tr>
-		                    <tr th:if="${#lists.isEmpty(boardList)}"><td colspan="7" class="empty" th:text="${keyword != null ? '검색 결과가 없습니다.' : '등록된 게시글이 없습니다.'}"></td></tr>
+		                    <tr th:if="${#lists.isEmpty(boardList)}">
+		                    	<td  class="empty" th:text="${keyword != null ? '검색 결과가 없습니다.' : '등록된 게시글이 없습니다.'}"></td>
+		                    	<td th:colspan="${isNotice != null and isNotice ? 6 : 7}" class="empty" th:text="${keyword != null ? '검색 결과가 없습니다.' : '등록된 게시글이 없습니다.'}"></td>
+		                    </tr>
 		                </tbody>
 		            </table>
 		        </div>
