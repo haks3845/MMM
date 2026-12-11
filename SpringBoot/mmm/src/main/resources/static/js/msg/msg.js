@@ -23,6 +23,7 @@
     const messages = $('msg-messages');
     const menu = $('msg-chat-menu');
     const options = $('msg-chat-options');
+	const exitBtn = $('msg-chat-exit');
     const reply = $('msg-reply');
     const replyBtn = $('msg-reply-btn');
     const empty = $('msg-thread-empty');
@@ -33,6 +34,9 @@
     let sending = false;
     let sendingReply = false;
     let deletingMsg = false;
+	let exitingChat = false;
+	let polling = null;
+	let lastChatData = '';
 
     // 현재 화면에 존재하는 채팅방 목록 조회
     const getThreads = () => list ? Array.from(list.querySelectorAll('.msg-thread')) : [];
@@ -173,7 +177,7 @@
         // 채팅방 선택 및 상대방 정보 출력
         list.addEventListener('click', e => {
             const selected = e.target.closest('.msg-thread');
-            if (!selected || sendingReply || deletingMsg) return;
+            if (!selected || sendingReply || deletingMsg || exitingChat) return;
             reply.value = '';
             getThreads().forEach(thread => {
                 const active = thread === selected;
@@ -201,18 +205,23 @@
     }
 
     // 채팅방 대화 조회 / REQ-MSG-004
-    async function loadChatDetail(selected) {
-        const chatNo = selected.dataset.thread;
-        const avatar = selected.querySelector('.msg-avatar');
-        // 이전 대화 조회 요청 취소
-        if (pendingChat) pendingChat.abort();
-        const controller = new AbortController();
-        pendingChat = controller;
-        // 대화 조회 중 입력 및 발송 비활성화
-        activeChat = null;
-        reply.disabled = true;
-        replyBtn.disabled = true;
-        messages.replaceChildren(el('p', 'msg-empty', '대화 내용을 불러오는 중입니다.'));
+	async function loadChatDetail(selected, automatic = false) {
+	const chatNo = selected.dataset.thread;
+	const avatar = selected.querySelector('.msg-avatar');
+	const controller = automatic ? polling : new AbortController();
+	// 일반 대화 조회 시에만 화면 초기화
+	if (!automatic) {
+	    if (polling) polling.abort();
+	    if (pendingChat) pendingChat.abort();
+	    pendingChat = controller;
+	    activeChat = null;
+	    reply.disabled = true;
+	    replyBtn.disabled = true;
+	    menu.disabled = true;
+	    menu.setAttribute('aria-expanded', 'false');
+	    options.hidden = true;
+	    messages.replaceChildren(el('p', 'msg-empty', '대화 내용을 불러오는 중입니다.'));
+	}
         try {
             // 채팅방 대화 조회 요청
             const url = new URL(messages.dataset.detailUrl, window.location.origin);
@@ -234,11 +243,17 @@
                 throw new Error('대화 조회에 실패했습니다.');
             }
             const data = await response.json();
-            // 이전 채팅방의 응답은 처리하지 않음
-            if (pendingChat !== controller) return;
-            if (!Array.isArray(data)) {
-                throw new Error('대화 데이터를 확인해 주세요.');
-            }
+			// 이전 채팅방 및 취소된 요청의 응답 제외
+			if (controller.signal.aborted || (automatic ? activeChat !== selected : pendingChat !== controller)) return;
+			if (!Array.isArray(data)) {
+			    throw new Error('대화 데이터를 확인해 주세요.');
+			}
+			// 기존 대화와 동일하면 화면 갱신하지 않음
+			const signature = JSON.stringify(data);
+			if (automatic && lastChatData === signature) return data;
+			// 기존 스크롤 위치 확인
+			const scrollTop = messages.scrollTop;
+			const nearBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 40;
             // 기존 대화 내용 초기화
             messages.replaceChildren();
             if (!data.length) {
@@ -268,21 +283,23 @@
 				addDeleteButton(row, msg, mine);
 				messages.append(row);
             });
-            // 대화 조회에 성공한 채팅방 저장
-            activeChat = selected;
-            // 대화 영역 최하단으로 스크롤
-            messages.scrollTop = messages.scrollHeight;
-            return data;
+			// 현재 대화 데이터 및 선택한 채팅방 저장
+			lastChatData = signature;
+			activeChat = selected;
+			// 자동 갱신 시 기존 스크롤 위치 유지
+			messages.scrollTop = !automatic || nearBottom ? messages.scrollHeight : scrollTop;
+			return data;
         } catch (err) {
-            if (err.name !== 'AbortError' && pendingChat === controller) {
+            if (!automatic && err.name !== 'AbortError' && pendingChat === controller) {
                 messages.replaceChildren(el('p', 'msg-empty', err.message || '대화 조회 중 오류가 발생했습니다.'));
             }
         } finally {
-            if (pendingChat === controller) {
+            if (!automatic && pendingChat === controller) {
                 pendingChat = null;
                 // 대화 조회 성공 시 입력 및 발송 활성화
                 reply.disabled = !activeChat || sendingReply || deletingMsg;
                 replyBtn.disabled = !activeChat || sendingReply || deletingMsg;
+				menu.disabled = !activeChat;
             }
         }
     }
@@ -310,7 +327,8 @@
                 return;
             }
             // 발송 요청 중 입력 및 버튼 비활성화
-            sendingReply = true;
+            if (polling) polling.abort();
+			sendingReply = true;
             reply.disabled = true;
             replyBtn.disabled = true;
             try {
@@ -456,9 +474,10 @@
     }
     async function deleteMsg(msgNo) {
         // 채팅방 선택 여부 및 중복 요청 확인
-        if (!activeChat || sendingReply || deletingMsg) return;
+        if (!activeChat || sendingReply || deletingMsg || exitingChat) return;
         if (!confirm('해당 쪽지를 삭제하시겠습니까?\n삭제는 본인의 화면에만 적용됩니다.')) return;
         const selected = activeChat;
+		if (polling) polling.abort();
         deletingMsg = true;
         reply.disabled = true;
         replyBtn.disabled = true;
@@ -519,7 +538,65 @@
         }
     }
 
-    // 채팅방 나가기 / REQ-MSG-009 (구현 예정)
+	// 채팅방 나가기 / REQ-MSG-009
+	if (list && exitBtn) {
+	    // 채팅방 옵션 메뉴 열기 및 닫기
+	    menu.addEventListener('click', () => {
+	        if (!activeChat || sendingReply || deletingMsg || exitingChat) return;
+	        options.hidden = !options.hidden;
+	        menu.setAttribute('aria-expanded', String(!options.hidden));
+	    });
+	    // 메뉴 외부 클릭 시 닫기
+	    document.addEventListener('click', e => {
+	        if (!menu.contains(e.target) && !options.contains(e.target)) {
+	            options.hidden = true;
+	            menu.setAttribute('aria-expanded', 'false');
+	        }
+	    });
+	    // 채팅방 나가기
+	    exitBtn.addEventListener('click', async () => {
+	        if (!activeChat || sendingReply || deletingMsg || exitingChat) return;
+	        if (!confirm('채팅방에서 나가시겠습니까?\n다시 입장해도 이전 대화는 복구되지 않습니다.')) return;
+	        // 나가기 요청 중 입력 및 버튼 비활성화
+			if (polling) polling.abort();
+	        exitingChat = true;
+	        menu.disabled = true;
+	        reply.disabled = true;
+	        replyBtn.disabled = true;
+	        options.hidden = true;
+	        menu.setAttribute('aria-expanded', 'false');
+	        try {
+	            // 비동기 채팅방 나가기 요청
+	            const params = new URLSearchParams();
+	            params.set('chatNo', activeChat.dataset.thread);
+	            const response = await fetch(exitBtn.dataset.exitUrl, {
+	                method: 'POST',
+	                headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+	                body: params,
+	                credentials: 'same-origin'
+	            });
+	            if (response.status === 401 || response.redirected) {
+	                throw new Error('로그인 상태를 확인해 주세요.');
+	            }
+	            const data = await response.json().catch(() => null);
+	            if (!response.ok) {
+	                throw new Error(data?.message || '채팅방 나가기에 실패했습니다.');
+	            }
+	            if (!data || data.message !== '채팅방에서 나갔습니다.') {
+	                throw new Error('채팅방 나가기 결과를 확인할 수 없습니다.');
+	            }
+	            // 나가기 성공 후 채팅방 목록 갱신
+	            alert(data.message);
+	            window.location.reload();
+	        } catch (err) {
+	            alert(err.message || '채팅방 나가기 중 오류가 발생했습니다.');
+	            exitingChat = false;
+	            menu.disabled = !activeChat;
+	            reply.disabled = !activeChat;
+	            replyBtn.disabled = !activeChat;
+	        }
+	    });
+	}
 	
     // 쪽지 읽음 처리 / REQ-MSG-010 (구현 예정)
 	
@@ -532,4 +609,99 @@
     // 쪽지 차단 해제 / REQ-MSG-014 (구현 예정)
 	
     // 차단 회원 목록 조회 / REQ-MSG-015 (구현 예정)
+	
+	// 채팅방 목록 및 대화 자동 갱신
+	if (list && list.dataset.listUrl) {
+	    const pollTimer = setInterval(async () => {
+	        if (document.hidden || polling || pendingChat || sendingReply || deletingMsg || exitingChat) return;
+	        const controller = new AbortController();
+	        polling = controller;
+	        try {
+	            // 채팅방 목록 조회
+	            const response = await fetch(list.dataset.listUrl, {
+	                headers: { Accept: 'application/json' },
+	                signal: controller.signal,
+	                cache: 'no-store'
+	            });
+	            if (response.status === 401 || response.redirected) {
+	                clearInterval(pollTimer);
+	                return;
+	            }
+	            if (!response.ok) return;
+	            const data = await response.json();
+	            if (controller.signal.aborted || !Array.isArray(data)) return;
+	            // 채팅방 목록 구성 및 변경 사항 확인
+	            const oldThreads = getThreads();
+	            const oldMap = new Map(oldThreads.map(thread => [thread.dataset.thread, thread]));
+	            let changed = false;
+	            const threads = data.map(chat => {
+	                const chatNo = String(chat.chatNo);
+	                let thread = oldMap.get(chatNo);
+	                if (!thread) {
+	                    thread = el('button', 'msg-thread');
+	                    thread.type = 'button';
+	                    thread.dataset.thread = chatNo;
+	                    thread.dataset.memberNo = String(chat.memberNo);
+	                    thread.setAttribute('aria-pressed', 'false');
+	                    thread.innerHTML = '<span class="msg-avatar avatar-blue"></span><span class="msg-thread-copy"><strong></strong><span></span></span><span class="msg-thread-meta"><time></time></span>';
+	                }
+	                const nickname = chat.nickname || '?';
+	                const date = new Date(chat.lastSendDate);
+	                const time = chat.lastSendDate == null || Number.isNaN(date.getTime()) ? '' : String(date.getMonth() + 1).padStart(2, '0') + '.' + String(date.getDate()).padStart(2, '0') + ' ' + String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+	                const fields = {
+	                    '.msg-avatar': Array.from(nickname)[0],
+	                    'strong': nickname,
+	                    '.msg-thread-copy > span': chat.lastContent ?? '대화 내용이 없습니다.',
+	                    'time': time
+	                };
+	                for (const [selector, value] of Object.entries(fields)) {
+	                    const node = thread.querySelector(selector);
+	                    if (node.textContent !== value) {
+	                        node.textContent = value;
+	                        changed = true;
+	                    }
+	                }
+	                return thread;
+	            });
+	            // 채팅방 추가, 삭제 및 정렬
+	            if (oldThreads.length !== threads.length || threads.some((thread, index) => thread !== oldThreads[index])) {
+	                const scrollTop = list.scrollTop;
+	                list.replaceChildren(...threads);
+	                list.scrollTop = scrollTop;
+	                changed = true;
+	            }
+	            // 선택한 채팅방이 사라진 경우 초기화
+	            if (activeChat && !threads.includes(activeChat)) {
+	                activeChat = null;
+	                lastChatData = '';
+	                $('msg-chat-name').textContent = '대화방을 선택해 주세요.';
+	                $('msg-chat-avatar').className = 'msg-avatar avatar-blue';
+	                $('msg-chat-avatar').textContent = '?';
+	                reply.value = '';
+	                reply.disabled = true;
+	                replyBtn.disabled = true;
+	                menu.disabled = true;
+	                menu.setAttribute('aria-expanded', 'false');
+	                options.hidden = true;
+	            }
+	            // 채팅방 개수 및 검색 결과 갱신
+	            if (changed) {
+	                const count = document.querySelector('.msg-inbox-head .msg-count');
+	                if (count) count.textContent = threads.length;
+	                threadSearch.dispatchEvent(new Event('input'));
+	                if (!activeChat && !threads.some(thread => thread.classList.contains('is-selected'))) {
+	                    messages.replaceChildren(el('p', 'msg-empty', threads.length ? '대화방을 선택해 주세요.' : '아직 대화방이 없습니다.'));
+	                }
+	            }
+	            // 현재 선택한 채팅방 대화 갱신
+	            if (activeChat && !controller.signal.aborted) {
+	                await loadChatDetail(activeChat, true);
+	            }
+	        } catch (err) {
+	            if (err.name !== 'AbortError') console.error('채팅방 자동 갱신 오류:', err);
+	        } finally {
+	            polling = null;
+	        }
+	    }, 2000);
+	}
 })();

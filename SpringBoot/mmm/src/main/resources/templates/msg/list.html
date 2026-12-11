@@ -55,7 +55,7 @@
 							</label>
 						</div>
 						<!-- 채팅방 목록 -->
-						<div class="msg-thread-list" id="msg-thread-list">
+						<div class="msg-thread-list" id="msg-thread-list" th:data-list-url="@{/msg/list/data}">
 						    <button type="button" class="msg-thread" th:each="chat : ${chatList}" th:attr="data-thread=${chat.chatNo}, data-member-no=${chat.memberNo}" aria-pressed="false">
 						        <span class="msg-avatar avatar-blue" th:text="${#strings.isEmpty(chat.nickname) ? '?' : #strings.substring(chat.nickname, 0, 1)}"></span>
 						        <span class="msg-thread-copy">

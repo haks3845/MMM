@@ -72,6 +72,10 @@ public class MsgService {
                 throw new MsgException("채팅방 조회에 실패했습니다.");
             }
         }
+        // 채팅방 참여 상태 복구
+        if (msgMapper.updateChatStatus(chatNo, sendMemberNo, "Y") != 1) {
+            throw new MsgException("채팅방 복구에 실패했습니다.");
+        }
         // 쪽지 등록
         int result = msgMapper.insertMsg(chatNo, sendMemberNo, content);
         // 쪽지 등록 결과 확인
@@ -84,4 +88,18 @@ public class MsgService {
 	public int deleteMsg(int msgNo, int memberNo) {
 		return msgMapper.deleteMsg(msgNo, memberNo);
 	}
+	
+	// 채팅방 나가기
+    @Transactional
+    public int exitChat(int chatNo, int memberNo) {
+        // 채팅방 참여 상태 변경
+        int result = msgMapper.updateChatStatus(chatNo, memberNo, "N");
+        if (result == 0) {
+            return 0;
+        }
+        // 두 회원 모두 나갔을 경우 물리적 삭제
+        msgMapper.deleteChatMessages(chatNo);
+        msgMapper.deleteChat(chatNo);
+        return result;
+    }
 }

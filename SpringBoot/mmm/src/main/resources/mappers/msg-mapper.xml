@@ -65,7 +65,8 @@
         SELECT CHAT_NO
         FROM MSG_CHAT
         WHERE MEMBER_NO_1 = #{param1}
-          AND MEMBER_NO_2 = #{param2}
+        AND MEMBER_NO_2 = #{param2}
+        FOR UPDATE
     </select>
 
     <!-- 채팅방 생성 -->
@@ -95,5 +96,53 @@
 	        	OR (C.MEMBER_NO_2 = #{param2} AND C.MEMBER_2_STATUS = 'Y'))
 	        AND M.MSG_NO &gt; CASE WHEN C.MEMBER_NO_1 = #{param2} THEN C.MEMBER_1_EXIT_MSG_NO ELSE C.MEMBER_2_EXIT_MSG_NO END)
 	</update>
+	
+	<!-- 채팅방 참여 상태 변경 -->
+	<update id="updateChatStatus">
+	    <choose> <!-- if 전체 조건 -->
+	        <!-- 채팅방 나가기 -->
+	        <when test='param3 == "N"'>
+	            UPDATE MSG_CHAT
+	            SET MEMBER_1_STATUS = DECODE(MEMBER_NO_1, #{param2}, 'N', MEMBER_1_STATUS), MEMBER_2_STATUS = DECODE(MEMBER_NO_2, #{param2}, 'N', MEMBER_2_STATUS),
+	                MEMBER_1_EXIT_MSG_NO = DECODE(MEMBER_NO_1, #{param2}, GREATEST(MEMBER_1_EXIT_MSG_NO, (SELECT NVL(MAX(MSG_NO), 0) FROM MSG WHERE CHAT_NO = #{param1})), MEMBER_1_EXIT_MSG_NO),
+	                MEMBER_2_EXIT_MSG_NO = DECODE(MEMBER_NO_2, #{param2}, GREATEST(MEMBER_2_EXIT_MSG_NO, (SELECT NVL(MAX(MSG_NO), 0) FROM MSG WHERE CHAT_NO = #{param1})), MEMBER_2_EXIT_MSG_NO)
+	            WHERE CHAT_NO = #{param1}
+	            AND ((MEMBER_NO_1 = #{param2} AND MEMBER_1_STATUS = 'Y') OR (MEMBER_NO_2 = #{param2} AND MEMBER_2_STATUS = 'Y'))
+	        </when>
+	        <!-- 채팅방 재입장 -->
+	        <otherwise> <!-- else -->
+	            UPDATE MSG_CHAT
+	            SET MEMBER_1_EXIT_MSG_NO = DECODE(MEMBER_1_STATUS, 'N', GREATEST(MEMBER_1_EXIT_MSG_NO, (SELECT NVL(MAX(MSG_NO), 0) FROM MSG WHERE CHAT_NO = #{param1})), MEMBER_1_EXIT_MSG_NO),
+	                MEMBER_2_EXIT_MSG_NO = DECODE(MEMBER_2_STATUS, 'N', GREATEST(MEMBER_2_EXIT_MSG_NO, (SELECT NVL(MAX(MSG_NO), 0) FROM MSG WHERE CHAT_NO = #{param1})), MEMBER_2_EXIT_MSG_NO),
+	                MEMBER_1_STATUS = 'Y', MEMBER_2_STATUS = 'Y'
+	            WHERE CHAT_NO = #{param1}
+	            AND #{param3} = 'Y'
+	            AND #{param2} IN (MEMBER_NO_1, MEMBER_NO_2)
+	        </otherwise>
+	    </choose>
+	</update>
+	
+	<!-- 채팅방 내 쪽지 삭제 -->
+	<delete id="deleteChatMessages">
+	    DELETE FROM MSG
+	    WHERE CHAT_NO = #{chatNo}
+	    AND CHAT_NO IN 
+	    (SELECT CHAT_NO
+	     FROM MSG_CHAT
+	     WHERE MEMBER_1_STATUS = 'N'
+	     AND MEMBER_2_STATUS = 'N'
+	     AND MEMBER_1_BLOCK_YN = 'N'
+	     AND MEMBER_2_BLOCK_YN = 'N')
+	</delete>
+	
+	<!-- 채팅방 삭제 -->
+	<delete id="deleteChat">
+	    DELETE FROM MSG_CHAT
+	    WHERE CHAT_NO = #{chatNo}
+	    AND MEMBER_1_STATUS = 'N'
+	    AND MEMBER_2_STATUS = 'N'
+	    AND MEMBER_1_BLOCK_YN = 'N'
+	    AND MEMBER_2_BLOCK_YN = 'N'
+	</delete>
 	
 </mapper>
