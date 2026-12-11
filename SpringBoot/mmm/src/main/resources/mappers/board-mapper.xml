@@ -290,14 +290,7 @@
 
 	<!-- 관리자용 보드 상세보기 (status가 N인 글도 조회) -->
 	<select id="selectBoardDetailForAdmin" resultType="kh.rechargetech.mmm.board.model.vo.Board">
-	    SELECT B.BOARD_NO AS boardNo,
-	           B.MEMBER_NO AS memberNo,
-	           B.BOARD_TYPE AS boardType,
-	           B.BOARD_TITLE AS boardTitle,
-	           B.BOARD_COUNT AS boardCount,
-	           B.BOARD_CON AS boardCon,
-	           B.BOARD_MOD_DATE AS boardModDate,
-	           B.BOARD_DATE AS boardDate,
+	    SELECT B.*
 	           M.NICKNAME AS nickname,
 	           (SELECT COUNT(*)
 	            FROM REPLY R
