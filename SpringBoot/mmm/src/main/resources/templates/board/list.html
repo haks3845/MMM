@@ -257,7 +257,17 @@
 	    border-radius: 20px;
 	    font-size: 12px;
 	    font-weight: 700;
-	    white-space: nowrap;
+	    white-space: nowrap;    
+	}
+	
+	.tag-notice {
+    background: #fee2e2;
+    color: #dc2626;
+	}
+	
+	.tag-dr {
+	    background: #fef3c7;
+	    color: #d97706;
 	}
 	
 	.board-table .empty {
@@ -505,10 +515,10 @@
 	    }
 	}
 	
-    .page-bottom-wave svg {
+    /* .page-bottom-wave svg {
         height: 110px;
     }
-	
+	 */
 	/* 게시판 상단 영상 배너 */
 	.board-banner {
 	    position: relative;
@@ -569,7 +579,7 @@
 	    z-index: 1;
 	}
 	
-	@media (max-width: 1100px) {
+	/* @media (max-width: 1100px) {
 	    .board-banner {
 	        height: 138px;
 	    }
@@ -577,7 +587,7 @@
 	    .board-banner-media {
 	        width: 54%;
 	    }
-	}
+	} */
 	
 	/* 배너 제목 및 소개 문구 영역 */
 	.board-banner-content {
@@ -745,6 +755,7 @@
 		                	<col style="width:14%" th:if="${isNotice == null or !isNotice}">
 		                	<col style="width:12%">
 		                	<col style="width:10%">
+		                	<col style="width:10%" th:if="${isNotice == null or !isNotice}">
 		                </colgroup>
 		                <thead>
 		                	<tr>
@@ -754,6 +765,7 @@
 		                		<th scope="col" th:if="${isNotice == null or !isNotice}">작성자</th>
 		                		<th scope="col">등록일</th>
 		                		<th scope="col">조회</th>
+		                		<th scope="col" th:if="${isNotice == null or !isNotice}">추천</th>
 		                	</tr>
 		                </thead>
 		                <tbody>
@@ -771,10 +783,11 @@
 		                        <td th:text="${board.nickname}" th:if="${isNotice == null or !isNotice}">작성자</td>
 		                        <td th:text="${board.boardDate}"></td>
 		                        <td th:text="${board.boardCount}">0</td>
+		                        <td th:text="${board.upCount}" th:if="${isNotice == null or !isNotice}">0</td>
 		                    </tr>
 		                    <tr th:if="${#lists.isEmpty(boardList)}">
-		                    	<td colspan="7" class="empty" th:text="${keyword != null ? '검색 결과가 없습니다.' : '등록된 게시글이 없습니다.'}"></td>
-		                    </tr>
+		                    	<td th:colspan="${isNotice != null and isNotice} ? 5 : 7" class="empty" th:text="${keyword != null ? '검색 결과가 없습니다.' : '등록된 게시글이 없습니다.'}"></td>
+   						    </tr>
 		                </tbody>
 		            </table>
 		        </div>
