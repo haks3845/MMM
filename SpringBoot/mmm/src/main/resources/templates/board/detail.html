@@ -652,8 +652,8 @@
 					<div class="actions">
 						<!-- 본인이 작성한 일반 게시글에서만 수정 / 삭제 버튼 표시 -->
 						<!-- <a class="btn btn-outline" th:if="${isNotice and session.loginUser != null and session.loginUser.isAdmin == 'Y'}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a> -->
-						<a class="btn btn-outline" th:if="${board.boardType != 1 and board.boardType != 2 and isOwner}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a>
-						<form class="inline-form" method="post" th:if="${board.boardType != 1 and board.boardType != 2 and isOwner}" th:action="@{/board/delete}" data-confirm="게시글을 삭제하시겠습니까?">
+						<a class="btn btn-outline" th:if="${board.boardType != 1 and board.boardType != 2 and owner == true}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a>
+						<form class="inline-form" method="post" th:if="${board.boardType != 1 and board.boardType != 2 and owner == true}" th:action="@{/board/delete}" data-confirm="게시글을 삭제하시겠습니까?">
 							<input type="hidden" name="boardNo" th:value="${board.boardNo}">
 							<button class="btn btn-danger" type="submit">삭제</button>
 						</form>
@@ -693,7 +693,7 @@
 				            <!-- 답글 작성 버튼 -->
 				            <button type="button" class="btn btn-sm reply-edit-btn reply-answer-btn" aria-expanded="false" onclick="toggleChildReply(this)">답글</button>
 				            <!-- 댓글 작성자 본인만 수정 및 삭제 가능 -->
-				            <th:block th:if="${replyOwner}">
+				            <th:block th:if="${replyOwner == true}">
 				                <!-- 댓글 수정 버튼 -->
 				                <button type="button" class="btn btn-sm reply-edit-btn" aria-expanded="false" onclick="toggleReplyEdit(this)">수정</button>
 				                <!-- 댓글 삭제 버튼 -->
@@ -715,7 +715,7 @@
 				            </th:block>
 				        </div>
 				        <!-- 댓글 수정 입력창 -->
-				        <div class="reply-edit-panel" th:if="${replyOwner}" hidden="hidden">
+				        <div class="reply-edit-panel" th:if="${replyOwner == true}" hidden="hidden">
 				            <form method="post" th:action="@{/board/reply/update}">
 				                <input type="hidden" name="boardNo" th:value="${board.boardNo}">
 				                <input type="hidden" name="comNo" th:value="${reply.comNo}">
