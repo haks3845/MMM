@@ -290,7 +290,7 @@
 
 	<!-- 관리자용 보드 상세보기 (status가 N인 글도 조회) -->
 	<select id="selectBoardDetailForAdmin" resultType="kh.rechargetech.mmm.board.model.vo.Board">
-	    SELECT B.*
+	    SELECT B.*,
 	           M.NICKNAME AS nickname,
 	           (SELECT COUNT(*)
 	            FROM REPLY R
