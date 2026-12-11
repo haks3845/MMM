@@ -342,12 +342,12 @@ public class BoardController {
 			ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
 			return "redirect:/board/edit?boardNo=" + board.getBoardNo();
 		}
-		// 로그인한 회원 번호 설정
-		board.setMemberNo(loginUser.getMemberNo());
+	
 		// 게시글 수정
 		int result = boardService.updateBoard(board);
 		if (result > 0) {
-			return "redirect:/board/detail?boardNo=" + board.getBoardNo();
+			ra.addFlashAttribute("successMsg", "공지사항이 수정되었습니다.");
+			return "redirect:/admin/main"; // 관리자 페이지로 복귀 (상세조회로 가려면 기존 코드 유지)
 		} else {
 			ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 수정 권한이 없습니다.");
 			return "redirect:/board/page";
@@ -375,7 +375,7 @@ public class BoardController {
 		model.addAttribute("board", board);
 		return "board/edit";
 	}
-	
+		
 	// 게시글 작성 (관리자)
 	@PostMapping("/admin/insert")
 	public String adminInsertBoard(Board board, HttpSession session, RedirectAttributes ra) {

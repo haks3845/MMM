@@ -270,14 +270,16 @@
     <div class="breadcrumb"><a th:href="@{/board/page}">자유게시판</a><span>›</span><span>게시글 수정</span></div>
     <section class="card">
         <div class="heading"><h1>게시글 수정</h1><p>작성한 게시글의 제목과 내용을 수정할 수 있습니다.</p></div>
-        <form method="post" th:action="@{/board/update}">
+        <!-- <form method="post" th:action="@{/board/update}"> -->
+        <form method="post" th:action="${(board.boardType == 1 or board.boardType == 2) and session.loginUser != null and session.loginUser.isAdmin == 'Y'} ? @{/board/admin/update} : @{/board/update}">
             <!-- 수정 대상 게시글 번호 전달 -->
             <input type="hidden" name="boardNo" th:value="${board.boardNo}">
-
+			<input type="hidden" name="boardType" th:value="${board.boardType}">
             <div class="form-group">
                 <label>게시글 정보</label>
                 <div class="meta">
-                    <span class="tag">일반</span>
+                    <!-- <span class="tag">일반</span> -->
+                    <span class="tag" th:text="${board.boardType == 1 ? '공지' : (board.boardType == 2 ? 'DR알림' : '일반')}">일반</span>
                     <span>작성자 <strong th:text="${board.nickname}">작성자</strong></span>
                     <span>게시글 번호 <strong th:text="${board.boardNo}">번호</strong></span>
                 </div>

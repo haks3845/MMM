@@ -550,6 +550,8 @@
 				<div class="card">
 					<div class="filter-bar" style="justify-content: flex-end;">
 						<button class="btn btn-primary" onclick="openNoticeModal()">공지 작성</button>
+						<!-- 추가할 선택 수정 버튼 -->
+    					<button class="btn btn-outline" onclick="editSelectedNotice()">선택 수정</button>
 			            <button class="btn btn-danger" onclick="deleteSelectedNotices()">선택 삭제</button>
 					</div>
 					<div class="table-wrap">
@@ -601,7 +603,17 @@
 	<script th:src="@{/js/adminpage/admin-board.js}"></script>
 	<script th:src="@{/js/adminpage/admin-reply.js}"></script>
 	<script th:src="@{/js/adminpage/admin-notice.js}"></script>
-
+	<script th:inline="javascript">
+	    const successMsg = /*[[${successMsg}]]*/ null;
+	    const errorMsg = /*[[${errorMsg}]]*/ null;
+	
+	    if (successMsg) {
+	        alert(successMsg);
+	    }
+	    if (errorMsg) {
+	        alert(errorMsg);
+	    }
+	</script>
 </body>
 
 </html>

@@ -150,3 +150,20 @@ function toggleAllNotices(source) {
     const checkboxes = document.querySelectorAll('.notice-checkbox');
     checkboxes.forEach(cb => cb.checked = source.checked);
 }
+
+// 체크박스 선택 공지 수정 페이지로 이동
+function editSelectedNotice() {
+    const checkedBoxes = document.querySelectorAll('.notice-checkbox:checked');
+    
+    if (checkedBoxes.length === 0) {
+        alert('수정할 공지사항을 선택해 주세요.');
+        return;
+    }
+    if (checkedBoxes.length > 1) {
+        alert('수정은 한 번에 한 개의 공지사항만 가능합니다.');
+        return;
+    }
+    
+    const boardNo = checkedBoxes[0].value;
+    location.href = `/board/admin/edit?boardNo=${boardNo}`;
+}

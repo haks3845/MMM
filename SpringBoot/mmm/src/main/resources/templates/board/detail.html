@@ -651,8 +651,9 @@
 					<a class="btn" th:href="${board.boardType == 1 or board.boardType == 2} ? @{/notice} : @{/board/page}">&lt; 목록으로</a>
 					<div class="actions">
 						<!-- 본인이 작성한 일반 게시글에서만 수정 / 삭제 버튼 표시 -->
-						<a class="btn btn-outline" th:if="${isNotice and session.loginUser != null and session.loginUser.isAdmin == 'Y'}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a>
-						<form class="inline-form" method="post" th:if="${owner}" th:action="@{/board/delete}" data-confirm="게시글을 삭제하시겠습니까?">
+						<!-- <a class="btn btn-outline" th:if="${isNotice and session.loginUser != null and session.loginUser.isAdmin == 'Y'}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a> -->
+						<a class="btn btn-outline" th:if="${board.boardType != 1 and board.boardType != 2 and isOwner}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a>
+						<form class="inline-form" method="post" th:if="${board.boardType != 1 and board.boardType != 2 and isOwner}" th:action="@{/board/delete}" data-confirm="게시글을 삭제하시겠습니까?">
 							<input type="hidden" name="boardNo" th:value="${board.boardNo}">
 							<button class="btn btn-danger" type="submit">삭제</button>
 						</form>
