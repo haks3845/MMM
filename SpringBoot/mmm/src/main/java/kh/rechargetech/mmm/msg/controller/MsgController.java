@@ -146,7 +146,27 @@ public class MsgController {
     }
 
 
-    // 쪽지 삭제 / REQ-MSG-008 (구현 예정)
+    // 쪽지 삭제 / REQ-MSG-008
+    @PostMapping("/delete")
+    @ResponseBody
+    public ResponseEntity<?> deleteMsg(@RequestParam(value = "msgNo", required = false) Integer msgNo, HttpSession session) {
+        // 로그인 여부 확인
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
+        }
+        // 쪽지 번호 유효성 확인
+        if (msgNo == null || msgNo <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("message", "잘못된 쪽지 번호입니다."));
+        }
+        // 쪽지 삭제
+        int result = msgService.deleteMsg(msgNo, loginUser.getMemberNo());
+        // 삭제 권한 및 처리 결과 확인
+        if (result == 0) {
+            return ResponseEntity.status(403).body(Map.of("message", "삭제할 수 없는 쪽지입니다."));
+        }
+        return ResponseEntity.ok(Map.of("message", "쪽지를 삭제했습니다."));
+    }
 
 
     // 채팅방 나가기 / REQ-MSG-009 (구현 예정)

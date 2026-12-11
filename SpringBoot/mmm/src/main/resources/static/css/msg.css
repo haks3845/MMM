@@ -1096,3 +1096,22 @@
 		white-space: normal
 	}
 }
+
+	/* 쪽지 삭제 버튼 */
+	.msg-delete-btn {
+	    padding: 4px 6px;
+	    border: none;
+	    background: transparent;
+	    color: #9ca3af;
+	    font-size: 12px;
+	    cursor: pointer;
+	}
+	
+	.msg-delete-btn:hover {
+	    color: #dc2626;
+	}
+	
+	.msg-delete-btn:disabled {
+	    opacity: 0.5;
+	    cursor: not-allowed;
+	}

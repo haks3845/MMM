@@ -32,5 +32,6 @@ public interface MsgMapper {
 	// 쪽지 등록
 	int insertMsg(Integer chatNo, int sendMemberNo, String content);
 
-
+	// 쪽지 삭제
+	int deleteMsg(int msgNo, int memberNo);
 }

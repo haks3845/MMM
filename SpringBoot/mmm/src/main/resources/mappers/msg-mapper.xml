@@ -8,31 +8,22 @@
 	    FROM MEMBER
 	    WHERE STATUS = 'Y'
 	      AND MEMBER_NO != #{param2}
-	      AND (
-	          NICKNAME LIKE '%' || #{param1} || '%'
-	          OR MEMBER_ID LIKE '%' || #{param1} || '%'
-	      )
+	      AND (NICKNAME LIKE '%' || #{param1} || '%' OR MEMBER_ID LIKE '%' || #{param1} || '%')
 	    ORDER BY NICKNAME ASC, MEMBER_NO ASC
 	</select>
 	
 	<!-- 채팅방 목록 조회 -->
 	<select id="selectChatList" resultType="map">
 	    SELECT CHAT_NO AS "chatNo", MEMBER_NO AS "memberNo", NICKNAME AS "nickname", CONTENT AS "lastContent", SEND_DATE AS "lastSendDate"
-	    FROM (SELECT C.CHAT_NO, U.MEMBER_NO, U.NICKNAME, M.CONTENT, M.SEND_DATE, M.MSG_NO, C.CREATED_AT, ROW_NUMBER()
-	    		OVER (PARTITION BY C.CHAT_NO 
-	    		ORDER BY M.SEND_DATE DESC, M.MSG_NO DESC) AS RN
+	    FROM (SELECT C.CHAT_NO, U.MEMBER_NO, U.NICKNAME, M.CONTENT, M.SEND_DATE, M.MSG_NO, C.CREATED_AT,
+	               ROW_NUMBER() OVER (PARTITION BY C.CHAT_NO ORDER BY M.SEND_DATE DESC, M.MSG_NO DESC) AS RN
 	        FROM MSG_CHAT C
-	        JOIN MEMBER U ON U.MEMBER_NO =
-	            CASE WHEN C.MEMBER_NO_1 = #{memberNo}
-	                 THEN C.MEMBER_NO_2 ELSE C.MEMBER_NO_1 END
+	        JOIN MEMBER U ON U.MEMBER_NO = DECODE(C.MEMBER_NO_1, #{memberNo}, C.MEMBER_NO_2, C.MEMBER_NO_1)
 	        LEFT JOIN MSG M ON M.CHAT_NO = C.CHAT_NO
-	            AND M.MSG_NO &gt; CASE WHEN C.MEMBER_NO_1 = #{memberNo}
-	                THEN C.MEMBER_1_EXIT_MSG_NO ELSE C.MEMBER_2_EXIT_MSG_NO END
-	            AND CASE WHEN M.SEND_MEMBER_NO = #{memberNo}
-	                THEN M.SEND_DELETE_YN ELSE M.RECEIVE_DELETE_YN END = 'N'
+			AND M.MSG_NO &gt; DECODE(C.MEMBER_NO_1, #{memberNo}, C.MEMBER_1_EXIT_MSG_NO, C.MEMBER_2_EXIT_MSG_NO)
+			AND DECODE(M.SEND_MEMBER_NO, #{memberNo}, M.SEND_DELETE_YN, M.RECEIVE_DELETE_YN) = 'N'
 	        WHERE (C.MEMBER_NO_1 = #{memberNo} AND C.MEMBER_1_STATUS = 'Y')
-	           OR (C.MEMBER_NO_2 = #{memberNo} AND C.MEMBER_2_STATUS = 'Y')
-	    )
+	           OR (C.MEMBER_NO_2 = #{memberNo} AND C.MEMBER_2_STATUS = 'Y'))
 	    WHERE RN = 1
 	    ORDER BY NVL(SEND_DATE, CREATED_AT) DESC, MSG_NO DESC NULLS LAST, CHAT_NO DESC
 	</select>
@@ -43,28 +34,23 @@
         FROM MSG_CHAT
         WHERE CHAT_NO = #{param1}
           AND ((MEMBER_NO_1 = #{param2} AND MEMBER_1_STATUS = 'Y')
-              OR
-              (MEMBER_NO_2 = #{param2} AND MEMBER_2_STATUS = 'Y'))
+              OR (MEMBER_NO_2 = #{param2} AND MEMBER_2_STATUS = 'Y'))
     </select>
 
     <!-- 채팅방 대화 조회 -->
-    <select id="selectChatDetail" resultType="map">
-        SELECT M.MSG_NO AS "msgNo", M.CHAT_NO AS "chatNo", M.SEND_MEMBER_NO AS "sendMemberNo", M.CONTENT AS "content",
-               TO_CHAR(M.SEND_DATE, 'YYYY-MM-DD') AS "sendDate", TO_CHAR(M.SEND_DATE, 'HH24:MI') AS "sendTime",
-               CASE WHEN M.SEND_MEMBER_NO = #{param2}
-                    THEN 1 ELSE 0 END AS "mine"
-        FROM MSG M
-        JOIN MSG_CHAT C ON C.CHAT_NO = M.CHAT_NO
-        WHERE M.CHAT_NO = #{param1}
-          AND ((C.MEMBER_NO_1 = #{param2} AND C.MEMBER_1_STATUS = 'Y')
-              OR
-              (C.MEMBER_NO_2 = #{param2} AND C.MEMBER_2_STATUS = 'Y'))
-          AND M.MSG_NO &gt; CASE WHEN C.MEMBER_NO_1 = #{param2}
-              THEN C.MEMBER_1_EXIT_MSG_NO ELSE C.MEMBER_2_EXIT_MSG_NO END
-          AND CASE WHEN M.SEND_MEMBER_NO = #{param2}
-              THEN M.SEND_DELETE_YN ELSE M.RECEIVE_DELETE_YN END = 'N'
-        ORDER BY M.SEND_DATE ASC, M.MSG_NO ASC
-    </select>
+	<select id="selectChatDetail" resultType="map">
+	    SELECT M.MSG_NO AS "msgNo", M.CHAT_NO AS "chatNo", M.SEND_MEMBER_NO AS "sendMemberNo", M.CONTENT AS "content",
+	           TO_CHAR(M.SEND_DATE, 'YYYY-MM-DD') AS "sendDate", TO_CHAR(M.SEND_DATE, 'HH24:MI') AS "sendTime",
+	           DECODE(M.SEND_MEMBER_NO, #{param2}, 1, 0) AS "mine"
+	    FROM MSG M
+	    JOIN MSG_CHAT C ON C.CHAT_NO = M.CHAT_NO
+	    WHERE M.CHAT_NO = #{param1}
+	    AND ((C.MEMBER_NO_1 = #{param2} AND C.MEMBER_1_STATUS = 'Y')
+	      OR (C.MEMBER_NO_2 = #{param2} AND C.MEMBER_2_STATUS = 'Y'))
+	    AND M.MSG_NO &gt; DECODE(C.MEMBER_NO_1, #{param2}, C.MEMBER_1_EXIT_MSG_NO, C.MEMBER_2_EXIT_MSG_NO)
+		AND DECODE(M.SEND_MEMBER_NO, #{param2}, M.SEND_DELETE_YN, M.RECEIVE_DELETE_YN) = 'N'
+		ORDER BY M.SEND_DATE ASC, M.MSG_NO ASC
+	</select>
 	
 	<!-- 받는 회원 존재 및 활성 상태 확인 -->
     <select id="selectActiveMemberCount" resultType="int">
@@ -93,5 +79,21 @@
         INSERT INTO MSG (MSG_NO, CHAT_NO, SEND_MEMBER_NO, CONTENT) 
         VALUES (SEQ_MSG_NO.NEXTVAL, #{param1}, #{param2}, #{param3})
     </insert>
+    
+    <!-- 쪽지 삭제 / 논리적 삭제처리 (내가 보낸 내용 삭제 시 상대 데이터 삭제 X) -->
+	<update id="deleteMsg">
+	    UPDATE MSG M
+	    SET SEND_DELETE_YN = CASE WHEN M.SEND_MEMBER_NO = #{param2} THEN 'Y' ELSE M.SEND_DELETE_YN END,
+	        RECEIVE_DELETE_YN = CASE WHEN M.SEND_MEMBER_NO != #{param2} THEN 'Y' ELSE M.RECEIVE_DELETE_YN END
+	    WHERE M.MSG_NO = #{param1}
+	    AND CASE WHEN M.SEND_MEMBER_NO = #{param2} THEN M.SEND_DELETE_YN ELSE M.RECEIVE_DELETE_YN END = 'N'
+	    AND EXISTS (
+	        SELECT 1
+	        FROM MSG_CHAT C
+	        WHERE C.CHAT_NO = M.CHAT_NO
+	        AND ((C.MEMBER_NO_1 = #{param2} AND C.MEMBER_1_STATUS = 'Y')
+	        	OR (C.MEMBER_NO_2 = #{param2} AND C.MEMBER_2_STATUS = 'Y'))
+	        AND M.MSG_NO &gt; CASE WHEN C.MEMBER_NO_1 = #{param2} THEN C.MEMBER_1_EXIT_MSG_NO ELSE C.MEMBER_2_EXIT_MSG_NO END)
+	</update>
 	
 </mapper>

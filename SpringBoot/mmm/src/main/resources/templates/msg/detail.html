@@ -20,7 +20,7 @@
 		</div>
 	</header>
 	<!-- 대화 내용 출력 영역 -->
-	<div class="msg-messages" id="msg-messages" aria-live="polite" th:data-detail-url="@{/msg/detail}">
+	<div class="msg-messages" id="msg-messages" aria-live="polite" th:data-detail-url="@{/msg/detail}" th:data-delete-url="@{/msg/delete}">
 	    <p class="msg-empty">대화방을 선택해 주세요.</p>
 	</div>
 	<div class="msg-composer">

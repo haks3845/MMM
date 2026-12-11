@@ -79,4 +79,9 @@ public class MsgService {
             throw new MsgException("쪽지 보내기에 실패했습니다.");
         }
     }
+
+    // 쪽지 삭제
+	public int deleteMsg(int msgNo, int memberNo) {
+		return msgMapper.deleteMsg(msgNo, memberNo);
+	}
 }
