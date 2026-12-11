@@ -741,10 +741,9 @@
 		                <colgroup>
 		                	<col style="width:8%">
 		                	<col style="width:10%">
-		                	<col th:style="${isNotice != null and isNotice} ? 'width:50%' : 'width:36%'">
+		                	<col th:style="${isNotice != null and isNotice} ? 'width:60%' : 'width:36%'">
 		                	<col style="width:14%" th:if="${isNotice == null or !isNotice}">
 		                	<col style="width:12%">
-		                	<col style="width:10%">
 		                	<col style="width:10%">
 		                </colgroup>
 		                <thead>
@@ -755,7 +754,6 @@
 		                		<th scope="col" th:if="${isNotice == null or !isNotice}">작성자</th>
 		                		<th scope="col">등록일</th>
 		                		<th scope="col">조회</th>
-		                		<th scope="col">추천</th>
 		                	</tr>
 		                </thead>
 		                <tbody>
@@ -773,7 +771,6 @@
 		                        <td th:text="${board.nickname}" th:if="${isNotice == null or !isNotice}">작성자</td>
 		                        <td th:text="${board.boardDate}"></td>
 		                        <td th:text="${board.boardCount}">0</td>
-		                        <td th:text="${board.upCount}">0</td>
 		                    </tr>
 		                    <tr th:if="${#lists.isEmpty(boardList)}">
 		                    	<td colspan="7" class="empty" th:text="${keyword != null ? '검색 결과가 없습니다.' : '등록된 게시글이 없습니다.'}"></td>

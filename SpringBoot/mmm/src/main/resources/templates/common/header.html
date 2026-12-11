@@ -88,7 +88,7 @@
 			// Thymeleaf(서버)에서 이미 active 클래스를 부여한 탭이 있는지 확인
 			const hasServerActive = Array.from(navItems).some(item => item.classList.contains('active'));
 			// 서버에서 지정된 활성 메뉴가 없을 때만 아래 JS 로직으로 활성 메뉴 결정
-			if(!hasServcerActive){
+			if(!hasServerActive){
 				navItems.forEach(item => {
 					const href = item.getAttribute('href');				// 각 메뉴의 이동 링크 주소 가져오기
 					if (!href || href.startsWith('http')) return;		// 링크가 없거나 외부 링크(지도 등)면 건너뛰기
