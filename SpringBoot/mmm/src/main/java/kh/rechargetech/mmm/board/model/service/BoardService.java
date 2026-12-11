@@ -153,6 +153,4 @@ public class BoardService {
 	public List<Board> selectBoardListByType(Integer boardType) {
 		return boardMapper.selectBoardListByType(boardType);
 	}
-
-	
 }

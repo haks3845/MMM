@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,16 +24,6 @@ import lombok.RequiredArgsConstructor;
 public class MsgController {
 
     private final MsgService msgService;
-
-    // 쪽지함 화면 이동 (임시 View)
-    @GetMapping("/list")
-    public String msgList(HttpSession session) {
-        // 로그인 여부 확인
-        if (session.getAttribute("loginUser") == null) {
-            return "redirect:/member/login";
-        }
-        return "msg/list";
-    }
 
     // 차단 회원 관리 화면 이동 (임시 View)
     @GetMapping("/block")
@@ -70,10 +61,45 @@ public class MsgController {
     // 받는 사람 지정 / REQ-MSG-002 (msg.js에서 처리)
 
 
-    // 채팅방 목록 조회 / REQ-MSG-003 (구현 예정)
+    // 채팅방 목록 조회 / REQ-MSG-003
+    @GetMapping("/list")
+    public String msgList(HttpSession session, Model model) {
+        // 로그인 회원 확인
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        // 로그인 여부 확인
+        if (loginUser == null) {
+            return "redirect:/member/login";
+        }
+        // 로그인 회원의 채팅방 목록 조회
+        List<Map<String, Object>> chatList =
+                msgService.selectChatList(loginUser.getMemberNo());
+        // 채팅방 목록 전달
+        model.addAttribute("chatList", chatList);
+        return "msg/list";
+    }
 
 
-    // 채팅방 대화 조회 / REQ-MSG-004 (구현 예정)
+    // 채팅방 대화 조회 / REQ-MSG-004
+    @GetMapping("/detail")
+    @ResponseBody
+    public ResponseEntity<?> selectChatDetail(@RequestParam(value = "chatNo", required = false) Integer chatNo, HttpSession session) {
+        // 로그인 회원 확인
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
+        }
+        // 채팅방 번호 검증
+        if (chatNo == null || chatNo <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("message", "잘못된 채팅방 번호입니다."));
+        }
+        // 채팅방 접근 권한 확인 / checkChatAccess() 메서드의 반환값 반전
+        if (!msgService.checkChatAccess(chatNo, loginUser.getMemberNo())) {
+            return ResponseEntity.status(403).body(Map.of("message", "접근할 수 없는 채팅방입니다."));
+        }
+        // 채팅방 대화 조회
+        List<Map<String, Object>> msgList = msgService.selectChatDetail(chatNo, loginUser.getMemberNo());
+        return ResponseEntity.ok(msgList);
+    }
 
 
     // 쪽지 작성 화면 이동 / REQ-MSG-005

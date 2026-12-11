@@ -22,6 +22,20 @@ public class MsgService {
         return msgMapper.searchMember(keyword, memberNo);
     }
 
+    // 채팅방 목록 조회
+    public List<Map<String, Object>> selectChatList(int memberNo) {
+        return msgMapper.selectChatList(memberNo);
+    }
+    
+    // 채팅방 접근 권한 확인
+    public boolean checkChatAccess(int chatNo, int memberNo) {
+        return msgMapper.checkChatAccess(chatNo, memberNo) > 0;
+    }
+
+    // 채팅방 대화 조회
+    public List<Map<String, Object>> selectChatDetail(int chatNo, int memberNo) {
+        return msgMapper.selectChatDetail(chatNo, memberNo);
+    }
     
     // 쪽지 보내기 
     @Transactional

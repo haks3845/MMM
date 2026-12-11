@@ -70,16 +70,11 @@
 	            ON B.MEMBER_NO = M.MEMBER_NO
 	        WHERE B.BOARD_TYPE = 3
 	        AND B.BOARD_STATUS = 'Y'
-	        AND (
-	            (#{param1} = 'title'
-	                AND B.BOARD_TITLE LIKE '%' || #{param2} || '%')
+	        AND ((#{param1} = 'title' AND B.BOARD_TITLE LIKE '%' || #{param2} || '%')
 	            OR
-	            (#{param1} = 'content'
-	                AND B.BOARD_CON LIKE '%' || #{param2} || '%')
+	            (#{param1} = 'content' AND B.BOARD_CON LIKE '%' || #{param2} || '%')
 	            OR
-	            (#{param1} = 'nickname'
-	                AND M.NICKNAME LIKE '%' || #{param2} || '%')
-	         	)
+	            (#{param1} = 'nickname' AND M.NICKNAME LIKE '%' || #{param2} || '%'))
 	    )
 	    WHERE rn BETWEEN #{param3} AND #{param4}
 	    ORDER BY rn
@@ -93,16 +88,11 @@
 	        ON B.MEMBER_NO = M.MEMBER_NO
 	    WHERE B.BOARD_TYPE = 3
 	    AND B.BOARD_STATUS = 'Y'
-	    AND (
-	        (#{param1} = 'title'
-	            AND B.BOARD_TITLE LIKE '%' || #{param2} || '%')
+	    AND ((#{param1} = 'title' AND B.BOARD_TITLE LIKE '%' || #{param2} || '%')
 	        OR
-	        (#{param1} = 'content'
-	            AND B.BOARD_CON LIKE '%' || #{param2} || '%')
+	        (#{param1} = 'content' AND B.BOARD_CON LIKE '%' || #{param2} || '%')
 	        OR
-	        (#{param1} = 'nickname'
-	            AND M.NICKNAME LIKE '%' || #{param2} || '%')
-	    )
+	        (#{param1} = 'nickname' AND M.NICKNAME LIKE '%' || #{param2} || '%'))
 	</select>
 	
 	<!-- 게시글 페이지 이동 -->
@@ -318,6 +308,7 @@
 	    WHERE B.BOARD_NO = #{boardNo}
 	</select>
 	
+	<!--  <choose> : 조건문 전체, <otherwise> : 모든 <when> 조건이 거짓일 때 실행할 SQL을 지정 / MyBatis의 동적 SQL 태그 -->
 	<!-- 게시판 유형별 게시글 전체 목록 조회 (공지/이벤트/자유게시판)  -->
 	<select id="selectBoardListByType" resultType="kh.rechargetech.mmm.board.model.vo.Board">
 	    SELECT B.BOARD_NO, B.MEMBER_NO, B.BOARD_TYPE, B.BOARD_TITLE,

@@ -39,16 +39,13 @@ public class BoardController {
 
 	// 게시글 상세 조회 및 댓글 조회 / REQ-BRD-002, REQ-BRD-008 + 조회수 증가, 추천 및 비추천 정보 조회
 	@GetMapping("/detail")
-	public String selectBoardDetail(@RequestParam("boardNo") int boardNo, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, @RequestParam(value = "isPopup", defaultValue = "false") boolean isPopup,
-	        Model model, HttpSession session) {
+	public String selectBoardDetail(@RequestParam("boardNo") int boardNo, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, @RequestParam(value = "isPopup", defaultValue = "false") boolean isPopup, Model model, HttpSession session) {
 		// 로그인 회원 확인
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		// 현재 회원이 관리자인지 확인
 		boolean isAdminPopup = isPopup && loginUser != null && "Y".equals(loginUser.getIsAdmin());
-		
         // 게시글 상세 조회( 관리자 / 일반회원 분기 )
 		Board board = isAdminPopup ? boardService.selectBoardDetailForAdmin(boardNo) : boardService.selectBoardDetail(boardNo);
-        
 		if (board != null) {
 			// 게시글 작성자 본인인지 확인
 			boolean owner = loginUser != null && loginUser.getMemberNo() == board.getMemberNo();
@@ -102,11 +99,9 @@ public class BoardController {
 			model.addAttribute("myVote", myVote);
 		}
 		model.addAttribute("board", board);
-		
 		//게시글 타입이 1(공지) 또는 2(DR알람)인지 확인하여 모델에 전달
 		boolean isNotice = (board != null && (board.getBoardType() == 1 || board.getBoardType() == 2));
 		model.addAttribute("isNotice", isNotice);
-		
 		// 인기 게시글 조회
 		addPopularBoardList(model);
 		return "board/detail";
@@ -114,8 +109,7 @@ public class BoardController {
 
 	// 게시글 검색 / REQ-BRD-003
 	@GetMapping("/search")
-	public String searchBoard(@RequestParam("searchType") String searchType, @RequestParam("keyword") String keyword,
-			@RequestParam(value = "page", defaultValue = "1") int currentPage, Model model) {
+	public String searchBoard(@RequestParam("searchType") String searchType, @RequestParam("keyword") String keyword, @RequestParam(value = "page", defaultValue = "1") int currentPage, Model model) {
 		keyword = keyword.trim();
 		// 검색어가 비어 있으면 게시판으로 이동
 		if (keyword.isEmpty()) {
@@ -187,8 +181,7 @@ public class BoardController {
 			return "redirect:/board/page";
 		}
 		// 제목 및 내용 입력 확인
-		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null
-				|| board.getBoardCon().trim().isEmpty()) {
+		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
 			return "redirect:/board/write";
 		}
 		// 게시글 작성 회원 번호 설정
@@ -206,8 +199,7 @@ public class BoardController {
 	// 게시글 수정 REQ-BRD-006
 	// 게시글 수정 화면 이동
 	@GetMapping("/edit")
-	public String editBoard(@RequestParam("boardNo") int boardNo, HttpSession session, Model model,
-			RedirectAttributes ra) {
+	public String editBoard(@RequestParam("boardNo") int boardNo, HttpSession session, Model model, RedirectAttributes ra) {
 		// 로그인 회원 정보 가져오기
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		// 로그인 여부 확인
@@ -242,8 +234,7 @@ public class BoardController {
 			return "redirect:/board/page";
 		}
 		// 제목 및 내용 입력 확인
-		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null
-				|| board.getBoardCon().trim().isEmpty()) {
+		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
 			ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
 			return "redirect:/board/edit?boardNo=" + board.getBoardNo();
 		}
@@ -281,8 +272,7 @@ public class BoardController {
 
 	// 게시글 추천 및 비추천 등록, 변경, 취소 / 요구사항X
 	@PostMapping("/vote")
-	public ResponseEntity<?> voteBoard(@RequestParam("boardNo") int boardNo, @RequestParam("voteType") String voteType,
-			HttpSession session) {
+	public ResponseEntity<?> voteBoard(@RequestParam("boardNo") int boardNo, @RequestParam("voteType") String voteType, HttpSession session) {
 		// 로그인 회원 확인
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		if (loginUser == null) {
@@ -348,8 +338,7 @@ public class BoardController {
 			return "redirect:/board/page";
 		}
 		// 제목 및 내용 입력 확인
-		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null
-				|| board.getBoardCon().trim().isEmpty()) {
+		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
 			ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
 			return "redirect:/board/edit?boardNo=" + board.getBoardNo();
 		}
@@ -368,8 +357,7 @@ public class BoardController {
 	// 게시글 수정 REQ-BRD-006
 	// 게시글 수정 화면 이동 (관리자)
 	@GetMapping("/admin/edit")
-	public String adminEditBoard(@RequestParam("boardNo") int boardNo, HttpSession session, Model model,
-			RedirectAttributes ra) {
+	public String adminEditBoard(@RequestParam("boardNo") int boardNo, HttpSession session, Model model, RedirectAttributes ra) {
 		// 로그인 회원 정보 가져오기
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		// 관리자 권한 확인
@@ -384,7 +372,6 @@ public class BoardController {
 			ra.addFlashAttribute("errorMsg", "존재하지 않는 게시글입니다.");
 			return "redirect:/board/page";
 		}
-		
 		model.addAttribute("board", board);
 		return "board/edit";
 	}
@@ -400,7 +387,7 @@ public class BoardController {
 			return "redirect:/board/page";
 		}
 		// 제목 및 내용 입력 확인
-		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null	|| board.getBoardCon().trim().isEmpty()) {
+		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
 			return "redirect:/board/admin/write";	// 실패 시 관리자 작성 폼으로 복귀
 		}
 		// 게시글 작성 회원 번호 설정
@@ -431,7 +418,4 @@ public class BoardController {
 		model.addAttribute("isAdminNotice", true); // write.html에서 공지 작성임을 구분하기 위한 플래그
 		return "board/write";
 	}
-	
-
-	
 }
