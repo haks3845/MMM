@@ -260,11 +260,12 @@
 	    white-space: nowrap;    
 	}
 	
+	/* 공지사항용*/
 	.tag-notice {
     background: #fee2e2;
     color: #dc2626;
 	}
-	
+	/* DR 관련 글용*/
 	.tag-dr {
 	    background: #fef3c7;
 	    color: #d97706;
@@ -733,7 +734,7 @@
 		            	<span th:text="${keyword != null ? '검색 결과' : '전체 게시글'}">전체 게시글</span>
 		            	<strong th:text="${listCount}">21</strong>개
 		            </div>
-		            <form class="search-form" method="get" th:action="@{/board/search}">
+		            <form class="search-form" method="get" th:action="@{/board/search}" th:if="${isNotice == null or !isNotice}">
 		                <label class="sr-only" for="searchType">검색 조건</label>
 		                <select id="searchType" name="searchType">
 		                	<option value="title" th:selected="${searchType == 'title'}">제목</option>
