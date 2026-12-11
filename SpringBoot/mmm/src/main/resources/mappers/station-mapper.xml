@@ -221,20 +221,24 @@
 		HAVING COUNT(*) >= 5
 	</select>
 
-	<select id="selectChargersByStation"
-		resultType="kh.rechargetech.mmm.map.model.vo.ChargerDetail">
-		SELECT 
-			C.CHGERID AS chgerId,
-			T.CHGERTYPENM AS chgerTypeNm,
-			C.STAT AS stat,
-			S.STATNM AS statNm,
-			C.OUTPUT AS output
-		FROM CHARGING_STATION C
-			LEFT JOIN CHARGER_TYPE T ON T.CHGERTYPE = C.CHGERTYPE
-			LEFT JOIN CHARGER_STAT S ON S.STAT = C.STAT
-		WHERE C.STATID = #{statId}
-			AND NVL(C.DELYN, 'N') != 'Y'
-		ORDER BY C.CHGERID
+	<select id="selectChargersByStation" resultType="kh.rechargetech.mmm.map.model.vo.ChargerDetail">
+	    SELECT
+	        C.CHGERID AS chgerId,
+	        T.CHGERTYPENM AS chgerTypeNm,
+	        C.STAT AS stat,
+	        S.STATNM AS statNm,
+	        C.OUTPUT AS output,
+	        C.STATNM AS stationNm,
+	        C.ADDR AS addr,
+	        C.ADDRDETAIL AS addrDetail,
+	        C.BUSICALL AS busiCall,
+	        C.USETIME AS useTime
+	    FROM CHARGING_STATION C
+	        LEFT JOIN CHARGER_TYPE T ON T.CHGERTYPE = C.CHGERTYPE
+	        LEFT JOIN CHARGER_STAT S ON S.STAT = C.STAT
+	    WHERE C.STATID = #{statId}
+	        AND NVL(C.DELYN, 'N') != 'Y'
+	    ORDER BY C.CHGERID
 	</select>
 
 	<select id="selectAllChargerStats" resultType="map">
