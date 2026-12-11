@@ -34,4 +34,13 @@ public interface MsgMapper {
 
 	// 쪽지 삭제
 	int deleteMsg(int msgNo, int memberNo);
+	
+	// 채팅방 참여 상태 변경
+    int updateChatStatus(int chatNo, int memberNo, String status);
+
+    // 채팅방 내 쪽지 삭제
+    int deleteChatMessages(int chatNo);
+
+    // 채팅방 삭제
+    int deleteChat(int chatNo);
 }

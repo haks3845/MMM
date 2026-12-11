@@ -15,8 +15,8 @@
 			</svg>
 		</button>
 		<div id="msg-chat-options" class="msg-options" hidden>
-			<button type="button" disabled>채팅방 나가기 · 연동 예정</button>
-			<button type="button" disabled>회원 차단 · 연동 예정</button>
+			<button type="button" id="msg-chat-exit" th:data-exit-url="@{/msg/exit}">대화방 나가기</button>
+    		<button type="button" disabled>회원 차단 · 연동 예정</button>
 		</div>
 	</header>
 	<!-- 대화 내용 출력 영역 -->

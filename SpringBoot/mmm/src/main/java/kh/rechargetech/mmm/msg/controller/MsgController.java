@@ -78,6 +78,20 @@ public class MsgController {
         return "msg/list";
     }
 
+    
+    // 채팅방 목록 자동 갱신 / 요구사항 X Service, Mapper, xml 삽입 및 수정필요 X
+    @GetMapping("/list/data")
+    @ResponseBody
+    public ResponseEntity<?> selectChatListData(HttpSession session) {
+        // 로그인 여부 확인
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
+        }
+        // 채팅방 목록 조회
+        return ResponseEntity.ok(msgService.selectChatList(loginUser.getMemberNo()));
+    }
+    
 
     // 채팅방 대화 조회 / REQ-MSG-004
     @GetMapping("/detail")
@@ -169,7 +183,27 @@ public class MsgController {
     }
 
 
-    // 채팅방 나가기 / REQ-MSG-009 (구현 예정)
+    // 채팅방 나가기 / REQ-MSG-009
+    @PostMapping("/exit")
+    @ResponseBody
+    public ResponseEntity<?> exitChat(@RequestParam(value = "chatNo", required = false) Integer chatNo, HttpSession session) {
+        // 로그인 여부 확인
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
+        }
+        // 채팅방 번호 유효성 확인
+        if (chatNo == null || chatNo <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("message", "잘못된 채팅방 번호입니다."));
+        }
+        // 채팅방 나가기
+        int result = msgService.exitChat(chatNo, loginUser.getMemberNo());
+        // 채팅방 접근 권한 및 처리 결과 확인
+        if (result == 0) {
+            return ResponseEntity.status(403).body(Map.of("message", "나갈 수 없는 채팅방입니다."));
+        }
+        return ResponseEntity.ok(Map.of("message", "채팅방에서 나갔습니다."));
+    }
 
 
     // 쪽지 읽음 처리 / REQ-MSG-010 (구현 예정)
