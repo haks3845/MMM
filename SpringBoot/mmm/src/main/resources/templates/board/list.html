@@ -505,21 +505,9 @@
 	    }
 	}
 	
-		 .board-banner {
-	        height: 138px;
-	    }
-	
-	    .board-banner-slides {
-	        width: 50%;
-	    }
-	
-	    .board-banner-dots {
-	        bottom: 10px;
-	    }
-	
-	    .page-bottom-wave svg {
-	        height: 110px;
-	    }
+    .page-bottom-wave svg {
+        height: 110px;
+    }
 	
 	/* 게시판 상단 영상 배너 */
 	.board-banner {
@@ -537,7 +525,7 @@
 	    top: 0;
 	    right: 0;
 	    bottom: 0;
-	    width: 58%;
+	    width: min(52%, 820px);
 	    height: 100%;
 	    pointer-events: none;
 	}
@@ -546,20 +534,22 @@
 	    width: 100%;
 	    height: 100%;
 	    object-fit: cover;
-	    object-position: center;
+	    object-position: right center;
 	    display: block;
 	    mask-image: linear-gradient(
 	        to right,
 	        transparent 0%,
-	        #000 18%,
-	        #000 88%,
+	        rgba(0, 0, 0, 0.45) 16%,
+	        #000 32%,
+	        #000 94%,
 	        transparent 100%
 	    );
 	    -webkit-mask-image: linear-gradient(
 	        to right,
 	        transparent 0%,
-	        #000 18%,
-	        #000 88%,
+	        rgba(0, 0, 0, 0.45) 16%,
+	        #000 32%,
+	        #000 94%,
 	        transparent 100%
 	    );
 	}
@@ -571,12 +561,22 @@
 	    background: linear-gradient(
 	        to right,
 	        #e7f1fb 0%,
-	        #e7f1fb 36%,
-	        rgba(231, 241, 251, 0.9) 48%,
-	        rgba(231, 241, 251, 0.42) 72%,
-	        rgba(231, 241, 251, 0.1) 100%
+	        #e7f1fb 42%,
+	        rgba(231, 241, 251, 0.88) 54%,
+	        rgba(231, 241, 251, 0.35) 74%,
+	        rgba(231, 241, 251, 0.05) 100%
 	    );
 	    z-index: 1;
+	}
+	
+	@media (max-width: 1100px) {
+	    .board-banner {
+	        height: 138px;
+	    }
+	
+	    .board-banner-media {
+	        width: 54%;
+	    }
 	}
 	
 	/* 배너 제목 및 소개 문구 영역 */
@@ -632,21 +632,21 @@
 	    }
 	}
 
-@media (max-width: 650px) {
-    .board-banner-content {
-        width: calc(100% - 32px);
-        padding: 0 8px;
-        gap: 12px;
-    }
-
-    .board-banner-text h2 {
-        font-size: 22px;
-    }
-
-    .board-banner-text p {
-        font-size: 13px;
-    }
-}
+	@media (max-width: 650px) {
+	    .board-banner-content {
+	        width: calc(100% - 32px);
+	        padding: 0 8px;
+	        gap: 12px;
+	    }
+	
+	    .board-banner-text h2 {
+	        font-size: 22px;
+	    }
+	
+	    .board-banner-text p {
+	        font-size: 13px;
+	    }
+	}
 	
 	/* 페이지 하단 물결 배경 */
 	.page-bottom-wave {
