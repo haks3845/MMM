@@ -186,10 +186,10 @@
 								<span class="stat-label">스크랩</span>
 								<strong class="stat-num">8</strong>
 							</div>
-							<div class="stat-box">
+							<div class="stat-box" onclick="location.href='/msg/list'" style="cursor: pointer;">
 								<span class="stat-icon">✉️</span>
 								<span class="stat-label">받은 쪽지</span>
-								<strong class="stat-num">3</strong>
+								<strong class="stat-num" id="topMsgCount">0</strong>
 							</div>
 						</div>
 					</section>
@@ -247,51 +247,15 @@
 						<!-- 2. [변경] 기존 '작성한 게시글/댓글' 자리에 '쪽지함' 카드 배치 -->
 						<!-- 쪽지함 카드 -->
 						<section class="card">
-							<div class="card-top-bar">
-								<h2 class="card-heading">✉️ 쪽지함</h2>
-								<a href="#" class="more-link">전체보기 &gt;</a>
-							</div>
-							<div>
-								<div class="msg-item">
-									<div class="msg-left">
-										<div class="msg-avatar">👤</div>
-										<div>
-											<div class="msg-sender">전기요금제로님</div>
-											<div class="msg-preview">네, 확인했습니다! 감사합니다 :)</div>
-										</div>
-									</div>
-									<div class="msg-right">
-										<span class="time-ago">10분 전</span>
-										<span class="unread-dot">1</span>
-									</div>
-								</div>
-								<div class="msg-item">
-									<div class="msg-left">
-										<div class="msg-avatar">👤</div>
-										<div>
-											<div class="msg-sender">행복한감자님</div>
-											<div class="msg-preview">DR 알람 관련해서 여쭤볼게 있어요.</div>
-										</div>
-									</div>
-									<div class="msg-right">
-										<span class="time-ago">2시간 전</span>
-									</div>
-								</div>
-								<div class="msg-item">
-									<div class="msg-left">
-										<div class="msg-avatar">👤</div>
-										<div>
-											<div class="msg-sender">배고픈토끼님</div>
-											<div class="msg-preview">자료 공유해주셔서 감사합니다!</div>
-										</div>
-									</div>
-									<div class="msg-right">
-										<span class="time-ago">어제</span>
-									</div>
-								</div>
-							</div>
+						    <div class="card-top-bar">
+						        <h2 class="card-heading">✉️ 쪽지함</h2>
+						        <a href="/msg/list" class="more-link">쪽지함으로 &gt;</a>
+						    </div>
+						    <div id="myPageMsgList">
+						        <!-- JS에서 실제 쪽지 목록을 동적으로 채워 넣는 영역 -->
+						    </div>
 						</section>
-
+				
 						<!-- [3행] 전체 너비 1:1 반반 그리드 -->
 						<div
 							style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; grid-column: 1 / -1;">
@@ -303,7 +267,7 @@
 										📝 작성한 게시글 <span id="postCount"
 											style="color: #2563eb; font-size: 0.95rem;">0</span>
 									</h2>
-									<a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a>
+									<!-- <a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a> -->
 								</div>
 
 								<!-- 게시글 전체선택 / 선택삭제 + 검색/초기화 툴바 -->
@@ -333,7 +297,7 @@
 									<h2 class="card-heading" style="white-space: nowrap;">
 										💬 작성한 댓글 <span id="commentCount" style="color: #2563eb; font-size: 0.95rem;">0</span>
 									</h2>
-									<a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a>
+								<!-- 	<a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a> -->
 								</div>
 
 								<!-- 댓글 전체선택 / 선택삭제 + 검색/초기화 툴바 -->
@@ -781,6 +745,66 @@
 
 		};
 		
+		// 마이페이지 쪽지함 미리보기 및 카운트 로드
+		const loadMyPageMessages = async () => {
+		    const listContainer = document.getElementById('myPageMsgList');
+		    const countEl = document.getElementById('topMsgCount');
+		    if (!listContainer) return;
+
+		    try {
+		        const res = await fetch('/msg/list');
+		        if (!res.ok) throw new Error('쪽지 목록 조회 실패');
+
+		        const htmlText = await res.text();
+		        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+		        const threads = doc.querySelectorAll('#msg-thread-list .msg-thread');
+
+		        // 상단 '받은 쪽지' 숫자 반영
+		        if (countEl) {
+		            countEl.textContent = threads.length;
+		        }
+
+		        // 대화방이 없는 경우
+		        if (threads.length === 0) {
+		            listContainer.innerHTML = `
+		                <div style="padding: 24px 0; text-align: center; color: #888; font-size: 14px;">
+		                    받은 쪽지가 없습니다.
+		                </div>
+		            `;
+		            return;
+		        }
+
+		    	// 최신 3건만 기존 디자인으로 렌더링 (기존 434번 줄의 escapeHtml 재사용)
+		    	const topThreads = Array.from(threads).slice(0, 5);					// 쪽지 최신 5개
+		    	listContainer.innerHTML = topThreads.map(thread => {
+		        	const nickname = thread.querySelector('.msg-thread-copy strong')?.textContent.trim() || '알 수 없음';
+		        	const content = thread.querySelector('.msg-thread-copy span')?.textContent.trim() || '대화 내용이 없습니다.';
+		        	const sendDate = thread.querySelector('.msg-thread-meta time')?.textContent.trim() || '';
+		        	return `
+		            	<div class="msg-item" onclick="location.href='/msg/list'" style="cursor: pointer;">
+		                	<div class="msg-left">
+		                    	<div class="msg-avatar">👤</div>
+		                    	<div>
+		                        	<div class="msg-sender">${escapeHtml(nickname)}님</div>
+		                        	<div class="msg-preview">${escapeHtml(content)}</div>
+		                    	</div>
+		                	</div>
+		                	<div class="msg-right">
+		                   		<span class="time-ago">${escapeHtml(sendDate)}</span>
+		                	</div>
+		            	</div>
+		        	`;
+		    	}).join('');
+		   	} catch (error) {
+		    	console.error('마이페이지 쪽지 연동 오류:', error);
+		        listContainer.innerHTML = `
+		            <div style="padding: 24px 0; text-align: center; color: #888; font-size: 14px;">
+		           	    쪽지 목록을 불러올 수 없습니다.
+		           	</div>
+		       	`;
+		   	}
+		};
+		
 		// HTML 문서 로딩 완료 후 페이지 내 모든 이벤트 및 초기 데이터 로드
 		document.addEventListener('DOMContentLoaded', () => {
 			// ==========================================
@@ -800,10 +824,10 @@
 					deletePostBtn.disabled = checkedPosts === 0;
 					deletePostBtn.textContent = checkedPosts > 0 ? `선택 삭제 (${checkedPosts})` : '선택 삭제';
 				}
-				
-				// 댓글 삭제 버튼 상태 업데이트
-				const checkedComments = document.querySelectorAll('.comment-checkbox:checked').length;
-				const deleteCommentBtn = document.getElementById('deleteSelectedCommentsBtn');
+			
+			// 댓글 삭제 버튼 상태 업데이트
+			const checkedComments = document.querySelectorAll('.comment-checkbox:checked').length;
+			const deleteCommentBtn = document.getElementById('deleteSelectedCommentsBtn');
 				if (deleteCommentBtn) {
 					deleteCommentBtn.disabled = checkedComments === 0;
 					deleteCommentBtn.textContent = checkedComments > 0 ? `선택 삭제 (${checkedComments})` : '선택 삭제';
@@ -830,7 +854,7 @@
 					const selectAllComment = document.getElementById('selectAllComments');
 					if (selectAllComment) selectAllComment.checked = all.length > 0 && all.length === checked.length;
 					updateDeleteBtnState();
-				}
+				}	
 			});
 
 			// 게시글 '전체 선택' 체크박스 클릭 시 모든 게시글 일괄 선택/해제
@@ -860,7 +884,7 @@
 			// ==========================================
 			// 2. 게시글 & 댓글 검색 / 초기화 이벤트
 			// ==========================================
-				
+			
 			// 게시글 검색(버튼 클릭, 엔터키) 및 검색 초기화	
 			const searchInput = document.getElementById('postSearchInput');
 			const searchBtn = document.getElementById('postSearchBtn');
@@ -873,7 +897,7 @@
 						e.preventDefault();					// 폼 기본 새로고침 방지
 						loadMyPosts(1, searchInput.value.trim());
 					}
-				});
+			}	);
 			}
 			if (postResetBtn && searchInput) {
 				postResetBtn.addEventListener('click', () => {
@@ -923,20 +947,20 @@
 						headers: {'Content-Type': 'application/json'},
 						body: JSON.stringify(checkedIds)
 					})
-						.then(res => {
-							if (!res.ok) throw new Error('게시글 삭제 실패');
-							return res.json();
-						})
-						.then(() => {
-							alert('선택한 게시글이 삭제되었습니다.');
-							loadMyPosts(1, currentPostKeyword);
-							loadMyComments(1, currentCommentKeyword);
-							updateDeleteBtnState();
-						})
-						.catch(err => {
-							console.error(err);
-							alert('게시글 삭제 중 오류가 발생했습니다.');
-						});
+					.then(res => {
+						if (!res.ok) throw new Error('게시글 삭제 실패');
+						return res.json();
+					})
+					.then(() => {
+						alert('선택한 게시글이 삭제되었습니다.');
+						loadMyPosts(1, currentPostKeyword);
+						loadMyComments(1, currentCommentKeyword);
+						updateDeleteBtnState();
+					})
+					.catch(err => {
+						console.error(err);
+						alert('게시글 삭제 중 오류가 발생했습니다.');
+					});
 				});
 			}
 			
@@ -956,19 +980,19 @@
 						headers: {'Content-Type': 'application/json'},
 						body: JSON.stringify(checkedIds)
 					})
-						.then(res => {
-							if (!res.ok) throw new Error('댓글 삭제 실패');
-							return res.json();
-						})
-						.then(() => {
-							alert('선택한 댓글이 삭제되었습니다.');
-							loadMyComments(1, currentCommentKeyword);
-							updateDeleteBtnState();
-						})
-						.catch(err => {
-							console.error(err);
-							alert('댓글 삭제 중 오류가 발생했습니다.');
-						});
+					.then(res => {
+						if (!res.ok) throw new Error('댓글 삭제 실패');
+						return res.json();
+					})
+					.then(() => {
+						alert('선택한 댓글이 삭제되었습니다.');
+						loadMyComments(1, currentCommentKeyword);
+						updateDeleteBtnState();
+					})
+					.catch(err => {
+						console.error(err);
+						alert('댓글 삭제 중 오류가 발생했습니다.');
+					});
 				});
 			}
 
@@ -1022,7 +1046,7 @@
 				const profileEditBox = document.getElementById('profileEditBox');
 				const profileText = document.getElementById('profileText');
 				const profileInput = document.getElementById('profileInput');
-
+	
 				if (!profileInput) return;
 				const newProfile = profileInput.value.trim();
 
@@ -1031,35 +1055,36 @@
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ profile: newProfile })
 				})
-					.then(res => {
-						if (!res.ok) throw new Error('자기소개 저장 실패');
-						return res.json();
+				.then(res => {
+					if (!res.ok) throw new Error('자기소개 저장 실패');
+					return res.json();
+				})
+				.then(() => {
+					// 저장 완료 후 화면 문구 갱신 및 보기 모드로 전환
+					if (profileText) {
+						profileText.textContent = newProfile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
+					}
+					if (profileEditBox) profileEditBox.style.display = 'none';
+					if (profileViewBox) profileViewBox.style.display = 'flex';
 					})
-					.then(() => {
-						// 저장 완료 후 화면 문구 갱신 및 보기 모드로 전환
-						if (profileText) {
-							profileText.textContent = newProfile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
-						}
-						if (profileEditBox) profileEditBox.style.display = 'none';
-						if (profileViewBox) profileViewBox.style.display = 'flex';
-					})
-					.catch(err => {
-						console.error(err);
-						alert('자기소개 저장 중 오류가 발생했습니다.');
-					});
+				.catch(err => {
+					console.error(err);
+					alert('자기소개 저장 중 오류가 발생했습니다.');
+				});
 			}
 
 			// ==========================================
 			// 5. 페이지 초기 데이터 로드 및 실시간 모니터링 시작
 			// ==========================================
-				
-			// 차트 초기화 및 회원 요약, 게시글, 댓글, 실시간 전력/감축 데이터 최초 조회
+					
+			// 차트 초기화 및 회원 요약, 게시글, 댓글, 실시간 전력/감축 데이터 최초 조회, 메세지 조회 추가
 			initRealtimeChart();
 			loadProfileSummary();
 			loadMyPosts(1);
 			loadMyComments(1);
 			loadRealtimePower();
 			loadReductionState();
+			loadMyPageMessages();
 			// 2초 간격으로 실시간 전력 사용량 및 DR 감축 상태 주기적 갱신
 			setInterval(loadRealtimePower, 2000);
 			setInterval(loadReductionState, 2000);

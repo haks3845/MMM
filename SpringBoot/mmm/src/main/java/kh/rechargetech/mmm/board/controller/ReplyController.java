@@ -33,8 +33,8 @@ public class ReplyController {
 	    }
 	    
 	    // DR알림(boardType == 2) 댓글 작성 차단 로직 추가
-        Board board = boardService.selectBoardDetail(reply.getBoardNo());		// 작성하려는 댓글이 달릴 원본 게시글의 정보를 DB에서 조회
-        if (board != null && board.getBoardType() == 2) {						// 게시글이 실제 존재하고, 해당 게시글 타입이 2번(DR알림)인지 확인 
+        Board board = boardService.selectBoardDetail(reply.getBoardNo());			// 작성하려는 댓글이 달릴 원본 게시글의 정보를 DB에서 조회
+        if (board != null && board.getBoardType() == 2) {							// 게시글이 실제 존재하고, 해당 게시글 타입이 2번(DR알림)인지 확인 
             ra.addFlashAttribute("errorMsg", "DR알림 게시글에는 댓글을 작성할 수 없습니다.");	// 조건이 참일 경우, 사용자에게 띄워줄 안내 메시지를 RedirectAttributes(ra)에 일회성으로 담음
             return "redirect:/board/detail?boardNo=" + reply.getBoardNo();			// 댓글을 DB에 저장하는 아래쪽 코드를 실행하지 않고, 원래 보던 게시글 상세 페이지로 강제 이동(리다이렉트)
         }
@@ -108,8 +108,7 @@ public class ReplyController {
 
 	// 부적절한 댓글 숨김 처리 (관리자) /
 	@PostMapping("/admin/delete")
-	public String adminDeleteReply(@RequestParam("boardNo") int boardNo, @RequestParam("comNo") int comNo,
-			HttpSession session, RedirectAttributes ra) {
+	public String adminDeleteReply(@RequestParam("boardNo") int boardNo, @RequestParam("comNo") int comNo, HttpSession session, RedirectAttributes ra) {
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		// 관리자 권한 확인
 		if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
