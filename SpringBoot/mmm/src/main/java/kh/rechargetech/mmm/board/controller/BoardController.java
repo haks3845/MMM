@@ -354,7 +354,6 @@ public class BoardController {
 		}
 	}
 	
-	// 게시글 수정 REQ-BRD-006
 	// 게시글 수정 화면 이동 (관리자)
 	@GetMapping("/admin/edit")
 	public String adminEditBoard(@RequestParam("boardNo") int boardNo, HttpSession session, Model model, RedirectAttributes ra) {
