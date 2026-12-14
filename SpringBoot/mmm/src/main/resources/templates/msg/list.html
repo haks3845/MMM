@@ -57,13 +57,16 @@
 						<!-- 채팅방 목록 -->
 						<div class="msg-thread-list" id="msg-thread-list" th:data-list-url="@{/msg/list/data}">
 						    <button type="button" class="msg-thread" th:each="chat : ${chatList}" th:attr="data-thread=${chat.chatNo}, data-member-no=${chat.memberNo}" aria-pressed="false">
-						        <span class="msg-avatar avatar-blue" th:text="${#strings.isEmpty(chat.nickname) ? '?' : #strings.substring(chat.nickname, 0, 1)}"></span>
+						        <span class="msg-avatar avatar-blue">
+						        	<img class="msg-profile-img" th:src="@{${chat.profileImg}}" th:data-profile-src="${chat.profileImg}" onerror="this.onerror=null; this.src='/images/profile_default.png';" alt="">
+						        </span>
 						        <span class="msg-thread-copy">
 						            <strong th:text="${chat.nickname}"></strong>
 						            <span th:text="${chat.lastContent != null ? chat.lastContent : '대화 내용이 없습니다.'}"></span>
 						        </span>
 						        <span class="msg-thread-meta">
 						            <time th:text="${chat.lastSendDate != null ? #dates.format(chat.lastSendDate, 'MM.dd HH:mm') : ''}"></time>
+						            <span class="msg-unread" th:text="${chat.unreadCount}" th:hidden="${chat.unreadCount == 0}"></span>
 						        </span>
 						    </button>
 						</div>

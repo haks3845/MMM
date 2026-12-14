@@ -79,7 +79,7 @@ public class MsgController {
     }
 
     
-    // 채팅방 목록 자동 갱신 / 요구사항 X Service, Mapper, xml 삽입 및 수정필요 X
+    // 채팅방 목록 자동 갱신 및 읽지 않은 쪽지 확인, 새 쪽지 알람 / REQ-MSG-003, REQ-MSG-011, REQ-MSG-012
     @GetMapping("/list/data")
     @ResponseBody
     public ResponseEntity<?> selectChatListData(HttpSession session) {
@@ -206,13 +206,31 @@ public class MsgController {
     }
 
 
-    // 쪽지 읽음 처리 / REQ-MSG-010 (구현 예정)
+    // 쪽지 읽음 처리 / REQ-MSG-010
+    @PostMapping("/read")
+    @ResponseBody
+    public ResponseEntity<?> readMsg(@RequestParam(value = "chatNo", required = false) Integer chatNo, @RequestParam(value = "lastMsgNo", required = false) Integer lastMsgNo, HttpSession session) {
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
+        }
+        if (chatNo == null || chatNo <= 0 || lastMsgNo == null || lastMsgNo <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("message", "잘못된 요청입니다."));
+        }
+        if (!msgService.checkChatAccess(chatNo, loginUser.getMemberNo())) {
+            return ResponseEntity.status(403).body(Map.of("message", "접근할 수 없는 채팅방입니다."));
+        }
+        int result = msgService.readMsg(chatNo, loginUser.getMemberNo(), lastMsgNo);
+        return ResponseEntity.ok(Map.of("readCount", result));
+    }
 
 
-    // 읽지 않은 쪽지 확인 / REQ-MSG-011 (구현 예정)
+	// 읽지 않은 쪽지 확인 / REQ-MSG-011
+	// 기존 채팅방 목록 및 대화 조회 기능과 함께 처리
 
 
-    // 새 쪽지 알람 / REQ-MSG-012 (구현 예정)
+    // 새 쪽지 알람 / REQ-MSG-012
+	// 기존 채팅방 목록 자동 갱신 기능과 함께 처리
 
 
     // 쪽지 차단 / REQ-MSG-013 (구현 예정)

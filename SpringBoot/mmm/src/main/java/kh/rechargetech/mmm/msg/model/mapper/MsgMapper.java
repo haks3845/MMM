@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface MsgMapper {
@@ -47,10 +46,10 @@ public interface MsgMapper {
     
     // 마이페이지용 최근 받은 쪽지 5건 조회
     List<Map<String, Object>> selectRecentReceivedMsgList(int memberNo);
-    
+
     // 안 읽은 쪽지 개수 조회
     int selectUnreadMsgCount(int memberNo);
-    
-    // 쪽지 읽음 업데이트
-    int updateMsgReadDate(@Param("chatNo") int chatNo, @Param("memberNo") int memberNo);
+
+    // 쪽지 읽음 처리
+    int readMsg(int chatNo, int memberNo, int lastMsgNo);
 }

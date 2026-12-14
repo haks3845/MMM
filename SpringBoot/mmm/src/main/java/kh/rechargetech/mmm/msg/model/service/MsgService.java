@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.resource.ResourceUrlProvider;
 
 import kh.rechargetech.mmm.msg.model.exception.MsgException;
 import kh.rechargetech.mmm.msg.model.mapper.MsgMapper;
@@ -17,15 +18,26 @@ import lombok.RequiredArgsConstructor;
 public class MsgService {
 
     private final MsgMapper msgMapper;
+    // 프로필 이미지 확인
+    private final ResourceUrlProvider resourceUrlProvider;
 
     // 받는 사람 검색
     public List<Map<String, Object>> searchMember(String keyword, int memberNo) {
         return msgMapper.searchMember(keyword, memberNo);
     }
 
-    // 채팅방 목록 조회
+    // 채팅방 목록 조회 및 프로필 이미지 확인
     public List<Map<String, Object>> selectChatList(int memberNo) {
-        return msgMapper.selectChatList(memberNo);
+    	// Map 객체를 List에 담기
+        List<Map<String, Object>> chatList = msgMapper.selectChatList(memberNo);
+        // 향상된 for문(for-each)
+        for (Map<String, Object> chat : chatList) {
+            String profileImg = (String) chat.get("profileImg");
+            if (profileImg == null || resourceUrlProvider.getForLookupPath(profileImg) == null) {
+                chat.put("profileImg", "/images/profile_default.png");
+            }
+        }
+        return chatList;
     }
     
     // 채팅방 접근 권한 확인
@@ -33,10 +45,8 @@ public class MsgService {
         return msgMapper.checkChatAccess(chatNo, memberNo) > 0;
     }
 
-    // 채팅방 대화 조회 및 쪽지 읽음 업데이트
-    @Transactional
+ // 채팅방 대화 조회
     public List<Map<String, Object>> selectChatDetail(int chatNo, int memberNo) {
-    	msgMapper.updateMsgReadDate(chatNo, memberNo);
         return msgMapper.selectChatDetail(chatNo, memberNo);
     }
     
@@ -105,13 +115,18 @@ public class MsgService {
         msgMapper.deleteChat(chatNo);
         return result;
     }
+    // 마이페이지용 최근 받은 쪽지 5건 조회
+    public List<Map<String, Object>> selectRecentReceivedMsgList(int memberNo) {
+        return msgMapper.selectRecentReceivedMsgList(memberNo);
+    }
 
-    // 마이페이지용 최근 받은 쪽지 5건 조회	
-	public List<Map<String, Object>> selectRecentReceivedMsgList(int memberNo) {
-	    return msgMapper.selectRecentReceivedMsgList(memberNo);
-	}
-	
-	// 안 읽은 쪽지 개수 조회
-	public int selectUnreadMsgCount(int memberNo) { return msgMapper.selectUnreadMsgCount(memberNo); }
-	
+    // 안 읽은 쪽지 개수 조회
+    public int selectUnreadMsgCount(int memberNo) {
+        return msgMapper.selectUnreadMsgCount(memberNo);
+    }
+
+    // 쪽지 읽음 처리
+    public int readMsg(int chatNo, int memberNo, int lastMsgNo) {
+        return msgMapper.readMsg(chatNo, memberNo, lastMsgNo);
+    }
 }

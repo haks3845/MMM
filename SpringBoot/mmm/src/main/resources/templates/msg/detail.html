@@ -20,17 +20,17 @@
 		</div>
 	</header>
 	<!-- 대화 내용 출력 영역 -->
-	<div class="msg-messages" id="msg-messages" aria-live="polite" th:data-detail-url="@{/msg/detail}" th:data-delete-url="@{/msg/delete}">
+	<div class="msg-messages" id="msg-messages" aria-live="polite" th:data-detail-url="@{/msg/detail}" th:data-delete-url="@{/msg/delete}" th:data-read-url="@{/msg/read}">
 	    <p class="msg-empty">대화방을 선택해 주세요.</p>
 	</div>
 	<div class="msg-composer">
 		<label class="msg-sr-only" for="msg-reply">대화 내용</label>
-		<textarea id="msg-reply" rows="2" placeholder="내용을 입력하세요." disabled></textarea>
+		<textarea id="msg-reply" rows="2" placeholder="내용은 최대 2,000자까지 작성할 수 있습니다." disabled></textarea>
 		<button type="button" class="msg-btn msg-primary"  id="msg-reply-btn" th:data-send-url="@{/msg/send}" disabled>
 			<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
 			</svg>보내기
 		</button>
 	</div>
-	<p class="msg-compose-note">내용은 최대 2,000자까지 작성할 수 있습니다.</p>
+	<p class="msg-compose-note">줄바꿈 = Shift + Enter</p>
 </section>

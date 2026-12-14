@@ -9,7 +9,28 @@
         if (value !== undefined) node.textContent = value;
         return node;
     };
-
+	
+	// 회원 프로필 이미지 출력 및 로딩 실패 처리
+	function setAvatar(avatar, profileImg) {
+	    const defaultSrc = '/images/profile_default.png';
+	    const src = profileImg || defaultSrc;
+	    let img = avatar.querySelector('img');
+	    if (!img) {
+	        img = el('img', 'msg-profile-img');
+	        img.alt = '';
+	        avatar.replaceChildren(img);
+	    }
+	    // 동일한 이미지 경로는 다시 요청하지 않음
+	    if (img.dataset.profileSrc === src) return;
+	    // 이미지 로딩 실패 시 기본 프로필 출력
+	    img.onerror = () => {
+	        img.onerror = null;
+	        img.src = defaultSrc;
+	    };
+	    img.dataset.profileSrc = src;
+	    img.src = src;
+	}
+	
     // 공통 HTML 요소 및 상태 변수
     const form = $('msg-recipient-form');
     const keyword = $('msg-keyword');
@@ -187,7 +208,7 @@
             const avatar = selected.querySelector('.msg-avatar');
             $('msg-chat-name').textContent = selected.querySelector('strong').textContent;
             $('msg-chat-avatar').className = avatar.className;
-            $('msg-chat-avatar').textContent = avatar.textContent;
+            setAvatar($('msg-chat-avatar'), avatar.querySelector('img')?.getAttribute('src'));
             // 선택한 채팅방의 실제 대화 조회
             loadChatDetail(selected);
         });
@@ -250,7 +271,10 @@
 			}
 			// 기존 대화와 동일하면 화면 갱신하지 않음
 			const signature = JSON.stringify(data);
-			if (automatic && lastChatData === signature) return data;
+			if (automatic && lastChatData === signature) {
+			    await readMsg(selected, data, controller.signal);
+			    return data;
+			}
 			// 기존 스크롤 위치 확인
 			const scrollTop = messages.scrollTop;
 			const nearBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 40;
@@ -273,12 +297,15 @@
 				const row = el('div', mine ? 'msg-bubble-row is-mine' : 'msg-bubble-row');
 				const bubble = el('div', 'msg-bubble', msg.content);
 				const time = el('time', '', msg.sendTime);
-                if (mine) {
-                    const meta = el('span', 'msg-bubble-meta');
-                    meta.append(time);
-                    row.append(bubble, meta);
+				if (mine) {
+				    const meta = el('span', 'msg-bubble-meta');
+				    if (msg.readYn === 'N') meta.append(el('span', 'msg-read-indicator', '1'));
+				    meta.append(time);
+				    row.append(bubble, meta);
                 } else {
-                    row.append(el('span', avatar.className + ' msg-mini', avatar.textContent), bubble, time);
+					const mini = el('span', avatar.className + ' msg-mini');
+					setAvatar(mini, avatar.querySelector('img')?.getAttribute('src'));
+					row.append(mini, bubble, time);
                 }
 				addDeleteButton(row, msg, mine);
 				messages.append(row);
@@ -288,6 +315,8 @@
 			activeChat = selected;
 			// 자동 갱신 시 기존 스크롤 위치 유지
 			messages.scrollTop = messages.scrollHeight;
+			// 대화 조회 완료 후 받은 쪽지 읽음 처리
+			await readMsg(selected, data, controller.signal);
 			return data;
         } catch (err) {
             if (!automatic && err.name !== 'AbortError' && pendingChat === controller) {
@@ -383,6 +412,18 @@
                 if (activeChat) reply.focus();
             }
         });
+		// Enter로 쪽지 보내기, Shift + Enter로 줄바꿈
+		reply.addEventListener('keydown', e => {
+		    if (e.isComposing || e.keyCode === 229) return;
+
+		    if (e.key === 'Enter' && !e.shiftKey) {
+		        e.preventDefault();
+
+		        if (!replyBtn.disabled) {
+		            replyBtn.click();
+		        }
+		    }
+		});
     }
     // 새 쪽지 화면에서 쪽지 보내기
     if (sendBtn) {
@@ -598,7 +639,29 @@
 	    });
 	}
 	
-    // 쪽지 읽음 처리 / REQ-MSG-010 (구현 예정)
+	// 쪽지 읽음 처리 / REQ-MSG-010
+	async function readMsg(selected, data, signal) {
+	    if (document.hidden || activeChat !== selected || signal.aborted) return;
+	    // 읽지 않은 받은 쪽지 중 가장 큰 쪽지 번호 확인
+	    const lastMsgNo = data.reduce((max, msg) => {
+	        return Number(msg.mine) === 0 && msg.readYn === 'N' ? Math.max(max, Number(msg.msgNo)) : max;
+	    }, 0);
+	    if (lastMsgNo === 0) return;
+	    try {
+	        const params = new URLSearchParams();
+	        params.set('chatNo', selected.dataset.thread);
+	        params.set('lastMsgNo', lastMsgNo);
+	        const response = await fetch(messages.dataset.readUrl, {
+	            method: 'POST',
+	            headers: { Accept: 'application/json' },
+	            body: params,
+	            signal: signal
+	        });
+	        if (!response.ok) throw new Error('쪽지 읽음 처리에 실패했습니다.');
+	    } catch (err) {
+	        if (err.name !== 'AbortError') console.error(err);
+	    }
+	}
 	
     // 읽지 않은 쪽지 확인 / REQ-MSG-011 (구현 예정)
 	
@@ -649,7 +712,6 @@
 	                const date = new Date(chat.lastSendDate);
 	                const time = chat.lastSendDate == null || Number.isNaN(date.getTime()) ? '' : String(date.getMonth() + 1).padStart(2, '0') + '.' + String(date.getDate()).padStart(2, '0') + ' ' + String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
 	                const fields = {
-	                    '.msg-avatar': Array.from(nickname)[0],
 	                    'strong': nickname,
 	                    '.msg-thread-copy > span': chat.lastContent ?? '대화 내용이 없습니다.',
 	                    'time': time
@@ -661,6 +723,23 @@
 	                        changed = true;
 	                    }
 	                }
+					// 채팅방 목록 프로필 이미지 갱신
+					setAvatar(thread.querySelector('.msg-avatar'), chat.profileImg);
+					// 현재 대화 중인 상대방 프로필 이미지 갱신
+					if (thread === activeChat) {
+					    setAvatar($('msg-chat-avatar'), chat.profileImg);
+					    messages.querySelectorAll('.msg-mini').forEach(mini => setAvatar(mini, chat.profileImg));
+					}
+					// 읽지 않은 쪽지 개수 및 새 쪽지 알람 / REQ-MSG-011, REQ-MSG-012
+					let unread = thread.querySelector('.msg-unread');
+
+					if (!unread) {
+					    unread = el('span', 'msg-unread');
+					    thread.querySelector('.msg-thread-meta').append(unread);
+					}
+					const unreadCount = Number(chat.unreadCount) || 0;
+					unread.textContent = unreadCount;
+					unread.hidden = unreadCount === 0;
 	                return thread;
 	            });
 	            // 채팅방 추가, 삭제 및 정렬
@@ -703,5 +782,12 @@
 	            polling = null;
 	        }
 	    }, 2000);
+	}
+	// 마이페이지에서 이동한 채팅방 자동 선택
+	const targetChatNo = new URLSearchParams(window.location.search).get('chatNo');
+	if (targetChatNo) {
+	    document.querySelectorAll('#msg-thread-list .msg-thread').forEach(thread => {
+	        if (thread.dataset.thread === targetChatNo) thread.click();
+	    });
 	}
 })();
