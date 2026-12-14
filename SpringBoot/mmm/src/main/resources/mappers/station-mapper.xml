@@ -124,29 +124,32 @@
 
 	<sql id="boundsWhere">
 		WHERE LAT BETWEEN #{minLat} AND #{maxLat}
-		AND LNG BETWEEN
-		#{minLng} AND #{maxLng}
-		AND OUTLIER_YN = 'N'
+	      AND LNG BETWEEN #{minLng} AND #{maxLng}
+	      AND OUTLIER_YN = 'N'
+	    <if test='plusDrOnly != null and plusDrOnly == "Y"'>
+	      AND PLUS_DR_YN = 'Y'
+	    </if>
 	</sql>
 
 	<!-- 충전소 단위 -->
-	<select id="selectStations"
-		resultType="kh.rechargetech.mmm.map.model.vo.StationMapPin">
+	<select id="selectStations" resultType="kh.rechargetech.mmm.map.model.vo.StationMapPin">
 		SELECT 
 			'STATION' AS type,
 			STATID AS id,
 			STATNM AS name,
 			LAT AS lat,
 			LNG AS lng,
-			CHARGER_CNT AS count
+			CHARGER_CNT AS count,
+	        PLUS_DR_YN AS plusDrYn,
+	        BNM AS bnm
 		FROM EV_STATION
 		<include refid="boundsWhere" />
+		ORDER BY PLUS_DR_YN DESC, CHARGER_CNT DESC
 		FETCH FIRST 500 ROWS ONLY
 	</select>
 
 	<!-- 동 대체: 약 1km 격자 -->
-	<select id="selectGridClusters"
-		resultType="kh.rechargetech.mmm.map.model.vo.StationMapPin">
+	<select id="selectGridClusters" resultType="kh.rechargetech.mmm.map.model.vo.StationMapPin">
 		SELECT 
 			'CLUSTER' AS type,
 			ROUND(LAT, 2) || '_' || ROUND(LNG, 2) AS id,
@@ -161,14 +164,14 @@
 	</select>
 
 	<!-- 시군구 -->
-	<select id="selectSigunguClusters"
-		resultType="kh.rechargetech.mmm.map.model.vo.StationMapPin">
+	<select id="selectSigunguClusters" resultType="kh.rechargetech.mmm.map.model.vo.StationMapPin">
 		SELECT 
 			'CLUSTER' AS type,
 			ZSCODE AS id,
 			MAX(SIGUNGU_NM) AS name,
-			MEDIAN(LAT) AS lat,  <!-- AVG 대신 MEDIAN 사용 -->
-			MEDIAN(LNG) AS lng,  <!-- AVG 대신 MEDIAN 사용 -->
+			  <!-- AVG 대신 MEDIAN 사용 -->
+			MEDIAN(LAT) AS lat,
+			MEDIAN(LNG) AS lng,
 			COUNT(*) AS count
 		FROM EV_STATION
 		<include refid="boundsWhere" />
@@ -177,8 +180,7 @@
 	</select>
 
 	<!-- 시도 -->
-	<select id="selectSidoClusters"
-		resultType="kh.rechargetech.mmm.map.model.vo.StationMapPin">
+	<select id="selectSidoClusters" resultType="kh.rechargetech.mmm.map.model.vo.StationMapPin">
 		SELECT 'CLUSTER' AS type,
 		ZCODE AS id,
 		CASE ZCODE

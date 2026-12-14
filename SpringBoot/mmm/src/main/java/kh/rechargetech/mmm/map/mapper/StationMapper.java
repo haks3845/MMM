@@ -14,17 +14,13 @@ import kh.rechargetech.mmm.map.model.vo.StationMapPin;
 public interface StationMapper {
 	int insertStationList(List<ChargeStation> stationList);
 
-	List<StationMapPin> selectStations(@Param("minLat") double minLat, @Param("minLng") double minLng,
-			@Param("maxLat") double maxLat, @Param("maxLng") double maxLng);
+	List<StationMapPin> selectStations(@Param("minLat") double minLat, @Param("minLng") double minLng, @Param("maxLat") double maxLat, @Param("maxLng") double maxLng, @Param("plusDrOnly") String plusDrOnly);
 
-	List<StationMapPin> selectGridClusters(@Param("minLat") double minLat, @Param("minLng") double minLng,
-			@Param("maxLat") double maxLat, @Param("maxLng") double maxLng);
+	List<StationMapPin> selectGridClusters(@Param("minLat") double minLat, @Param("minLng") double minLng, @Param("maxLat") double maxLat, @Param("maxLng") double maxLng, @Param("plusDrOnly") String plusDrOnly);
 
-	List<StationMapPin> selectSigunguClusters(@Param("minLat") double minLat, @Param("minLng") double minLng,
-			@Param("maxLat") double maxLat, @Param("maxLng") double maxLng);
+	List<StationMapPin> selectSigunguClusters(@Param("minLat") double minLat, @Param("minLng") double minLng, @Param("maxLat") double maxLat, @Param("maxLng") double maxLng, @Param("plusDrOnly") String plusDrOnly);
 
-	List<StationMapPin> selectSidoClusters(@Param("minLat") double minLat, @Param("minLng") double minLng,
-			@Param("maxLat") double maxLat, @Param("maxLng") double maxLng);
+	List<StationMapPin> selectSidoClusters(@Param("minLat") double minLat, @Param("minLng") double minLng, @Param("maxLat") double maxLat, @Param("maxLng") double maxLng, @Param("plusDrOnly") String plusDrOnly);
 
 	List<ChargerDetail> selectChargersByStation(@Param("statId") String statId);
 

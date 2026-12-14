@@ -65,14 +65,16 @@ public class MapController {
     // 리액트 지도 영역 조회 API
     @GetMapping("/bounds")
     public List<StationMapPin> getMapBounds(
-    		@RequestParam("minLat") double minLat,
+            @RequestParam("minLat") double minLat,
             @RequestParam("minLng") double minLng,
             @RequestParam("maxLat") double maxLat,
             @RequestParam("maxLng") double maxLng,
-            @RequestParam("zoom") int zoom) {
+            @RequestParam("zoom") int zoom,
+            @RequestParam(value = "plusDrOnly", defaultValue = "N") String plusDrOnly) {
 
-        System.out.printf("지도 범위 수신 -> 위도: %f ~ %f, 경도: %f ~ %f%n", minLat, maxLat, minLng, maxLng);
-        return stationService.getPins(minLat, minLng, maxLat, maxLng, zoom);
+        System.out.printf("지도 범위 수신 -> 위도: %f ~ %f, 경도: %f ~ %f, plusDrOnly: %s%n",
+                minLat, maxLat, minLng, maxLng, plusDrOnly);
+        return stationService.getPins(minLat, minLng, maxLat, maxLng, zoom, plusDrOnly);
     }
     
     @GetMapping("/stations/chargers")

@@ -15,6 +15,8 @@ public class StationMapPin {
 	private String type;
     private String id;
     private String name;
+    private String plusDrYn;
+    private String bnm;
     private double lat;
     private double lng;
     private int count;

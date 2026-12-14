@@ -69,11 +69,11 @@ public class StationService {
     }
 
     // 리액트 네이버 지도 API에 충전소 위치 핀을 찍기 위한 위치를 전달받음
-    public List<StationMapPin> getPins(double minLat, double minLng, double maxLat, double maxLng, int zoom) {
-        if (zoom >= 15) return stationMapper.selectStations(minLat, minLng, maxLat, maxLng);
-        if (zoom >= 13) return stationMapper.selectGridClusters(minLat, minLng, maxLat, maxLng);
-        if (zoom >= 11) return stationMapper.selectSigunguClusters(minLat, minLng, maxLat, maxLng);
-        return stationMapper.selectSidoClusters(minLat, minLng, maxLat, maxLng);
+    public List<StationMapPin> getPins(double minLat, double minLng, double maxLat, double maxLng, int zoom, String plusDrOnly) {
+        if (zoom >= 15) return stationMapper.selectStations(minLat, minLng, maxLat, maxLng, plusDrOnly);
+        if (zoom >= 13) return stationMapper.selectGridClusters(minLat, minLng, maxLat, maxLng, plusDrOnly);
+        if (zoom >= 11) return stationMapper.selectSigunguClusters(minLat, minLng, maxLat, maxLng, plusDrOnly);
+        return stationMapper.selectSidoClusters(minLat, minLng, maxLat, maxLng, plusDrOnly);
     }
 
     // 충전소 클릭 시 DB의 충전기 기본 정보 + 공공데이터 실시간 상태 병합 반환
