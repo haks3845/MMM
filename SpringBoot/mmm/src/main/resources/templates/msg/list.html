@@ -92,6 +92,21 @@
             });
         }
     });
+    
+ 	// msg/list.html의 DOMContentLoaded (또는 초기 목록 로드 완료 직후)에 추가
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetChatNo = urlParams.get('chatNo');
+
+        if (targetChatNo) {
+            // 좌측 대화 목록에서 해당 chatNo를 가진 항목 찾기 (data-chat-no 속성 기준)
+                const targetThread = document.querySelector(`.msg-thread[data-thread="${targetChatNo}"]`);
+                if (targetThread) {
+                    targetThread.click();
+                }
+           
+        }
+    });
 	</script>
 </body>
 </html>

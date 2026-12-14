@@ -801,7 +801,7 @@
 		            const content = msg.lastContent || '대화 내용이 없습니다.';
 		            const sendDate = msg.lastSendDate || '';
 		            return `
-		                <div class="msg-item" onclick="location.href='/msg/list'" style="cursor: pointer;">
+		                <div class="msg-item" onclick="location.href='/msg/list?chatNo=${msg.chatNo}'" style="cursor: pointer;">
 		                    <div class="msg-left">
 		                        <div class="msg-avatar">👤</div>
 		                        <div>
