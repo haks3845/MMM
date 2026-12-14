@@ -809,7 +809,7 @@ body {
 	        const result = await response.json();
 	        if (response.ok && result.success) {
 	            alert(result.message || '회원정보가 수정되었습니다.');
-	            location.href = '/mypage';
+	            location.href = '/member/mypage';
 	        } else {
 	            alert(result.message || '회원정보 수정에 실패했습니다.');
 	        }

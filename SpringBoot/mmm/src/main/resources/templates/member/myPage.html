@@ -352,7 +352,6 @@
 	<script>
 		// 관리자 페이지로 이동
 		const adminToggleBtn = document.getElementById('admin-accordion-btn');
-
 		if (adminToggleBtn) {
 			adminToggleBtn.addEventListener('click', () => {
 				location.href = '/admin/main';
@@ -653,11 +652,10 @@
 				.then(data => {
 					const list = Array.isArray(data.list) ? data.list : [];
 					const totalCount = data.totalCount ?? 0;
-
-					if (countBadge) countBadge.textContent = totalCount;
 					// 4. 게시글 총 개수 배지 및 상단 프로필 통계 숫자 업데이트
-					const topPostStat = document.querySelectorAll('.profile-stats .stat-num')[0];
+					if (countBadge) countBadge.textContent = totalCount;
 					// 상단 프로필 통계 '작성한 글' 숫자도 동시 업데이트
+					const topPostStat = document.querySelector('.profile-stats .stat-num')[0];
 					if (topPostStat) topPostStat.textContent = totalCount;
 					// 5. 조회된 게시글이 없을 경우 안내 문구 표시 및 페이지네이션 초기화
 					if (list.length === 0) {
@@ -668,7 +666,7 @@
 					
 					// 6. 게시글 데이터 배열을 순회하며 HTML 리스트 아이템 생성 (다양한 백엔드 필드명 대응)				
 					container.innerHTML = list.map(post => {
-						const postId = post.boardNo ?? post.boardId ?? post.id ?? '';
+						const postId = post.boardNo ?? post.boardId ?? post.id ?? '';		// ?? : 널 병합 연산자
 						const title = escapeHtml(post.boardTitle ?? post.title ?? '제목 없음');
 						const createdAt = formatDateOnly(post.boardDate ?? post.createDate ?? post.createdAt ?? post.regDate ?? '');
 						const viewCount = post.boardCount ?? post.viewCount ?? post.readCount ?? 0;
@@ -723,7 +721,7 @@
 					// 4. 댓글 총 개수 배지 및 상단 프로필 통계 숫자 업데이트
 					if (countBadge) countBadge.textContent = totalCount;
 					// 상단 프로필 통계 '작성한 댓글' 숫자도 동시 업데이트
-					const topCommentStat = document.querySelectorAll('.profile-stats .stat-num')[1];
+					const topCommentStat = document.querySelector('.profile-stats .stat-num')[1];
 					if (topCommentStat) topCommentStat.textContent = totalCount;
 					// 5. 조회된 댓글이 없을 경우 안내 문구 표시 및 페이지네이션 초기화
 					if (list.length === 0) {

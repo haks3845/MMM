@@ -14,9 +14,7 @@ public class PaginationUtil {
 
         int startIdx = (currentPage - 1) * boardLimit;
         int endIdx = Math.min(startIdx + boardLimit, listCount);
-        List<T> pagedList = (startIdx < listCount)
-                          ? fullList.subList(startIdx, endIdx)
-                          : Collections.emptyList();
+        List<T> pagedList = (startIdx < listCount) ? fullList.subList(startIdx, endIdx) : Collections.emptyList();
 
         model.addAttribute("boardList", pagedList);
         model.addAttribute("listCount", listCount);
