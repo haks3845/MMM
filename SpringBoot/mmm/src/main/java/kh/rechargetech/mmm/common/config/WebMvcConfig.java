@@ -6,6 +6,8 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import kh.rechargetech.mmm.common.interceptor.AdminCheckInterceptor;
 import kh.rechargetech.mmm.common.interceptor.DirectAccessInterceptor;
 import kh.rechargetech.mmm.common.interceptor.LogInterceptor;
 import kh.rechargetech.mmm.common.interceptor.LoginCheckInterceptor;
@@ -55,8 +57,15 @@ public class WebMvcConfig implements WebMvcConfigurer {
             .addPathPatterns("/admin/**", "/member/mypage/**", "/board/write")
             .excludePathPatterns("/admin/error/need-login", "/member/login", "/css/**", "/js/**");
         
+        // url 경로를 통해 관리자 페이지로 접속 방지
+        registry.addInterceptor(new AdminCheckInterceptor())
+        		.addPathPatterns("/admin/**")
+        		.excludePathPatterns("/admin/error/need-login", "/css/**", "/js/**", "/images/**");
+        
         // 사용자가 주소창 편집을 통해 사이트 탐색을 막는 인터셉터
         registry.addInterceptor(new DirectAccessInterceptor())
             .addPathPatterns("/board/edit/**", "/board/delete/**");
 	}
+    
+    
 }
