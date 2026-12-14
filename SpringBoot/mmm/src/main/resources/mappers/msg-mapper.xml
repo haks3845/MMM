@@ -145,4 +145,49 @@
 	    AND MEMBER_2_BLOCK_YN = 'N'
 	</delete>
 	
+	<!-- 마이페이지용: 내가 받은 최근 쪽지 5건 조회 -->
+	<select id="selectRecentReceivedMsgList" resultType="map">
+	    SELECT 
+	        C.CHAT_NO AS "chatNo",<!-- 채팅방 번호 -->
+	        U.MEMBER_NO AS "memberNo",<!-- 보낸 사람 회원번호 -->
+	        U.NICKNAME AS "nickname",<!-- 보낸사람 닉네임 -->
+	        M.CONTENT AS "lastContent",<!-- 쪽지 내용 -->
+	       	TO_CHAR(M.SEND_DATE, 'YYYY.MM.DD HH24:MI') AS "lastSendDate"<!-- 보낸 날짜/시간 -->
+	    FROM MSG M
+	    JOIN MSG_CHAT C ON C.CHAT_NO = M.CHAT_NO
+	    JOIN MEMBER U ON U.MEMBER_NO = M.SEND_MEMBER_NO
+	    WHERE M.SEND_MEMBER_NO != #{memberNo} <!-- 보낸 사람이 내가 아니고 -->
+	      AND M.RECEIVE_DELETE_YN = 'N' <!-- 수신함에서 삭제되지 않은 쪽지 -->
+	      AND (
+	          (C.MEMBER_NO_1 = #{memberNo} AND C.MEMBER_1_STATUS = 'Y' AND M.MSG_NO > C.MEMBER_1_EXIT_MSG_NO)<!-- 1번 참여자가 로그인한 나인지 확인, 채팅방을 나가지 않았고, 나가기 전 쪽지는 거르고 새 쪽지부터 조회  -->
+	          OR 
+	          (C.MEMBER_NO_2 = #{memberNo} AND C.MEMBER_2_STATUS = 'Y' AND M.MSG_NO > C.MEMBER_2_EXIT_MSG_NO)<!-- 내가 이 방의 1번이든 2번이든 현재 방에 들어와 있고(STATUS = 'Y'), 내가 과거에 방을 나갔던 시점 이후에 도착한 쪽지(MSG_NO > EXIT_MSG_NO)만 가져와라 -->
+	      )
+	    ORDER BY M.SEND_DATE DESC, M.MSG_NO DESC<!-- 1. 날짜 기준, 2. 같은 시간인 경우 나중에 온 쪽지가 위로 -->
+	    FETCH FIRST 5 ROWS ONLY<!-- 맨 위에서부터 5줄 잘라서 반환  -->
+	</select>
+	
+	<!-- 마이페이지용: 내가 받은 '안 읽은' 쪽지 개수 -->
+	<select id="selectUnreadMsgCount" resultType="_int">
+	    SELECT COUNT(*)
+	    FROM MSG M
+	    JOIN MSG_CHAT C ON C.CHAT_NO = M.CHAT_NO
+	    WHERE M.SEND_MEMBER_NO != #{memberNo}
+	      AND M.RECEIVE_DELETE_YN = 'N'
+	      AND M.READ_DATE IS NULL <!-- 실제 MSG 테이블의 읽음 여부 컬럼명으로 교체 --> 
+	      AND (
+	          (C.MEMBER_NO_1 = #{memberNo} AND C.MEMBER_1_STATUS = 'Y' AND M.MSG_NO > C.MEMBER_1_EXIT_MSG_NO)
+	          OR 
+	          (C.MEMBER_NO_2 = #{memberNo} AND C.MEMBER_2_STATUS = 'Y' AND M.MSG_NO > C.MEMBER_2_EXIT_MSG_NO)
+	      )
+	</select>
+	
+	<!-- 채팅방 입장 시 상대방이 보낸 안 읽은 쪽지 읽음 처리 -->
+	<update id="updateMsgReadDate">
+	    UPDATE MSG
+	    SET READ_DATE = SYSDATE
+	    WHERE CHAT_NO = #{chatNo}
+	      AND SEND_MEMBER_NO != #{memberNo}
+	      AND READ_DATE IS NULL
+	</update>
 </mapper>

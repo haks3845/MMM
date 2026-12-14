@@ -3,6 +3,7 @@ package kh.rechargetech.mmm.msg.model.service;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,8 +33,10 @@ public class MsgService {
         return msgMapper.checkChatAccess(chatNo, memberNo) > 0;
     }
 
-    // 채팅방 대화 조회
+    // 채팅방 대화 조회 및 쪽지 읽음 업데이트
+    @Transactional
     public List<Map<String, Object>> selectChatDetail(int chatNo, int memberNo) {
+    	msgMapper.updateMsgReadDate(chatNo, memberNo);
         return msgMapper.selectChatDetail(chatNo, memberNo);
     }
     
@@ -102,4 +105,13 @@ public class MsgService {
         msgMapper.deleteChat(chatNo);
         return result;
     }
+
+    // 마이페이지용 최근 받은 쪽지 5건 조회	
+	public List<Map<String, Object>> selectRecentReceivedMsgList(int memberNo) {
+	    return msgMapper.selectRecentReceivedMsgList(memberNo);
+	}
+	
+	// 안 읽은 쪽지 개수 조회
+	public int selectUnreadMsgCount(int memberNo) { return msgMapper.selectUnreadMsgCount(memberNo); }
+	
 }

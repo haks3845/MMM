@@ -223,4 +223,22 @@ public class MsgController {
 
     // 차단 회원 목록 조회 / REQ-MSG-015 (구현 예정)
 
+    // 마이페이지용 최근 받은 쪽지 5건 조회 및 안 읽은 쪽지 개수 조회
+    @GetMapping("/recent")
+    @ResponseBody
+    public ResponseEntity<?> selectRecentReceivedMsgList(HttpSession session) {
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
+        }
+        int memberNo = loginUser.getMemberNo();
+        List<Map<String, Object>> list = msgService.selectRecentReceivedMsgList(memberNo);
+        int unreadCount = msgService.selectUnreadMsgCount(memberNo);
+
+        return ResponseEntity.ok(Map.of(
+            "list", list,
+            "unreadCount", unreadCount
+        ));
+        
+    }
 }
