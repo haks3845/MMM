@@ -287,7 +287,7 @@
 			lastChatData = signature;
 			activeChat = selected;
 			// 자동 갱신 시 기존 스크롤 위치 유지
-			messages.scrollTop = !automatic || nearBottom ? messages.scrollHeight : scrollTop;
+			messages.scrollTop = messages.scrollHeight;
 			return data;
         } catch (err) {
             if (!automatic && err.name !== 'AbortError' && pendingChat === controller) {
