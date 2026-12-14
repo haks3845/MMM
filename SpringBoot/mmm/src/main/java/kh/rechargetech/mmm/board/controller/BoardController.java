@@ -347,7 +347,7 @@ public class BoardController {
 		int result = boardService.updateBoard(board);
 		if (result > 0) {
 			ra.addFlashAttribute("successMsg", "공지사항이 수정되었습니다.");
-			return "redirect:/admin/main"; // 관리자 페이지로 복귀 (상세조회로 가려면 기존 코드 유지)
+			return "redirect:/admin/main?tab=notice"; // 관리자 페이지로 복귀 (상세조회로 가려면 기존 코드 유지)
 		} else {
 			ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 수정 권한이 없습니다.");
 			return "redirect:/board/page";

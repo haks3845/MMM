@@ -613,6 +613,19 @@
 	    if (errorMsg) {
 	        alert(errorMsg);
 	    }
+	    
+	    document.addEventListener("DOMContentLoaded", function() {
+	        const urlParams = new URLSearchParams(window.location.search);
+	        if (urlParams.get('tab') === 'notice') {
+	            // '공지게시글 관리' 메뉴의 실제 선택자 또는 함수 호출
+	            const noticeMenu = document.querySelector('.menu-item[data-target="tab-notice"]');
+	            if (noticeMenu) 
+	            	setTimeout(() => noticeMenu.click(), 50);
+	            	// setTimeoout() : 짧은 지연을 주어서 더욱 안전하게 동작함.
+	               	// 자바스크립트에서 setTimeout은 "현재 대기 중인 동기 코드들을 먼저 다 처리하고, 지정한 시간(50ms = 0.05초) 뒤에 맨 마지막으로 실행해라"라는 예약 명령
+	            	// 사람 눈에는 전혀 느껴지지 않는 0.05초라는 짧은 틈을 주어, 준비 작업이 100% 끝난 상태에서 버튼을 누르도록 순서를 보장해 주는 안전장치
+	        }
+	    });
 	</script>
 </body>
 
