@@ -16,13 +16,14 @@
 		</button>
 		<div id="msg-chat-options" class="msg-options" hidden>
 			<button type="button" id="msg-chat-exit" th:data-exit-url="@{/msg/exit}">대화방 나가기</button>
-    		<button type="button" disabled>회원 차단 · 연동 예정</button>
+    		<button type="button" id="msg-chat-block" th:data-block-url="@{/msg/block}">회원 차단</button>
 		</div>
 	</header>
 	<!-- 대화 내용 출력 영역 -->
 	<div class="msg-messages" id="msg-messages" aria-live="polite" th:data-detail-url="@{/msg/detail}" th:data-delete-url="@{/msg/delete}" th:data-read-url="@{/msg/read}">
 	    <p class="msg-empty">대화방을 선택해 주세요.</p>
 	</div>
+	<p class="msg-block-notice" id="msg-block-notice" hidden>쪽지를 주고받을 수 없는 상대방입니다.</p>
 	<div class="msg-composer">
 		<label class="msg-sr-only" for="msg-reply">대화 내용</label>
 		<textarea id="msg-reply" rows="2" placeholder="내용은 최대 2,000자까지 작성할 수 있습니다." disabled></textarea>

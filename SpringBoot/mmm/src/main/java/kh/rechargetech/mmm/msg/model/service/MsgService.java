@@ -85,6 +85,10 @@ public class MsgService {
                 throw new MsgException("채팅방 조회에 실패했습니다.");
             }
         }
+        // 차단 상태 확인
+        if (msgMapper.checkBlockStatus(chatNo) > 0) {
+            throw new MsgException("쪽지를 보낼 수 없는 상대방입니다.");
+        }
         // 채팅방 참여 상태 복구
         if (msgMapper.updateChatStatus(chatNo, sendMemberNo, "Y") != 1) {
             throw new MsgException("채팅방 복구에 실패했습니다.");
@@ -128,5 +132,24 @@ public class MsgService {
     // 쪽지 읽음 처리
     public int readMsg(int chatNo, int memberNo, int lastMsgNo) {
         return msgMapper.readMsg(chatNo, memberNo, lastMsgNo);
+    }
+    
+    // 차단 및 차단 해제
+    @Transactional
+    public int updateBlockStatus(int chatNo, int memberNo, String blockYn) {
+        int result = msgMapper.updateBlockStatus(chatNo, memberNo, blockYn);
+
+        // 차단 해제 후 두 회원 모두 나간 채팅방 정리
+        if (result > 0 && "N".equals(blockYn)) {
+            msgMapper.deleteChatMessages(chatNo);
+            msgMapper.deleteChat(chatNo);
+        }
+
+        return result;
+    }
+    
+    // 차단 회원 목록 조회
+    public List<Map<String, Object>> selectBlockedMemberList(int memberNo) {
+        return msgMapper.selectBlockedMemberList(memberNo);
     }
 }

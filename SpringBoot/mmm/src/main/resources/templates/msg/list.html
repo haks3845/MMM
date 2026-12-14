@@ -56,7 +56,7 @@
 						</div>
 						<!-- 채팅방 목록 -->
 						<div class="msg-thread-list" id="msg-thread-list" th:data-list-url="@{/msg/list/data}">
-						    <button type="button" class="msg-thread" th:each="chat : ${chatList}" th:attr="data-thread=${chat.chatNo}, data-member-no=${chat.memberNo}" aria-pressed="false">
+						    <button type="button" class="msg-thread" th:each="chat : ${chatList}" th:attr="data-thread=${chat.chatNo}, data-member-no=${chat.memberNo}, data-my-block-yn=${chat.myBlockYn}, data-blocked-yn=${chat.blockedYn}" aria-pressed="false">
 						        <span class="msg-avatar avatar-blue">
 						        	<img class="msg-profile-img" th:src="@{${chat.profileImg}}" th:data-profile-src="${chat.profileImg}" onerror="this.onerror=null; this.src='/images/profile_default.png';" alt="">
 						        </span>

@@ -25,16 +25,6 @@ public class MsgController {
 
     private final MsgService msgService;
 
-    // 차단 회원 관리 화면 이동 (임시 View)
-    @GetMapping("/block")
-    public String msgBlock(HttpSession session) {
-        // 로그인 여부 확인
-        if (session.getAttribute("loginUser") == null) {
-            return "redirect:/member/login";
-        }
-        return "msg/block";
-    }
-
 
     // 받는 사람 검색 / REQ-MSG-001
     @ResponseBody
@@ -78,6 +68,16 @@ public class MsgController {
         return "msg/list";
     }
 
+    
+    // <?> : 제네릭의 자료형을 특정 타입으로 제한하지 않고, 어떤 타입이든 들어올 수 있다는 의미
+    
+    /* 비교				특정타입지정	와일드카드 ?
+       반환타입제한			O			X
+       타입안정성			높음			상대적으로 낮음
+       코드유연성			낮음			높음
+       반환타입파악			쉬움			내부 코드 확인 필요
+       서로다른타입반환		제한적		가능 				*/
+    
     
     // 채팅방 목록 자동 갱신 및 읽지 않은 쪽지 확인, 새 쪽지 알람 / REQ-MSG-003, REQ-MSG-011, REQ-MSG-012
     @GetMapping("/list/data")
@@ -154,12 +154,19 @@ public class MsgController {
         if (content.codePointCount(0, content.length()) > 2000) {
             return ResponseEntity.badRequest().body(Map.of("message", "쪽지는 2000자 이하로 입력해주세요."));
         }
-        // 쪽지 보내기
-        msgService.sendMsg(loginUser.getMemberNo(), receiveMemberNo, content);
-        return ResponseEntity.ok(Map.of("message", "쪽지를 보냈습니다."));
+     // 쪽지 보내기
+        try {
+            msgService.sendMsg(loginUser.getMemberNo(), receiveMemberNo, content);
+            return ResponseEntity.ok(Map.of("success", true, "message", "쪽지를 보냈습니다."));
+        // 차단대상 쪽지 시 500 에러 예외처리
+        } catch (MsgException e) {
+            if ("쪽지를 보낼 수 없는 상대방입니다.".equals(e.getMessage())) {
+                return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+            }
+            throw e;
+        }
     }
-
-
+    
     // 쪽지 삭제 / REQ-MSG-008
     @PostMapping("/delete")
     @ResponseBody
@@ -233,14 +240,65 @@ public class MsgController {
 	// 기존 채팅방 목록 자동 갱신 기능과 함께 처리
 
 
-    // 쪽지 차단 / REQ-MSG-013 (구현 예정)
+    // 쪽지 차단 / REQ-MSG-013
+    @PostMapping("/block")
+    @ResponseBody
+    public ResponseEntity<?> blockChat(@RequestParam(value = "chatNo", required = false) Integer chatNo, HttpSession session) {
+        // 로그인 여부 확인
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
+        }
+        // 채팅방 번호 유효성 확인
+        if (chatNo == null || chatNo <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("message", "잘못된 채팅방 번호입니다."));
+        }
+        // 상대방 차단
+        int result = msgService.updateBlockStatus(chatNo, loginUser.getMemberNo(), "Y");
+        if (result == 0) {
+            return ResponseEntity.status(403).body(Map.of("message", "차단할 수 없는 회원입니다."));
+        }
+        return ResponseEntity.ok(Map.of("message", "상대방을 차단했습니다."));
+    }
 
 
-    // 쪽지 차단 해제 / REQ-MSG-014 (구현 예정)
+    // 쪽지 차단 해제 / REQ-MSG-014
+    @PostMapping("/unblock")
+    @ResponseBody
+    public ResponseEntity<?> unblockChat(@RequestParam(value = "chatNo", required = false) Integer chatNo, HttpSession session) {
+        // 로그인 여부 확인
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
+        }
+        // 채팅방 번호 유효성 확인
+        if (chatNo == null || chatNo <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("message", "잘못된 채팅방 번호입니다."));
+        }
+        // 상대방 차단 해제
+        int result = msgService.updateBlockStatus(chatNo, loginUser.getMemberNo(), "N");
+        if (result == 0) {
+            return ResponseEntity.status(403).body(Map.of("message", "차단 해제할 수 없는 회원입니다."));
+        }
+        return ResponseEntity.ok(Map.of("message", "상대방의 차단을 해제했습니다."));
+    }
 
 
-    // 차단 회원 목록 조회 / REQ-MSG-015 (구현 예정)
+    // 차단 회원 목록 조회 / REQ-MSG-015
+    @GetMapping("/block")
+    public String msgBlock(HttpSession session, Model model) {
+        // 로그인 여부 확인
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return "redirect:/member/login";
+        }
+        // 차단 회원 목록 조회
+        List<Map<String, Object>> blockList = msgService.selectBlockedMemberList(loginUser.getMemberNo());
+        model.addAttribute("blockList", blockList);
+        return "msg/block";
+    }
 
+    
     // 마이페이지용 최근 받은 쪽지 5건 조회 및 안 읽은 쪽지 개수 조회
     @GetMapping("/recent")
     @ResponseBody

@@ -52,4 +52,13 @@ public interface MsgMapper {
 
     // 쪽지 읽음 처리
     int readMsg(int chatNo, int memberNo, int lastMsgNo);
+    
+    // 차단 및 차단 해제
+    int updateBlockStatus(int chatNo, int memberNo, String blockYn);
+
+    // 차단 회원 목록 조회
+    List<Map<String, Object>> selectBlockedMemberList(int memberNo);
+
+    // 차단 상태 확인
+    int checkBlockStatus(int chatNo);
 }
