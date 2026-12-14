@@ -786,7 +786,7 @@
 		        if (lastMyPageMessages === signature) return;
 		        // 전체 읽지 않은 쪽지 개수 표시
 		        if (countEl) {
-		            countEl.textContent = data.reduce((sum, chat) => sum + (Number(chat.unreadCount) || 0), 0);
+		        	countEl.textContent = data.length;
 		        }
 		        // 채팅방이 없는 경우
 		        if (data.length === 0) {
