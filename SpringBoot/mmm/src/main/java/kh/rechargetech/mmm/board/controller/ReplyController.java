@@ -28,8 +28,7 @@ public class ReplyController {
 	    // 로그인 여부 확인
 	    if (loginUser == null) {
 	        ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 작성할 수 있습니다.");
-	        return "redirect:/board/detail?boardNo=" + reply.getBoardNo()
-	                + "&replyPage=" + replyPage + "#comments";
+	        return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
 	    }
 	    
 	    // DR알림(boardType == 2) 댓글 작성 차단 로직 추가

@@ -74,6 +74,11 @@
 			padding: 24px;
 			box-shadow: 0 12px 32px rgba(91, 136, 179, 0.09);
 		}
+		
+		/* 자유게시판 카드 상단 여백 조정 */
+		.board-main > .card:has(.free-board-top) {
+		    padding-top: 6px;
+		}
 
 		.search-form {
 			display: flex;
@@ -191,6 +196,156 @@
 
 		.search-form input {
 			width: 210px;
+		}
+		
+		.search-form input {
+		    width: 210px;
+		}
+		
+		/* 자유게시판 상단 레이아웃 */
+		.free-board-top {
+		    display: grid;
+		    grid-template-columns: minmax(0, 1fr) max-content;
+		    align-items: center;
+		    gap: 6px 24px;
+		    margin-bottom: 15px;
+		}
+		
+		.free-board-top .heading {
+		    grid-column: 1;
+		    grid-row: 1;
+		    align-self: start;
+		    margin: 0;
+		}
+		
+		.free-board-top .toolbar {
+		    display: contents;
+		}
+		
+		.free-board-top .count {
+		    grid-column: 1;
+		    grid-row: 2;
+		}
+		
+		.free-board-top .search-form {
+		    grid-column: 2;
+		    grid-row: 2;
+		}
+		
+		/* 오늘의 에너지 절약 TIP 카드 */
+		.energy-tip-card {
+		    grid-column: 2;
+		    grid-row: 1;
+		    contain: inline-size;
+		    min-width: 0;
+		    min-height: 78px;
+		    display: flex;
+		    flex-direction: column;
+		    gap: 3px;
+		    padding: 5px 10px;
+		    background: #ffffff;
+		    border: 1px solid #e0e6eb;
+		    border-radius: 12px;
+		}
+		
+		/* TIP 카드 상단 */
+		.energy-tip-header {
+		    display: flex;
+		    align-items: center;
+		    justify-content: space-between;
+		    margin: 0;
+		}
+		
+		.energy-tip-heading {
+		    display: flex;
+		    align-items: center;
+		    gap: 6px;
+		    font-size: 13px;
+		    line-height: 16px;
+		    color: #17202c;
+		}
+		
+		/* 전구 아이콘 */
+		.energy-tip-icon {
+		    width: 16px;
+		    height: 16px;
+		    color: #d5a020;
+		    flex-shrink: 0;
+		}
+		
+		/* TIP 변경 버튼 */
+		.energy-tip-refresh {
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    padding: 0;
+		    border: none;
+		    background: transparent;
+		    color: #64748b;
+		    border-radius: 5px;
+		}
+		
+		.energy-tip-refresh svg {
+		    width: 14px;
+		    height: 14px;
+		}
+		
+		.energy-tip-refresh:hover {
+		    background: #edf5fc;
+		    color: #1685ed;
+		}
+		
+		/* TIP 내용 영역 */
+		.energy-tip-content {
+		    flex: 1;
+		    padding: 6px 8px;
+		    background: #eaf3fa;
+		    border-radius: 7px;
+		    overflow: hidden;
+		}
+		
+		.energy-tip-content strong {
+		    display: block;
+		    font-size: 14px;
+		    font-weight: 700;
+		    line-height: 18px;
+		    color: #174b72;
+		    overflow-wrap: anywhere;
+		}
+		
+		.energy-tip-content p {
+		    margin: 3px 0 0;
+		    font-size: 12px;
+		    color: #64748b;
+		    line-height: 16px;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 에너지 절약 TIP 반응형 처리 */
+		@media (max-width: 850px) {
+		    .free-board-top {
+		        grid-template-columns: minmax(0, 1fr);
+		    }
+		
+		    .free-board-top .heading {
+		        grid-column: 1;
+		        grid-row: 1;
+		    }
+		
+		    .energy-tip-card {
+		        grid-column: 1;
+		        grid-row: 2;
+		    }
+		
+		    .free-board-top .count {
+		        grid-column: 1;
+		        grid-row: 3;
+		    }
+		
+		    .free-board-top .search-form {
+		        grid-column: 1;
+		        grid-row: 4;
+		    }
 		}
 
 		/* 게시판 테이블 */
@@ -720,8 +875,9 @@
 		<div class="board-layout" th:classappend="${isNotice != null and isNotice} ? 'no-sidebar' : ''">
 			<div class="board-main">
 				<section class="card">
-					<!-- 게시판 내부 제목 및 소개 문구 -->
-					<div class="heading">
+					<div class="board-list-top" th:classappend="${isNotice == null or !isNotice} ? 'free-board-top' : ''">
+						<!-- 게시판 내부 제목 및 소개 문구 -->
+						<div class="heading">
 						<div class="heading-icon">
 							<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7 a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5 a8.5 8.5 0 0 1 8 8z" />
@@ -748,6 +904,27 @@
 							<span th:text="${keyword != null ? '검색 결과' : '전체 게시글'}">전체 게시글</span>
 							<strong th:text="${listCount}">21</strong>개
 						</div>
+						<!-- 오늘의 에너지 절약 TIP -->
+						<div class="energy-tip-card" th:if="${isNotice == null or !isNotice}">
+						    <div class="energy-tip-header">
+						        <div class="energy-tip-heading">
+						            <svg class="energy-tip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						                <path d="M9 18h6M10 22h4M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7"/>
+						            </svg>
+						            <strong>오늘의 에너지 절약 TIP</strong>
+						        </div>
+						        <button type="button" class="energy-tip-refresh" id="energy-tip-refresh" aria-label="다른 절약 팁 보기" title="다른 절약 팁 보기">
+						            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						                <path d="M20 7v5h-5M4 17v-5h5"/>
+						                <path d="M6.1 7a7 7 0 0 1 11.5-1L20 12M4 12l2.4 6A7 7 0 0 0 17.9 17"/>
+						            </svg>
+						        </button>
+						    </div>
+						    <div class="energy-tip-content" aria-live="polite">
+						        <strong id="energy-tip-title">사용하지 않는 가전제품의 플러그를 뽑아보세요!</strong>
+						        <p id="energy-tip-description">대기전력을 줄이는 작은 습관부터 에너지 절약을 시작할 수 있습니다.</p>
+						    </div>
+						</div>
 						<form class="search-form" method="get" th:action="@{/board/search}" th:if="${isNotice == null or !isNotice}">
 							<label class="sr-only" for="searchType">검색 조건</label>
 							<select id="searchType" name="searchType">
@@ -760,6 +937,7 @@
 							<button class="btn" type="submit">검색</button>
 							<a class="btn btn-quiet" th:if="${keyword != null}" th:href="@{/board/page}">초기화</a>
 						</form>
+					</div>
 					</div>
 					<div class="table-wrap">
 						<table class="board-table">
@@ -921,6 +1099,71 @@
 			}
 		});
 	</script>
+	<script>
+    	// 에너지 절약 TIP 출력 및 변경
+	    (() => {
+	        const title = document.getElementById('energy-tip-title');
+	        const description = document.getElementById('energy-tip-description');
+	        const refresh = document.getElementById('energy-tip-refresh');
+	        // TIP 카드가 없는 공지 게시판에서는 실행하지 않음
+	        if (!title || !description || !refresh) return;
+	        // 에너지 절약 TIP 목록
+	        const tips = [
+	            { title: '사용하지 않는 가전제품의 플러그를 뽑아보세요!', description: '대기전력을 줄이는 습관부터 절약을 시작할 수 있습니다.' },
+	            { title: '사용하지 않는 방의 조명을 꺼주세요!', description: '불필요한 조명 사용을 줄이면 전력 소비를 절약할 수 있습니다.' },
+	            { title: '겨울철에는 실내 적정 온도를 유지해 주세요.', description: '과도한 난방을 줄이고 따뜻한 옷을 착용해 보세요.' },
+	            { title: '냉장고 문을 오래 열어두지 마세요!', description: '냉기가 빠져나가는 것을 줄이면 전력 소비를 줄일 수 있습니다.' },
+	            { title: '세탁물은 적정 용량만큼 모아서 세탁하세요.', description: '세탁 횟수를 줄이면 전기와 물을 함께 절약할 수 있습니다.' },
+	            { title: '일반 조명을 LED 조명으로 교체해 보세요.', description: 'LED 조명은 에너지 효율이 높고 수명이 깁니다.' },
+	            { title: '컴퓨터의 절전 모드를 활용해 보세요.', description: '사용하지 않는 시간의 불필요한 전력 소비를 줄일 수 있습니다.' },
+	            { title: '여름철에는 선풍기를 함께 사용해 보세요.', description: '에어컨과 선풍기를 함께 활용하면 냉방 효율을 높일 수 있습니다.' },
+	            { title: '에너지 소비효율 등급을 확인하세요.', description: '가전제품 구매 시 소비전력과 에너지 효율을 비교해 보세요.' },
+	            { title: '전력 수요가 집중되는 시간대를 피하세요.', description: '전력 사용량이 많은 시간에는 불필요한 가전제품 사용을 줄이세요.' },
+	            { title: '낮에는 자연광을 적극 활용해 보세요.', description: '햇빛이 충분한 시간에는 조명 사용을 줄여보세요.' },
+	            { title: '에어컨 필터를 주기적으로 청소하세요.', description: '깨끗한 필터는 원활한 공기 순환과 냉방 효율에 도움이 됩니다.' },
+	            { title: '절전형 멀티탭을 사용해 보세요.', description: '사용하지 않는 전자제품의 대기전력을 편하게 차단할 수 있습니다.' },
+	            { title: '냉장고에 뜨거운 음식을 바로 넣지 마세요.', description: '음식을 식힌 후 보관하면 불필요한 냉각 부담을 줄일 수 있습니다.' },
+	            { title: '국민 DR에 관심을 가져보세요!', description: '전력 수요반응 프로그램을 통해 에너지 절약에 참여해 보세요.' }
+	        ];
+	        // 날짜에 따라 오늘의 TIP 지정
+	        const today = new Date();
+	        let index = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000) % tips.length;
+	        // 현재 TIP 출력
+	        function showTip() {
+	            title.textContent = tips[index].title;
+	            description.textContent = tips[index].description;
+	        }
+	    	// 슬라이드 진행 상태
+	        let sliding = false;
+	        // 에너지 절약 TIP 슬라이드 변경
+	        async function nextTip() {
+	            if (sliding) return;
+	            sliding = true;
+	            // 기존 문구를 왼쪽으로 이동
+	            await Promise.all([title, description].map(node =>
+	                node.animate([
+	                    { transform: 'translateX(0)', opacity: 1 },
+	                    { transform: 'translateX(-110%)', opacity: 0 }
+	                ], { duration: 400, easing: 'ease-in' }).finished
+	            ));
+	            // 다음 TIP 출력
+	            index = (index + 1) % tips.length;
+	            showTip();
+	            // 새로운 문구를 오른쪽에서 이동
+	            await Promise.all([title, description].map(node =>
+	                node.animate([
+	                    { transform: 'translateX(110%)', opacity: 0 },
+	                    { transform: 'translateX(0)', opacity: 1 }
+	                ], { duration: 400, easing: 'ease-out' }).finished
+	            ));
+	            sliding = false;
+	        }
+	        // 새로고침 버튼 클릭 시 TIP 변경
+	        refresh.addEventListener('click', nextTip);
+	        // 10초마다 TIP 자동 변경
+	        setInterval(nextTip, 10000);
+	        showTip();
+	    })();
+	</script>
 </body>
-
 </html>

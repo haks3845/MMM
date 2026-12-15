@@ -641,7 +641,7 @@
 				<div class="article-body" th:text="${board.boardCon}">게시글 내용</div>
 				<!-- 일반 게시글 첨부파일 조회 영역 -->
 				<th:block th:if="${board.boardType == 3 and loggedIn and attachments != null}">
-					<th:block th:replace="~{attachment/display :: display(${attachments})}"></th:block>
+				    <th:block th:replace="~{attachment/display :: preview(${attachments})}"></th:block>
 				</th:block>
 				<div class="vote-row" th:if="${board.boardType != 1 and board.boardType != 2}">
 					<form method="post" class="inline-form" th:action="@{/board/vote}" data-vote-form>
@@ -669,6 +669,10 @@
 						</button>
 					</form>
 				</div>
+				<!-- 원본 첨부파일 목록 -->
+				<th:block th:if="${board.boardType == 3 and loggedIn and attachments != null}">
+				    <th:block th:replace="~{attachment/display :: display(${attachments})}"></th:block>
+				</th:block>
 				<div class="article-actions">
 					<a class="btn" th:href="${board.boardType == 1 or board.boardType == 2} ? @{/notice/page} : @{/board/page}">&lt; 목록으로</a>
 					<div class="actions">
@@ -822,6 +826,14 @@
 
 			.pagination a.page {
 				cursor: pointer;
+			}
+			
+			/* 관리자 팝업 첨부파일 다운로드 및 재생 허용 */
+			.attachment-download-btn,
+			.attachment-download-btn *,
+			.attachment-preview-media,
+			.attachment-preview-audio {
+			    pointer-events: auto !important;
 			}
 		</style>
 		<script>

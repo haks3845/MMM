@@ -16,7 +16,10 @@
                FROM BOARD_VOTE V
                WHERE V.BOARD_NO = B.BOARD_NO
             	 AND V.VOTE_TYPE = 'LIKE')
-               AS upCount
+        AS upCount
+        (SELECT COUNT(*)
+		 FROM ATTACHMENT A
+		 WHERE A.BOARD_NO = B.BOARD_NO) AS attachmentCount
 	    FROM BOARD B
 		JOIN MEMBER M
 			ON B.MEMBER_NO = M.MEMBER_NO
@@ -63,7 +66,10 @@
 	            (SELECT COUNT(*)
                 FROM BOARD_VOTE V
                 WHERE V.BOARD_NO = B.BOARD_NO
-                  AND V.VOTE_TYPE = 'LIKE') AS upCount,
+                AND V.VOTE_TYPE = 'LIKE') AS upCount,
+                (SELECT COUNT(*)
+				 FROM ATTACHMENT A
+				 WHERE A.BOARD_NO = B.BOARD_NO) AS attachmentCount,
 	            ROW_NUMBER() OVER (ORDER BY B.BOARD_DATE DESC, B.BOARD_NO DESC) AS rn
 	        FROM BOARD B
 	        JOIN MEMBER M
@@ -97,7 +103,7 @@
 	
 	<!-- 게시글 페이지 이동 -->
 	<select id="selectBoardPage" resultType="kh.rechargetech.mmm.board.model.vo.Board">
-	    SELECT boardNo, memberNo, boardType, boardTitle, boardDate, boardModDate, nickname, replyCount, boardCount, upCount
+	    SELECT boardNo, memberNo, boardType, boardTitle, boardDate, boardModDate, nickname, replyCount, boardCount, upCount, attachmentCount
 	    FROM (SELECT B.BOARD_NO AS boardNo, B.MEMBER_NO AS memberNo, B.BOARD_TYPE AS boardType, B.BOARD_MOD_DATE AS boardModDate,
 	            	 B.BOARD_TITLE AS boardTitle, B.BOARD_DATE AS boardDate, M.NICKNAME AS nickname, B.BOARD_COUNT AS boardCount,
 	           (SELECT COUNT(*)
@@ -109,7 +115,11 @@
 	           (SELECT COUNT(*)
                FROM BOARD_VOTE V
                WHERE V.BOARD_NO = B.BOARD_NO
-                 AND V.VOTE_TYPE = 'LIKE') AS upCount,
+               AND V.VOTE_TYPE = 'LIKE') AS upCount,
+               <!-- 첨부파일 개수 조회 -->
+               (SELECT COUNT(*)
+				FROM ATTACHMENT A
+				WHERE A.BOARD_NO = B.BOARD_NO) AS attachmentCount,
 	           <!-- 최신 게시글 순으로 정렬하면서 각 행에 순번을 부여 -->
 	           ROW_NUMBER() OVER (ORDER BY B.BOARD_DATE DESC, B.BOARD_NO DESC) AS rn
 			   FROM BOARD B
@@ -134,9 +144,11 @@
 	
 	<!-- 게시글 작성 -->
 	<insert id="insertBoard" parameterType="kh.rechargetech.mmm.board.model.vo.Board">
-		INSERT INTO BOARD (BOARD_NO, MEMBER_NO, BOARD_TYPE, BOARD_TITLE,
-        				   BOARD_CON, BOARD_MOD_DATE, BOARD_DATE)
-    	VALUES (SEQ_BOARD_NO.NEXTVAL, #{memberNo}, #{boardType}, #{boardTitle}, #{boardCon}, NULL, SYSDATE)
+	    <selectKey keyProperty="boardNo" resultType="int" order="BEFORE">
+	        SELECT SEQ_BOARD_NO.NEXTVAL FROM DUAL
+	    </selectKey>
+	    INSERT INTO BOARD (BOARD_NO, MEMBER_NO, BOARD_TYPE, BOARD_TITLE, BOARD_CON, BOARD_MOD_DATE, BOARD_DATE)
+	    VALUES (#{boardNo}, #{memberNo}, #{boardType}, #{boardTitle}, #{boardCon}, NULL, SYSDATE)
 	</insert>
 	
 	<!-- 게시글 수정 -->
@@ -150,6 +162,7 @@
 		 	<!-- 일반 게시판(3)일 때만 작성자 본인 여부를 확인 (공지사항은 관리자면 수정 가능) -->
 		    <if test="boardType == 3">
 		        AND MEMBER_NO = #{memberNo}
+		        AND BOARD_STATUS = 'Y'
 		    </if>
 	</update>
 	

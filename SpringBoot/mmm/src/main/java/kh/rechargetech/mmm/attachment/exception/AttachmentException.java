@@ -1,5 +1,12 @@
 package kh.rechargetech.mmm.attachment.exception;
 
-public class AttachmentException {
+public class AttachmentException extends RuntimeException {
 
+    public AttachmentException(String message) {
+        super(message);
+    }
+
+    public AttachmentException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }

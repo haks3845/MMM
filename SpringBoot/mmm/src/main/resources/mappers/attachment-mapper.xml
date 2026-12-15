@@ -1,4 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="kh.rechargetech.mmm.attachment.mapper.AdminMapper">
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kh.rechargetech.mmm.attachment.mapper.AttachmentMapper">
+
+    <resultMap type="kh.rechargetech.mmm.attachment.model.vo.Attachment" id="attachmentResultSet">
+        <id column="FILE_NO" property="fileNo"/>
+        <result column="BOARD_NO" property="boardNo"/>
+        <result column="MSG_NO" property="msgNo"/>
+        <result column="ORIGINAL_NAME" property="originalName"/>
+        <result column="FILE_PATH" property="filePath"/>
+        <result column="FILE_SIZE" property="fileSize"/>
+    </resultMap>
+
+    <!-- 첨부파일 등록 -->
+    <insert id="insertAttachment">
+        INSERT INTO ATTACHMENT
+        VALUES (SEQ_FILE_NO.NEXTVAL, #{boardNo, jdbcType=NUMERIC}, #{msgNo, jdbcType=NUMERIC}, #{originalName}, #{filePath}, #{fileSize})
+    </insert>
+
+    <!-- 게시글 첨부파일 목록 조회 -->
+    <select id="selectBoardAttachmentList" resultMap="attachmentResultSet">
+        SELECT *
+        FROM ATTACHMENT
+        WHERE BOARD_NO = #{boardNo}
+        ORDER BY FILE_NO ASC
+    </select>
+
+    <!-- 게시글 첨부파일 미리보기 및 다운로드 대상 조회 -->
+	<select id="selectBoardAttachmentForDownload" resultMap="attachmentResultSet">
+	    SELECT A.*
+	    FROM ATTACHMENT A
+	    JOIN BOARD B ON A.BOARD_NO = B.BOARD_NO
+	    WHERE A.FILE_NO = #{param1}
+	      AND B.BOARD_TYPE = 3
+	      AND (B.BOARD_STATUS = 'Y' OR (B.BOARD_STATUS = 'N' AND #{param2, jdbcType=VARCHAR} = 'Y'))
+	</select>
+
+    <!-- 게시글 첨부파일 삭제 -->
+    <delete id="deleteBoardAttachment">
+        DELETE FROM ATTACHMENT
+        WHERE BOARD_NO = #{param1}
+          AND FILE_NO = #{param2}
+    </delete>
 </mapper>

@@ -317,10 +317,12 @@
 					</div>
 				</div>
 			</form>
-
 		</section>
-		<footer class="footer">RECHARGETECH · 스마트 에너지 리워드 커뮤니티</footer>
-	</main>
+	<footer class="footer">RECHARGETECH · 스마트 에너지 리워드 커뮤니티</footer>
+</main>
+<!-- Controller에서 전달한 오류 메시지 출력 -->
+<script th:if="${errorMsg != null}" th:inline="javascript">
+	alert(/*[[${errorMsg}]]*/ "");
+</script>
 </body>
-
 </html>

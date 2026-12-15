@@ -13,14 +13,17 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
+import kh.rechargetech.mmm.attachment.exception.AttachmentException;
 import kh.rechargetech.mmm.board.model.vo.Board;
 import kh.rechargetech.mmm.board.model.vo.Reply;
 import kh.rechargetech.mmm.board.service.BoardService;
 import kh.rechargetech.mmm.board.service.ReplyService;
 import kh.rechargetech.mmm.member.model.vo.Member;
+import kh.rechargetech.mmm.attachment.service.AttachmentService;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -29,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class BoardController {
 	private final BoardService boardService;
 	private final ReplyService replyService;
+	private final AttachmentService attachmentService;
 
 	// 게시글
 	// 게시글 목록 조회 / REQ-BRD-001
@@ -97,6 +101,10 @@ public class BoardController {
 			model.addAttribute("upCount", upCount);
 			model.addAttribute("downCount", downCount);
 			model.addAttribute("myVote", myVote);
+		}
+		// 게시글 첨부파일 목록 조회
+		if (board != null && loginUser != null && board.getBoardType() == 3) {
+		    model.addAttribute("attachments", attachmentService.selectBoardAttachmentList(boardNo));
 		}
 		model.addAttribute("board", board);
 		//게시글 타입이 1(공지) 또는 2(DR알람)인지 확인하여 모델에 전달
@@ -171,29 +179,32 @@ public class BoardController {
 		return "board/write";
 	}
 
-	// 게시글 작성
+	// 게시글 작성 및 첨부파일 등록 / REQ-BRD-005
 	@PostMapping("/insert")
-	public String insertBoard(Board board, HttpSession session) {
-		// 로그인 회원 정보 가져오기
-		Member loginUser = (Member) session.getAttribute("loginUser");
-		// 로그인 여부 확인
-		if (loginUser == null) {
-			return "redirect:/board/page";
-		}
-		// 제목 및 내용 입력 확인
-		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
-			return "redirect:/board/write";
-		}
-		// 게시글 작성 회원 번호 설정
-		board.setMemberNo(loginUser.getMemberNo());
-		board.setBoardType(3);								// 자유게시판 : boardtype 3 
-		// 게시글 작성
-		int result = boardService.insertBoard(board);
-		if (result > 0) {
-			return "redirect:/board/page";
-		} else {
-			return "redirect:/board/write";
-		}
+	public String insertBoard(Board board, @RequestParam(value = "files", required = false) MultipartFile[] files, HttpSession session, RedirectAttributes ra) {
+	    // 로그인 회원 정보 가져오기
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    // 로그인 여부 확인
+	    if (loginUser == null) {
+	        return "redirect:/board/page";
+	    }
+	    // 제목 및 내용 입력 확인
+	    if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
+	        return "redirect:/board/write";
+	    }
+	    // 게시글 작성 회원 번호 설정
+	    board.setMemberNo(loginUser.getMemberNo());
+	    board.setBoardType(3);
+	    // 게시글 및 첨부파일 등록
+	    try {
+	        int result = boardService.insertBoard(board, files);
+	        if (result > 0) {
+	            return "redirect:/board/page";
+	        }
+	    } catch (AttachmentException e) {
+	        ra.addFlashAttribute("errorMsg", e.getMessage());
+	    }
+	    return "redirect:/board/write";
 	}
 
 	// 게시글 수정 / REQ-BRD-006
@@ -219,38 +230,49 @@ public class BoardController {
 			ra.addFlashAttribute("errorMsg", "본인이 작성한 게시글만 수정할 수 있습니다.");
 			return "redirect:/board/page";
 		}
+		// 일반 게시글 수정 여부 확인
+		if (board.getBoardType() != 3) {
+		    return "redirect:/board/page";
+		}
+		// 기존 첨부파일 목록 조회 
+		model.addAttribute("attachments", attachmentService.selectBoardAttachmentList(boardNo));
 		model.addAttribute("board", board);
 		return "board/edit";
 	}
 
-	// 게시글 수정
+	// 게시글 및 첨부파일 수정 / REQ-BRD-006
 	@PostMapping("/update")
-	public String updateBoard(Board board, HttpSession session, RedirectAttributes ra) {
-		// 로그인 회원 정보 가져오기
-		Member loginUser = (Member) session.getAttribute("loginUser");
-		// 로그인 여부 확인
-		if (loginUser == null) {
-			ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 수정할 수 있습니다.");
-			return "redirect:/board/page";
-		}
-		// 제목 및 내용 입력 확인
-		if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
-			ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
-			return "redirect:/board/edit?boardNo=" + board.getBoardNo();
-		}
-		// 로그인한 회원 번호 설정
-		board.setMemberNo(loginUser.getMemberNo());
-		// 게시글 수정
-		int result = boardService.updateBoard(board);
-		if (result > 0) {
-			return "redirect:/board/detail?boardNo=" + board.getBoardNo();
-		} else {
-			ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 수정 권한이 없습니다.");
-			return "redirect:/board/page";
-		}
+	public String updateBoard(Board board, @RequestParam(value = "files", required = false) MultipartFile[] files, @RequestParam(value = "deleteFileNos", required = false) List<Integer> deleteFileNos, HttpSession session, RedirectAttributes ra) {
+	    // 로그인 회원 정보 가져오기
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    // 로그인 여부 확인
+	    if (loginUser == null) {
+	        ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 수정할 수 있습니다.");
+	        return "redirect:/board/page";
+	    }
+	    // 제목 및 내용 입력 확인
+	    if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
+	        ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
+	        return "redirect:/board/edit?boardNo=" + board.getBoardNo();
+	    }
+	    // 로그인 회원 번호 및 게시글 유형 설정
+	    board.setMemberNo(loginUser.getMemberNo());
+	    board.setBoardType(3);
+	    // 게시글 및 첨부파일 수정
+	    try {
+	        int result = boardService.updateBoard(board, files, deleteFileNos);
+	        if (result > 0) {
+	            return "redirect:/board/detail?boardNo=" + board.getBoardNo();
+	        }
+	    } catch (AttachmentException e) {
+	        ra.addFlashAttribute("errorMsg", e.getMessage());
+	        return "redirect:/board/edit?boardNo=" + board.getBoardNo();
+	    }
+	    ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 수정 권한이 없습니다.");
+	    return "redirect:/board/page";
 	}
 
-	// 게시글 삭제 / REQ-BRD-007
+	// 게시글 및 첨부파일 삭제 / REQ-BRD-007
 	@PostMapping("/delete")
 	public String deleteBoard(@RequestParam("boardNo") int boardNo, HttpSession session, RedirectAttributes ra) {
 		// 로그인 회원 정보 가져오기

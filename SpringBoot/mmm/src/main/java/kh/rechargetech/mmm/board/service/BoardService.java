@@ -1,10 +1,14 @@
 package kh.rechargetech.mmm.board.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import kh.rechargetech.mmm.attachment.model.vo.Attachment;
+import kh.rechargetech.mmm.attachment.service.AttachmentService;
 import kh.rechargetech.mmm.board.mapper.BoardMapper;
 import kh.rechargetech.mmm.board.mapper.ReplyMapper;
 import kh.rechargetech.mmm.board.model.vo.Board;
@@ -15,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 public class BoardService {
 	private final BoardMapper boardMapper;
 	private final ReplyMapper replyMapper;
+	private final AttachmentService attachmentService;
 	
 
 	// 게시글 목록 조회
@@ -61,10 +66,33 @@ public class BoardService {
 	public int insertBoard(Board board) {
 		return boardMapper.insertBoard(board);
 	}
+	
+	// 게시글 및 첨부파일 등록
+	@Transactional
+	public int insertBoard(Board board, MultipartFile[] files) {
+	    int result = boardMapper.insertBoard(board);
+	    if (result == 1) {
+	        attachmentService.insertBoardAttachments(board.getBoardNo(), files);
+	    }
+	    return result;
+	}
 
 	// 게시글 수정
 	public int updateBoard(Board board) {
 	    return boardMapper.updateBoard(board);
+	}
+	
+	// 게시글 및 첨부파일 수정
+	@Transactional
+	public int updateBoard(Board board, MultipartFile[] files, List<Integer> deleteFileNos) {
+	    int result = boardMapper.updateBoard(board);
+	    if (result == 1) {
+	        // 기존 첨부파일 삭제
+	        attachmentService.deleteBoardAttachments(board.getBoardNo(), deleteFileNos);
+	        // 신규 첨부파일 등록
+	        attachmentService.insertBoardAttachments(board.getBoardNo(), files);
+	    }
+	    return result;
 	}
 
 	// 게시글 삭제 및 연결된 데이터 일괄 삭제
@@ -79,6 +107,15 @@ public class BoardService {
 	    replyMapper.deleteReplyList(boardNo);
 	    // 추천 및 비추천 일괄 삭제
 	    boardMapper.deleteVoteList(boardNo);
+	    // 첨부파일 목록 조회
+	    List<Attachment> attachments = attachmentService.selectBoardAttachmentList(boardNo);
+	    List<Integer> deleteFileNos = new ArrayList<>();
+	    // 삭제할 첨부파일 번호 추출
+	    for (Attachment attachment : attachments) {
+	        deleteFileNos.add(attachment.getFileNo());
+	    }
+	    // 첨부파일 일괄 삭제
+	    attachmentService.deleteBoardAttachments(boardNo, deleteFileNos);
 	    // 게시글 삭제
 	    int result = boardMapper.deleteBoard(boardNo, memberNo);
 	    // 게시글 삭제 실패 시 롤백
