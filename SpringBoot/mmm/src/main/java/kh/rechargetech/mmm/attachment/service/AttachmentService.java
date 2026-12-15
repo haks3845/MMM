@@ -37,7 +37,7 @@ public class AttachmentService {
 
     private final AttachmentMapper attachmentMapper;
 
-    @Value("${file.upload.attachment-dir:C:/upload/}")
+    @Value("${file.upload.attachment-dir:D:/mmmFileData/Attachment}")
     private String uploadDir;
     // 허용 첨부파일 확장자
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of("jpg", "jpeg", "png", "gif", "webp", "mp4", "webm", "mp3", "wav", "pdf", "hwp", "hwpx", "docx", "xlsx", "pptx", "txt");
