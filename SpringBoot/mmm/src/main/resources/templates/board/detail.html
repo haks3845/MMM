@@ -593,7 +593,7 @@
 	</th:block>
 	<main class="container">
 		<div class="breadcrumb">
-			<a th:href="${board.boardType == 1 or board.boardType == 2} ? @{/notice} : @{/board/page}" th:text="${board.boardType == 1 or board.boardType == 2} ? '공지 및 DR알람' : '자유게시판'">자유게시판</a>
+			<a th:href="${board.boardType == 1 or board.boardType == 2} ? @{/notice/page} : @{/board/page}" th:text="${board.boardType == 1 or board.boardType == 2} ? '공지 및 DR알람' : '자유게시판'">자유게시판</a>
    			<span>&gt;</span>
 			<span>게시글상세</span>
 		</div>
@@ -648,7 +648,7 @@
 					</form>
 				</div>
 				<div class="article-actions">
-					<a class="btn" th:href="${board.boardType == 1 or board.boardType == 2} ? @{/notice} : @{/board/page}">&lt; 목록으로</a>
+					<a class="btn" th:href="${board.boardType == 1 or board.boardType == 2} ? @{/notice/page} : @{/board/page}">&lt; 목록으로</a>
 					<div class="actions">
 						<!-- 본인이 작성한 일반 게시글에서만 수정 / 삭제 버튼 표시 -->
 						<!-- <a class="btn btn-outline" th:if="${isNotice and session.loginUser != null and session.loginUser.isAdmin == 'Y'}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a> -->

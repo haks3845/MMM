@@ -726,9 +726,9 @@
 		        <div class="toolbar">
 		        	<!-- 공지 게시판일 때만 말머리 필터 탭 노출 -->
 					<div class="notice-filter-tabs" th:if="${isNotice != null and isNotice}" style="display: flex; gap: 8px; margin-bottom: 16px;">
-					    <a th:href="@{/notice}" class="btn" th:classappend="${boardType == null} ? 'btn-primary' : 'btn-quiet'">전체</a>
-					    <a th:href="@{/notice(boardType=1)}" class="btn" th:classappend="${boardType == 1} ? 'btn-primary' : 'btn-quiet'">공지</a>
-					    <a th:href="@{/notice(boardType=2)}" class="btn" th:classappend="${boardType == 2} ? 'btn-primary' : 'btn-quiet'">DR알람</a>
+					    <a th:href="@{/notice/page}" class="btn" th:classappend="${boardType == null} ? 'btn-primary' : 'btn-quiet'">전체</a>
+					    <a th:href="@{/notice/page(boardType=1)}" class="btn" th:classappend="${boardType == 1} ? 'btn-primary' : 'btn-quiet'">공지</a>
+					    <a th:href="@{/notice/page(boardType=2)}" class="btn" th:classappend="${boardType == 2} ? 'btn-primary' : 'btn-quiet'">DR알람</a>
 					</div>
 		            <div class="count">
 		            	<span th:text="${keyword != null ? '검색 결과' : '전체 게시글'}">전체 게시글</span>
@@ -804,21 +804,21 @@
 		
 					<th:block th:if="${currentPage > 1}">
 						<!-- 첫 페이지 -->
-						<a class="page" aria-label="첫 페이지" th:href="${isNotice} ? @{/notice(page=1, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=1)} : @{/board/search(searchType=${searchType},keyword=${keyword},page=1)})">&laquo;</a>
+						<a class="page" aria-label="첫 페이지" th:href="${isNotice} ? @{/notice/page(page=1, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=1)} : @{/board/search(searchType=${searchType},keyword=${keyword},page=1)})">&laquo;</a>
 						<!-- 이전 페이지 -->
-						<a class="page" aria-label="이전 페이지" th:href="${isNotice} ? @{/notice(page=${currentPage - 1}, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${currentPage - 1})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage - 1})})">&lsaquo;</a>
+						<a class="page" aria-label="이전 페이지" th:href="${isNotice} ? @{/notice/page(page=${currentPage - 1}, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${currentPage - 1})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage - 1})})">&lsaquo;</a>
 					</th:block>
 					<th:block th:each="p : ${#numbers.sequence(start,end)}">
 						<!-- 일반 페이지 번호 (공지 또는 일반 목록) -->
-						<a class="page" th:if="${keyword == null}" th:classappend="${p == currentPage ? 'active' : ''}" th:attr="aria-current=${p == currentPage ? 'page' : null}" th:href="${isNotice} ? @{/notice(page=${p}, boardType=${boardType})} : @{/board/page(page=${p})}" th:text="${p}">1</a>
+						<a class="page" th:if="${keyword == null}" th:classappend="${p == currentPage ? 'active' : ''}" th:attr="aria-current=${p == currentPage ? 'page' : null}" th:href="${isNotice} ? @{/notice/page(page=${p}, boardType=${boardType})} : @{/board/page(page=${p})}" th:text="${p}">1</a>
 						<!-- 검색 결과 페이지 번호 -->
 						<a class="page" th:if="${keyword != null}" th:classappend="${p == currentPage ? 'active' : ''}"	th:attr="aria-current=${p == currentPage ? 'page' : null}" th:href="@{/board/search(searchType=${searchType},keyword=${keyword},page=${p})}" th:text="${p}">1</a>
 					</th:block>
 					<th:block th:if="${currentPage < maxPage}">
 						<!-- 다음 페이지 -->
-						<a class="page" aria-label="다음 페이지" th:href="${isNotice} ? @{/notice(page=${currentPage + 1}, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${currentPage + 1})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage + 1})})">&rsaquo;</a>
+						<a class="page" aria-label="다음 페이지" th:href="${isNotice} ? @{/notice/page(page=${currentPage + 1}, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${currentPage + 1})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage + 1})})">&rsaquo;</a>
 						<!-- 마지막 페이지 -->
-						<a class="page" aria-label="마지막 페이지" th:href="${isNotice} ? @{/notice(page=${maxPage}, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${maxPage})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${maxPage})})">&raquo;</a>
+						<a class="page" aria-label="마지막 페이지" th:href="${isNotice} ? @{/notice/page(page=${maxPage}, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${maxPage})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${maxPage})})">&raquo;</a>
 					</th:block>
 					<span class="page disabled" th:if="${currentPage == maxPage}">&rsaquo;</span>
 					<span class="page disabled" th:if="${currentPage == maxPage}">&raquo;</span>
