@@ -1,0 +1,331 @@
+<!-- 첨부파일 등록 공통 Fragment -->
+<section xmlns:th="http://www.thymeleaf.org" th:fragment="upload" class="attachment-panel">
+    <!-- 첨부파일 제목 및 개수 -->
+    <div class="attachment-header">
+        <span class="attachment-title">콘텐츠 첨부</span>
+        <span class="attachment-count"><strong id="attachment-count">0</strong> / 5개</span>
+    </div>
+    <!-- 첨부파일 유형 선택 -->
+    <div class="attachment-tabs">
+        <!-- 이미지 -->
+        <button type="button" class="attachment-tab active" data-type="image" aria-pressed="true">
+            <svg class="attachment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="m21 15-5-5L5 21"/>
+            </svg>이미지
+        </button>
+        <!-- 동영상 -->
+        <button type="button" class="attachment-tab" data-type="video" aria-pressed="false">
+            <svg class="attachment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="3"/>
+                <path d="m10 8 6 4-6 4z"/>
+            </svg>동영상
+        </button>
+        <!-- 일반 파일 -->
+        <button type="button" class="attachment-tab" data-type="file" aria-pressed="false">
+            <svg class="attachment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21 11-9 9a6 6 0 0 1-8-8l10-10a4 4 0 0 1 6 6L10 18a2 2 0 0 1-3-3l9-9"/>
+            </svg>파일
+        </button>
+        <!-- 유튜브 -->
+        <button type="button" class="attachment-tab" data-type="youtube" aria-pressed="false">
+            <svg class="attachment-icon attachment-youtube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="4"/>
+                <path d="m10 9 5 3-5 3z"/>
+            </svg>유튜브
+        </button>
+        <!-- 외부 링크 -->
+        <button type="button" class="attachment-tab" data-type="link" aria-pressed="false">
+            <svg class="attachment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2"/>
+                <path d="M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/>
+            </svg>외부 링크
+        </button>
+    </div>
+    <!-- 파일 선택 영역 -->
+    <div class="attachment-dropzone" id="attachment-dropzone">
+        <svg class="attachment-icon" id="attachment-drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="m21 15-5-5L5 21"/>
+        </svg>
+        <p class="attachment-drop-title" id="attachment-drop-title">이미지를 끌어다 놓거나 선택하세요.</p>
+        <p class="attachment-extensions" id="attachment-extensions">JPG, JPEG, PNG, GIF, WEBP</p>
+        <button type="button" class="attachment-select-btn" id="attachment-select-btn">파일 선택</button>
+    </div>
+    <!-- 파일 선택용 input -->
+    <input type="file" id="attachment-picker" multiple hidden>
+    <!-- 서버 전송용 input -->
+    <input type="file" id="attachment-files" name="files" multiple hidden>
+    <!-- 유튜브 및 외부 링크 입력 영역 -->
+    <div class="attachment-url-panel" id="attachment-url-panel" hidden>
+        <label class="attachment-url-label" id="attachment-url-label" for="attachment-url">유튜브 영상 URL</label>
+        <div class="attachment-url-row">
+            <input type="text" class="attachment-url-input" id="attachment-url" placeholder="URL을 입력하세요." disabled>
+            <button type="button" class="attachment-url-btn" id="attachment-url-btn" disabled>삽입</button>
+        </div>
+        <p class="attachment-help">에디터 및 링크 미리보기 기능 구현 후 사용할 수 있습니다.</p>
+    </div>
+    <!-- 기존에 등록된 첨부파일 목록 -->
+	<ul class="attachment-list" id="attachment-existing-list" hidden>
+	    <li class="attachment-item" th:each="attachment : ${attachments}" th:attr="data-file-no=${attachment.fileNo}, data-file-size=${attachment.fileSize}">
+	        <span class="attachment-file-icon">
+	            <svg class="attachment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+	                <path d="m21 11-9 9a6 6 0 0 1-8-8l10-10a4 4 0 0 1 6 6L10 18a2 2 0 0 1-3-3l9-9"/>
+	            </svg>
+	        </span>
+	        <span class="attachment-name" th:text="${attachment.originalName}" th:title="${attachment.originalName}"></span>
+	        <span class="attachment-size"></span>
+	        <button type="button" class="attachment-remove-btn" aria-label="기존 첨부파일 삭제">✕</button>
+	    </li>
+	</ul>
+	<!-- 새로 선택한 첨부파일 목록 -->
+	<ul class="attachment-list" id="attachment-list"></ul>
+    <!-- 첨부파일 안내 및 오류 메시지 -->
+    <p class="attachment-help">최대 5개 · 파일당 10MB 이하 · 전체 최대 50MB</p>
+    <p class="attachment-error" id="attachment-error" aria-live="polite" hidden></p>
+    <script>
+        (() => {
+            'use strict';
+            // 첨부파일 등록 / REQ-BRD-019
+            // 첨부파일 공통 HTML 요소 조회
+            const panel = document.currentScript.closest('.attachment-panel');
+            const tabs = panel.querySelectorAll('.attachment-tab');
+            const picker = panel.querySelector('#attachment-picker');
+            const fileInput = panel.querySelector('#attachment-files');
+            const selectBtn = panel.querySelector('#attachment-select-btn');
+            const dropzone = panel.querySelector('#attachment-dropzone');
+            const dropTitle = panel.querySelector('#attachment-drop-title');
+            const extensions = panel.querySelector('#attachment-extensions');
+            const fileList = panel.querySelector('#attachment-list');
+            const existingFileList = panel.querySelector('#attachment-existing-list');
+            const fileCount = panel.querySelector('#attachment-count');
+            const errorMessage = panel.querySelector('#attachment-error');
+            const urlPanel = panel.querySelector('#attachment-url-panel');
+            const urlLabel = panel.querySelector('#attachment-url-label');
+            const urlInput = panel.querySelector('#attachment-url');
+            // 첨부파일 개수 및 용량 제한
+            const MAX_FILES = 5;
+            const MAX_FILE_SIZE = 10 * 1024 * 1024;
+            // 첨부파일 유형별 허용 확장자
+            const fileTypes = {
+                image: {
+                    extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+                    title: '이미지를 끌어다 놓거나 선택하세요.'
+                },
+                video: {
+                    extensions: ['mp4', 'webm'],
+                    title: '동영상을 끌어다 놓거나 선택하세요.'
+                },
+                file: {
+                    extensions: ['pdf', 'hwp', 'hwpx', 'docx', 'xlsx', 'pptx', 'txt', 'mp3', 'wav'],
+                    title: '파일을 끌어다 놓거나 선택하세요.'
+                }
+            };
+            // 현재 선택된 유형 및 첨부파일 목록
+            let activeType = 'image';
+            const selectedFiles = [];
+            // 첨부파일 오류 메시지 출력
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.hidden = !message;
+            }
+            // 첨부파일 확장자 확인
+            function getExtension(fileName) {
+                return fileName.includes('.') ? fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase() : '';
+            }
+            // 첨부파일 유형 확인
+            function getFileType(file) {
+                const extension = getExtension(file.name);
+                for (const type of Object.keys(fileTypes)) {
+                    if (fileTypes[type].extensions.includes(extension)) {
+                        return type;
+                    }
+                }
+                return null;
+            }
+            // 첨부파일 용량 표시
+            function formatFileSize(size) {
+                if (size >= 1024 * 1024) {
+                    return (size / (1024 * 1024)).toFixed(2) + ' MB';
+                }
+                if (size >= 1024) {
+                    return (size / 1024).toFixed(1) + ' KB';
+                }
+                return size + ' B';
+            }
+            // 첨부파일 유형 변경
+            function changeType(type) {
+                activeType = type;
+                showError('');
+                tabs.forEach(tab => {
+                    const active = tab.dataset.type === type;
+                    tab.classList.toggle('active', active);
+                    tab.setAttribute('aria-pressed', String(active));
+                });
+                // 유튜브 및 외부 링크 선택
+                if (type === 'youtube' || type === 'link') {
+                    dropzone.hidden = true;
+                    urlPanel.hidden = false;
+                    urlLabel.textContent = type === 'youtube' ? '유튜브 영상 URL' : '외부 사이트 URL';
+                    urlInput.placeholder = type === 'youtube' ? 'https://www.youtube.com/watch?v=...' : 'https://example.com';
+                    urlInput.value = '';
+                    return;
+                }
+                // 파일 첨부 유형 선택
+                dropzone.hidden = false;
+                urlPanel.hidden = true;
+                const config = fileTypes[type];
+                dropTitle.textContent = config.title;
+                extensions.textContent = config.extensions.join(', ').toUpperCase();
+                // 유형별 파일 선택 확장자 지정
+                picker.accept = config.extensions.map(extension => '.' + extension).join(',');
+                // 선택한 유형의 아이콘 출력
+                const selectedTab = panel.querySelector('.attachment-tab[data-type="' + type + '"]');
+                const icon = selectedTab.querySelector('svg').cloneNode(true);
+                icon.id = 'attachment-drop-icon';
+                panel.querySelector('#attachment-drop-icon').replaceWith(icon);
+            }
+            // 첨부파일 유효성 검사 및 목록 추가
+            function addFiles(files) {
+                const errors = [];
+                for (const file of files) {
+                    // 첨부파일 최대 개수 확인
+                    if (existingFileList.children.length + selectedFiles.length >= MAX_FILES) {
+                        errors.push('첨부파일은 최대 5개까지 등록할 수 있습니다.');
+                        break;
+                    }
+                    // 허용 확장자 확인
+                    if (getFileType(file) !== activeType) {
+                        errors.push(file.name + ' : 현재 선택한 유형에서 허용하지 않는 파일입니다.');
+                        continue;
+                    }
+                    // 빈 파일 및 용량 확인
+                    if (file.size === 0) {
+                        errors.push(file.name + ' : 내용이 없는 파일입니다.');
+                        continue;
+                    }
+                    if (file.size > MAX_FILE_SIZE) {
+                        errors.push(file.name + ' : 파일당 최대 용량은 10MB입니다.');
+                        continue;
+                    }
+                    // 동일 파일 중복 등록 방지
+                    const duplicate = selectedFiles.some(saved => saved.name === file.name && saved.size === file.size && saved.lastModified === file.lastModified);
+                    if (duplicate) {
+                        errors.push(file.name + ' : 이미 선택한 파일입니다.');
+                        continue;
+                    }
+                    selectedFiles.push(file);
+                }
+                // 첨부파일 목록 및 오류 출력
+                renderFiles();
+                showError(errors.join(' / '));
+            }
+            // 서버 전송용 첨부파일 input 갱신
+            function syncFiles() {
+                const dataTransfer = new DataTransfer();
+                selectedFiles.forEach(file => {
+                    dataTransfer.items.add(file);
+                });
+                fileInput.files = dataTransfer.files;
+            }
+            // 첨부파일 목록 출력
+            function renderFiles() {
+                fileList.replaceChildren();
+                selectedFiles.forEach((file, index) => {
+                    const type = getFileType(file);
+                    // 첨부파일 목록 항목 생성
+                    const item = document.createElement('li');
+                    item.className = 'attachment-item';
+                    // 첨부파일 유형 아이콘 생성
+                    const iconBox = document.createElement('span');
+                    iconBox.className = 'attachment-file-icon ' + (getExtension(file.name) === 'pdf' ? 'pdf' : type);
+                    const typeTab = panel.querySelector('.attachment-tab[data-type="' + type + '"]');
+                    iconBox.append(typeTab.querySelector('svg').cloneNode(true));
+                    // 첨부파일명 출력
+                    const name = document.createElement('span');
+                    name.className = 'attachment-name';
+                    name.textContent = file.name;
+                    name.title = file.name;
+                    // 첨부파일 용량 출력
+                    const size = document.createElement('span');
+                    size.className = 'attachment-size';
+                    size.textContent = formatFileSize(file.size);
+                    // 선택한 첨부파일 삭제 버튼
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.className = 'attachment-remove-btn';
+                    removeBtn.textContent = '✕';
+                    removeBtn.setAttribute('aria-label', file.name + ' 삭제');
+                    removeBtn.addEventListener('click', () => {
+                        selectedFiles.splice(index, 1);
+                        showError('');
+                        renderFiles();
+                    });
+                    item.append(iconBox, name, size, removeBtn);
+                    fileList.append(item);
+                });
+                // 전체 첨부파일 개수 갱신
+                fileCount.textContent = existingFileList.children.length + selectedFiles.length;
+				existingFileList.hidden = existingFileList.children.length === 0;
+                // 서버 전송용 파일 목록 갱신
+                syncFiles();
+            }
+        	 // 기존에 등록된 첨부파일 관리
+            Array.from(existingFileList.children).forEach(item => {
+                // 기존 첨부파일 용량 출력
+                const size = Number(item.dataset.fileSize);
+                item.querySelector('.attachment-size').textContent = formatFileSize(size);
+                // 기존 첨부파일 삭제 버튼
+                item.querySelector('.attachment-remove-btn').addEventListener('click', () => {
+                    // 삭제할 첨부파일 번호 전달
+                    const deleteInput = document.createElement('input');
+                    deleteInput.type = 'hidden';
+                    deleteInput.name = 'deleteFileNos';
+                    deleteInput.value = item.dataset.fileNo;
+                    panel.append(deleteInput);
+                    // 화면에서 첨부파일 제거
+                    item.remove();
+                    showError('');
+                    renderFiles();
+                });
+            });
+            // 첨부파일 유형 선택 이벤트
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    changeType(tab.dataset.type);
+                });
+            });
+            // 파일 선택 버튼
+            selectBtn.addEventListener('click', () => {
+                picker.click();
+            });
+            // 선택한 파일 추가
+            picker.addEventListener('change', () => {
+                addFiles(picker.files);
+                picker.value = '';
+            });
+            // 드래그 앤 드롭 기본 동작 방지
+            dropzone.addEventListener('dragover', event => {
+                event.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+            // 드래그 영역 벗어나기
+            dropzone.addEventListener('dragleave', event => {
+                if (!dropzone.contains(event.relatedTarget)) {
+                    dropzone.classList.remove('dragover');
+                }
+            });
+            // 드래그 앤 드롭 파일 추가
+            dropzone.addEventListener('drop', event => {
+                event.preventDefault();
+                dropzone.classList.remove('dragover');
+                addFiles(event.dataTransfer.files);
+            });
+            // 최초 화면은 이미지 첨부 영역으로 설정
+            changeType('image');
+            renderFiles();
+        })();
+    </script>
+</section>

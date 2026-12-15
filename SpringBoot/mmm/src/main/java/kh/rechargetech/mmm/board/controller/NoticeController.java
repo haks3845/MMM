@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import kh.rechargetech.mmm.board.model.service.BoardService;
 import kh.rechargetech.mmm.board.model.vo.Board;
+import kh.rechargetech.mmm.board.service.BoardService;
 import kh.rechargetech.mmm.common.util.PaginationUtil;
 import lombok.RequiredArgsConstructor;
 

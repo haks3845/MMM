@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>게시글 상세 - RECHARGETECH</title>
+<link rel="stylesheet" th:href="@{/css/attachment.css}">
 <style>
 	:root {
 		--ink: #101b30;
@@ -621,6 +622,10 @@
 					</div>
 				</div>
 				<div class="article-body" th:text="${board.boardCon}">게시글 내용</div>
+				<!-- 일반 게시글 첨부파일 조회 영역 -->
+				<th:block th:if="${board.boardType == 3 and loggedIn and attachments != null}">
+				    <th:block th:replace="~{attachment/display :: display(${attachments})}"></th:block>
+				</th:block>
 				<div class="vote-row" th:if="${board.boardType != 1 and board.boardType != 2}">
 					<form method="post" class="inline-form" th:action="@{/board/vote}" data-vote-form>
 						<input type="hidden" name="boardNo" th:value="${board.boardNo}">

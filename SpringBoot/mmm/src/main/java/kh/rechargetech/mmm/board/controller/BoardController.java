@@ -16,10 +16,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
-import kh.rechargetech.mmm.board.model.service.BoardService;
-import kh.rechargetech.mmm.board.model.service.ReplyService;
 import kh.rechargetech.mmm.board.model.vo.Board;
 import kh.rechargetech.mmm.board.model.vo.Reply;
+import kh.rechargetech.mmm.board.service.BoardService;
+import kh.rechargetech.mmm.board.service.ReplyService;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 
@@ -196,7 +196,7 @@ public class BoardController {
 		}
 	}
 
-	// 게시글 수정 REQ-BRD-006
+	// 게시글 수정 / REQ-BRD-006
 	// 게시글 수정 화면 이동
 	@GetMapping("/edit")
 	public String editBoard(@RequestParam("boardNo") int boardNo, HttpSession session, Model model, RedirectAttributes ra) {
@@ -300,7 +300,17 @@ public class BoardController {
 		return ResponseEntity.ok(response);
 	}
 
-	// 부적절한 게시글 숨김 처리 (관리자) / REQ-BRD-012
+	// 인기 게시글 조회 / 요구사항X
+	private void addPopularBoardList(Model model) {
+		// 추천 인기 게시글 조회
+		model.addAttribute("popularUpList", boardService.selectPopularUpList());
+		// 댓글 인기 게시글 조회
+		model.addAttribute("popularReplyList", boardService.selectPopularReplyList());
+		// 조회 인기 게시글 조회
+		model.addAttribute("popularViewList", boardService.selectPopularViewList());
+	}
+	
+	// 부적절한 게시글 숨김 처리 (관리자) / REQ-BRD-012 
 	@PostMapping("/admin/delete")
 	public String adminDeleteBoard(@RequestParam("boardNo") int boardNo, HttpSession session, RedirectAttributes ra) {
 		Member loginUser = (Member) session.getAttribute("loginUser");
@@ -315,16 +325,6 @@ public class BoardController {
 			ra.addFlashAttribute("errorMsg", "게시글 숨김 처리에 실패했습니다.");
 		}
 		return "redirect:/board/page";
-	}
-
-	// 인기 게시글 조회
-	private void addPopularBoardList(Model model) {
-		// 추천 인기 게시글 조회
-		model.addAttribute("popularUpList", boardService.selectPopularUpList());
-		// 댓글 인기 게시글 조회
-		model.addAttribute("popularReplyList", boardService.selectPopularReplyList());
-		// 조회 인기 게시글 조회
-		model.addAttribute("popularViewList", boardService.selectPopularViewList());
 	}
 	
 	// 게시글 수정 (관리자)
@@ -342,7 +342,6 @@ public class BoardController {
 			ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
 			return "redirect:/board/edit?boardNo=" + board.getBoardNo();
 		}
-	
 		// 게시글 수정
 		int result = boardService.updateBoard(board);
 		if (result > 0) {

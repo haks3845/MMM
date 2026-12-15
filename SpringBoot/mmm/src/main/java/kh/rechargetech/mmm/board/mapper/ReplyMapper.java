@@ -1,4 +1,4 @@
-package kh.rechargetech.mmm.board.model.mapper;
+package kh.rechargetech.mmm.board.mapper;
 
 import java.util.List;
 

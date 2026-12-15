@@ -1,4 +1,4 @@
-package kh.rechargetech.mmm.msg.model.mapper;
+package kh.rechargetech.mmm.msg.mapper;
 
 import java.util.List;
 import java.util.Map;

@@ -7,10 +7,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
-import kh.rechargetech.mmm.board.model.service.BoardService;
-import kh.rechargetech.mmm.board.model.service.ReplyService;
 import kh.rechargetech.mmm.board.model.vo.Board;
 import kh.rechargetech.mmm.board.model.vo.Reply;
+import kh.rechargetech.mmm.board.service.BoardService;
+import kh.rechargetech.mmm.board.service.ReplyService;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 

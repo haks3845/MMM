@@ -25,4 +25,7 @@ public class Board {
     private int replyCount;
     private int boardCount;
     private int upCount;
+    
+    // 첨부파일 개수
+    private int attachmentCount;
 }

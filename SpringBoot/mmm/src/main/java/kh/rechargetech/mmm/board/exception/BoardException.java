@@ -1,4 +1,4 @@
-package kh.rechargetech.mmm.board.model.exception;
+package kh.rechargetech.mmm.board.exception;
 
 public class BoardException extends RuntimeException {
 	public BoardException() {}

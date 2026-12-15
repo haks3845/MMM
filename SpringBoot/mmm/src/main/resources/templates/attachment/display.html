@@ -1,0 +1,66 @@
+<!-- 첨부파일 조회 공통 Fragment -->
+<section xmlns:th="http://www.thymeleaf.org" th:fragment="display(attachments)" class="attachment-panel" th:if="${attachments != null and !#lists.isEmpty(attachments)}">
+    <!-- 첨부파일 제목 및 개수 -->
+    <div class="attachment-header">
+        <span class="attachment-title">첨부파일</span>
+        <span class="attachment-count"><strong th:text="${#lists.size(attachments)}">0</strong>개</span>
+    </div>
+    <!-- 첨부파일 목록 -->
+    <ul class="attachment-list">
+        <li th:each="attachment : ${attachments}">
+            <div class="attachment-item">
+                <!-- 첨부파일 유형별 아이콘 -->
+                <span class="attachment-file-icon" th:classappend="${attachment.displayType}">
+                    <!-- 이미지 및 움짤 아이콘 -->
+                    <svg th:if="${attachment.displayType == 'image'}" class="attachment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="3"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <path d="m21 15-5-5L5 21"/>
+                    </svg>
+                    <!-- 동영상 아이콘 -->
+                    <svg th:if="${attachment.displayType == 'video'}" class="attachment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="3"/>
+                        <path d="m10 8 6 4-6 4z"/>
+                    </svg>
+                    <!-- 음성 파일 아이콘 -->
+                    <svg th:if="${attachment.displayType == 'audio'}" class="attachment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18V5l12-2v13"/>
+                        <ellipse cx="6" cy="18" rx="3" ry="3"/>
+                        <ellipse cx="18" cy="16" rx="3" ry="3"/>
+                    </svg>
+                    <!-- 일반 파일 아이콘 -->
+                    <svg th:if="${attachment.displayType == 'file' or attachment.displayType == 'pdf'}" class="attachment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <path d="M14 2v6h6"/>
+                        <path d="M8 13h8M8 17h8"/>
+                    </svg>
+                </span>
+                <!-- 첨부파일명 -->
+                <span class="attachment-name" th:text="${attachment.originalName}" th:title="${attachment.originalName}"></span>
+                <!-- 첨부파일 용량 -->
+                <span class="attachment-size" th:if="${attachment.fileSize >= 1048576}" th:text="${#numbers.formatDecimal(attachment.fileSize / 1048576.0, 1, 2) + ' MB'}"></span>
+                <span class="attachment-size" th:if="${attachment.fileSize >= 1024 and attachment.fileSize < 1048576}" th:text="${#numbers.formatDecimal(attachment.fileSize / 1024.0, 1, 1) + ' KB'}"></span>
+                <span class="attachment-size" th:if="${attachment.fileSize < 1024}" th:text="${attachment.fileSize + ' B'}"></span>
+                <!-- 첨부파일 다운로드 -->
+                <a class="attachment-download-btn" th:href="@{/attachment/board/download(fileNo=${attachment.fileNo})}">
+                    <svg class="attachment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v12"/>
+                        <path d="m7 10 5 5 5-5"/>
+                        <path d="M4 16v4h16v-4"/>
+                    </svg>
+                    다운로드
+                </a>
+            </div>
+            <!-- 이미지 및 움짤 미리보기 -->
+            <img th:if="${attachment.displayType == 'image'}" class="attachment-preview" th:src="@{/attachment/board/preview(fileNo=${attachment.fileNo})}" th:alt="${attachment.originalName}" loading="lazy">
+            <!-- 동영상 재생 -->
+            <video th:if="${attachment.displayType == 'video'}" class="attachment-preview" th:src="@{/attachment/board/preview(fileNo=${attachment.fileNo})}" controls preload="metadata" playsinline>
+                해당 브라우저에서는 동영상 재생을 지원하지 않습니다.
+            </video>
+            <!-- 음성 파일 재생 -->
+            <audio th:if="${attachment.displayType == 'audio'}" class="attachment-preview" th:src="@{/attachment/board/preview(fileNo=${attachment.fileNo})}" controls preload="metadata">
+                해당 브라우저에서는 음성 재생을 지원하지 않습니다.
+            </audio>
+        </li>
+    </ul>
+</section>

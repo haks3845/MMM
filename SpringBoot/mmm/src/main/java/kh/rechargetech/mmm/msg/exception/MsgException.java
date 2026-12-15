@@ -1,4 +1,4 @@
-package kh.rechargetech.mmm.msg.model.exception;
+package kh.rechargetech.mmm.msg.exception;
 
 public class MsgException extends RuntimeException {
 

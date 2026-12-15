@@ -1,12 +1,12 @@
-package kh.rechargetech.mmm.board.model.service;
+package kh.rechargetech.mmm.board.service;
 
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import kh.rechargetech.mmm.board.model.mapper.BoardMapper;
-import kh.rechargetech.mmm.board.model.mapper.ReplyMapper;
+import kh.rechargetech.mmm.board.mapper.BoardMapper;
+import kh.rechargetech.mmm.board.mapper.ReplyMapper;
 import kh.rechargetech.mmm.board.model.vo.Board;
 import lombok.RequiredArgsConstructor;
 
@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 public class BoardService {
 	private final BoardMapper boardMapper;
 	private final ReplyMapper replyMapper;
+	
 
 	// 게시글 목록 조회
 	public List<Board> selectBoardList() {

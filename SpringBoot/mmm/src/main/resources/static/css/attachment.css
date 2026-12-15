@@ -1,0 +1,374 @@
+@charset "UTF-8";
+
+/* 첨부파일 공통 영역 */
+.attachment-panel {
+    margin-bottom: 23px;
+    min-width: 0;
+}
+
+.attachment-panel [hidden] {
+    display: none !important;
+}
+
+/* 첨부파일 제목 및 개수 */
+.attachment-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.attachment-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #101b30;
+}
+
+.attachment-count {
+    font-size: 13px;
+    color: #647990;
+}
+
+.attachment-count strong {
+    color: #167bea;
+}
+
+/* 첨부파일 유형 선택 영역 */
+.attachment-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+}
+
+/* 첨부파일 유형 선택 버튼 */
+.attachment-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    min-height: 38px;
+    border: 1px solid #d5e6fa;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #536980;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.attachment-tab:hover {
+    background: #edf6ff;
+    border-color: #8fc5ef;
+}
+
+/* 선택된 첨부파일 유형 */
+.attachment-tab.active {
+    background: #dff1fc;
+    border-color: #79b7ed;
+    color: #0075af;
+}
+
+/* 첨부파일 아이콘 */
+.attachment-icon {
+    display: inline-block;
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.attachment-youtube-icon {
+    color: #dc2626;
+}
+
+/* 파일 선택 및 드래그 앤 드롭 영역 */
+.attachment-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 145px;
+    padding: 22px 16px;
+    border: 1px dashed #8fc5ef;
+    border-radius: 10px;
+    background: #f0f7fe;
+    text-align: center;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.attachment-dropzone.dragover {
+    background: #dff1fc;
+    border-color: #167bea;
+}
+
+.attachment-dropzone > .attachment-icon {
+    width: 32px;
+    height: 32px;
+    color: #1685ed;
+}
+
+/* 파일 선택 안내 문구 */
+.attachment-drop-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #354e67;
+}
+
+.attachment-extensions {
+    margin: 0;
+    font-size: 12px;
+    color: #8294a7;
+}
+
+/* 파일 선택 버튼 */
+.attachment-select-btn {
+    padding: 7px 18px;
+    border: 1px solid #8fc5ef;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #007fba;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.attachment-select-btn:hover {
+    background: #e5f2ff;
+}
+
+/* 선택된 첨부파일 목록 */
+.attachment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 첨부파일 목록 항목 */
+.attachment-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 13px;
+    border: 1px solid #dce6f0;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+/* 파일 종류 표시 */
+.attachment-file-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    background: #e2f0fd;
+    color: #167bea;
+}
+
+.attachment-file-icon.image {
+    background: #e2f5ed;
+    color: #17805b;
+}
+
+.attachment-file-icon.video {
+    background: #eee9ff;
+    color: #7955c7;
+}
+
+.attachment-file-icon.pdf {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* 첨부파일명 */
+.attachment-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #354e67;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 첨부파일 용량 */
+.attachment-size {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: #647990;
+}
+
+/* 첨부파일 삭제 버튼 */
+.attachment-remove-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #647990;
+    cursor: pointer;
+}
+
+.attachment-remove-btn:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* 첨부파일 용량 및 개수 안내 */
+.attachment-help {
+    margin: 9px 0 0;
+    font-size: 12px;
+    color: #8294a7;
+}
+
+/* 첨부파일 오류 메시지 */
+.attachment-error {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #dc2626;
+}
+
+/* 유튜브 및 외부 링크 입력 영역 */
+.attachment-url-panel {
+    padding: 16px;
+    border: 1px solid #d5e6fa;
+    border-radius: 10px;
+    background: #f5f9fc;
+}
+
+.attachment-url-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #354e67;
+}
+
+.attachment-url-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.attachment-url-input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid #cfdeed;
+    border-radius: 7px;
+    background: #ffffff;
+    font: inherit;
+    color: #101b30;
+}
+
+/* 링크 삽입 버튼 */
+.attachment-url-btn {
+    padding: 9px 14px;
+    border: 1px solid #237cea;
+    border-radius: 7px;
+    background: linear-gradient(115deg, #0ca4df, #2465e9);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.attachment-url-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* 이미지 및 동영상 미리보기 */
+.attachment-preview {
+    display: block;
+    max-width: 100%;
+    max-height: 480px;
+    margin: 12px auto;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+/* 첨부파일 다운로드 버튼 */
+.attachment-download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border: 1px solid #d5e6fa;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #007fba;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.attachment-download-btn:hover {
+    background: #edf6ff;
+}
+
+/* 모바일 반응형 처리 */
+@media (max-width: 650px) {
+    .attachment-tabs {
+        gap: 5px;
+    }
+
+    .attachment-tab {
+        padding: 7px 9px;
+        font-size: 12px;
+    }
+
+    .attachment-item {
+        gap: 7px;
+        padding: 9px;
+    }
+
+    .attachment-name {
+        font-size: 12px;
+    }
+
+    .attachment-url-row {
+        flex-wrap: wrap;
+    }
+
+    .attachment-url-input {
+        flex-basis: 100%;
+    }
+
+    .attachment-url-btn {
+        width: 100%;
+    }
+}
+
+/* 게시글 목록 첨부파일 아이콘 */
+.attachment-list-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 5px;
+    color: #647990;
+    vertical-align: middle;
+    cursor: default;
+}
+
+.attachment-list-icon svg {
+    width: 16px;
+    height: 16px;
+}

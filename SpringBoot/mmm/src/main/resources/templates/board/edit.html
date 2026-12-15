@@ -2,6 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>게시글 수정 - RECHARGETECH</title>
     <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/attachment.css}">
     <style>
         :root {
 			--ink: #101b30;
@@ -271,7 +272,7 @@
     <section class="card">
         <div class="heading"><h1>게시글 수정</h1><p>작성한 게시글의 제목과 내용을 수정할 수 있습니다.</p></div>
         <!-- <form method="post" th:action="@{/board/update}"> -->
-        <form method="post" th:action="${(board.boardType == 1 or board.boardType == 2) and session.loginUser != null and session.loginUser.isAdmin == 'Y'} ? @{/board/admin/update} : @{/board/update}">
+        <form method="post" th:action="${(board.boardType == 1 or board.boardType == 2) and session.loginUser != null and session.loginUser.isAdmin == 'Y'} ? @{/board/admin/update} : @{/board/update}" th:attr="enctype=${board.boardType == 3 ? 'multipart/form-data' : 'application/x-www-form-urlencoded'}">
             <!-- 수정 대상 게시글 번호 전달 -->
             <input type="hidden" name="boardNo" th:value="${board.boardNo}">
 			<input type="hidden" name="boardType" th:value="${board.boardType}">
@@ -284,17 +285,18 @@
                     <span>게시글 번호 <strong th:text="${board.boardNo}">번호</strong></span>
                 </div>
             </div>
-
             <div class="form-group">
                 <label for="boardTitle">제목</label>
-                <input type="text" id="boardTitle" name="boardTitle"
-                       placeholder="제목을 입력하세요." th:value="${board.boardTitle}" required>
+                <input type="text" id="boardTitle" name="boardTitle" placeholder="제목을 입력하세요." th:value="${board.boardTitle}" required>
             </div>
             <div class="form-group">
-                <label for="boardCon">내용</label>
-                <textarea id="boardCon" name="boardCon" placeholder="내용을 입력하세요."
-                          th:text="${board.boardCon}" required></textarea>
-            </div>
+			    <label for="boardCon">내용</label>
+			    <textarea id="boardCon" name="boardCon" placeholder="내용을 입력하세요." th:text="${board.boardCon}" required></textarea>
+			</div>
+			<!-- 일반 게시글 첨부파일 수정 영역 -->
+			<th:block th:if="${board.boardType == 3}">
+			    <th:block th:replace="~{attachment/upload :: upload}"></th:block>
+			</th:block>
             <div class="form-footer">
                 <span class="muted">작성자와 게시글 구분은 변경되지 않습니다.</span>
                 <div class="actions">

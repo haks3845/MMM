@@ -1,4 +1,4 @@
-package kh.rechargetech.mmm.msg.model.service;
+package kh.rechargetech.mmm.msg.service;
 
 import java.util.List;
 import java.util.Map;
@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.resource.ResourceUrlProvider;
 
-import kh.rechargetech.mmm.msg.model.exception.MsgException;
-import kh.rechargetech.mmm.msg.model.mapper.MsgMapper;
+import kh.rechargetech.mmm.msg.exception.MsgException;
+import kh.rechargetech.mmm.msg.mapper.MsgMapper;
 import lombok.RequiredArgsConstructor;
 
 @Service

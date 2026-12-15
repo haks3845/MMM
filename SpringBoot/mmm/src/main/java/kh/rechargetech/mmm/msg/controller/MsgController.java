@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import jakarta.servlet.http.HttpSession;
 import kh.rechargetech.mmm.member.model.vo.Member;
-import kh.rechargetech.mmm.msg.model.exception.MsgException;
-import kh.rechargetech.mmm.msg.model.service.MsgService;
+import kh.rechargetech.mmm.msg.exception.MsgException;
+import kh.rechargetech.mmm.msg.service.MsgService;
 import lombok.RequiredArgsConstructor;
 
 @Controller

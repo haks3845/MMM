@@ -1,10 +1,10 @@
-package kh.rechargetech.mmm.board.model.service;
+package kh.rechargetech.mmm.board.service;
 
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import kh.rechargetech.mmm.board.model.mapper.ReplyMapper;
+import kh.rechargetech.mmm.board.mapper.ReplyMapper;
 import kh.rechargetech.mmm.board.model.vo.Reply;
 import lombok.RequiredArgsConstructor;
 

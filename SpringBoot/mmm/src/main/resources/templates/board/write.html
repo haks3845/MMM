@@ -2,6 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>게시글 작성 - RECHARGETECH</title>
     <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/attachment.css}">
     <style>
         :root {
 			--ink: #101b30;
@@ -264,7 +265,7 @@
                 <h1 th:text="${isAdminNotice} ? '공지사항 작성' : '게시글 작성'">게시글 작성</h1>
                 <p th:text="${isAdminNotice} ? '공지 및 DR알람 게시판에 노출될 공지사항을 작성합니다.' : '전기절약 경험과 유용한 정보를 함께 나눠보세요.'">전기절약 경험과 유용한 정보를 함께 나눠보세요.</p>
             </div>
-            <form method="post" th:action="${isAdminNotice} ? @{/board/admin/insert} : @{/board/insert}">
+            <form method="post" th:action="${isAdminNotice} ? @{/board/admin/insert} : @{/board/insert}" th:attr="enctype=${isAdminNotice == true ? 'application/x-www-form-urlencoded' : 'multipart/form-data'}">
                 <div class="form-group">
                     <label>게시글 구분</label>
                     <select name="boardType" th:if="${isAdminNotice}" style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
@@ -280,9 +281,13 @@
                     <input type="text" id="boardTitle" name="boardTitle" placeholder="제목을 입력하세요." required>
                 </div>
                 <div class="form-group">
-                    <label for="boardCon">내용</label>
-                    <textarea id="boardCon" name="boardCon" placeholder="내용을 입력하세요." required></textarea>
-                </div>
+				    <label for="boardCon">내용</label>
+				    <textarea id="boardCon" name="boardCon" placeholder="내용을 입력하세요." required></textarea>
+				</div>
+				<!-- 일반 게시글 첨부파일 등록 영역 -->
+				<th:block th:unless="${isAdminNotice}">
+				    <th:block th:replace="~{attachment/upload :: upload}"></th:block>
+				</th:block>
                 <div class="form-footer">
                     <span class="muted">등록 전 제목과 내용을 확인해 주세요.</span>
                     <div class="actions">
