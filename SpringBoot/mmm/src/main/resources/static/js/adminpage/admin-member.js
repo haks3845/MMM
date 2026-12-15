@@ -76,16 +76,16 @@ function changeMemberStatus(memberNo, newStatus, actionName) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert(`${actionName} 처리가 완료되었습니다.`);
-            loadMemberList(currentMemberPage);
-        } else {
-            alert(`${actionName} 처리에 실패했습니다.`);
-        }
-    })
-    .catch(error => console.error('상태 변경 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert(`${actionName} 처리가 완료되었습니다.`);
+                loadMemberList(currentMemberPage);
+            } else {
+                alert(`${actionName} 처리에 실패했습니다.`);
+            }
+        })
+        .catch(error => console.error('상태 변경 오류:', error));
 }
 
 // 3. 회원 강퇴 요청 (DELETE: DB 완전 삭제)
@@ -95,16 +95,16 @@ function kickMember(memberNo, nickname) {
     fetch(`/api/admin/members/${memberNo}`, {
         method: 'DELETE'
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert('강퇴(삭제) 처리가 완료되었습니다.');
-            loadMemberList(currentMemberPage);
-        } else {
-            alert('강퇴 처리에 실패했습니다.');
-        }
-    })
-    .catch(error => console.error('강퇴 처리 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('강퇴(삭제) 처리가 완료되었습니다.');
+                loadMemberList(currentMemberPage);
+            } else {
+                alert('강퇴 처리에 실패했습니다.');
+            }
+        })
+        .catch(error => console.error('강퇴 처리 오류:', error));
 }
 
 // 4. 권한(등급) 변경 요청
@@ -122,14 +122,14 @@ function changeMemberRole(memberNo, selectEl) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isAdmin: newRole })
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert('권한이 변경되었습니다.');
-            loadMemberList(currentMemberPage);
-        } else {
-            alert('권한 변경에 실패했습니다.');
-        }
-    })
-    .catch(error => console.error('권한 변경 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('권한이 변경되었습니다.');
+                loadMemberList(currentMemberPage);
+            } else {
+                alert('권한 변경에 실패했습니다.');
+            }
+        })
+        .catch(error => console.error('권한 변경 오류:', error));
 }

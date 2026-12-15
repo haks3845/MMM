@@ -1,13 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>쪽지함 | RECHARGETECH</title>
-<link rel="stylesheet" th:href="@{/css/common.css}">
-<link rel="stylesheet" th:href="@{/css/msg.css}" href="../../static/css/msg.css">
-<script defer th:src="@{/js/msg/msg.js}" src="../../static/js/msg/msg.js"></script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<title>쪽지함 | RECHARGETECH</title>
+
+	<link rel="stylesheet" th:href="@{/css/header.css}">
+	<link rel="stylesheet" th:href="@{/css/common.css}">
+	<link rel="stylesheet" th:href="@{/css/msg.css}" href="../../static/css/msg.css">
+
+	<script defer th:src="@{/js/msg/msg.js}" src="../../static/js/msg/msg.js"></script>
+
 </head>
+
 <body class="msg-body">
 	<header th:replace="~{common/header :: header}"></header>
 	<main class="msg-page page-animation">
@@ -21,8 +28,7 @@
 						<span class="msg-preview-label">1:1 쪽지</span><span class="msg-toolbar-copy">회원과 주고받은 쪽지를 확인하세요.</span>
 					</div>
 					<div class="msg-toolbar-actions">
-						<a class="msg-btn msg-outline" th:href="@{/msg/block}"
-							href="/msg/block">
+						<a class="msg-btn msg-outline" th:href="@{/msg/block}" href="/msg/block">
 							<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<circle cx="12" cy="12" r="9" />
 								<path d="m6 6 12 12" />
@@ -56,19 +62,19 @@
 						</div>
 						<!-- 채팅방 목록 -->
 						<div class="msg-thread-list" id="msg-thread-list" th:data-list-url="@{/msg/list/data}">
-						    <button type="button" class="msg-thread" th:each="chat : ${chatList}" th:attr="data-thread=${chat.chatNo}, data-member-no=${chat.memberNo}, data-my-block-yn=${chat.myBlockYn}, data-blocked-yn=${chat.blockedYn}" aria-pressed="false">
-						        <span class="msg-avatar avatar-blue">
-						        	<img class="msg-profile-img" th:src="@{${chat.profileImg}}" th:data-profile-src="${chat.profileImg}" onerror="this.onerror=null; this.src='/images/profile_default.png';" alt="">
-						        </span>
-						        <span class="msg-thread-copy">
-						            <strong th:text="${chat.nickname}"></strong>
-						            <span th:text="${chat.lastContent != null ? chat.lastContent : '대화 내용이 없습니다.'}"></span>
-						        </span>
-						        <span class="msg-thread-meta">
-						            <time th:text="${chat.lastSendDate != null ? #dates.format(chat.lastSendDate, 'MM.dd HH:mm') : ''}"></time>
-						            <span class="msg-unread" th:text="${chat.unreadCount}" th:hidden="${chat.unreadCount == 0}"></span>
-						        </span>
-						    </button>
+							<button type="button" class="msg-thread" th:each="chat : ${chatList}" th:attr="data-thread=${chat.chatNo}, data-member-no=${chat.memberNo}, data-my-block-yn=${chat.myBlockYn}, data-blocked-yn=${chat.blockedYn}" aria-pressed="false">
+								<span class="msg-avatar avatar-blue">
+									<img class="msg-profile-img" th:src="@{${chat.profileImg}}" th:data-profile-src="${chat.profileImg}" onerror="this.onerror=null; this.src='/images/profile_default.png';" alt="">
+								</span>
+								<span class="msg-thread-copy">
+									<strong th:text="${chat.nickname}"></strong>
+									<span th:text="${chat.lastContent != null ? chat.lastContent : '대화 내용이 없습니다.'}"></span>
+								</span>
+								<span class="msg-thread-meta">
+									<time th:text="${chat.lastSendDate != null ? #dates.format(chat.lastSendDate, 'MM.dd HH:mm') : ''}"></time>
+									<span class="msg-unread" th:text="${chat.unreadCount}" th:hidden="${chat.unreadCount == 0}"></span>
+								</span>
+							</button>
 						</div>
 						<!-- 채팅방 목록 및 검색 결과가 없는 경우 -->
 						<p class="msg-empty" id="msg-thread-empty" th:hidden="${not #lists.isEmpty(chatList)}" th:text="${#lists.isEmpty(chatList) ? '아직 대화방이 없습니다.' : '검색 결과가 없습니다.'}"></p>
@@ -85,31 +91,32 @@
 		</div>
 	</main>
 	<script>
-    // 뒤로가기 및 앞으로가기 시 페이지 전환 애니메이션 재실행
-    window.addEventListener('pageshow', function(event) {
-        if (event.persisted) {
-            document.querySelectorAll('.page-animation').forEach(element => {
-                element.classList.remove('page-animation');
-                void element.offsetWidth;
-                element.classList.add('page-animation');
-            });
-        }
-    });
-    
- 	// msg/list.html의 DOMContentLoaded (또는 초기 목록 로드 완료 직후)에 추가
-    document.addEventListener('DOMContentLoaded', () => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const targetChatNo = urlParams.get('chatNo');
+		// 뒤로가기 및 앞으로가기 시 페이지 전환 애니메이션 재실행
+		window.addEventListener('pageshow', function (event) {
+			if (event.persisted) {
+				document.querySelectorAll('.page-animation').forEach(element => {
+					element.classList.remove('page-animation');
+					void element.offsetWidth;
+					element.classList.add('page-animation');
+				});
+			}
+		});
 
-        if (targetChatNo) {
-            // 좌측 대화 목록에서 해당 chatNo를 가진 항목 찾기 (data-chat-no 속성 기준)
-                const targetThread = document.querySelector(`.msg-thread[data-thread="${targetChatNo}"]`);
-                if (targetThread) {
-                    targetThread.click();
-                }
-           
-        }
-    });
+		// msg/list.html의 DOMContentLoaded (또는 초기 목록 로드 완료 직후)에 추가
+		document.addEventListener('DOMContentLoaded', () => {
+			const urlParams = new URLSearchParams(window.location.search);
+			const targetChatNo = urlParams.get('chatNo');
+
+			if (targetChatNo) {
+				// 좌측 대화 목록에서 해당 chatNo를 가진 항목 찾기 (data-chat-no 속성 기준)
+				const targetThread = document.querySelector(`.msg-thread[data-thread="${targetChatNo}"]`);
+				if (targetThread) {
+					targetThread.click();
+				}
+
+			}
+		});
 	</script>
 </body>
+
 </html>

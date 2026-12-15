@@ -116,17 +116,17 @@
 
     // 공통 쪽지 발송 요청 / REQ-MSG-006, REQ-MSG-007
     // 채팅방 생성은 서버에서 처리
-	async function sendMessage(url, memberNo, message) {
-	    const data = await postMsg(url, { receiveMemberNo: memberNo, content: message }, '쪽지 보내기에 실패했습니다.', '쪽지 발송 요청이 거부되었습니다.');
-	    // 쪽지 발송 제한 여부 확인
-	    if (data?.success === false) {
-	        throw new Error(data.message);
-	    }
-	    if (!data || data.message !== '쪽지를 보냈습니다.') {
-	        throw new Error('쪽지 발송 결과를 확인할 수 없습니다.');
-	    }
-	    return data;
-	}
+    async function sendMessage(url, memberNo, message) {
+        const data = await postMsg(url, { receiveMemberNo: memberNo, content: message }, '쪽지 보내기에 실패했습니다.', '쪽지 발송 요청이 거부되었습니다.');
+        // 쪽지 발송 제한 여부 확인
+        if (data?.success === false) {
+            throw new Error(data.message);
+        }
+        if (!data || data.message !== '쪽지를 보냈습니다.') {
+            throw new Error('쪽지 발송 결과를 확인할 수 없습니다.');
+        }
+        return data;
+    }
 
     // 받는 사람 검색 / REQ-MSG-001
     if (form) {

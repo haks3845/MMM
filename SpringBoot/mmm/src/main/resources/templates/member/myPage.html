@@ -10,6 +10,7 @@
 	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	<title>내 정보 - RECHARGETECH</title>
 
+	<link rel="stylesheet" th:href="@{/css/header.css}">
 	<link rel="stylesheet" th:href="@{/css/common.css}" />
 	<link rel="stylesheet" href="/css/mypage.css" th:href="@{/css/mypage.css}" />
 	<style>
@@ -49,7 +50,7 @@
 			border-color: #93c5fd !important;
 			/* 파란색 테두리 */
 		}
-		
+
 		/* 자기소개 수정 영역 컨테이너 */
 		#profileEditBox {
 			display: flex;
@@ -57,10 +58,11 @@
 			gap: 8px;
 			width: 100%;
 		}
-		
+
 		/* 자기소개 입력창 너비 확장 */
 		.profile-bio-input {
-			width: 340px;          /* placeholder가 다 보이도록 충분히 넓힘 */
+			width: 340px;
+			/* placeholder가 다 보이도록 충분히 넓힘 */
 			min-width: 280px;
 			padding: 6px 12px;
 			font-size: 13.5px;
@@ -69,37 +71,38 @@
 			border: 1px solid #3b82f6;
 			border-radius: 6px;
 			outline: none;
-			resize : none;
+			resize: none;
 		}
-		
+
 		.profile-bio-input:focus {
 			box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 		}
-		
+
 		/* 저장 / 취소 / 수정 버튼 스타일 정리 (줄바꿈 방지) */
 		.btn-bio-save,
 		.btn-bio-cancel,
 		.btn-bio-edit {
-			flex-shrink: 0;        /* 입력창이 넓어져도 버튼이 찌그러지지 않게 고정 */
+			flex-shrink: 0;
+			/* 입력창이 넓어져도 버튼이 찌그러지지 않게 고정 */
 			white-space: nowrap;
 			padding: 6px 12px;
 			font-size: 12.5px;
 			border-radius: 6px;
 			cursor: pointer;
 		}
-		
+
 		.btn-bio-save {
 			background-color: #2563eb;
 			color: #ffffff;
 			border: none;
 		}
-		
+
 		.btn-bio-cancel {
 			background-color: #f1f5f9;
 			color: #475569;
 			border: 1px solid #cbd5e1;
 		}
-		
+
 		.btn-bio-edit {
 			padding: 3px 8px;
 			font-size: 11.5px;
@@ -107,36 +110,37 @@
 			color: #64748b;
 			border: 1px solid #e2e8f0;
 		}
-		
-		/* 쪽지함 카드 전체를 세로 Flex로 설정 (왼쪽 전력 카드와 높이 자동 동기화) */ /* 12.15 쪽지함 화면 일부 수정 */
+
+		/* 쪽지함 카드 전체를 세로 Flex로 설정 (왼쪽 전력 카드와 높이 자동 동기화) */
+		/* 12.15 쪽지함 화면 일부 수정 */
 		.message-summary-card {
-		    display: flex;
-		    flex-direction: column;
-		    height: 100%;
+			display: flex;
+			flex-direction: column;
+			height: 100%;
 		}
-		
+
 		/* 쪽지 목록을 5개의 동일한 높이로 배치 */
 		#myPageMsgList {
-		    flex: 1;
-		    display: grid;
-		    grid-template-rows: repeat(5, minmax(0, 1fr));
+			flex: 1;
+			display: grid;
+			grid-template-rows: repeat(5, minmax(0, 1fr));
 		}
-		
+
 		/* 개별 대화 상대 영역 */
 		#myPageMsgList .msg-item {
-		    display: flex;
-		    align-items: center;
-		    margin: 0;
+			display: flex;
+			align-items: center;
+			margin: 0;
 		}
-		
+
 		/* 하단 안내 문구 고정 */
 		.message-card-footer {
-		    margin-top: auto;
-		    padding-top: 14px;
-		    border-top: 1px dashed #e9ecef;
-		    text-align: center;
-		    font-size: 12px;
-		    color: #868e96;
+			margin-top: auto;
+			padding-top: 14px;
+			border-top: 1px dashed #e9ecef;
+			text-align: center;
+			font-size: 12px;
+			color: #868e96;
 		}
 	</style>
 
@@ -160,8 +164,7 @@
 				<div class="bento-grid">
 
 					<!-- [1행] 프로필 + 4칸 활동 통계 -->
-					<section class="card row-profile"
-						style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 24px 36px; gap: 24px;">
+					<section class="card row-profile" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 24px 36px; gap: 24px;">
 
 						<!-- 1. 좌측: 큰 프로필 사진 + 닉네임/소개글/가입일 -->
 						<div class="profile-left" style="display: flex; align-items: center; gap: 28px; border: none; padding: 0;">
@@ -172,26 +175,24 @@
 
 							<div>
 								<div class="profile-info-row" style="margin-bottom: 10px;">
-									<span class="profile-nickname" id="summaryNameNick"
-										style="font-size: 22px;">에코라이프</span>
-									<span class="profile-sub-nick" id="summaryNickname"
-										style="color: #64748b; font-size: 0.95rem;"></span>
+									<span class="profile-nickname" id="summaryNameNick" style="font-size: 22px;">에코라이프</span>
+									<span class="profile-sub-nick" id="summaryNickname" style="color: #64748b; font-size: 0.95rem;"></span>
 									<span id="memberRoleBadge" class="role-badge">일반회원</span>
 								</div>
-												
-						        <!-- ▼ 기존 <p class="profile-bio"> 대신 이 영역으로 교체 ▼ -->
-						        <div id="profileViewBox" class="profile-bio" style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-						            <span id="profileText" th:text="${session.loginUser != null and !#strings.isEmpty(session.loginUser.profile) ? session.loginUser.profile : '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡'}">
-						                전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡
-						            </span>
-						            <button type="button" id="editProfileBtn" class="btn-bio-edit" title="자기소개 수정">✏️ 수정</button>
-						        </div>
-						
-						        <div id="profileEditBox" style="margin-bottom: 12px; display: none; align-items: center; gap: 6px;">
-						            <textarea type="text" id="profileInput" class="profile-bio-input" maxlength="60" placeholder="한 줄 자기소개를 입력하세요 (최대 60자)"></textarea>
-						            <button type="button" id="saveProfileBtn" class="btn-bio-save">저장</button>
-						            <button type="button" id="cancelProfileBtn" class="btn-bio-cancel">취소</button>
-						        </div>
+
+								<!-- ▼ 기존 <p class="profile-bio"> 대신 이 영역으로 교체 ▼ -->
+								<div id="profileViewBox" class="profile-bio" style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+									<span id="profileText" th:text="${session.loginUser != null and !#strings.isEmpty(session.loginUser.profile) ? session.loginUser.profile : '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡'}">
+										전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡
+									</span>
+									<button type="button" id="editProfileBtn" class="btn-bio-edit" title="자기소개 수정">✏️ 수정</button>
+								</div>
+
+								<div id="profileEditBox" style="margin-bottom: 12px; display: none; align-items: center; gap: 6px;">
+									<textarea type="text" id="profileInput" class="profile-bio-input" maxlength="60" placeholder="한 줄 자기소개를 입력하세요 (최대 60자)"></textarea>
+									<button type="button" id="saveProfileBtn" class="btn-bio-save">저장</button>
+									<button type="button" id="cancelProfileBtn" class="btn-bio-cancel">취소</button>
+								</div>
 								<div class="profile-dates">
 									<span>📅 가입일 <span id="summaryEnrollDate">-</span></span>
 									<span>🕒 최근 정보 수정일 <span id="summaryUpdatedDate">-</span></span>
@@ -200,8 +201,7 @@
 						</div>
 
 						<!-- 2. 우측: 2x2 격자(Grid) 통계 박스 -->
-						<div class="profile-stats"
-							style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 36px; border: none; padding: 0; margin: 0;">
+						<div class="profile-stats" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 36px; border: none; padding: 0; margin: 0;">
 							<div class="stat-box">
 								<span class="stat-icon">📄</span>
 								<span class="stat-label">작성한 글</span>
@@ -264,8 +264,7 @@
 								</div>
 							</div>
 
-							<div class="chart-box"
-								style="padding: 10px; border-style: solid; border-color: #f1f5f9; height: 250px;">
+							<div class="chart-box" style="padding: 10px; border-style: solid; border-color: #f1f5f9; height: 250px;">
 								<canvas id="realtimePowerChart"></canvas>
 							</div>
 
@@ -278,36 +277,33 @@
 						<!-- 2. [변경] 기존 '작성한 게시글/댓글' 자리에 '쪽지함' 카드 배치 -->
 						<!-- 쪽지함 카드 -->
 						<section class="card message-summary-card">
-						    <div class="card-top-bar">
-						        <h2 class="card-heading">✉️ 쪽지함</h2>
-						        <a href="/msg/list" class="more-link">쪽지함으로 &gt;</a>
-						    </div>
-						    <div id="myPageMsgList" th:data-list-url="@{/msg/list/data}"> <!-- 12.14 수정 -->
-						        <!-- JS에서 실제 쪽지 목록을 동적으로 채워 넣는 영역 -->
-						    </div>
-						    <!-- 하단 고정 안내 문구 -->
-						    <div class="message-card-footer">
-						        최근 받은 쪽지가 최대 5건까지 표시됩니다.
-						    </div>
+							<div class="card-top-bar">
+								<h2 class="card-heading">✉️ 쪽지함</h2>
+								<a href="/msg/list" class="more-link">쪽지함으로 &gt;</a>
+							</div>
+							<div id="myPageMsgList" th:data-list-url="@{/msg/list/data}"> <!-- 12.14 수정 -->
+								<!-- JS에서 실제 쪽지 목록을 동적으로 채워 넣는 영역 -->
+							</div>
+							<!-- 하단 고정 안내 문구 -->
+							<div class="message-card-footer">
+								최근 받은 쪽지가 최대 5건까지 표시됩니다.
+							</div>
 						</section>
-				
+
 						<!-- [3행] 전체 너비 1:1 반반 그리드 -->
-						<div
-							style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; grid-column: 1 / -1;">
+						<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; grid-column: 1 / -1;">
 
 							<!-- 왼쪽 반 (50%): 작성한 게시글 카드 -->
 							<section class="card" style="min-width: 0;">
 								<div class="card-top-bar">
 									<h2 class="card-heading" style="white-space: nowrap;">
-										📝 작성한 게시글 <span id="postCount"
-											style="color: #2563eb; font-size: 0.95rem;">0</span>
+										📝 작성한 게시글 <span id="postCount" style="color: #2563eb; font-size: 0.95rem;">0</span>
 									</h2>
 									<!-- <a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a> -->
 								</div>
 
 								<!-- 게시글 전체선택 / 선택삭제 + 검색/초기화 툴바 -->
-								<div
-									style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
+								<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
 									<div style="display: flex; align-items: center; gap: 6px;">
 										<input type="checkbox" id="selectAllPosts" style="cursor: pointer;" />
 										<label for="selectAllPosts" style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
@@ -331,14 +327,13 @@
 									<h2 class="card-heading" style="white-space: nowrap;">
 										💬 작성한 댓글 <span id="commentCount" style="color: #2563eb; font-size: 0.95rem;">0</span>
 									</h2>
-								<!-- 	<a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a> -->
+									<!-- 	<a href="#" class="more-link" style="white-space: nowrap;">전체보기 &gt;</a> -->
 								</div>
 
 								<!-- 댓글 전체선택 / 선택삭제 + 검색/초기화 툴바 -->
-								<div
-									style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
+								<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;">
 									<div style="display: flex; align-items: center; gap: 6px;">
-										<input type="checkbox" id="selectAllComments" style="cursor: pointer;" /> 
+										<input type="checkbox" id="selectAllComments" style="cursor: pointer;" />
 										<label for="selectAllComments" style="font-size: 12.5px; color: #64748b; cursor: pointer; margin: 0;">전체선택</label>
 										<button type="button" id="deleteSelectedCommentsBtn" class="btn btn-sm btn-outline-danger" style="font-size: 12px; padding: 2px 8px;" disabled>선택 삭제</button>
 									</div>
@@ -387,7 +382,7 @@
 			// 3. 서버로 이미지 파일 전송 및 DB 저장
 			const formData = new FormData();
 			formData.append('file', file);
-			fetch('/api/member/profile-img', {method: 'POST', body: formData})
+			fetch('/api/member/profile-img', { method: 'POST', body: formData })
 				.then(async res => {
 					if (!res.ok) {
 						throw new Error('업로드 실패')
@@ -401,7 +396,7 @@
 				})
 				.catch(err => alert(err.message || '프로필 사진 저장에 실패했습니다.'));
 		});
-		
+
 		// 프로필 이미지 경로를 표준 URL 형식으로 변환하는 함수
 		const resolveProfileUrl = (profileValue) => {
 			// 값이 없거나 공백뿐이면 기본 프로필 이미지 반환
@@ -416,7 +411,7 @@
 			// 파일명만 있는 경우 업로드 폴더 경로를 붙여서 반환
 			return `/uploads/profile/${encodeURIComponent(val)}`;
 		}
-		
+
 		// HTML 특수문자를 안전한 문자 엔티티로 변환하여 XSS(스크립트 삽입) 공격 방지
 		const escapeHtml = (str) => {
 			// 값이 비어있으면 빈 문자열 반환 (실행 코드가 한 줄뿐일 때 중괄호 생략 가능)
@@ -428,7 +423,7 @@
 				.replace(/>/g, '&gt;')			// gr : greaterthan
 				.replace(/"/g, '&quot;');		// 더블쿼테이션("")을 일반 글자로
 		}
-		
+
 		// 검색어와 일치하는 텍스트 부분을 형광펜(<mark>) 스타일로 강조하는 함수 
 		const highlightKeyword = (text, keyword) => {
 			// 1. 원본 텍스트의 HTML 특수문자를 먼저 안전하게 변환 (XSS 방지)
@@ -442,7 +437,7 @@
 			// 5. 일치하는 단어를 부트스트랩 배경색(<mark>) 태그로 감싸서 반환
 			return safeText.replace(regex, '<mark class="bg-warning-subtle text-dark px-1 rounded">$1</mark>');
 		}
-		
+
 		// 날짜 문자열을 YYYY-MM-DD 형식으로 깔끔하게 변환하는 함수
 		const formatDateOnly = (dateValue) => {
 			// 값이 없으면 기본값('-') 반환
@@ -455,7 +450,7 @@
 			// 위 형식에 해당하지 않으면 공백만 제거한 원본 문자열 반환
 			return str;
 		}
-		
+
 		// 로그인한 회원의 요약 정보를 서버에서 조회하여 화면에 반영하는 함수
 		const loadProfileSummary = () => {
 			// 1. 내 정보 API 호출
@@ -474,7 +469,7 @@
 					// 3. 한 줄 소개(자기소개) 텍스트 적용
 					const profileTextEl = document.getElementById('profileText');
 					if (profileTextEl && data.profile) {
-					    profileTextEl.textContent = data.profile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
+						profileTextEl.textContent = data.profile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
 					}
 					// 4. 권한에 따른 회원 배지 스타일 및 좌측 관리자 메뉴 노출 제어
 					if (isAdmin) {		// if(isAdmin != null)
@@ -587,7 +582,7 @@
 		        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
 		            <button class="page-link" type="button" onclick="${onPageClickFnName}(${currentPage - 1})">&laquo;</button>
 		        </li>`;
-		    // 5. 시작~끝 페이지 번호 버튼 생성 (현재 페이지는 active 강조 표시)
+			// 5. 시작~끝 페이지 번호 버튼 생성 (현재 페이지는 active 강조 표시)
 			// 페이지 번호 버튼
 			for (let i = startPage; i <= endPage; i++) {
 				html += `
@@ -601,11 +596,11 @@
 		        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
 		            <button class="page-link" type="button" onclick="${onPageClickFnName}(${currentPage + 1})">&raquo;</button>
 		        </li>`;
-		    // 7. 조립된 페이지네이션 HTML을 화면에 렌더링
+			// 7. 조립된 페이지네이션 HTML을 화면에 렌더링
 			navEl.innerHTML = html;
 		}
 
-		
+
 
 		// 전체 선택 체크박스, 개별 체크박스, 선택 삭제 버튼의 상태를 서로 동기화하는 함수
 		const setupCheckboxSync = (selectAllId, itemClass, deleteBtnId) => {
@@ -677,7 +672,7 @@
 						renderPagination('postPagination', 1, 0, 'loadMyPosts');
 						return;
 					}
-					
+
 					// 6. 게시글 데이터 배열을 순회하며 HTML 리스트 아이템 생성 (다양한 백엔드 필드명 대응)				
 					container.innerHTML = list.map(post => {
 						const postId = post.boardNo ?? post.boardId ?? post.id ?? '';		// ?? : 널 병합 연산자
@@ -709,7 +704,7 @@
 				});
 
 		};
-		
+
 		// 현재 댓글 검색 키워드 저장 변수
 		let currentCommentKeyword = '';
 		// 내 댓글 목록 조회 및 화면 렌더링 (페이지 번호 + 검색어 지원)
@@ -775,45 +770,45 @@
 					container.innerHTML = `<li class="compact-post-item" style="color:#ef4444;font-size:12.5px;">댓글을 불러오는 중 오류가 발생했습니다.</li>`;
 				});
 		};
-		
+
 		// 마이페이지 쪽지함 미리보기 및 알림 조회
 		let loadingMyPageMessages = false;
 		let lastMyPageMessages = '';
 		const loadMyPageMessages = async () => {
-		    const listContainer = document.getElementById('myPageMsgList');
-		    const countEl = document.getElementById('topMsgCount');
-		    if (!listContainer || document.hidden || loadingMyPageMessages) return;
-		    loadingMyPageMessages = true;
-		    try {
-		        // 채팅방 목록 JSON 데이터 조회
-		        const res = await fetch(listContainer.dataset.listUrl, {
-		            headers: { Accept: 'application/json' },
-		            cache: 'no-store'
-		        });
-		        if (!res.ok) throw new Error('쪽지 목록 조회 실패');
-		        const data = await res.json();
-		        if (!Array.isArray(data)) return;
-		        // 변경된 데이터가 없으면 화면 갱신 생략
-		        const signature = JSON.stringify(data);
-		        if (lastMyPageMessages === signature) return;
-		        // 전체 읽지 않은 쪽지 개수 표시
-		        if (countEl) {
-		        	countEl.textContent = data.length;
-		        }
-		        // 채팅방이 없는 경우
-		        if (data.length === 0) {
-		            listContainer.innerHTML = '<div style="padding: 24px 0; text-align: center; color: #888; font-size: 14px;">받은 쪽지가 없습니다.</div>';
-		        } else {
-		            // 최신 채팅방 5개 표시
-		            listContainer.innerHTML = data.slice(0, 5).map(chat => {
-		                const nickname = chat.nickname || '알 수 없음';
-		                const content = chat.lastContent ?? '대화 내용이 없습니다.';
-		                const unreadCount = Number(chat.unreadCount) || 0;
-		                // 발송 시간 변환
-		                const date = new Date(chat.lastSendDate);
-		                const pad = n => String(n).padStart(2, '0');
-		                const sendDate = chat.lastSendDate == null || Number.isNaN(date.getTime()) ? '' : `${pad(date.getMonth() + 1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-		                return `
+			const listContainer = document.getElementById('myPageMsgList');
+			const countEl = document.getElementById('topMsgCount');
+			if (!listContainer || document.hidden || loadingMyPageMessages) return;
+			loadingMyPageMessages = true;
+			try {
+				// 채팅방 목록 JSON 데이터 조회
+				const res = await fetch(listContainer.dataset.listUrl, {
+					headers: { Accept: 'application/json' },
+					cache: 'no-store'
+				});
+				if (!res.ok) throw new Error('쪽지 목록 조회 실패');
+				const data = await res.json();
+				if (!Array.isArray(data)) return;
+				// 변경된 데이터가 없으면 화면 갱신 생략
+				const signature = JSON.stringify(data);
+				if (lastMyPageMessages === signature) return;
+				// 전체 읽지 않은 쪽지 개수 표시
+				if (countEl) {
+					countEl.textContent = data.length;
+				}
+				// 채팅방이 없는 경우
+				if (data.length === 0) {
+					listContainer.innerHTML = '<div style="padding: 24px 0; text-align: center; color: #888; font-size: 14px;">받은 쪽지가 없습니다.</div>';
+				} else {
+					// 최신 채팅방 5개 표시
+					listContainer.innerHTML = data.slice(0, 5).map(chat => {
+						const nickname = chat.nickname || '알 수 없음';
+						const content = chat.lastContent ?? '대화 내용이 없습니다.';
+						const unreadCount = Number(chat.unreadCount) || 0;
+						// 발송 시간 변환
+						const date = new Date(chat.lastSendDate);
+						const pad = n => String(n).padStart(2, '0');
+						const sendDate = chat.lastSendDate == null || Number.isNaN(date.getTime()) ? '' : `${pad(date.getMonth() + 1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+						return `
 		                    <div class="msg-item" onclick="location.href='/msg/list?chatNo=${Number(chat.chatNo)}'" style="cursor: pointer;">
 		                        <div class="msg-left">
 		                            <div class="msg-avatar">
@@ -830,20 +825,20 @@
 		                        </div>
 		                    </div>
 		                `;
-		            }).join('');
-		        }
-		        lastMyPageMessages = signature;
-		    } catch (error) {
-		        console.error('마이페이지 쪽지 연동 오류:', error);
+					}).join('');
+				}
+				lastMyPageMessages = signature;
+			} catch (error) {
+				console.error('마이페이지 쪽지 연동 오류:', error);
 
-		        if (!lastMyPageMessages) {
-		            listContainer.textContent = '쪽지 목록을 불러올 수 없습니다.';
-		        }
-		    } finally {
-		        loadingMyPageMessages = false;
-		    }
+				if (!lastMyPageMessages) {
+					listContainer.textContent = '쪽지 목록을 불러올 수 없습니다.';
+				}
+			} finally {
+				loadingMyPageMessages = false;
+			}
 		};
-		
+
 		// HTML 문서 로딩 완료 후 페이지 내 모든 이벤트 및 초기 데이터 로드
 		document.addEventListener('DOMContentLoaded', () => {
 			// ==========================================
@@ -862,9 +857,9 @@
 					deletePostBtn.disabled = checkedPosts === 0;
 					deletePostBtn.textContent = checkedPosts > 0 ? `선택 삭제 (${checkedPosts})` : '선택 삭제';
 				}
-			// 댓글 삭제 버튼 상태 업데이트
-			const checkedComments = document.querySelectorAll('.comment-checkbox:checked').length;
-			const deleteCommentBtn = document.getElementById('deleteSelectedCommentsBtn');
+				// 댓글 삭제 버튼 상태 업데이트
+				const checkedComments = document.querySelectorAll('.comment-checkbox:checked').length;
+				const deleteCommentBtn = document.getElementById('deleteSelectedCommentsBtn');
 				if (deleteCommentBtn) {
 					deleteCommentBtn.disabled = checkedComments === 0;
 					deleteCommentBtn.textContent = checkedComments > 0 ? `선택 삭제 (${checkedComments})` : '선택 삭제';
@@ -889,7 +884,7 @@
 					const selectAllComment = document.getElementById('selectAllComments');
 					if (selectAllComment) selectAllComment.checked = all.length > 0 && all.length === checked.length;
 					updateDeleteBtnState();
-				}	
+				}
 			});
 			// 게시글 '전체 선택' 체크박스 클릭 시 모든 게시글 일괄 선택/해제
 			const selectAllPosts = document.getElementById('selectAllPosts');
@@ -928,7 +923,7 @@
 						e.preventDefault();					// 폼 기본 새로고침 방지
 						loadMyPosts(1, searchInput.value.trim());
 					}
-			}	);
+				});
 			}
 			if (postResetBtn && searchInput) {
 				postResetBtn.addEventListener('click', () => {
@@ -961,7 +956,7 @@
 			// ==========================================
 			// 3. 선택한 게시글 & 댓글 일괄 삭제 이벤트
 			// ==========================================
-				
+
 			// 선택한 게시글 일괄 삭제 (연관된 댓글 목록까지 함께 새로고침)
 			const deleteSelectedPostsBtn = document.getElementById('deleteSelectedPostsBtn');
 			if (deleteSelectedPostsBtn) {
@@ -969,32 +964,32 @@
 					// 체크된 게시글 번호(value)를 숫자 배열로 추출
 					const checkedIds = Array.from(document.querySelectorAll('.post-checkbox:checked')).map(cb => Number(cb.value));
 					if (checkedIds.length === 0) return;
-					
+
 					// 최종 삭제 확인 후 서버에 삭제 요청
 					if (!confirm(`선택한 게시글 ${checkedIds.length}개를 정말 삭제하시겠습니까?\n(게시글에 달린 댓글도 함께 삭제됩니다.)`)) return;
 
 					fetch('/api/member/posts/delete', {
 						method: 'POST',
-						headers: {'Content-Type': 'application/json'},
+						headers: { 'Content-Type': 'application/json' },
 						body: JSON.stringify(checkedIds)
 					})
-					.then(res => {
-						if (!res.ok) throw new Error('게시글 삭제 실패');
-						return res.json();
-					})
-					.then(() => {
-						alert('선택한 게시글이 삭제되었습니다.');
-						loadMyPosts(1, currentPostKeyword);
-						loadMyComments(1, currentCommentKeyword);
-						updateDeleteBtnState();
-					})
-					.catch(err => {
-						console.error(err);
-						alert('게시글 삭제 중 오류가 발생했습니다.');
-					});
+						.then(res => {
+							if (!res.ok) throw new Error('게시글 삭제 실패');
+							return res.json();
+						})
+						.then(() => {
+							alert('선택한 게시글이 삭제되었습니다.');
+							loadMyPosts(1, currentPostKeyword);
+							loadMyComments(1, currentCommentKeyword);
+							updateDeleteBtnState();
+						})
+						.catch(err => {
+							console.error(err);
+							alert('게시글 삭제 중 오류가 발생했습니다.');
+						});
 				});
 			}
-			
+
 			// 선택한 댓글 일괄 삭제
 			const deleteSelectedCommentsBtn = document.getElementById('deleteSelectedCommentsBtn');
 			if (deleteSelectedCommentsBtn) {
@@ -1002,28 +997,28 @@
 					// 체크된 댓글 번호(value)를 숫자 배열로 추출
 					const checkedIds = Array.from(document.querySelectorAll('.comment-checkbox:checked')).map(cb => Number(cb.value));
 					if (checkedIds.length === 0) return;
-					
+
 					// 최종 삭제 확인 후 서버에 삭제 요청
 					if (!confirm(`선택한 댓글 ${checkedIds.length}개를 정말 삭제하시겠습니까?`)) return;
 
 					fetch('/api/member/comments/delete', {
 						method: 'POST',
-						headers: {'Content-Type': 'application/json'},
+						headers: { 'Content-Type': 'application/json' },
 						body: JSON.stringify(checkedIds)
 					})
-					.then(res => {
-						if (!res.ok) throw new Error('댓글 삭제 실패');
-						return res.json();
-					})
-					.then(() => {
-						alert('선택한 댓글이 삭제되었습니다.');
-						loadMyComments(1, currentCommentKeyword);
-						updateDeleteBtnState();
-					})
-					.catch(err => {
-						console.error(err);
-						alert('댓글 삭제 중 오류가 발생했습니다.');
-					});
+						.then(res => {
+							if (!res.ok) throw new Error('댓글 삭제 실패');
+							return res.json();
+						})
+						.then(() => {
+							alert('선택한 댓글이 삭제되었습니다.');
+							loadMyComments(1, currentCommentKeyword);
+							updateDeleteBtnState();
+						})
+						.catch(err => {
+							console.error(err);
+							alert('댓글 삭제 중 오류가 발생했습니다.');
+						});
 				});
 			}
 
@@ -1036,7 +1031,7 @@
 				const profileEditBox = document.getElementById('profileEditBox');
 				const profileText = document.getElementById('profileText');
 				const profileInput = document.getElementById('profileInput');
-				
+
 				// 1) 수정 버튼 -> 보기 영역 숨기고 입력창 열기
 				if (e.target.closest('#editProfileBtn')) {
 					if (profileViewBox && profileEditBox && profileInput) {
@@ -1047,7 +1042,7 @@
 						profileInput.focus();
 					}
 				}
-				
+
 				// 2) 취소 버튼 -> 입력창 닫고 보기 영역으로 복귀
 				if (e.target.closest('#cancelProfileBtn')) {
 					if (profileViewBox && profileEditBox) {
@@ -1055,13 +1050,13 @@
 						profileViewBox.style.display = 'flex';
 					}
 				}
-				
+
 				// 3) 저장 버튼 -> 서버 저장 함수 호출
 				if (e.target.closest('#saveProfileBtn')) {
 					saveProfileBio();
 				}
 			});
-			
+
 			// 자기소개 입력창에서 엔터키 입력 시 즉시 저장
 			document.addEventListener('keydown', (e) => {
 				if (e.target && e.target.id === 'profileInput' && e.key === 'Enter') {
@@ -1069,14 +1064,14 @@
 					saveProfileBio();
 				}
 			});
-			
+
 			// 수정된 자기소개 내용을 서버 API로 전송하고 화면에 반영
 			function saveProfileBio() {
 				const profileViewBox = document.getElementById('profileViewBox');
 				const profileEditBox = document.getElementById('profileEditBox');
 				const profileText = document.getElementById('profileText');
 				const profileInput = document.getElementById('profileInput');
-	
+
 				if (!profileInput) return;
 				const newProfile = profileInput.value.trim();
 
@@ -1085,28 +1080,28 @@
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ profile: newProfile })
 				})
-				.then(res => {
-					if (!res.ok) throw new Error('자기소개 저장 실패');
-					return res.json();
-				})
-				.then(() => {
-					// 저장 완료 후 화면 문구 갱신 및 보기 모드로 전환
-					if (profileText) {
-						profileText.textContent = newProfile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
-					}
-					if (profileEditBox) profileEditBox.style.display = 'none';
-					if (profileViewBox) profileViewBox.style.display = 'flex';
+					.then(res => {
+						if (!res.ok) throw new Error('자기소개 저장 실패');
+						return res.json();
 					})
-				.catch(err => {
-					console.error(err);
-					alert('자기소개 저장 중 오류가 발생했습니다.');
-				});
+					.then(() => {
+						// 저장 완료 후 화면 문구 갱신 및 보기 모드로 전환
+						if (profileText) {
+							profileText.textContent = newProfile || '전기 절약과 DR에 관심 있는 에너지 절약러입니다! ⚡';
+						}
+						if (profileEditBox) profileEditBox.style.display = 'none';
+						if (profileViewBox) profileViewBox.style.display = 'flex';
+					})
+					.catch(err => {
+						console.error(err);
+						alert('자기소개 저장 중 오류가 발생했습니다.');
+					});
 			}
 
 			// ==========================================
 			// 5. 페이지 초기 데이터 로드 및 실시간 모니터링 시작
 			// ==========================================
-					
+
 			// 차트 초기화 및 회원 요약, 게시글, 댓글, 실시간 전력/감축 데이터 최초 조회, 메세지 조회 추가
 			initRealtimeChart();
 			loadProfileSummary();
@@ -1127,16 +1122,16 @@
 			}
 		});
 
-	    // 뒤로가기 및 앞으로가기 시 페이지 전환 애니메이션 재실행
-	    window.addEventListener('pageshow', function(event) {
-	        if (event.persisted) {
-	            document.querySelectorAll('.page-animation').forEach(element => {
-	                element.classList.remove('page-animation');
-	                void element.offsetWidth;
-	                element.classList.add('page-animation');
-	            });
-	        }
-	    });
+		// 뒤로가기 및 앞으로가기 시 페이지 전환 애니메이션 재실행
+		window.addEventListener('pageshow', function (event) {
+			if (event.persisted) {
+				document.querySelectorAll('.page-animation').forEach(element => {
+					element.classList.remove('page-animation');
+					void element.offsetWidth;
+					element.classList.add('page-animation');
+				});
+			}
+		});
 	</script>
 
 </body>

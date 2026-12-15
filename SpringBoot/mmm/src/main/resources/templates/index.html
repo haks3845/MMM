@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>백엔드 개발용 임시 메인</title>
+
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+
     <style>
         body {
-            font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #f4f6f9;
             color: #333;
             display: flex;
@@ -15,6 +19,7 @@
             height: 100vh;
             margin: 0;
         }
+
         .container {
             background: white;
             padding: 40px;
@@ -24,6 +29,7 @@
             width: 90%;
             text-align: center;
         }
+
         .badge {
             display: inline-block;
             background-color: #ff9800;
@@ -34,17 +40,20 @@
             font-weight: bold;
             margin-bottom: 15px;
         }
+
         h1 {
             margin: 0 0 10px 0;
             font-size: 24px;
             color: #1a1a1a;
         }
+
         p {
             color: #666;
             line-height: 1.6;
             margin-bottom: 25px;
             font-size: 15px;
         }
+
         /* 로그인 유저 정보 박스 스타일 추가 */
         .user-info-box {
             background-color: #f8f9fa;
@@ -55,16 +64,19 @@
             text-align: left;
             font-size: 14px;
         }
+
         .user-info-box .welcome {
             font-weight: bold;
             color: #007bff;
             margin-bottom: 6px;
             font-size: 15px;
         }
+
         .user-info-box .detail {
             color: #555;
             margin: 4px 0;
         }
+
         .section-title {
             text-align: left;
             font-size: 13px;
@@ -72,11 +84,14 @@
             color: #888;
             margin: 20px 0 8px 0;
         }
+
         .link-group {
             display: flex;
             gap: 10px;
         }
-        a, button.btn-action {
+
+        a,
+        button.btn-action {
             flex: 1;
             display: block;
             padding: 13px;
@@ -91,31 +106,40 @@
             cursor: pointer;
             font-family: inherit;
         }
-        a:hover, button.btn-action:hover {
+
+        a:hover,
+        button.btn-action:hover {
             background-color: #0056b3;
         }
+
         a.outline {
             background-color: white;
             color: #007bff;
             border: 1px solid #007bff;
         }
+
         a.outline:hover {
             background-color: #f0f7ff;
         }
+
         a.board-btn {
             background-color: #28a745;
         }
+
         a.board-btn:hover {
             background-color: #218838;
         }
+
         button.logout-btn {
             background-color: #dc3545;
         }
+
         button.logout-btn:hover {
             background-color: #c82333;
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <span class="badge">개발용 임시 메인</span>
@@ -158,7 +182,7 @@
 
     <!-- 로그아웃 처리 스크립트 (로그인 시에만 렌더링) -->
     <script th:if="${session.loginUser != null}">
-        document.getElementById('logoutBtn').addEventListener('click', async function() {
+        document.getElementById('logoutBtn').addEventListener('click', async function () {
             try {
                 // 백엔드 로그아웃 API 주소에 맞게 수정하세요
                 const response = await fetch('/api/member/logout', {
@@ -176,4 +200,5 @@
         });
     </script>
 </body>
+
 </html>

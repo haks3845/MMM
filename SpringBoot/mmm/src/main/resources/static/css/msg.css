@@ -3,29 +3,29 @@
 	margin: 0;
 	min-height: 100vh;
 	background: linear-gradient(160deg, #e7f1fb 0%, #f1f6fb 45%, #edf5fc 100%);
-	font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
 	color: #172a44
 }
 
 .msg-page {
-    --msg-ink: #172a44;
-    --msg-muted: #6c819b;
-    --msg-line: #dce8f5;
-    --msg-blue: #087ed9;
-    --msg-grad: linear-gradient(115deg, #12a6e2, #1673ed);
-
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 32px;
-    max-width: 1272px;
-    box-sizing: content-box;
-    margin: 0 auto;
-    padding: 26px 32px 32px;
-    font-size: 14px;
-    line-height: 1.55;
+	--msg-ink: #172a44;
+	--msg-muted: #6c819b;
+	--msg-line: #dce8f5;
+	--msg-blue: #087ed9;
+	--msg-grad: linear-gradient(115deg, #12a6e2, #1673ed);
+	display: grid;
+	grid-template-columns: 220px minmax(0, 1fr);
+	gap: 32px;
+	max-width: 1272px;
+	box-sizing: content-box;
+	margin: 0 auto;
+	padding: 26px 32px 32px;
+	font-size: 14px;
+	line-height: 1.55;
 }
 
-.msg-page *, .msg-page *::before, .msg-page *::after {
+.msg-page *,
+.msg-page *::before,
+.msg-page *::after {
 	box-sizing: border-box
 }
 
@@ -38,7 +38,9 @@
 	text-decoration: none
 }
 
-.msg-page button, .msg-page input, .msg-page textarea {
+.msg-page button,
+.msg-page input,
+.msg-page textarea {
 	font: inherit
 }
 
@@ -50,13 +52,18 @@
 	cursor: not-allowed
 }
 
-.msg-page button:focus-visible, .msg-page a:focus-visible, .msg-page input:focus-visible,
-	.msg-page textarea:focus-visible {
+.msg-page button:focus-visible,
+.msg-page a:focus-visible,
+.msg-page input:focus-visible,
+.msg-page textarea:focus-visible {
 	outline: 2px solid #38a7ee;
 	outline-offset: 2px
 }
 
-.msg-page h1, .msg-page h2, .msg-page h3, .msg-page p {
+.msg-page h1,
+.msg-page h2,
+.msg-page h3,
+.msg-page p {
 	margin: 0
 }
 
@@ -254,7 +261,8 @@
 	height: clamp(550px, calc(100vh - 310px), 720px)
 }
 
-.msg-inbox, .msg-chat {
+.msg-inbox,
+.msg-chat {
 	min-width: 0;
 	min-height: 0;
 	display: flex;
@@ -340,7 +348,8 @@
 	color: var(--msg-ink)
 }
 
-.msg-page input::placeholder, .msg-page textarea::placeholder {
+.msg-page input::placeholder,
+.msg-page textarea::placeholder {
 	color: #91a2b6
 }
 
@@ -458,28 +467,28 @@
 
 /* 채팅방별 읽지 않은 쪽지 개수 */
 .msg-unread {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 10px;
-    background: #ef4444;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 18px;
+	height: 18px;
+	padding: 0 5px;
+	border-radius: 10px;
+	background: #ef4444;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
 }
 
 .msg-unread[hidden] {
-    display: none;
+	display: none;
 }
 
 /* 상대방이 읽지 않은 쪽지 표시 */
 .msg-read-indicator {
-    color: #eab308;
-    font-size: 11px;
-    font-weight: 600;
+	color: #eab308;
+	font-size: 11px;
+	font-weight: 600;
 }
 
 .msg-empty {
@@ -600,7 +609,8 @@
 	margin: 1px 0 4px
 }
 
-.msg-date::before, .msg-date::after {
+.msg-date::before,
+.msg-date::after {
 	content: '';
 	height: 1px;
 	background: #e2ebf5;
@@ -641,7 +651,8 @@
 	box-shadow: 0 2px 5px #4b82b408
 }
 
-.msg-bubble-row>time, .msg-bubble-meta {
+.msg-bubble-row>time,
+.msg-bubble-meta {
 	flex: none;
 	color: #8295ad;
 	font-size: 10px;
@@ -712,7 +723,9 @@
 	gap: 17px
 }
 
-.msg-form-card, .msg-block-card, .msg-guide {
+.msg-form-card,
+.msg-block-card,
+.msg-guide {
 	border: 1px solid var(--msg-line);
 	border-radius: 13px;
 	padding: 25px;
@@ -805,7 +818,8 @@
 	border-bottom: 0
 }
 
-.msg-result:hover, .msg-result.is-selected {
+.msg-result:hover,
+.msg-result.is-selected {
 	background: #f0f7ff
 }
 
@@ -947,7 +961,8 @@
 	font-size: 10px
 }
 
-.msg-guide-note, .msg-block-info {
+.msg-guide-note,
+.msg-block-info {
 	display: flex;
 	align-items: flex-start;
 	gap: 7px;
@@ -959,7 +974,8 @@
 	border: 1px solid #dfeaf5
 }
 
-.msg-guide-note .msg-icon, .msg-block-info .msg-icon {
+.msg-guide-note .msg-icon,
+.msg-block-info .msg-icon {
 	width: 15px;
 	height: 15px;
 	margin-top: 2px
@@ -993,222 +1009,251 @@
 }
 
 .blade-big {
-    transform-origin: 477px 54px;
-    animation: spinBlade 8s linear infinite;
+	transform-origin: 477px 54px;
+	animation: spinBlade 8s linear infinite;
 }
 
 /* 작은 발전기 날개 회전 (조금 더 빠르게 5.5초에 한 바퀴) */
 .blade-small {
-    transform-origin: 386px 85px;
-    animation: spinBlade 5.5s linear infinite;
+	transform-origin: 386px 85px;
+	animation: spinBlade 5.5s linear infinite;
 }
 
 @keyframes spinBlade {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+	from {
+		transform: rotate(0deg);
+
+	}
+
+	to {
+		transform: rotate(360deg);
+	}
+
 }
 
-@media ( max-width :1150px) {
+@media (max-width :1150px) {
 	.msg-page {
 		grid-template-columns: 170px minmax(0, 1fr);
 		gap: 17px;
 		padding: 20px
 	}
+
 	.msg-shell {
 		padding: 12px
 	}
+
 	.msg-workspace {
 		grid-template-columns: minmax(220px, 34%) minmax(0, 1fr);
 		gap: 10px
 	}
+
 	.msg-thread {
 		gap: 7px;
 		padding: 11px 7px
 	}
+
 	.msg-avatar {
 		width: 37px;
 		height: 37px;
 		font-size: 14px
 	}
+
 	.msg-toolbar-copy {
 		display: none
 	}
-	.msg-form-card, .msg-block-card, .msg-guide {
+
+	.msg-form-card,
+	.msg-block-card,
+	.msg-guide {
 		padding: 18px
 	}
+
 	.msg-bubble {
 		max-width: 72%
 	}
 }
 
-@media ( max-width :850px) {
+@media (max-width :850px) {
 	.msg-page {
 		grid-template-columns: 1fr;
 		padding: 12px;
 		gap: 10px
 	}
+
 	.msg-hero {
 		height: 98px
 	}
+
 	.msg-workspace {
 		min-height: 530px;
 		height: 650px
 	}
+
 	.msg-form-layout {
 		grid-template-columns: 1fr
 	}
+
 	.msg-guide {
 		display: none
 	}
 }
 
-@media ( max-width :560px) {
+@media (max-width :560px) {
 	.msg-hero-icon {
 		width: 42px;
 		height: 42px
 	}
+
 	.msg-hero h1 {
 		font-size: 23px
 	}
+
 	.msg-hero p {
 		font-size: 11px
 	}
+
 	.msg-eyebrow {
 		font-size: 9px
 	}
+
 	.msg-toolbar {
 		flex-wrap: wrap
 	}
+
 	.msg-toolbar-actions {
 		margin-left: auto
 	}
+
 	.msg-workspace {
 		grid-template-columns: 1fr;
 		height: auto
 	}
+
 	.msg-inbox {
 		max-height: 280px
 	}
+
 	.msg-chat {
 		height: 520px
 	}
+
 	.msg-messages {
 		padding: 12px;
 		gap: 12px
 	}
+
 	.msg-bubble {
 		font-size: 12px
 	}
-	.msg-form-card, .msg-block-card {
+
+	.msg-form-card,
+	.msg-block-card {
 		padding: 14px
 	}
+
 	.msg-preview-label {
 		white-space: normal
 	}
 }
 
-	/* 쪽지 삭제 버튼 */
-	.msg-delete-btn {
-	    padding: 4px 6px;
-	    border: none;
-	    background: transparent;
-	    color: #9ca3af;
-	    font-size: 12px;
-	    cursor: pointer;
-	}
-	
-	.msg-delete-btn:hover {
-	    color: #dc2626;
-	}
-	
-	.msg-delete-btn:disabled {
-	    opacity: 0.5;
-	    cursor: not-allowed;
-	}
-	
-	/* 쪽지 프로필 이미지 */
-	.msg-avatar {
-	    overflow: hidden;
-	}
-	
-	.msg-profile-img {
-	    display: block;
-	    width: 100%;
-	    height: 100%;
-	    object-fit: cover;
-	    border-radius: 50%;
-	}
-	
-	/* 차단 상태 안내 문구 */
-	.msg-block-notice {
-	    margin: 0;
-	    padding: 12px 16px;
-	    background: #fef2f2;
-	    color: #dc2626;
-	    font-size: 13px;
-	    text-align: center;
-	    border-top: 1px solid #fecaca;
-	}
-	
-	.msg-block-notice[hidden] {
-	    display: none;
-	}
-	
-	/* 차단 회원 목록 */
-	.msg-block-list {
-	    display: flex;
-	    flex-direction: column;
-	    gap: 12px;
-	    padding: 20px;
-	}
-	
-	/* 차단 회원 목록 항목 */
-	.msg-block-item {
-	    display: flex;
-	    align-items: center;
-	    justify-content: space-between;
-	    gap: 16px;
-	    padding: 16px 20px;
-	    background: #fff;
-	    border: 1px solid #e2e8f0;
-	    border-radius: 12px;
-	}
-	
-	/* 차단 회원 정보 */
-	.msg-block-member {
-	    display: flex;
-	    flex-direction: column;
-	    gap: 5px;
-	}
-	
-	.msg-block-member strong {
-	    font-size: 15px;
-	    color: #334155;
-	}
-	
-	.msg-block-member span {
-	    font-size: 13px;
-	    color: #94a3b8;
-	}
-	
-	/* 차단 해제 버튼 */
-	.msg-unblock-btn {
-	    color: #dc2626;
-	    border-color: #fecaca;
-	    transition: background 0.2s;
-	    flex-shrink: 0;
-	}
-	
-	.msg-unblock-btn:hover {
-	    background: #fef2f2;
-	    border-color: #dc2626;
-	}
-	
-	.msg-unblock-btn:disabled {
-	    opacity: 0.5;
-	    cursor: not-allowed;
-	}
+/* 쪽지 삭제 버튼 */
+.msg-delete-btn {
+	padding: 4px 6px;
+	border: none;
+	background: transparent;
+	color: #9ca3af;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.msg-delete-btn:hover {
+	color: #dc2626;
+}
+
+.msg-delete-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* 쪽지 프로필 이미지 */
+.msg-avatar {
+	overflow: hidden;
+}
+
+.msg-profile-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 50%;
+}
+
+/* 차단 상태 안내 문구 */
+.msg-block-notice {
+	margin: 0;
+	padding: 12px 16px;
+	background: #fef2f2;
+	color: #dc2626;
+	font-size: 13px;
+	text-align: center;
+	border-top: 1px solid #fecaca;
+}
+
+.msg-block-notice[hidden] {
+	display: none;
+}
+
+/* 차단 회원 목록 */
+.msg-block-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 20px;
+}
+
+/* 차단 회원 목록 항목 */
+.msg-block-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 16px 20px;
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+}
+
+/* 차단 회원 정보 */
+.msg-block-member {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.msg-block-member strong {
+	font-size: 15px;
+	color: #334155;
+}
+
+.msg-block-member span {
+	font-size: 13px;
+	color: #94a3b8;
+}
+
+/* 차단 해제 버튼 */
+.msg-unblock-btn {
+	color: #dc2626;
+	border-color: #fecaca;
+	transition: background 0.2s;
+	flex-shrink: 0;
+}
+
+.msg-unblock-btn:hover {
+	background: #fef2f2;
+	border-color: #dc2626;
+}
+
+.msg-unblock-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}

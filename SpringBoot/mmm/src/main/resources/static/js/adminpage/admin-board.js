@@ -31,8 +31,8 @@ function loadBoardList(page = 1) {
                     categoryBadge = `<span class="badge badge-gray">자유게시판</span>`;
                 }
 
-                const replySpan = b.replyCount > 0 
-                    ? `<span style="color: var(--primary-blue); font-size: 12px;">[${b.replyCount}]</span>` 
+                const replySpan = b.replyCount > 0
+                    ? `<span style="color: var(--primary-blue); font-size: 12px;">[${b.replyCount}]</span>`
                     : '';
 
                 const tr = `
@@ -75,16 +75,16 @@ function restoreBoard(boardNo) {
     fetch(`/api/admin/boards/${boardNo}/restore`, {
         method: 'POST'
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert('게시글이 복구되었습니다.');
-            loadBoardList(currentBoardPage);
-        } else {
-            alert('복구에 실패했습니다.');
-        }
-    })
-    .catch(error => console.error('게시글 복구 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('게시글이 복구되었습니다.');
+                loadBoardList(currentBoardPage);
+            } else {
+                alert('복구에 실패했습니다.');
+            }
+        })
+        .catch(error => console.error('게시글 복구 오류:', error));
 }
 
 // 3. 게시글 단건 영구 삭제
@@ -96,16 +96,16 @@ function deleteSingleBoard(boardNo) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify([boardNo])
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert('영구 삭제되었습니다.');
-            loadBoardList(currentBoardPage);
-        } else {
-            alert('삭제에 실패했습니다.');
-        }
-    })
-    .catch(error => console.error('게시글 삭제 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('영구 삭제되었습니다.');
+                loadBoardList(currentBoardPage);
+            } else {
+                alert('삭제에 실패했습니다.');
+            }
+        })
+        .catch(error => console.error('게시글 삭제 오류:', error));
 }
 
 // 4. 체크박스 선택 일괄 삭제
@@ -125,16 +125,16 @@ function deleteSelectedBoards() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(boardNos)
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert('선택한 게시글이 영구 삭제되었습니다.');
-            loadBoardList(currentBoardPage);
-        } else {
-            alert('삭제에 실패했습니다.');
-        }
-    })
-    .catch(error => console.error('일괄 삭제 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('선택한 게시글이 영구 삭제되었습니다.');
+                loadBoardList(currentBoardPage);
+            } else {
+                alert('삭제에 실패했습니다.');
+            }
+        })
+        .catch(error => console.error('일괄 삭제 오류:', error));
 }
 
 // 5. 전체 선택 체크박스 토글

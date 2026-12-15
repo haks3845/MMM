@@ -62,7 +62,7 @@ function initRealtimeChart() {
                     cornerRadius: 8,
                     displayColors: false,
                     callbacks: {
-                        label: function(context) {
+                        label: function (context) {
                             const val = context.parsed.y;
                             return val != null ? `사용 전력: ${Number(val).toFixed(1)} W` : '';
                         }
@@ -97,7 +97,7 @@ function initRealtimeChart() {
                         font: {
                             size: 11
                         },
-                        callback: function(value) {
+                        callback: function (value) {
                             return value + ' W';
                         }
                     }

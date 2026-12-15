@@ -40,18 +40,18 @@ const submitWithdraw = () => {
         },
         body: params
     })
-    .then(async res => {
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-            throw new Error(data.message || '회원 탈퇴 처리에 실패했습니다.');
-        }
-        closeWithdrawModal();
-        alert(data.message || '회원 탈퇴가 완료되었습니다.');
-        window.location.href = '/';
-    })
-    .catch(err => {
-        errorMsg.textContent = err.message || '오류가 발생했습니다.';
-        input.value = '';
-        input.focus();
-    });
+        .then(async res => {
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || '회원 탈퇴 처리에 실패했습니다.');
+            }
+            closeWithdrawModal();
+            alert(data.message || '회원 탈퇴가 완료되었습니다.');
+            window.location.href = '/';
+        })
+        .catch(err => {
+            errorMsg.textContent = err.message || '오류가 발생했습니다.';
+            input.value = '';
+            input.focus();
+        });
 };

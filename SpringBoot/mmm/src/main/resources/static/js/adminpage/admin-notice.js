@@ -21,8 +21,8 @@ function loadNoticeList(page = 1) {
             }
 
             data.list.forEach(n => {
-				// boardType이 2면 DR알림, 1이면 공지로 구분
-				const badgeHtml = n.boardType === 2	? '<span class="badge" style="background:#dcfce7; color:#166534;">DR알림</span>' : '<span class="badge badge-blue">공지</span>';
+                // boardType이 2면 DR알림, 1이면 공지로 구분
+                const badgeHtml = n.boardType === 2 ? '<span class="badge" style="background:#dcfce7; color:#166534;">DR알림</span>' : '<span class="badge badge-blue">공지</span>';
                 const tr = `
                     <tr>
                         <td><input type="checkbox" class="notice-checkbox" value="${n.boardNo}"></td>
@@ -48,7 +48,7 @@ function loadNoticeList(page = 1) {
             renderCommonPagination('notice-pagination', data.currentPage, data.totalPages, loadNoticeList);
         })
         .catch(error => console.error('공지 목록 조회 실패:', error));
-		
+
 }
 
 // 2. 관리자 공지게시판
@@ -82,17 +82,17 @@ function submitNotice() {
             boardCon: content
         })
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert('공지사항이 등록되었습니다.');
-            closeNoticeModal();
-            loadNoticeList(1);
-        } else {
-            alert(result.message || '공지 등록에 실패했습니다.');
-        }
-    })
-    .catch(error => console.error('공지 등록 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('공지사항이 등록되었습니다.');
+                closeNoticeModal();
+                loadNoticeList(1);
+            } else {
+                alert(result.message || '공지 등록에 실패했습니다.');
+            }
+        })
+        .catch(error => console.error('공지 등록 오류:', error));
 }
 
 // 4. 공지 단건 삭제 (기존 /api/admin/boards DELETE 재활용)
@@ -104,16 +104,16 @@ function deleteSingleNotice(boardNo) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify([boardNo])
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert('삭제되었습니다.');
-            loadNoticeList(currentNoticePage);
-        } else {
-            alert('삭제에 실패했습니다.');
-        }
-    })
-    .catch(error => console.error('공지 삭제 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('삭제되었습니다.');
+                loadNoticeList(currentNoticePage);
+            } else {
+                alert('삭제에 실패했습니다.');
+            }
+        })
+        .catch(error => console.error('공지 삭제 오류:', error));
 }
 
 // 5. 체크박스 선택 일괄 삭제
@@ -133,16 +133,16 @@ function deleteSelectedNotices() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(boardNos)
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert('선택한 공지사항이 삭제되었습니다.');
-            loadNoticeList(currentNoticePage);
-        } else {
-            alert('삭제에 실패했습니다.');
-        }
-    })
-    .catch(error => console.error('일괄 삭제 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('선택한 공지사항이 삭제되었습니다.');
+                loadNoticeList(currentNoticePage);
+            } else {
+                alert('삭제에 실패했습니다.');
+            }
+        })
+        .catch(error => console.error('일괄 삭제 오류:', error));
 }
 
 // 6. 전체 선택 체크박스 토글
@@ -154,7 +154,7 @@ function toggleAllNotices(source) {
 // 체크박스 선택 공지 수정 페이지로 이동
 function editSelectedNotice() {
     const checkedBoxes = document.querySelectorAll('.notice-checkbox:checked');
-    
+
     if (checkedBoxes.length === 0) {
         alert('수정할 공지사항을 선택해 주세요.');
         return;
@@ -163,7 +163,7 @@ function editSelectedNotice() {
         alert('수정은 한 번에 한 개의 공지사항만 가능합니다.');
         return;
     }
-    
+
     const boardNo = checkedBoxes[0].value;
     location.href = `/board/admin/edit?boardNo=${boardNo}`;
 }

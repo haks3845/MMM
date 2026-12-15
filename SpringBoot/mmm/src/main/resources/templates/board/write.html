@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>게시글 작성 - RECHARGETECH</title>
-    <link rel="stylesheet" th:href="@{/css/common.css}">
-    <link rel="stylesheet" th:href="@{/css/attachment.css}">
-    <style>
-        :root {
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>게시글 작성 - RECHARGETECH</title>
+
+	<link rel="stylesheet" th:href="@{/css/header.css}">
+	<link rel="stylesheet" th:href="@{/css/common.css}">
+	<link rel="stylesheet" th:href="@{/css/attachment.css}">
+
+	<style>
+		:root {
 			--ink: #101b30;
 			--muted: #647990;
 			--blue: #007fba;
@@ -13,47 +20,53 @@
 			--pale: #f5f9fc;
 			--grad: linear-gradient(115deg, #0ca4df, #2465e9);
 		}
-		
+
 		* {
 			box-sizing: border-box;
 		}
-		
+
 		body {
 			margin: 0;
 			background: var(--bg);
 			color: var(--ink);
-			font: 14px/1.55 "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+			font-size: 14px;
+			line-height: 1.55;
 		}
-		
+
 		a {
 			color: inherit;
 			text-decoration: none;
 		}
-		
-		button, input, textarea {
+
+		button,
+		input,
+		textarea {
 			font: inherit;
 		}
-		
+
 		button {
 			cursor: pointer;
 		}
-		
+
 		button:disabled {
 			cursor: not-allowed;
 			opacity: .55;
 		}
-		
-		a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+
+		a:focus-visible,
+		button:focus-visible,
+		input:focus-visible,
+		textarea:focus-visible {
 			outline: 3px solid #76c8f2;
 			outline-offset: 2px;
 		}
-		
+
 		/* 공통 레이아웃 & 버튼 */
 		.container {
 			max-width: 1040px;
 			margin: 32px auto 60px;
 		}
-		
+
 		.card {
 			background: white;
 			border: 1px solid #dcecfb;
@@ -61,14 +74,14 @@
 			padding: 28px;
 			box-shadow: 0 6px 24px #355a8410;
 		}
-		
+
 		.actions {
 			display: flex;
 			align-items: center;
 			gap: 8px;
 			flex-wrap: wrap;
 		}
-		
+
 		.btn {
 			display: inline-flex;
 			align-items: center;
@@ -84,24 +97,24 @@
 			white-space: nowrap;
 			font-size: 13px;
 		}
-		
+
 		.btn:hover {
 			filter: brightness(.97);
 		}
-		
+
 		.btn-primary {
 			background: var(--grad);
 			color: white;
 			border-color: #237cea;
 			box-shadow: 0 3px 8px #167be018;
 		}
-		
+
 		.btn-quiet {
 			background: white;
 			border-color: #d7e5f1;
 			color: #536980;
 		}
-		
+
 		/* 경로(Breadcrumb) & 페이지 타이틀 */
 		.breadcrumb {
 			display: flex;
@@ -111,28 +124,28 @@
 			font-size: 13px;
 			margin: 0 0 15px;
 		}
-		
+
 		.breadcrumb a {
 			color: #007db9;
 		}
-		
+
 		.heading {
 			text-align: center;
 			margin: 0 0 25px;
 		}
-		
+
 		.heading h1 {
 			font-size: 24px;
 			margin: 0 0 8px;
 			letter-spacing: -.7px;
 		}
-		
+
 		.heading p {
 			margin: 0;
 			color: var(--muted);
 			font-size: 14px;
 		}
-		
+
 		/* 게시글 구분 태그 */
 		.tag {
 			display: inline-block;
@@ -144,19 +157,21 @@
 			font-weight: 700;
 			white-space: nowrap;
 		}
-		
+
 		.tag-notice {
 			background: #fff0f0;
 			color: #da4444;
 		}
-		
+
 		.tag-dr {
 			background: #e2f5ed;
 			color: #17805b;
 		}
-		
+
 		/* 작성 폼 영역 */
-		.field, input[type=text], textarea {
+		.field,
+		input[type=text],
+		textarea {
 			border: 1px solid #cfdeed;
 			border-radius: 7px;
 			background: #fff;
@@ -164,45 +179,48 @@
 			padding: 9px 12px;
 			min-height: 38px;
 		}
-		
-		input::placeholder, textarea::placeholder {
+
+		input::placeholder,
+		textarea::placeholder {
 			color: #94a4b6;
 		}
-		
+
 		textarea {
 			display: block;
 			width: 100%;
 			resize: vertical;
 			line-height: 1.65;
 		}
-		
+
 		.form-group {
 			margin-bottom: 23px;
 		}
-		
+
 		.form-group label {
 			display: block;
 			font-weight: 700;
 			margin-bottom: 8px;
 		}
-		
-		.form-group input, .form-group textarea {
+
+		.form-group input,
+		.form-group textarea {
 			width: 100%;
 		}
-		
+
 		.form-group textarea {
 			min-height: 300px;
 		}
-		
-		.form-help, .muted {
+
+		.form-help,
+		.muted {
 			color: var(--muted);
 			font-size: 13px;
 		}
-		
+
 		.form-help {
 			margin: 7px 0 0;
 		}
-		
+
 		.form-footer {
 			display: flex;
 			justify-content: space-between;
@@ -212,7 +230,7 @@
 			padding-top: 20px;
 			border-top: 1px solid var(--line);
 		}
-		
+
 		/* 알림 및 푸터 */
 		.alert {
 			padding: 12px 15px;
@@ -222,83 +240,87 @@
 			border-radius: 8px;
 			margin: 0 0 17px;
 		}
-		
+
 		.alert-error {
 			background: #fff4f4;
 			color: #a73535;
 			border-color: #ffd2d2;
 		}
-		
+
 		.footer {
 			text-align: center;
 			color: #8294a7;
 			font-size: 12px;
 			margin: 28px 0;
 		}
-		
+
 		/* 반응형 미디어 쿼리 */
 		@media (max-width: 1100px) {
 			.container {
 				margin: 24px 16px 48px;
 			}
 		}
-		
+
 		@media (max-width: 650px) {
 			.card {
 				padding: 18px;
 			}
+
 			.heading h1 {
 				font-size: 21px;
 			}
 		}
-    </style></head>
+	</style>
+</head>
+
 <body>
-<header th:replace="~{common/header :: header}"></header>
-<main class="container page-animation">
-<div class="breadcrumb">
-            <a th:href="${isAdminNotice} ? @{/notice} : @{/board/page}" th:text="${isAdminNotice} ? '공지 및 DR알람' : '자유게시판'">자유게시판</a>
-            <span>&gt;</span>
-            <span th:text="${isAdminNotice} ? '공지 작성' : '글쓰기'">글쓰기</span>
-        </div>
-        <section class="card">
-            <div class="heading">
-                <h1 th:text="${isAdminNotice} ? '공지사항 작성' : '게시글 작성'">게시글 작성</h1>
-                <p th:text="${isAdminNotice} ? '공지 및 DR알람 게시판에 노출될 공지사항을 작성합니다.' : '전기절약 경험과 유용한 정보를 함께 나눠보세요.'">전기절약 경험과 유용한 정보를 함께 나눠보세요.</p>
-            </div>
-            <form method="post" th:action="${isAdminNotice} ? @{/board/admin/insert} : @{/board/insert}" th:attr="enctype=${isAdminNotice == true ? 'application/x-www-form-urlencoded' : 'multipart/form-data'}">
-                <div class="form-group">
-                    <label>게시글 구분</label>
-                    <select name="boardType" th:if="${isAdminNotice}" style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
-				        <option value="1">공지</option>
-				        <option value="2">DR알림</option>
-				    </select>
-				    <!-- 일반 회원 글쓰기일 때는 기존처럼 '일반' 뱃지 표시 -->
-				    <span class="tag" th:unless="${isAdminNotice}">일반</span>
-                    <p class="form-help" th:text="${isAdminNotice} ? '공지 및 DR알람 게시판의 공지글로 등록됩니다.' : '자유게시판의 일반 게시글로 등록됩니다.'">자유게시판의 일반 게시글로 등록됩니다.</p>
-                </div>
-                <div class="form-group">
-                    <label for="boardTitle">제목</label>
-                    <input type="text" id="boardTitle" name="boardTitle" placeholder="제목을 입력하세요." required>
-                </div>
-                <div class="form-group">
-				    <label for="boardCon">내용</label>
-				    <textarea id="boardCon" name="boardCon" placeholder="내용을 입력하세요." required></textarea>
+	<header th:replace="~{common/header :: header}"></header>
+	<main class="container page-animation">
+		<div class="breadcrumb">
+			<a th:href="${isAdminNotice} ? @{/notice} : @{/board/page}" th:text="${isAdminNotice} ? '공지 및 DR알람' : '자유게시판'">자유게시판</a>
+			<span>&gt;</span>
+			<span th:text="${isAdminNotice} ? '공지 작성' : '글쓰기'">글쓰기</span>
+		</div>
+		<section class="card">
+			<div class="heading">
+				<h1 th:text="${isAdminNotice} ? '공지사항 작성' : '게시글 작성'">게시글 작성</h1>
+				<p th:text="${isAdminNotice} ? '공지 및 DR알람 게시판에 노출될 공지사항을 작성합니다.' : '전기절약 경험과 유용한 정보를 함께 나눠보세요.'">전기절약 경험과 유용한 정보를 함께 나눠보세요.</p>
+			</div>
+			<form method="post" th:action="${isAdminNotice} ? @{/board/admin/insert} : @{/board/insert}" th:attr="enctype=${isAdminNotice == true ? 'application/x-www-form-urlencoded' : 'multipart/form-data'}">
+				<div class="form-group">
+					<label>게시글 구분</label>
+					<select name="boardType" th:if="${isAdminNotice}" style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
+						<option value="1">공지</option>
+						<option value="2">DR알림</option>
+					</select>
+					<!-- 일반 회원 글쓰기일 때는 기존처럼 '일반' 뱃지 표시 -->
+					<span class="tag" th:unless="${isAdminNotice}">일반</span>
+					<p class="form-help" th:text="${isAdminNotice} ? '공지 및 DR알람 게시판의 공지글로 등록됩니다.' : '자유게시판의 일반 게시글로 등록됩니다.'">자유게시판의 일반 게시글로 등록됩니다.</p>
+				</div>
+				<div class="form-group">
+					<label for="boardTitle">제목</label>
+					<input type="text" id="boardTitle" name="boardTitle" placeholder="제목을 입력하세요." required>
+				</div>
+				<div class="form-group">
+					<label for="boardCon">내용</label>
+					<textarea id="boardCon" name="boardCon" placeholder="내용을 입력하세요." required></textarea>
 				</div>
 				<!-- 일반 게시글 첨부파일 등록 영역 -->
 				<th:block th:unless="${isAdminNotice}">
-				    <th:block th:replace="~{attachment/upload :: upload}"></th:block>
+					<th:block th:replace="~{attachment/upload :: upload}"></th:block>
 				</th:block>
-                <div class="form-footer">
-                    <span class="muted">등록 전 제목과 내용을 확인해 주세요.</span>
-                    <div class="actions">
-                        <a class="btn btn-quiet" th:href="${isAdminNotice} ? @{/admin} : @{/board/page}">취소</a>
-                        <button class="btn btn-primary" type="submit" th:text="${isAdminNotice} ? '공지 등록' : '게시글 등록'">게시글 등록</button>
-                    </div>
-                </div>
-            </form>
-    
-    	</section>
-    <footer class="footer">RECHARGETECH · 스마트 에너지 리워드 커뮤니티</footer>
-</main>
+				<div class="form-footer">
+					<span class="muted">등록 전 제목과 내용을 확인해 주세요.</span>
+					<div class="actions">
+						<a class="btn btn-quiet" th:href="${isAdminNotice} ? @{/admin} : @{/board/page}">취소</a>
+						<button class="btn btn-primary" type="submit" th:text="${isAdminNotice} ? '공지 등록' : '게시글 등록'">게시글 등록</button>
+					</div>
+				</div>
+			</form>
+
+		</section>
+		<footer class="footer">RECHARGETECH · 스마트 에너지 리워드 커뮤니티</footer>
+	</main>
 </body>
+
 </html>

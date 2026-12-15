@@ -1,13 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>새 쪽지 | RECHARGETECH</title>
-<link rel="stylesheet" th:href="@{/css/common.css}">
-<link rel="stylesheet" th:href="@{/css/msg.css}" href="../../static/css/msg.css">
-<script defer th:src="@{/js/msg/msg.js}" src="../../static/js/msg/msg.js"></script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<title>새 쪽지 | RECHARGETECH</title>
+
+	<link rel="stylesheet" th:href="@{/css/header.css}">
+	<link rel="stylesheet" th:href="@{/css/common.css}">
+	<link rel="stylesheet" th:href="@{/css/msg.css}" href="../../static/css/msg.css">
+
+	<script defer th:src="@{/js/msg/msg.js}" src="../../static/js/msg/msg.js"></script>
+
 </head>
+
 <body class="msg-body">
 	<header th:replace="~{common/header :: header}"></header>
 	<main class="msg-page page-animation">
@@ -31,19 +38,21 @@
 				<div class="msg-landscape" aria-hidden="true">
 					<svg viewBox="0 0 650 150" preserveAspectRatio="xMaxYMax slice">
 						<defs>
-						<linearGradient id="msgHill" x2="0" y2="1">
-						<stop stop-color="#badde9" />
-						<stop offset="1" stop-color="#e2f2ef" />
-						</linearGradient>
+							<linearGradient id="msgHill" x2="0" y2="1">
+								<stop stop-color="#badde9" />
+								<stop offset="1" stop-color="#e2f2ef" />
+							</linearGradient>
 						</defs>
 						<path fill="#d5eaf5" d="M0 120Q85 65 171 102T320 89T474 78T650 58V150H0Z" />
 						<path fill="url(#msgHill)" d="M0 150Q105 114 210 135T400 103T650 101V150Z" />
 						<g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
-						<path d="M477 128V54m0 0-32 9m32-9 8-34m-8 34 25 25M386 131V85m0 0-19 6m19-6 5-21m-5 21 16 15" /></g>
+							<path d="M477 128V54m0 0-32 9m32-9 8-34m-8 34 25 25M386 131V85m0 0-19 6m19-6 5-21m-5 21 16 15" />
+						</g>
 						<g transform="translate(516 96) skewX(-23)">
-						<rect width="91" height="31" rx="2" fill="#91bce2" stroke="#f9fdff" />
-						<path d="M0 10h91M0 20h91M23 0v31M46 0v31M69 0v31" stroke="#eaf6ff" />
-						<path d="M12 31v12M79 31v12" stroke="#a1b8c7" stroke-width="2" /></g>
+							<rect width="91" height="31" rx="2" fill="#91bce2" stroke="#f9fdff" />
+							<path d="M0 10h91M0 20h91M23 0v31M46 0v31M69 0v31" stroke="#eaf6ff" />
+							<path d="M12 31v12M79 31v12" stroke="#a1b8c7" stroke-width="2" />
+						</g>
 					</svg>
 				</div>
 			</section>
@@ -136,16 +145,17 @@
 		</div>
 	</main>
 	<script>
-    // 뒤로가기 및 앞으로가기 시 페이지 전환 애니메이션 재실행
-    window.addEventListener('pageshow', function(event) {
-        if (event.persisted) {
-            document.querySelectorAll('.page-animation').forEach(element => {
-                element.classList.remove('page-animation');
-                void element.offsetWidth;
-                element.classList.add('page-animation');
-            });
-        }
-    });
+		// 뒤로가기 및 앞으로가기 시 페이지 전환 애니메이션 재실행
+		window.addEventListener('pageshow', function (event) {
+			if (event.persisted) {
+				document.querySelectorAll('.page-animation').forEach(element => {
+					element.classList.remove('page-animation');
+					void element.offsetWidth;
+					element.classList.add('page-animation');
+				});
+			}
+		});
 	</script>
 </body>
+
 </html>

@@ -59,16 +59,16 @@ function restoreReply(comNo) {
     fetch(`/api/admin/replies/${comNo}/restore`, {
         method: 'POST'
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert('댓글이 복구되었습니다.');
-            loadReplyList(currentReplyPage);
-        } else {
-            alert('댓글 복구에 실패했습니다.');
-        }
-    })
-    .catch(error => console.error('댓글 복구 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('댓글이 복구되었습니다.');
+                loadReplyList(currentReplyPage);
+            } else {
+                alert('댓글 복구에 실패했습니다.');
+            }
+        })
+        .catch(error => console.error('댓글 복구 오류:', error));
 }
 
 // 3. 댓글 단건 영구 삭제
@@ -80,16 +80,16 @@ function deleteSingleReply(comNo) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify([comNo])
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert('댓글이 영구 삭제되었습니다.');
-            loadReplyList(currentReplyPage);
-        } else {
-            alert('삭제에 실패했습니다.');
-        }
-    })
-    .catch(error => console.error('댓글 삭제 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('댓글이 영구 삭제되었습니다.');
+                loadReplyList(currentReplyPage);
+            } else {
+                alert('삭제에 실패했습니다.');
+            }
+        })
+        .catch(error => console.error('댓글 삭제 오류:', error));
 }
 
 // 4. 체크박스 선택 일괄 삭제
@@ -109,16 +109,16 @@ function deleteSelectedReplies() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(comNos)
     })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            alert('선택한 댓글이 영구 삭제되었습니다.');
-            loadReplyList(currentReplyPage);
-        } else {
-            alert('삭제에 실패했습니다.');
-        }
-    })
-    .catch(error => console.error('일괄 삭제 오류:', error));
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('선택한 댓글이 영구 삭제되었습니다.');
+                loadReplyList(currentReplyPage);
+            } else {
+                alert('삭제에 실패했습니다.');
+            }
+        })
+        .catch(error => console.error('일괄 삭제 오류:', error));
 }
 
 // 5. 전체 선택 체크박스 토글
