@@ -108,14 +108,28 @@
 			border: 1px solid #e2e8f0;
 		}
 		
-		/* 쪽지함 카드 전체를 세로 Flex로 설정 (왼쪽 전력 카드와 높이 자동 동기화) */
+		/* 쪽지함 카드 전체를 세로 Flex로 설정 (왼쪽 전력 카드와 높이 자동 동기화) */ /* 12.15 쪽지함 화면 일부 수정 */
 		.message-summary-card {
 		    display: flex;
 		    flex-direction: column;
 		    height: 100%;
 		}
-
-		/* 하단 안내 문구: 쪽지가 1~3건이어도 항상 카드 맨 아래에 고정 */
+		
+		/* 쪽지 목록을 5개의 동일한 높이로 배치 */
+		#myPageMsgList {
+		    flex: 1;
+		    display: grid;
+		    grid-template-rows: repeat(5, minmax(0, 1fr));
+		}
+		
+		/* 개별 대화 상대 영역 */
+		#myPageMsgList .msg-item {
+		    display: flex;
+		    align-items: center;
+		    margin: 0;
+		}
+		
+		/* 하단 안내 문구 고정 */
 		.message-card-footer {
 		    margin-top: auto;
 		    padding-top: 14px;
