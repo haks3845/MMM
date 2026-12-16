@@ -15,35 +15,35 @@ function loadNoticeList(page = 1) {
             tbody.innerHTML = '';
 
             if (!data.list || data.list.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 30px;">등록된 공지사항이 없습니다.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 30px;">등록된 공지사항이 없습니다.</td></tr>';
                 renderCommonPagination('notice-pagination', 1, 0, loadNoticeList);
                 return;
             }
 
-            data.list.forEach(n => {
-                // boardType이 2면 DR알림, 1이면 공지로 구분
-                const badgeHtml = n.boardType === 2 ? '<span class="badge" style="background:#dcfce7; color:#166534;">DR알림</span>' : '<span class="badge badge-blue">공지</span>';
-                const tr = `
-                    <tr>
-                        <td><input type="checkbox" class="notice-checkbox" value="${n.boardNo}"></td>
-                        <td>${n.boardNo}</td>
-						<td>${badgeHtml}</td>
-                        <td>
-                            <a href="javascript:void(0)" onclick="openBoardPopup(${n.boardNo})" style="color: #111827; text-decoration: none;">
-                                <strong style="cursor: pointer;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
-                                    ${n.boardTitle}
-                                </strong>
-                            </a>
-                        </td>
-                        <td>${n.nickname || '관리자'}</td>
-                        <td>${n.boardDate}</td>
-                        <td>
-                            <button class="btn btn-danger btn-sm" onclick="deleteSingleNotice(${n.boardNo})">삭제</button>
-                        </td>
-                    </tr>
-                `;
-                tbody.insertAdjacentHTML('beforeend', tr);
-            });
+			data.list.forEach(n => {
+			    const badgeHtml = n.boardType === 2 ? '<span class="badge badge-green">DR알림</span>' : '<span class="badge badge-blue">공지</span>';
+			    const tr = `
+			        <tr>
+			            <td><input type="checkbox" class="notice-checkbox" value="${n.boardNo}"></td>
+			            <td>${n.boardNo}</td>
+			            <td>${badgeHtml}</td>
+			            <td>
+			                <span class="admin-cell-text" title="${escapeAdminText(n.boardTitle)}">
+			                    <a href="javascript:void(0)" onclick="openBoardPopup(${n.boardNo})" style="color: #111827; text-decoration: none;">
+			                        <strong>${escapeAdminText(n.boardTitle)}</strong>
+			                    </a>
+			                </span>
+			            </td>
+			            <td title="${escapeAdminText(n.boardCon)}">${escapeAdminText(n.boardCon || '-')}</td>
+			            <td title="${escapeAdminText(n.nickname)}">${escapeAdminText(n.nickname || '관리자')}</td>
+			            <td>${escapeAdminText(n.boardDate)}</td>
+			            <td>
+			                <button class="btn btn-danger btn-sm" onclick="deleteSingleNotice(${n.boardNo})">삭제</button>
+			            </td>
+			        </tr>
+			    `;
+			    tbody.insertAdjacentHTML('beforeend', tr);
+			});
 
             renderCommonPagination('notice-pagination', data.currentPage, data.totalPages, loadNoticeList);
         })

@@ -313,6 +313,89 @@
 			background-color: #fafcff;
 		}
 
+		/* 관리자 테이블 공통 디자인 */
+		.admin-member-table,
+		.admin-content-table {
+		    width: 100%;
+		    min-width: 900px;
+		    table-layout: fixed;
+		}
+		
+		/* 관리자 테이블 공통 정렬 */
+		.admin-member-table th,
+		.admin-member-table td,
+		.admin-content-table th,
+		.admin-content-table td {
+		    text-align: center;
+		    vertical-align: middle;
+		    padding: 8px 6px;
+		    white-space: nowrap;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		}
+		
+		/* 테이블 헤더 높이 통일 */
+		.admin-member-table th,
+		.admin-content-table th {
+		    height: 44px;
+		}
+		
+		/* 테이블 데이터 행 높이 통일 */
+		.admin-member-table td,
+		.admin-content-table td {
+		    height: 56px;
+		}
+		
+		/* 게시글, 댓글, 공지게시글 공통 컬럼 너비 */
+		.admin-content-table th:nth-child(1) { width: 4%; }
+		.admin-content-table th:nth-child(2) { width: 7%; }
+		.admin-content-table th:nth-child(3) { width: 8%; }
+		.admin-content-table th:nth-child(4) { width: 22%; }
+		.admin-content-table th:nth-child(5) { width: 20%; }
+		.admin-content-table th:nth-child(6) { width: 13%; }
+		.admin-content-table th:nth-child(7) { width: 13%; }
+		.admin-content-table th:nth-child(8) { width: 13%; }
+		
+		/* 회원 관리 컬럼 너비 */
+		.admin-member-table th:nth-child(1) { width: 6%; }
+		.admin-member-table th:nth-child(2) { width: 10%; }
+		.admin-member-table th:nth-child(3) { width: 12%; }
+		.admin-member-table th:nth-child(4) { width: 15%; }
+		.admin-member-table th:nth-child(5) { width: 10%; }
+		.admin-member-table th:nth-child(6) { width: 10%; }
+		.admin-member-table th:nth-child(7) { width: 6%; }
+		.admin-member-table th:nth-child(8) { width: 6%; }
+		.admin-member-table th:nth-child(9) { width: 8%; }
+		.admin-member-table th:nth-child(10) { width: 17%; }
+		
+		/* 긴 제목 및 내용 말줄임 처리 */
+		.admin-cell-text {
+		    display: block;
+		    white-space: nowrap;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		}
+		
+		/* 관리 버튼 크기 통일 */
+		.admin-member-table .btn-sm,
+		.admin-content-table .btn-sm {
+		    min-width: 42px;
+		    height: 30px;
+		    padding: 6px 9px;
+		    white-space: nowrap;
+		}
+		
+		/* 권한 선택 영역 */
+		.admin-member-table select {
+		    max-width: 100%;
+		}
+		
+		/* 구분 및 상태 배지 */
+		.admin-member-table .badge,
+		.admin-content-table .badge {
+		    padding: 4px 6px;
+		}
+		
 		.badge {
 			display: inline-block;
 			padding: 4px 10px;
@@ -454,20 +537,21 @@
 					</div>
 
 					<div class="table-wrap">
-						<table>
-							<thead>
-								<tr>
-									<th>회원번호</th>
-									<th>아이디</th>
-									<th>닉네임</th>
-									<th>권한(등급)</th>
-									<th>가입일</th>
-									<th>게시글 / 댓글</th>
-									<th>상태</th>
-									<th>관리</th>
-								</tr>
-							</thead>
-
+						<table class="admin-member-table">
+						    <thead>
+						        <tr>
+						            <th>번호</th>
+						            <th>아이디</th>
+						            <th>닉네임</th>
+						            <th>이메일</th>
+						            <th>권한</th>
+						            <th>가입일</th>
+						            <th>게시글</th>
+						            <th>댓글</th>
+						            <th>상태</th>
+						            <th>관리</th>
+						        </tr>
+						    </thead>
 							<tbody id="member-tbody">
 							</tbody>
 						</table>
@@ -484,7 +568,8 @@
 							<!-- value 숫자는 실제 DB BOARD_TYPE 번호에 맞춰 수정하세요 -->
 							<select id="board-type-filter" onchange="loadBoardList(1)">
 								<option value="0">전체 게시판</option>
-								<option value="1">공지/DR</option>
+								<option value="1">공지</option>
+   								<option value="2">DR알림</option>
 								<option value="2">자유게시판</option>
 							</select>
 						</div>
@@ -493,19 +578,19 @@
 					</div>
 
 					<div class="table-wrap">
-						<table>
-							<thead>
-								<tr>
-									<th style="width: 40px;"><input type="checkbox" id="board-check-all" onchange="toggleAllBoards(this)"></th>
-									<th>번호</th>
-									<th>카테고리</th>
-									<th>제목</th>
-									<th>작성자</th>
-									<th>작성일</th>
-									<th>조회수</th>
-									<th>관리</th>
-								</tr>
-							</thead>
+						<table class="admin-content-table">
+						    <thead>
+						        <tr>
+						            <th><input type="checkbox" id="board-check-all" onchange="toggleAllBoards(this)"></th>
+						            <th>번호</th>
+						            <th>구분</th>
+						            <th>제목</th>
+						            <th>내용</th>
+						            <th>작성자</th>
+						            <th>작성일</th>
+						            <th>관리</th>
+						        </tr>
+						    </thead>
 							<tbody id="board-tbody">
 							</tbody>
 						</table>
@@ -521,18 +606,19 @@
 							삭제</button>
 					</div>
 					<div class="table-wrap">
-						<table>
-							<thead>
-								<tr>
-									<th style="width: 40px;"><input type="checkbox" id="reply-check-all" onchange="toggleAllReplies(this)"></th>
-									<th>댓글번호</th>
-									<th>댓글 내용</th>
-									<th>원문 게시글</th>
-									<th>작성자</th>
-									<th>작성일시</th>
-									<th>관리</th>
-								</tr>
-							</thead>
+						<table class="admin-content-table">
+						    <thead>
+						        <tr>
+						            <th><input type="checkbox" id="reply-check-all" onchange="toggleAllReplies(this)"></th>
+						            <th>번호</th>
+						            <th>구분</th>
+						            <th>원문 제목</th>
+						            <th>내용</th>
+						            <th>작성자</th>
+						            <th>작성일</th>
+						            <th>관리</th>
+						        </tr>
+						    </thead>
 							<tbody id="reply-tbody">
 							</tbody>
 						</table>
@@ -550,18 +636,19 @@
 						<button class="btn btn-danger" onclick="deleteSelectedNotices()">선택 삭제</button>
 					</div>
 					<div class="table-wrap">
-						<table>
-							<thead>
-								<tr>
-									<th style="width: 40px;"><input type="checkbox" id="notice-check-all" onchange="toggleAllNotices(this)"></th>
-									<th>번호</th>
-									<th>카테고리</th>
-									<th>제목</th>
-									<th>작성자</th>
-									<th>작성일시</th>
-									<th>관리</th>
-								</tr>
-							</thead>
+						<table class="admin-content-table">
+						    <thead>
+						        <tr>
+						            <th><input type="checkbox" id="notice-check-all" onchange="toggleAllNotices(this)"></th>
+						            <th>번호</th>
+						            <th>구분</th>
+						            <th>제목</th>
+						            <th>내용</th>
+						            <th>작성자</th>
+						            <th>작성일</th>
+						            <th>관리</th>
+						        </tr>
+						    </thead>
 							<tbody id="notice-tbody">
 							</tbody>
 						</table>
@@ -592,6 +679,13 @@
 		</main>
 	</div>
 
+	<script>
+    	// 관리자 목록 출력용 특수문자 변환
+		function escapeAdminText(value) {
+		    const chars = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+		    return String(value ?? '').replace(/[&<>"']/g, char => chars[char]);
+		}
+	</script>
 	<script th:src="@{/js/adminpage/admin-common.js}"></script>
 	<script th:src="@{/js/adminpage/admin-dashboard.js}"></script>
 	<script th:src="@{/js/adminpage/admin-member.js}"></script>

@@ -11,55 +11,50 @@ function loadMemberList(page = 1) {
     fetch(`/api/admin/allmembers?page=${page}&size=${size}&filter=${filter}`)
         .then(response => response.json())
         .then(data => {
-            const totalEl = document.getElementById('total-member-count');
+            const totalEl = document.getElementById('user-tab-total-count');
             if (totalEl) totalEl.textContent = data.totalCount;
 
             const tbody = document.getElementById('member-tbody');
             tbody.innerHTML = '';
 
-            data.list.forEach(m => {
-                const isAdmin = (m.isAdmin === 'Y' || m.isAdmin === 'ADMIN');
-                const accountId = m.memberId ? m.memberId : m.email;
-
-                let statusBadge = '';
-                let manageButtons = '';
-
-                if (isAdmin) {
-                    statusBadge = `<span class="badge badge-blue">관리자</span>`;
-                    manageButtons = `<button class="btn btn-outline btn-sm" disabled>변경불가</button>`;
-                } else if (m.status === 'N') {
-                    statusBadge = `<span class="badge badge-red">정지</span>`;
-                    manageButtons = `
-                        <button class="btn btn-outline btn-sm" onclick="changeMemberStatus(${m.memberNo}, 'Y', '정지 해제')">해제</button>
-                        <button class="btn btn-danger btn-sm" onclick="kickMember(${m.memberNo}, '${m.nickname}')">강퇴</button>
-                    `;
-                } else {
-                    statusBadge = `<span class="badge badge-green">정상</span>`;
-                    manageButtons = `
-                        <button class="btn btn-outline btn-sm" onclick="changeMemberStatus(${m.memberNo}, 'N', '정지')">정지</button>
-                        <button class="btn btn-danger btn-sm" onclick="kickMember(${m.memberNo}, '${m.nickname}')">강퇴</button>
-                    `;
-                }
-
-                const tr = `
-                    <tr>
-                        <td>${m.memberNo}</td>
-                        <td>${accountId}</td>
-                        <td><strong>${m.nickname}</strong></td>
-                        <td>
-                            <select style="padding: 4px 8px; font-size: 12px;" onchange="changeMemberRole(${m.memberNo}, this)">
-                                <option value="N" ${!isAdmin ? 'selected' : ''}>일반회원</option>
-                                <option value="Y" ${isAdmin ? 'selected' : ''}>관리자</option>
-                            </select>
-                        </td>
-                        <td>${m.enrollDate}</td>
-                        <td>${m.boardCount} / ${m.replyCount}</td>
-                        <td>${statusBadge}</td>
-                        <td>${manageButtons}</td>
-                    </tr>
-                `;
-                tbody.insertAdjacentHTML('beforeend', tr);
-            });
+			data.list.forEach(m => {
+			    const isAdmin = (m.isAdmin === 'Y' || m.isAdmin === 'ADMIN');
+			    const statusBadge = m.status === 'Y' ? `<span class="badge badge-green">정상</span>` : `<span class="badge badge-red">비활성</span>`;
+			    let manageButtons = '';
+			    if (isAdmin) {
+			        manageButtons = `<button class="btn btn-outline btn-sm" disabled>변경불가</button>`;
+			    } else if (m.status === 'N') {
+			        manageButtons = `
+			            <button class="btn btn-outline btn-sm" onclick="changeMemberStatus(${m.memberNo}, 'Y', '정지 해제')">해제</button>
+			            <button class="btn btn-danger btn-sm" data-nickname="${escapeAdminText(m.nickname)}" onclick="kickMember(${m.memberNo}, this.dataset.nickname)">강퇴</button>
+			        `;
+			    } else {
+			        manageButtons = `
+			            <button class="btn btn-outline btn-sm" onclick="changeMemberStatus(${m.memberNo}, 'N', '정지')">정지</button>
+			            <button class="btn btn-danger btn-sm" data-nickname="${escapeAdminText(m.nickname)}" onclick="kickMember(${m.memberNo}, this.dataset.nickname)">강퇴</button>
+			        `;
+			    }
+			    const tr = `
+			        <tr>
+			            <td>${m.memberNo}</td>
+			            <td title="${escapeAdminText(m.memberId)}">${escapeAdminText(m.memberId || '-')}</td>
+			            <td><strong>${escapeAdminText(m.nickname)}</strong></td>
+			            <td title="${escapeAdminText(m.email)}">${escapeAdminText(m.email || '-')}</td>
+			            <td>
+			                <select style="padding: 4px 8px; font-size: 12px;" onchange="changeMemberRole(${m.memberNo}, this)">
+			                    <option value="N" ${!isAdmin ? 'selected' : ''}>일반회원</option>
+			                    <option value="Y" ${isAdmin ? 'selected' : ''}>관리자</option>
+			                </select>
+			            </td>
+			            <td>${escapeAdminText(m.enrollDate)}</td>
+			            <td>${m.boardCount}</td>
+			            <td>${m.replyCount}</td>
+			            <td>${statusBadge}</td>
+			            <td>${manageButtons}</td>
+			        </tr>
+			    `;
+			    tbody.insertAdjacentHTML('beforeend', tr);
+			});
 
             // 공용 페이징 함수 호출
             renderCommonPagination('member-pagination', data.currentPage, data.totalPages, loadMemberList);

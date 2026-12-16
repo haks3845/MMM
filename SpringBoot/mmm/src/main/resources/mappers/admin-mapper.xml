@@ -212,6 +212,7 @@
 	                    B.MEMBER_NO,
 	                    B.BOARD_TYPE,
 	                    B.BOARD_TITLE,
+	                    DBMS_LOB.SUBSTR(B.BOARD_CON, 200, 1) AS BOARD_CON,
 	                    M.NICKNAME,
 	                    TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD') AS BOARD_DATE,
 	                    B.BOARD_COUNT,
@@ -340,6 +341,7 @@
                     B.BOARD_NO AS boardNo,
                     B.BOARD_TYPE AS boardType,
                     B.BOARD_TITLE AS boardTitle,
+                    DBMS_LOB.SUBSTR(B.BOARD_CON, 200, 1) AS boardCon,
                     M.NICKNAME AS nickname,
                     TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
                     B.BOARD_COUNT AS boardCount

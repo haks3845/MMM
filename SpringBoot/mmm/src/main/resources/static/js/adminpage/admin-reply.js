@@ -15,37 +15,32 @@ function loadReplyList(page = 1) {
             tbody.innerHTML = '';
 
             if (!data.list || data.list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 30px;">처리 대기 중인(N) 댓글이 없습니다.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 30px;">처리 대기 중인(N) 댓글이 없습니다.</td></tr>`;
                 renderCommonPagination('reply-pagination', 1, 0, loadReplyList);
                 return;
             }
 
-            data.list.forEach(r => {
-                // 원문 게시글이 존재하면 클릭 시 팝업 오픈, 영구 삭제된 글이면 안내 표시
-                const originBoardHtml = r.boardTitle
-                    ? `<a href="javascript:void(0)" onclick="openBoardPopup(${r.boardNo})" 
-                          style="color: var(--text-gray); font-size: 13px; text-decoration: none;"
-                          onmouseover="this.style.textDecoration='underline'" 
-                          onmouseout="this.style.textDecoration='none'">${r.boardTitle}</a>`
-                    : `<span style="color: #9ca3af; font-size: 13px;">(삭제된 원문 게시글)</span>`;
-
-                const tr = `
-                    <tr>
-                        <td><input type="checkbox" class="reply-checkbox" value="${r.comNo}"></td>
-                        <td>${r.comNo}</td>
-                        <td>${r.comCon}</td>
-                        <td>${originBoardHtml}</td>
-                        <td>${r.nickname || '탈퇴회원'}</td>
-                        <td>${r.comDate}</td>
-                        <td>
-                            <button class="btn btn-outline btn-sm" onclick="restoreReply(${r.comNo})">복구</button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteSingleReply(${r.comNo})">삭제</button>
-                        </td>
-                    </tr>
-                `;
-                tbody.insertAdjacentHTML('beforeend', tr);
-            });
-
+			data.list.forEach(r => {
+			    const originBoardHtml = r.boardTitle
+			        ? `<a href="javascript:void(0)" onclick="openBoardPopup(${r.boardNo})" style="color: #111827; text-decoration: none;"><strong>${escapeAdminText(r.boardTitle)}</strong></a>`
+			        : `<span style="color: #9ca3af;">(삭제된 원문 게시글)</span>`;
+			    const tr = `
+			        <tr>
+			            <td><input type="checkbox" class="reply-checkbox" value="${r.comNo}"></td>
+			            <td>${r.comNo}</td>
+			            <td><span class="badge badge-gray">댓글</span></td>
+			            <td title="${escapeAdminText(r.boardTitle)}">${originBoardHtml}</td>
+			            <td title="${escapeAdminText(r.comCon)}">${escapeAdminText(r.comCon)}</td>
+			            <td title="${escapeAdminText(r.nickname)}">${escapeAdminText(r.nickname || '탈퇴회원')}</td>
+			            <td title="${escapeAdminText(r.comDate)}">${escapeAdminText(String(r.comDate || '').slice(0, 10))}</td>
+			            <td>
+			                <button class="btn btn-outline btn-sm" onclick="restoreReply(${r.comNo})">복구</button>
+			                <button class="btn btn-danger btn-sm" onclick="deleteSingleReply(${r.comNo})">삭제</button>
+			            </td>
+			        </tr>
+			    `;
+			    tbody.insertAdjacentHTML('beforeend', tr);
+			});
             // 공용 페이징 함수 호출
             renderCommonPagination('reply-pagination', data.currentPage, data.totalPages, loadReplyList);
         })
