@@ -248,7 +248,6 @@
 	    UPDATE BOARD
 	    SET BOARD_STATUS = 'N'
 	    WHERE BOARD_NO = #{boardNo}
-	    AND BOARD_TYPE = 3
 	    AND BOARD_STATUS = 'Y'
 	</update>
 	

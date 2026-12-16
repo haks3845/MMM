@@ -346,7 +346,7 @@ public class BoardController {
 		if (result == 0) {
 			ra.addFlashAttribute("errorMsg", "게시글 숨김 처리에 실패했습니다.");
 		}
-		return "redirect:/board/page";
+		return "redirect:/admin/main";
 	}
 	
 	// 게시글 수정 (관리자)
