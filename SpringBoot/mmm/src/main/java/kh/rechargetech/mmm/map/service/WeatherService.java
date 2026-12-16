@@ -53,7 +53,7 @@ public class WeatherService {
                     .build(true) // 이미 인코딩된 serviceKey가 이중 인코딩되지 않도록 true 설정
                     .toUri();
 
-            log.info("기상청 API 호출 URI: {}", uri);
+            //log.info("기상청 API 호출 URI: {}", uri);
 
             // API 호출 및 JSON 파싱
             String responseBody = restClient.get()
@@ -112,7 +112,8 @@ public class WeatherService {
 
         // 2순위: 비/눈이 안 올 때 하늘상태(SKY) 체크
         if ("1".equals(sky)) {
-            return "sunny";
+            return "clear";
+            //return "sunny";
         } else if ("3".equals(sky) || "4".equals(sky)) {
             return "cloudy";
         }
