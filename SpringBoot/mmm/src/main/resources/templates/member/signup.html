@@ -683,32 +683,36 @@
 				})
 				.catch(err => console.error('닉네임 중복체크 오류:', err));							// 통신 오류 발생 시 콘솔 출력
 		});
-
+		
+		// 비밀번호 유효성(규칙 + 일치 여부) 최종 통과 상태 저장
 		let isPwdValid = false;
+		// 비밀번호 입력 및 확인 시 실시간으로 검증하는 함수
 		const validatePassword = () => {
+			// 입력값 및 안내 문구 출력 요소 가져오기
 			const pwd = document.getElementById('pwd').value;
 			const pwdCheck = document.getElementById('pwdCheck').value;
 			const pwdMsg = document.getElementById('pwdMsg');
 			const pwdCheckMsg = document.getElementById('pwdCheckMsg');
-
+			// 정규식: 8~16자, 영문/숫자/특수문자 허용, 특수문자 최소 1개 이상 필수 포함
 			const pwdRegex = /^(?=.*[!@#$%^&*(),.?":{}|<>_\-+=\\/\[\]~`])[A-Za-z0-9!@#$%^&*(),.?":{}|<>_\-+=\\/\[\]~`]{8,16}$/;
-
+			// 개별 검증 상태 초기화 (입력할 때마다 다시 검사)
 			let isRuleOk = false;
 			let isMatchOk = false;
-
+			// 1. 비밀번호 형식 규칙 검사
 			if (pwd === '') {
-				pwdMsg.textContent = '';
+				pwdMsg.textContent = '';														// 입력칸이 비어있으면 안내 문구 숨김
 			} else if (!pwdRegex.test(pwd)) {
 				pwdMsg.innerHTML = "8~16자의 영문, 숫자, 특수문자로 구성해주세요. (필수조건 : 특수문자 1개 이상 포함)";
-				pwdMsg.className = 'form-text mt-1 text-danger';
+				pwdMsg.className = 'form-text mt-1 text-danger';								// 빨간색 경고 스타일 적용
 			} else {
 				pwdMsg.textContent = '사용 가능한 비밀번호입니다.';
-				pwdMsg.className = 'form-text mt-1 text-success';
+				pwdMsg.className = 'form-text mt-1 text-success';								// 초록색 성공 스타일 적용
 				isRuleOk = true;
 			}
-
+			
+			// 2. 비밀번호 확인 일치 여부 검사
 			if (pwdCheck === '') {
-				pwdCheckMsg.textContent = '';
+				pwdCheckMsg.textContent = '';													// 확인칸이 비어있으면 안내 문구 숨김
 			} else if (pwd !== pwdCheck) {
 				pwdCheckMsg.textContent = '비밀번호가 일치하지 않습니다.';
 				pwdCheckMsg.className = 'form-text mt-1 text-danger';

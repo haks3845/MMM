@@ -205,17 +205,17 @@
 							<div class="stat-box">
 								<span class="stat-icon">📄</span>
 								<span class="stat-label">작성한 글</span>
-								<strong class="stat-num" id="topPostCount">17</strong>
+								<strong class="stat-num" id="topPostCount">0</strong>
 							</div>
 							<div class="stat-box">
 								<span class="stat-icon">💬</span>
 								<span class="stat-label">작성한 댓글</span>
-								<strong class="stat-num" id="topCommentCount">29</strong>
+								<strong class="stat-num" id="topCommentCount">0</strong>
 							</div>
 							<div class="stat-box">
 								<span class="stat-icon">🔖</span>
 								<span class="stat-label">스크랩</span>
-								<strong class="stat-num">8</strong>
+								<strong class="stat-num">0</strong>
 							</div>
 							<div class="stat-box" onclick="location.href='/msg/list'" style="cursor: pointer;">
 								<span class="stat-icon">✉️</span>
@@ -664,7 +664,7 @@
 					// 4. 게시글 총 개수 배지 및 상단 프로필 통계 숫자 업데이트
 					if (countBadge) countBadge.textContent = totalCount;
 					// 상단 프로필 통계 '작성한 글' 숫자도 동시 업데이트
-					const topPostStat = document.querySelector('.profile-stats .stat-num')[0];
+					const topPostStat = document.getElementById('topPostCount');
 					if (topPostStat) topPostStat.textContent = totalCount;
 					// 5. 조회된 게시글이 없을 경우 안내 문구 표시 및 페이지네이션 초기화
 					if (list.length === 0) {
@@ -730,7 +730,7 @@
 					// 4. 댓글 총 개수 배지 및 상단 프로필 통계 숫자 업데이트
 					if (countBadge) countBadge.textContent = totalCount;
 					// 상단 프로필 통계 '작성한 댓글' 숫자도 동시 업데이트
-					const topCommentStat = document.querySelector('.profile-stats .stat-num')[1];
+					const topCommentStat = document.getElementById('topCommentCount');
 					if (topCommentStat) topCommentStat.textContent = totalCount;
 					// 5. 조회된 댓글이 없을 경우 안내 문구 표시 및 페이지네이션 초기화
 					if (list.length === 0) {
