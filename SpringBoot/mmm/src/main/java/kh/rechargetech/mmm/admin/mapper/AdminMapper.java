@@ -70,4 +70,7 @@ public interface AdminMapper {
     int countNotices();
     List<AdminBoardVo> selectNotices(@Param("startRow") int startRow, @Param("endRow") int endRow);
     int insertNotice(@Param("memberNo") int memberNo, @Param("boardTitle") String boardTitle, @Param("boardCon") String boardCon);
+
+    // 영구 삭제 대상 게시글 확인 / 첨부파일 게시글 삭제
+    List<Integer> selectInactiveBoardNosForDelete(List<Integer> boardNos);
 }

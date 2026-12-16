@@ -19,4 +19,6 @@ public class AdminBoardVo {
     private int boardCount;
     private String boardStatus;
     private int replyCount;
+    // 12.16 추가
+    private String boardCon; 
 }

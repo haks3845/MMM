@@ -2,6 +2,7 @@ package kh.rechargetech.mmm.member.service;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -16,6 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import kh.rechargetech.mmm.attachment.model.vo.Attachment;
+import kh.rechargetech.mmm.attachment.service.AttachmentService;
 import kh.rechargetech.mmm.member.mapper.MemberMapper;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +29,8 @@ public class MemberService {
 
     private final MemberMapper memberMapper;
     private final BCryptPasswordEncoder passwordEncoder; // 1. 암호화 객체 주입
+    private final AttachmentService attachmentService; // 첨부파일 게시글 삭제로 의존성 주입 추가
+    
     @Value("${file.upload.profile-dir}")
     private String profileUploadDir;
 
@@ -159,17 +164,37 @@ public class MemberService {
 	// 내정보조회에서 게시글 삭제
 	@Transactional
 	public int deleteMyPosts(String memberId, List<Integer> boardNos) {
-	    if (boardNos == null || boardNos.isEmpty()) {		// 게시글이 null이거나 비어있는 경우
-	    	return 0;
+	    if (boardNos == null || boardNos.isEmpty()) {
+	        return 0;
 	    }
-	    
 	    Map<String, Object> params = new HashMap<>();
 	    params.put("memberId", memberId);
 	    params.put("boardNos", boardNos);
-	    
-	    memberMapper.deleteVotesByBoardNos(params);   // 추천/투표 자식 레코드 먼저 삭제
-	    memberMapper.deleteRepliesByBoardNos(params);	// 댓글 삭제
-	    return memberMapper.deleteMyPosts(params);		// 게시글 삭제
+	    // 본인이 작성한 삭제 대상 게시글 확인
+	    List<Integer> targetBoardNos = memberMapper.selectMyBoardNosForDelete(params);
+	    if (targetBoardNos.isEmpty()) {
+	        return 0;
+	    }
+	    params.put("boardNos", targetBoardNos);
+	    // 추천 및 댓글 일괄 삭제
+	    memberMapper.deleteVotesByBoardNos(params);
+	    memberMapper.deleteRepliesByBoardNos(params);
+	    // 게시글별 첨부파일 일괄 삭제
+	    for (int boardNo : targetBoardNos) {
+	        List<Attachment> attachments = attachmentService.selectBoardAttachmentList(boardNo);
+	        List<Integer> deleteFileNos = new ArrayList<>();
+	        for (Attachment attachment : attachments) {
+	            deleteFileNos.add(attachment.getFileNo());
+	        }
+	        attachmentService.deleteBoardAttachments(boardNo, deleteFileNos);
+	    }
+	    // 게시글 일괄 삭제
+	    int result = memberMapper.deleteMyPosts(params);
+	    // 게시글 삭제 실패 시 롤백
+	    if (result != targetBoardNos.size()) {
+	        throw new IllegalStateException("게시글 삭제 실패");
+	    }
+	    return result;
 	}
 	
 	// 내정보조회에서 댓글 삭제

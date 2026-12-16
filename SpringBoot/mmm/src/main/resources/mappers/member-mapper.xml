@@ -146,6 +146,18 @@
 	    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
 	</select>
 	
+	<!-- 내정보조회 삭제 대상 게시글 확인 / 첨부파일 삭제로 추가 -->
+	<select id="selectMyBoardNosForDelete" parameterType="map" resultType="int">
+	    SELECT BOARD_NO
+	    FROM BOARD
+	    WHERE MEMBER_NO = (SELECT MEMBER_NO FROM MEMBER WHERE MEMBER_ID = #{memberId})
+	    AND BOARD_NO IN
+	    <foreach collection="boardNos" item="no" open="(" separator="," close=")">
+	        #{no}
+	    </foreach>
+	    FOR UPDATE
+	</select>
+	
 	<!-- 선택된 게시글들의 댓글 선삭제 -->
 	<delete id="deleteRepliesByBoardNos" parameterType="map">
 	    DELETE FROM REPLY

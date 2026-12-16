@@ -23,44 +23,40 @@ function loadBoardList(page = 1) {
                 return;
             }
 
-            data.list.forEach(b => {
-                let categoryBadge = '';
-                if (b.boardType === 1) {
-                    categoryBadge = `<span class="badge badge-blue">공지/DR</span>`;
-                } else {
-                    categoryBadge = `<span class="badge badge-gray">자유게시판</span>`;
-                }
-
-                const replySpan = b.replyCount > 0
-                    ? `<span style="color: var(--primary-blue); font-size: 12px;">[${b.replyCount}]</span>`
-                    : '';
-
-                const tr = `
-                    <tr>
-                        <td><input type="checkbox" class="board-checkbox" value="${b.boardNo}"></td>
-                        <td>${b.boardNo}</td>
-                        <td>${categoryBadge}</td>
-						
-						<td>
-						    <a href="javascript:void(0)" onclick="openBoardPopup(${b.boardNo})" style="color: #111827; text-decoration: none;">
-						        <strong style="cursor: pointer;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
-						            ${b.boardTitle}
-						        </strong>
-						    </a> 
-						    ${replySpan}
-						</td>
-						
-                        <td>${b.nickname || '탈퇴회원'}</td>
-                        <td>${b.boardDate}</td>
-                        <td>${b.boardCount}</td>
-                        <td>
-                            <button class="btn btn-outline btn-sm" onclick="restoreBoard(${b.boardNo})">복구</button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteSingleBoard(${b.boardNo})">삭제</button>
-                        </td>
-                    </tr>
-                `;
-                tbody.insertAdjacentHTML('beforeend', tr);
-            });
+			data.list.forEach(b => {
+			    let categoryBadge = '';
+			    if (b.boardType === 1) {
+			        categoryBadge = `<span class="badge badge-blue">공지</span>`;
+			    } else if (b.boardType === 2) {
+			        categoryBadge = `<span class="badge badge-green">DR알림</span>`;
+			    } else {
+			        categoryBadge = `<span class="badge badge-gray">자유</span>`;
+			    }
+			    const replySpan = b.replyCount > 0 ? `<span style="color: var(--primary-blue); font-size: 12px;">[${b.replyCount}]</span>` : '';
+			    const tr = `
+			        <tr>
+			            <td><input type="checkbox" class="board-checkbox" value="${b.boardNo}"></td>
+			            <td>${b.boardNo}</td>
+			            <td>${categoryBadge}</td>
+			            <td>
+			                <span class="admin-cell-text" title="${escapeAdminText(b.boardTitle)}">
+			                    <a href="javascript:void(0)" onclick="openBoardPopup(${b.boardNo})" style="color: #111827; text-decoration: none;">
+			                        <strong>${escapeAdminText(b.boardTitle)}</strong>
+			                    </a>
+			                    ${replySpan}
+			                </span>
+			            </td>
+			            <td title="${escapeAdminText(b.boardCon)}">${escapeAdminText(b.boardCon || '-')}</td>
+			            <td title="${escapeAdminText(b.nickname)}">${escapeAdminText(b.nickname || '탈퇴회원')}</td>
+			            <td>${escapeAdminText(b.boardDate)}</td>
+			            <td>
+			                <button class="btn btn-outline btn-sm" onclick="restoreBoard(${b.boardNo})">복구</button>
+			                <button class="btn btn-danger btn-sm" onclick="deleteSingleBoard(${b.boardNo})">삭제</button>
+			            </td>
+			        </tr>
+			    `;
+			    tbody.insertAdjacentHTML('beforeend', tr);
+			});
 
             // 공용 페이징 함수 호출
             renderCommonPagination('board-pagination', data.currentPage, data.totalPages, loadBoardList);
