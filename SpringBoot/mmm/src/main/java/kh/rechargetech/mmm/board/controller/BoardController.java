@@ -419,7 +419,7 @@ public class BoardController {
 		// 게시글 작성
 		int result = boardService.insertBoard(board);
 		if (result > 0) {
-			return "redirect:/notice";				// 등록 성공 시 공지 및 DR알람 페이지로 이동
+			return "redirect:/notice/page";				// 등록 성공 시 공지 및 DR알람 페이지로 이동
 		} else {
 			return "redirect:/board/admin/write";
 		}

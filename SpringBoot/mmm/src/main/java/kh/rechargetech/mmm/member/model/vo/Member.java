@@ -1,6 +1,7 @@
 package kh.rechargetech.mmm.member.model.vo;
 
 import java.sql.Date;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,7 +21,7 @@ public class Member {
     private String nickName;
     private String email;
     private String gender;
-    private Integer age;
+    private String birthDate;
     private String phone;
     private String address;
     private Date enrollDate;

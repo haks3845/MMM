@@ -26,9 +26,9 @@
 	<!-- 회원가입 INSERT  -->
 	<insert id="enrollMember" parameterType="kh.rechargetech.mmm.member.model.vo.Member">
     	INSERT INTO MEMBER (MEMBER_NO, MEMBER_ID, MEMBER_PW, MEMBER_NAME, NICKNAME, EMAIL, GENDER,
-    				    	AGE, PHONE, ADDRESS, ENROLL_DATE, UPDATE_DATE, STATUS, IS_ADMIN) 
+    				    	BIRTH_DATE, PHONE, ADDRESS, ENROLL_DATE, UPDATE_DATE, STATUS, IS_ADMIN) 
    		VALUES (SEQ_MEMBER_NO.NEXTVAL, #{memberId}, #{memberPw}, #{memberName},
-       			#{nickName}, #{email}, #{gender}, #{age}, #{phone},
+       			#{nickName}, #{email}, #{gender}, #{birthDate}, #{phone},
         		#{address}, SYSDATE, SYSDATE, 'Y', 'N')
 	</insert>
 	
