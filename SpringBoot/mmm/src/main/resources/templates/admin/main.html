@@ -629,11 +629,19 @@
 
 			<section id="tab-notice" class="tab-section">
 				<div class="card">
-					<div class="filter-bar" style="justify-content: flex-end;">
-						<button class="btn btn-primary" onclick="openNoticeModal()">공지 작성</button>
-						<!-- 추가할 선택 수정 버튼 -->
-						<button class="btn btn-outline" onclick="editSelectedNotice()">선택 수정</button>
-						<button class="btn btn-danger" onclick="deleteSelectedNotices()">선택 삭제</button>
+					<div class="filter-bar" style="justify-content: space-between;">
+						<!-- 왼쪽: 국민DR 자동 공지 스케줄러 스위치 -->
+			            <div style="display: flex; align-items: center; gap: 10px;">
+			                <button type="button" id="dr-scheduler-btn" class="btn btn-outline" onclick="toggleDrScheduler()">
+			                    ⚡ 국민DR 자동 수신: 확인 중...
+			                </button>
+			            </div>
+			            <!-- 오른쪽: 기존 공지 작성/수정/삭제 버튼 -->
+			            <div style="display: flex; gap: 8px;">
+			                <button class="btn btn-primary" onclick="openNoticeModal()">공지 작성</button>
+			                <button class="btn btn-outline" onclick="editSelectedNotice()">선택 수정</button>
+			                <button class="btn btn-danger" onclick="deleteSelectedNotices()">선택 삭제</button>
+			            </div>
 					</div>
 					<div class="table-wrap">
 						<table class="admin-content-table">
@@ -715,6 +723,49 @@
 				// 사람 눈에는 전혀 느껴지지 않는 0.05초라는 짧은 틈을 주어, 준비 작업이 100% 끝난 상태에서 버튼을 누르도록 순서를 보장해 주는 안전장치
 			}
 		});
+		
+		// 1. 페이지 로드 시 국민DR 스케줄러 현재 상태 조회
+		function loadDrSchedulerStatus() {
+		    fetch('/api/admin/drnotice/status')
+		        .then(res => res.json())
+		        .then(data => {
+		            updateDrSchedulerBtn(data.isRunning);
+		        })
+		        .catch(err => console.error('DR 스케줄러 상태 조회 실패:', err));
+		}
+
+		// 2. 버튼 클릭 시 국민DR 스케줄러 ON/OFF 전환
+		function toggleDrScheduler() {
+		    fetch('/api/admin/drnotice/onoff', {
+		        method: 'POST'
+		    })
+		    .then(res => res.json())
+		    .then(data => {
+		        updateDrSchedulerBtn(data.isRunning);
+		        alert(data.message);
+		    })
+		    .catch(err => {
+		        console.error('DR 스케줄러 전환 실패:', err);
+		        alert('스케줄러 상태 변경 중 오류가 발생했습니다.');
+		    });
+		}
+
+		// 3. 상태에 따라 버튼 텍스트 및 색상 변경
+		function updateDrSchedulerBtn(isRunning) {
+		    const btn = document.getElementById('dr-scheduler-btn');
+		    if (!btn) return;
+
+		    if (isRunning) {
+		        btn.className = 'btn btn-primary';
+		        btn.textContent = '⚡ 국민DR 자동 수신: ON (작동 중)';
+		    } else {
+		        btn.className = 'btn btn-outline';
+		        btn.textContent = '⚡ 국민DR 자동 수신: OFF (중지됨)';
+		    }
+		}
+
+		// 페이지 초기 로딩 시 실행
+		document.addEventListener('DOMContentLoaded', loadDrSchedulerStatus);
 	</script>
 </body>
 

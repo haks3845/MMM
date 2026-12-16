@@ -83,5 +83,10 @@ public interface BoardMapper {
 	
 	// 게시판 유형별 게시글 전체 목록 조회 (공지/이벤트/자유게시판)
 	List<Board> selectBoardListByType(Integer boardType);
-
+	
+	// 국민DR 알람 중복 등록 여부 확인 (제목 기준, 0: 미등록, 1이상: 이미 등록됨)
+	int countDrNoticeByTitle(String title);
+	
+	// DR공지 게시
+	int insertDrBoard(Board board);
 }
