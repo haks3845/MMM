@@ -242,7 +242,7 @@
 	<select id="selectInactiveBoardNosForDelete" resultType="int">
 	    SELECT BOARD_NO
 	    FROM BOARD
-	    WHERE BOARD_STATUS = 'N'
+	    WHERE (BOARD_STATUS = 'N' OR (BOARD_STATUS = 'Y' AND BOARD_TYPE IN (1, 2)))
 	    AND BOARD_NO IN
 	    <foreach collection="list" item="no" open="(" separator="," close=")">
 	        #{no}
@@ -253,7 +253,7 @@
 	<!-- 게시글 완전 삭제 -->
 	<delete id="deleteBoards">
 	    DELETE FROM BOARD
-	    WHERE BOARD_STATUS = 'N'
+	    WHERE (BOARD_STATUS = 'N' OR (BOARD_STATUS = 'Y' AND BOARD_TYPE IN (1, 2)))
 	    AND BOARD_NO IN
 	    <foreach collection="boardNos" item="no" open="(" separator="," close=")">
 	        #{no}
