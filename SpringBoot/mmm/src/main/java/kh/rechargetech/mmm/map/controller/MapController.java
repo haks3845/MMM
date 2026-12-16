@@ -4,6 +4,7 @@ import kh.rechargetech.mmm.map.model.vo.ChargerDetail;
 import kh.rechargetech.mmm.map.model.vo.StationMapPin;
 import kh.rechargetech.mmm.map.service.EvDataSyncService;
 import kh.rechargetech.mmm.map.service.StationService;
+import kh.rechargetech.mmm.map.service.WeatherService;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 
@@ -28,6 +29,7 @@ public class MapController {
     // 스프링 부트에서 서비스를 주입받기 위한 필드 선언 (소문자 시작)
     private final EvDataSyncService evDataSyncService;
     private final StationService stationService;
+    private final WeatherService weatherService;
 
     // 충전소 수동 동기화 API
     @PostMapping("/sync")
@@ -39,7 +41,7 @@ public class MapController {
 
         if (evDataSyncService.prepareSync()) {
             // 외부(Controller)에서 호출하므로 Spring @Async 프록시가 정상 작동!
-            evDataSyncService.executeSyncAsync(); 
+            evDataSyncService.executeSyncAsync();
             return ResponseEntity.ok("충전소 데이터 백그라운드 동기화가 시작되었습니다.");
         } else {
             return ResponseEntity.status(409).body("이미 데이터 동기화가 진행 중입니다.");
@@ -53,7 +55,7 @@ public class MapController {
         if (user == null || !"Y".equals(user.getIsAdmin())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("관리자만 사용할 수 있습니다.");
         }
-        
+
         boolean stopped = evDataSyncService.stopSync();
         if (stopped) {
             return ResponseEntity.ok("동기화 중단 요청을 보냈습니다. (1초 내 종료)");
@@ -61,22 +63,21 @@ public class MapController {
             return ResponseEntity.badRequest().body("현재 실행 중인 동기화 작업이 없습니다.");
         }
     }
-    
+
     // 리액트 지도 영역 조회 API
     @GetMapping("/bounds")
-    public List<StationMapPin> getMapBounds(
-            @RequestParam("minLat") double minLat,
-            @RequestParam("minLng") double minLng,
-            @RequestParam("maxLat") double maxLat,
-            @RequestParam("maxLng") double maxLng,
-            @RequestParam("zoom") int zoom,
-            @RequestParam(value = "plusDrOnly", defaultValue = "N") String plusDrOnly) {
+    public Map<String, Object> getMapBounds(@RequestParam("minLat") double minLat, @RequestParam("minLng") double minLng, @RequestParam("maxLat") double maxLat, @RequestParam("maxLng") double maxLng,
+            @RequestParam("zoom") int zoom, @RequestParam(value = "plusDrOnly", defaultValue = "N") String plusDrOnly) {
 
-        System.out.printf("지도 범위 수신 -> 위도: %f ~ %f, 경도: %f ~ %f, plusDrOnly: %s%n",
-                minLat, maxLat, minLng, maxLng, plusDrOnly);
-        return stationService.getPins(minLat, minLng, maxLat, maxLng, zoom, plusDrOnly);
+        System.out.printf("지도 범위 수신 -> 위도: %f ~ %f, 경도: %f ~ %f, plusDrOnly: %s%n", minLat, maxLat, minLng, maxLng, plusDrOnly);
+
+        List<StationMapPin> pins = stationService.getPins(minLat, minLng, maxLat, maxLng, zoom, plusDrOnly);
+        double centerLat = (minLat + maxLat) / 2.0;
+        double centerLng = (minLng + maxLng) / 2.0;
+        String weather = weatherService.getWeatherOverlayType(centerLat, centerLng);
+        return Map.of("pins", pins, "weather", weather);
     }
-    
+
     @GetMapping("/stations/chargers")
     public List<ChargerDetail> getChargers(@RequestParam("statId") String statId) {
         return stationService.getChargers(statId);
