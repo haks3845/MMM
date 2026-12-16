@@ -374,9 +374,6 @@ public class MemberController {
             response.put("message", "해당 이메일로 가입된 회원 정보가 없습니다.");
             return ResponseEntity.badRequest().body(response);
         }
-
-        // 6자리 인증번호 생성 및 세션 저장
-        //String authCode = String.valueOf((int)(Math.random() * 899999) + 100000);
         
         // 1-2. 5자리 랜덤 인증번호(10000~99999) 생성 후 대상 아이디와 함께 세션에 임시 저장
         String authCode = String.valueOf((int)(Math.random() * 90000) + 10000);

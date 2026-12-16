@@ -270,9 +270,8 @@
 						<!-- 8. 나이 -->
 						<div class="col-12">
 							<label for="birth" class="form-label">생년월일</label>
-							<input type="text" class="form-control" id="birth" name="birth" placeholder="생년월일 8자리 입력 (예: 19950515)" maxlength="8" required>
+							<input type="text" class="form-control" id="birth" name="birthDate" placeholder="생년월일 8자리 입력 (예: 19950515)" maxlength="8" required>
 							<div id="ageDisplay" class="form-text mt-1"></div>
-							<input type="hidden" id="age" name="age">
 						</div>
 
 						<!-- 9. 전화번호 -->
@@ -372,23 +371,25 @@
 			}
 		}
 
-		// 이메일 인증
-		const emailIdInput = document.getElementById('emailId');
-		const emailDomainSelect = document.getElementById('emailDomain');
-		const directDomainInput = document.getElementById('directDomain');
-		const sendEmailBtn = document.getElementById('sendEmail');
-		const emailCheckResult = document.getElementById('emailCheckResult');
-		const fullEmailInput = document.getElementById('fullEmail');
-		let isEmailAvailable = false;
+		// 이메일 인증 및 중복 확인 설정
+		const emailIdInput = document.getElementById('emailId');	 			// 이메일 앞부분(아이디) 입력창
+		const emailDomainSelect = document.getElementById('emailDomain');		// 이메일 앞부분(아이디) 입력창
+		const directDomainInput = document.getElementById('directDomain');		// 도메인 '직접입력' 텍스트창
+		const sendEmailBtn = document.getElementById('sendEmail');				// 인증번호 발송 버튼
+		const emailCheckResult = document.getElementById('emailCheckResult');	// 검사 결과 안내 문구 영역
+		const fullEmailInput = document.getElementById('fullEmail');			// 합쳐진 전체 이메일을 담을 숨김(hidden) 입력창
+		let isEmailAvailable = false;											// 이메일 사용 가능 여부 상태 저장 (폼 제출 시 검증용)
+		// 이메일 형식 검사용 정규표현식 (예: example@domain.com)
 		const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
+		// 이메일 형식 검사 및 서버 비동기(AJAX) 중복 확인 함수
 		function checkEmailDuplicate() {
+			// 1. 앞부분 아이디와 뒷부분 도메인 값 추출 ('직접입력' 선택 여부에 따라 도메인 출처 분기)
 			const idPart = emailIdInput.value.trim();
 			const domainPart = (emailDomainSelect.value === 'direct') ? directDomainInput.value.trim() : emailDomainSelect.value;
-
+			// 2. 입력값이 변경될 때마다 인증 상태 및 발송 버튼 초기화(비활성화)
 			isEmailAvailable = false;
 			sendEmailBtn.disabled = true;
-
+			// 3. 아이디나 도메인 중 하나라도 비어있는 경우 처리
 			if (idPart === '' || domainPart === '') {
 				emailCheckResult.textContent = '이메일을 모두 입력해주세요.';
 				emailCheckResult.className = 'form-text mt-1 text-muted';
@@ -396,135 +397,153 @@
 				directDomainInput.classList.remove('is-valid', 'is-invalid');
 				return;
 			}
-
+			// 4. 전체 이메일 조합 및 hidden input에 값 저장
 			const combinedEmail = `${idPart}@${domainPart}`;
 			fullEmailInput.value = combinedEmail;
-
+			// 5. 정규표현식을 이용한 이메일 형식 유효성 검사
 			if (!emailRegex.test(combinedEmail)) {
 				emailCheckResult.textContent = '올바른 이메일 형식이 아닙니다.';
 				emailCheckResult.className = 'form-text mt-1 text-danger';
 				emailIdInput.classList.add('is-invalid');
 				emailIdInput.classList.remove('is-valid');
+				// '직접입력' 상태라면 직접입력창에도 빨간색 테두리 적용
 				if (emailDomainSelect.value === 'direct') {
 					directDomainInput.classList.add('is-invalid');
 					directDomainInput.classList.remove('is-valid');
 				}
-				return;
+				return;	// 형식이 틀렸으므로 서버 요청 없이 중단
 			}
-
+			// 6. 형식이 올바르면 서버에 비동기(fetch)로 이메일 중복 여부 요청
 			fetch('/api/member/checkEmail?email=' + encodeURIComponent(combinedEmail))
-				.then(response => response.json())
+				.then(response => response.json())	// 서버 응답(숫자 0 또는 1 등)을 JSON으로 파싱
 				.then(result => {
 					if (result === 0) {
+						// [사용 가능] DB에 중복된 이메일이 없는 경우 (0 반환)
 						emailCheckResult.textContent = '사용 가능한 이메일입니다. 인증번호 버튼을 눌러주세요.';
-						emailCheckResult.className = 'form-text mt-1 text-success';
-						emailIdInput.classList.add('is-valid');
+						emailCheckResult.className = 'form-text mt-1 text-success';	// 초록색 성공 문구
+						emailIdInput.classList.add('is-valid');						// 초록색 테두리 적용
 						emailIdInput.classList.remove('is-invalid');
+						
 						if (emailDomainSelect.value === 'direct') {
 							directDomainInput.classList.add('is-valid');
 							directDomainInput.classList.remove('is-invalid');
 						}
-						isEmailAvailable = true;
-						sendEmailBtn.disabled = false;
-					} else {
+						isEmailAvailable = true;									 // 사용 가능 상태로 변경
+						sendEmailBtn.disabled = false;								 // 인증번호 발송 버튼 활성화
+					} else {	
 						emailCheckResult.textContent = '이미 등록된 이메일입니다.';
-						emailCheckResult.className = 'form-text mt-1 text-danger';
-						emailIdInput.classList.add('is-invalid');
+						emailCheckResult.className = 'form-text mt-1 text-danger';	 // 빨간색 경고 문구
+						emailIdInput.classList.add('is-invalid');					 // 빨간색 테두리 적용
 						emailIdInput.classList.remove('is-valid');
 						if (emailDomainSelect.value === 'direct') {
 							directDomainInput.classList.add('is-invalid');
 							directDomainInput.classList.remove('is-valid');
 						}
-						isEmailAvailable = false;
-						sendEmailBtn.disabled = true;
+						isEmailAvailable = false;									 // 사용 불가 상태 유지
+						sendEmailBtn.disabled = true;								 // 인증번호 발송 버튼 비활성화 유지
 					}
 				})
-				.catch(err => console.error('이메일 중복체크 오류:', err));
+				.catch(err => console.error('이메일 중복체크 오류:', err));				 // 통신 에러 발생 시 콘솔 출력
 		}
-
-		emailIdInput.addEventListener('input', checkEmailDuplicate);
-		emailDomainSelect.addEventListener('change', checkEmailDuplicate);
-		directDomainInput.addEventListener('input', checkEmailDuplicate);
-
-		let emailId;
-		let email;
-		let timerInterval;
-		let isEmailVerified = false;
-
+		
+		// 1. 실시간 이메일 입력 감지 이벤트 리스너 등록
+		emailIdInput.addEventListener('input', checkEmailDuplicate);				 // 아이디 입력 시마다 중복 확인 실행
+		emailDomainSelect.addEventListener('change', checkEmailDuplicate);			 // 도메인 선택 변경 시 중복 확인 실행	
+		directDomainInput.addEventListener('input', checkEmailDuplicate);			 // '직접입력' 도메인 타이핑 시마다 중복 확인 실행
+		// 2. 이메일 인증 관련 상태 변수 선언
+		let emailId;								// 입력된 이메일 아이디 저장용
+		let email;									// 합쳐진 전체 이메일 주소 저장용
+		let timerInterval;							// 인증 유효시간 카운트다운 타이머 제어용 변수 (clearInterval에 사용)
+		let isEmailVerified = false;				// 최종 이메일 인증 완료 여부 (회원가입 폼 제출 시 검증용)
+		// 3. '인증번호 발송' 버튼 클릭 이벤트 처리
 		document.getElementById('sendEmail').addEventListener('click', e => {
+			// 중복 확인 및 형식 검사를 통과하지 못한 비정상적 클릭 차단 (2차 방어 로직)
+			if (!isEmailAvailable) {
+				alert('사용 가능한 이메일을 먼저 입력해주세요.');
+				return;
+			}
+			// 앞부분 아이디 값 추출 및 공백 제거
 			emailId = document.querySelector('#emailId').value.trim();
+			// 아이디가 비어있는 경우 방어 로직
 			if (emailId === '') {
 				alert('이메일이 입력되지 않았습니다.');
-				document.querySelector('#emailId').focus();
+				document.querySelector('#emailId').focus();			// 앞부분 아이디 값 추출 및 공백 제거
 			} else {
+				// 도메인 값 추출 ('직접입력' 여부에 따라 분기) 및 전체 이메일 조합
 				const domainPart = (emailDomainSelect.value === 'direct') ? directDomainInput.value.trim() : emailDomainSelect.value;
 				email = `${emailId}@${domainPart}`;
-
+				// 서버로 인증 메일 발송 비동기(POST) 요청
 				fetch('/api/member/email', {
 					method: 'post',
-					headers: { 'content-type': 'application/x-www-form-urlencoded' },
-					body: 'email=' + encodeURIComponent(email)
+					headers: { 'content-type': 'application/x-www-form-urlencoded' },		// 폼 데이터 전송 방식 지정
+					body: 'email=' + encodeURIComponent(email)								// 특수문자(@ 등) 깨짐 방지를 위해 인코딩
 				})
-					.then(res => res.json())
+					.then(res => res.json())												// 서버 응답(만료시간 등)을 JSON으로 변환
 					.then(data => {
 						alert('성공적으로 메일이 발송되었습니다.');
+						// 클릭된 버튼의 상위 요소를 기준으로 숨겨져 있던 '인증번호 입력 영역' 찾아서 부드럽게 펼치기 (jQuery)
 						const confirmDiv = $(e.target).parent().parent().next();
 						$(confirmDiv).slideDown();
-
+						// 서버에서 받아온 만료 시간(expireTime)을 기준으로 제한시간 타이머 시작
 						startTimer(data.expireTime);
 					})
-					.catch(err => console.log(err));
+					.catch(err => console.log(err));										// 통신 오류 발생 시 콘솔 출력
 			}
 		});
-
+		// 인증번호 유효시간 카운트다운 타이머 함수
 		function startTimer(duration) {
+			// 1. 기존에 실행 중이던 타이머가 있다면 중복 실행 방지를 위해 초기화(정지)
 			clearInterval(timerInterval);
-			let timeLeft = duration;
-			const timerDisplay = document.getElementById('timer');
-
+			let timeLeft = duration;	 								// 남은 시간(초) 저장
+			const timerDisplay = document.getElementById('timer');		// 남은 시간을 화면에 표시할 HTML 요소
+			// 2. 1초(1000ms)마다 반복 실행되는 인터벌 설정
 			timerInterval = setInterval(() => {
+				// 남은 초를 '분'과 '초'로 변환 후, 한 자리 숫자일 때 앞에 '0'을 붙여 두 자리로 맞춤 (예: 02:59)
 				const minutes = String(Math.floor(timeLeft / 60)).padStart(2, '0');
 				const seconds = String(timeLeft % 60).padStart(2, '0');
-
+				// 화면의 타이머 영역에 MM:SS 형식으로 시간 업데이트
 				if (timerDisplay) {
 					timerDisplay.textContent = `${minutes}:${seconds}`;
 				}
-
+				// 3. 남은 시간이 0초 이하가 되었을 때(시간 만료) 처리
 				if (timeLeft <= 0) {
-					clearInterval(timerInterval);
-					confirmData = '';
-					if (timerDisplay) {
-						timerDisplay.textContent = '시간 만료';
-					}
+					clearInterval(timerInterval);						// 타이머 반복 중지
+					
+					if (timerDisplay) {	
+						timerDisplay.textContent = '시간 만료';			// 화면 문구를 '시간 만료'로 변경
+					}	
 					alert('인증 시간이 만료되었습니다. 인증번호를 다시 받아주세요.');
 				}
-				timeLeft--;
+				timeLeft--;												// 1초 차감
 			}, 1000);
 		}
 
+		// '인증번호 확인' 버튼 클릭 이벤트 처리
 		document.getElementById('verifyBtn').addEventListener('click', e => {
+			// 클릭된 '확인' 버튼(e.target) 바로 앞의 형제 요소(인증번호 입력칸) 탐색 및 입력값 추출
 			const verifyNum = e.target.previousElementSibling;
 			const inputCode = verifyNum.value.trim();
 
-			// 1. 빈 값 먼저 검사
+			// 1. 빈 값 먼저 검사 (입력 없이 버튼을 누른 경우 차단)
 			if (inputCode === '') {
 				alert('인증번호를 입력해주세요.');
-				verifyNum.focus();
-				return;
+				verifyNum.focus();														// 인증번호 입력창으로 커서 이동
+				return;																	// 서버 요청을 보내지 않고 함수 종료
 			}
 
-			// 2. 백엔드 세션과 비교 요청
+			// 2. 사용자가 입력한 인증번호를 서버로 보내 백엔드 세션의 코드와 비교 요청
 			fetch('/api/member/verify-email', {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-				body: 'code=' + encodeURIComponent(inputCode)
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },		// 폼 데이터 전송 방식
+				body: 'code=' + encodeURIComponent(inputCode)							// 입력한 인증번호 전송
 			})
-				.then(res => res.json())
-				.then(data => {
+				.then(res => res.json())												// 서버 응답({ verified: true/false })을 JSON으로 파싱
+				.then(data => {	
 					if (data.verified) {
+						// [인증 성공] 서버에서 검증 완료 응답이 온 경우
 						alert('이메일이 확인되었습니다.');
 
-						// 타이머 정지 및 UI 변경
+						// 실행 중인 제한시간 타이머 정지 및 화면 문구를 '인증 완료'(초록색)로 변경
 						clearInterval(timerInterval);
 						const timerDisplay = document.getElementById('timer');
 						if (timerDisplay) {
@@ -532,63 +551,72 @@
 							timerDisplay.className = 'text-success ms-2';
 						}
 
-						// 입력칸 및 버튼 비활성화
-						verifyNum.disabled = true;
-						e.target.disabled = true;
-						emailIdInput.readOnly = true;
-						emailDomainSelect.disabled = true;
-						directDomainInput.readOnly = true;
-						isEmailVerified = true;
+						// 인증 완료 후 이메일이나 인증번호를 수정하지 못하도록 입력창 및 버튼 잠금 처리
+						verifyNum.disabled = true;										// 인증번호 입력칸 비활성화
+						e.target.disabled = true;										// '확인' 버튼 비활성화
+						emailIdInput.readOnly = true;									// 이메일 아이디 읽기 전용 (form 전송 시 값은 넘어감)
+						emailDomainSelect.disabled = true;								// 도메인 드롭다운 비활성화
+						directDomainInput.readOnly = true;								// 직접입력 도메인 읽기 전용
+						isEmailVerified = true;											// 최종 이메일 인증 완료 플래그 활성화 (가입 제출 허용)
 					} else {
+						// [인증 실패] 인증번호가 틀렸거나 만료된 경우
 						alert('인증번호가 일치하지 않습니다.');
-						verifyNum.focus();
+						verifyNum.focus();												// 다시 입력할 수 있도록 커서 이동
 					}
 				})
-				.catch(err => console.error(err));
-		});
+				.catch(err => console.error(err));										// 통신 오류 발생 시 콘솔에 에러 출력
+		});	
 
-
+		
+		// '주소 검색' 버튼 클릭 이벤트 (카카오 우편번호 API 연동)
 		document.getElementById('searchAddress').addEventListener('click', () => {
+			// 카카오 우편번호 검색 팝업 객체 생성 및 실행
 			new kakao.Postcode({
+				// 사용자가 검색 결과에서 주소를 선택(클릭)했을 때 실행되는 콜백 함수
 				oncomplete: function (data) {
+					// 1. 선택된 기본 도로명(또는 지번) 주소를 기본 주소 입력창에 자동으로 채워 넣기
 					document.getElementById('address').value = data.address;
-
+					// 2. 숨겨져 있던 '상세 주소' 입력창 요소를 가져와 부드럽게 화면에 펼치기 (jQuery)
 					const confirmDiv = document.getElementById('detailAddress')
 					$(confirmDiv).slideDown();
+					// 3. 사용자가 바로 상세 주소를 입력할 수 있도록 해당 입력창으로 커서 자동 이동
+					confirmDiv.focus();
 				}
-			}).open();
+			}).open();																	// 우편번호 검색 팝업창 열기
 		});
 
-		let isIdValid = false;
-		let isNickValid = false;
-
-		const userIdInput = document.getElementById('userId');
-		const idCheckResult = document.getElementById('idCheckResult');
-		const nickNameInput = document.getElementById('nickName');
-		const nickNameCheckResult = document.getElementById('nickNameCheckResult');
-
+		// 1. 아이디 및 닉네임 유효성 상태 변수 및 DOM 요소 선언
+		let isIdValid = false;															// 아이디 최종 사용 가능 여부 (폼 제출 시 검증용)
+		let isNickValid = false;														// 닉네임 최종 사용 가능 여부 (폼 제출 시 검증용)
+	
+		const userIdInput = document.getElementById('userId');							// 아이디 입력창
+		const idCheckResult = document.getElementById('idCheckResult');					// 아이디 검사 결과 안내 문구 영역
+		const nickNameInput = document.getElementById('nickName');						// 닉네임 입력창 (하단 닉네임 로직용)
+		const nickNameCheckResult = document.getElementById('nickNameCheckResult');		// 닉네임 검사 결과 안내 문구 영역
+		// 아이디 정규표현식: 영문 소문자, 숫자, 하이픈(-), 언더바(_)만 허용하며 5~20자 길이 제한
 		const idRegex = /^[a-z0-9_-]{5,20}$/;
+		// 2. 아이디 실시간 입력 감지 및 중복 확인 이벤트
 		userIdInput.addEventListener('input', function () {
-			const originalVal = this.value;
-			const idVal = originalVal.replace(/[^a-z0-9-_]/g, '');
-			isIdValid = false;
-
+			const originalVal = this.value;												// 사용자가 방금 입력한 원본 문자열
+			const idVal = originalVal.replace(/[^a-z0-9-_]/g, '');						// 허용되지 않은 문자(한글, 대문자, 특수문자, 공백 등) 자동 제거
+			isIdValid = false;															// 입력값이 바뀔 때마다 통과 상태 초기화
+			// 1) 허용되지 않은 문자가 입력되어 자동 제거된 경우 처리
 			if (originalVal !== idVal) {
-				this.value = idVal;
+				this.value = idVal;																// 정제된 문자열로 입력창 값 덮어쓰기
 				idCheckResult.textContent = '5~20자의 영문 소문자, 숫자, (-), (_)만 사용 가능합니다.';
-				idCheckResult.className = 'form-text mt-1 text-danger';
-				userIdInput.classList.add('is-invalid');
+				idCheckResult.className = 'form-text mt-1 text-danger';							// 빨간색 경고 문구
+				userIdInput.classList.add('is-invalid');										// 빨간색 테두리 적용
 				userIdInput.classList.remove('is-valid');
 				return;
 			}
-
+			// 2) 입력값을 모두 지워 빈 칸이 된 경우 초기화 처리
 			if (idVal === '') {
 				idCheckResult.textContent = '아이디를 확인해주세요.';
-				idCheckResult.className = 'form-text mt-1 text-muted';
-				userIdInput.classList.remove('is-valid', 'is-invalid');
+				idCheckResult.className = 'form-text mt-1 text-muted';							// 기본 회색 안내 문구
+				userIdInput.classList.remove('is-valid', 'is-invalid');							// 테두리 색상 초기화
 				return;
 			}
-
+			// 3) 허용된 문자만 입력했지만 글자 수(5~20자) 조건을 만족하지 못한 경우
 			if (!idRegex.test(idVal)) {
 				idCheckResult.textContent = '5~20자의 영문 소문자, 숫자, (-), (_)만 사용 가능합니다.';
 				idCheckResult.className = 'form-text mt-1 text-danger';
@@ -596,54 +624,64 @@
 				userIdInput.classList.remove('is-valid');
 				return;
 			}
-
+			// 4) 형식과 길이가 모두 올바르면 서버에 비동기(AJAX)로 아이디 중복 여부 요청
 			fetch('/api/member/checkId?id=' + encodeURIComponent(idVal))
 				.then(response => {
-					return response.text();
+					return response.text();														// 서버 응답('0' 또는 '1' 등)을 텍스트로 변환
 				})
 				.then(result => {
 					if (result.trim() === '0') {
+						// [사용 가능] DB에 동일한 아이디가 없는 경우 ('0' 반환)
 						idCheckResult.textContent = '사용 가능한 아이디입니다.';
-						idCheckResult.className = 'form-text mt-1 text-success';
-						userIdInput.classList.add('is-valid');
+						idCheckResult.className = 'form-text mt-1 text-success';				// 초록색 성공 문구
+						userIdInput.classList.add('is-valid');									// 초록색 성공 문구
 						userIdInput.classList.remove('is-invalid');
-						isIdValid = true;
+						isIdValid = true;														// 아이디 검증 통과 상태로 변경
 					} else {
+						// [중복됨] 이미 가입된 아이디인 경우
 						idCheckResult.textContent = '이미 사용 중인 아이디입니다.';
-						idCheckResult.className = 'form-text mt-1 text-danger';
-						userIdInput.classList.add('is-invalid');
+						idCheckResult.className = 'form-text mt-1 text-danger';					// 빨간색 경고 문구
+						userIdInput.classList.add('is-invalid');								// 빨간색 테두리 적용
 						userIdInput.classList.remove('is-valid');
-						isIdValid = false;
+						isIdValid = false;														// 아이디 검증 실패 상태 유지
 					}
 				})
-				.catch(err => console.error('아이디 중복체크 오류:', err));
+				.catch(err => console.error('아이디 중복체크 오류:', err));							// 통신 오류 발생 시 콘솔 출력
 		});
+		
+		// 닉네임 실시간 입력 감지 및 중복 확인 이벤트
 		nickNameInput.addEventListener('input', function () {
-			const nickVal = this.value.trim();
-			isNickValid = false;
+			const nickVal = this.value.trim();													// 입력된 닉네임 앞뒤 공백 제거
+			isNickValid = false;																// 입력값이 바뀔 때마다 통과 상태 초기화
+			
+			// 1) 입력값을 모두 지워 빈 칸이 된 경우 안내 문구 초기화
 			if (nickVal === '') {
 				nickNameCheckResult.textContent = '닉네임을 확인해주세요.';
-				nickNameCheckResult.className = 'form-text mt-1 text-muted';
+				nickNameCheckResult.className = 'form-text mt-1 text-muted';					// 기본 회색 안내 문구
+				nickNameInput.classList.remove('is-valid', 'is-invalid');    					// 테두리 색상도 함께 초기화
 				return;
 			}
+			// 2) 서버에 비동기(AJAX)로 닉네임 중복 여부 요청
 			fetch('/api/member/checkNickName?nickName=' + encodeURIComponent(nickVal))
-				.then(response => response.text())
+				.then(response => response.text())												// 서버 응답('0' 또는 '1' 등)을 텍스트로 변환
 				.then(result => {
 					if (result.trim() === '0') {
+						// [사용 가능] DB에 동일한 닉네임이 없는 경우 ('0' 반환)
 						nickNameCheckResult.textContent = '사용 가능한 닉네임입니다.';
-						nickNameCheckResult.className = 'form-text mt-1 text-success';	// 초록 글씨
-						nickNameInput.classList.add('is-valid');						// 초록 테두리
-						nickNameInput.classList.remove('is-invalid');					// 빨간 테두리 제거
-						isNickValid = true;
+						nickNameCheckResult.className = 'form-text mt-1 text-success';			// 초록 글씨
+						nickNameInput.classList.add('is-valid');								// 초록 테두리
+						nickNameInput.classList.remove('is-invalid');							// 빨간 테두리 제거
+						isNickValid = true;														// 닉네임 검증 통과 상태로 변경
 					} else {
+						// [중복됨] 이미 사용 중인 닉네임인 경우
 						nickNameCheckResult.textContent = '이미 사용 중인 닉네임입니다.';
-						nickNameCheckResult.className = 'form-text mt-1 text-danger';	// 빨간 글씨
-						nickNameInput.classList.add('is-invalid');						// 빨간 테두리
-						nickNameInput.classList.remove('is-valid');						// 초록 테두리 제거
-						isNickValid = false;
+						nickNameCheckResult.className = 'form-text mt-1 text-danger';			// 빨간 글씨
+						nickNameInput.classList.add('is-invalid');								// 빨간 테두리
+						nickNameInput.classList.remove('is-valid');								// 초록 테두리 제거
+						isNickValid = false;													// 닉네임 검증 실패 상태 유지
 					}
 				})
-				.catch(err => console.error('닉네임 중복체크 오류:', err));
+				.catch(err => console.error('닉네임 중복체크 오류:', err));							// 통신 오류 발생 시 콘솔 출력
 		});
 
 		let isPwdValid = false;
@@ -739,13 +777,11 @@
 		let isBirthValid = false;
 		const birthInput = document.getElementById('birth');
 		const ageDisplay = document.getElementById('ageDisplay');
-		const hiddenAge = document.getElementById('age');
 
 		birthInput.addEventListener('input', function () {
 			const birthVal = this.value.replace(/[^0-9]/g, '');
 			this.value = birthVal;
 			isBirthValid = false;
-			if (hiddenAge) hiddenAge.value = '';
 
 			if (birthVal.length < 8) {
 				ageDisplay.textContent = birthVal.length === 0 ? '' : '생년월일 8자리를 모두 입력해 주세요. (예: 19950515)';
@@ -789,7 +825,6 @@
 
 			ageDisplay.textContent = `만 ${age}세입니다.`;
 			ageDisplay.className = 'form-text mt-1 text-success';
-			if (hiddenAge) hiddenAge.value = age;
 			isBirthValid = true;
 		});
 
