@@ -5,6 +5,8 @@ import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 
+import kh.rechargetech.mmm.msg.model.vo.Msg;
+
 @Mapper
 public interface MsgMapper {
 
@@ -30,7 +32,7 @@ public interface MsgMapper {
 	int insertChat(int memberNo1, int memberNo2);
 
 	// 쪽지 등록
-	int insertMsg(Integer chatNo, int sendMemberNo, String content);
+	int insertMsg(Msg msg);
 
 	// 쪽지 삭제
 	int deleteMsg(int msgNo, int memberNo);

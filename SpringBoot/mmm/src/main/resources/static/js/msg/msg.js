@@ -50,6 +50,13 @@
     const blockList = $('msg-block-list');
     const reply = $('msg-reply');
     const replyBtn = $('msg-reply-btn');
+	// 첨부파일 관련 HTML 요소
+	const writeFile = $('msg-write-file');
+	const writeFileBtn = $('msg-write-file-btn');
+	const replyFile = $('msg-reply-file');
+	const replyFileBtn = $('msg-reply-file-btn');
+	const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'webm', 'mp3', 'wav', 'pdf', 'hwp', 'hwpx', 'docx', 'xlsx', 'pptx', 'txt'];
+	const maxFileSize = 10 * 1024 * 1024;
     const empty = $('msg-thread-empty');
     const threadSearch = $('msg-thread-search');
     let pending = null;
@@ -62,71 +69,305 @@
     let blockingChat = false;
     let polling = null;
     let lastChatData = '';
+	
+	// 첨부파일 용량 표시
+	function formatAttachmentSize(size) {
+	    if (size >= 1024 * 1024) {
+	        return (size / (1024 * 1024)).toFixed(2) + ' MB';
+	    }
+	    if (size >= 1024) {
+	        return (size / 1024).toFixed(1) + ' KB';
+	    }
+	    return size + ' B';
+	}
+	
+	// 첨부파일 출력 유형 구분
+	function getAttachmentType(fileName) {
+	    const extension = fileName.split('.').pop().toLowerCase();
+	    if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(extension)) {
+	        return 'image';
+	    }
+	    if (['mp4', 'webm'].includes(extension)) {
+	        return 'video';
+	    }
+	    if (['mp3', 'wav'].includes(extension)) {
+	        return 'audio';
+	    }
+	    return 'file';
+	}
+	
+	// 쪽지 첨부파일 미리보기 및 다운로드 출력
+	function renderAttachment(msg) {
+	    const attachment = el('div', 'msg-bubble-attachment');
+	    const type = getAttachmentType(msg.originalName);
+	    // 첨부파일 미리보기 및 다운로드 주소 설정
+	    const detailUrl = new URL(messages.dataset.detailUrl, window.location.href);
+	    const previewUrl = new URL('../attachment/msg/preview', detailUrl);
+	    const downloadUrl = new URL('../attachment/msg/download', detailUrl);
+	    previewUrl.searchParams.set('fileNo', msg.fileNo);
+	    downloadUrl.searchParams.set('fileNo', msg.fileNo);
+	    // 이미지 및 GIF 미리보기
+	    if (type === 'image') {
+	        const image = el('img', 'msg-attachment-media');
+	        image.src = previewUrl.href;
+	        image.alt = msg.originalName;
+	        attachment.append(image);
+	    }
+	    // 동영상 미리보기
+	    if (type === 'video') {
+	        const video = el('video', 'msg-attachment-media');
+	        video.src = previewUrl.href;
+	        video.controls = true;
+	        video.preload = 'metadata';
+	        video.playsInline = true;
+	        attachment.append(video);
+	    }
+	    // 음성 재생
+	    if (type === 'audio') {
+	        const audio = el('audio', 'msg-attachment-audio');
+	        audio.src = previewUrl.href;
+	        audio.controls = true;
+	        audio.preload = 'metadata';
+	        attachment.append(audio);
+	    }
+	    // 첨부파일 다운로드 카드
+	    const card = el('div', 'msg-attachment-card');
+		// 첨부파일 유형별 아이콘 설정
+		const icon = el('span', 'msg-attachment-icon');
+		icon.classList.add('is-' + type);
+		let iconPath;
+		switch (type) {
+		    case 'image':
+		        iconPath = '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>';
+		        break;
+		    case 'video':
+		        iconPath = '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>';
+		        break;
+		    case 'audio':
+		        iconPath = '<path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/>';
+		        break;
+		    default:
+		        iconPath = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>';
+		        if (msg.originalName.toLowerCase().endsWith('.pdf')) {
+		            icon.classList.add('is-pdf');
+		        }
+		        break;
+		}
+		icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + iconPath + '</svg>';
+	    const info = el('div', 'msg-attachment-info');
+	    const name = el('span', 'msg-attachment-name', msg.originalName);
+		name.title = msg.originalName;
+	    const size = el('span', 'msg-attachment-size', formatAttachmentSize(Number(msg.fileSize)));
+	    // 다운로드 버튼 생성
+		const download = el('a', 'msg-attachment-download');
+		download.title = '다운로드';
+		download.setAttribute('aria-label', '첨부파일 다운로드');
+		download.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></svg>';
+	    download.href = downloadUrl.href;
+	    // 첨부파일 정보 및 다운로드 버튼 출력
+	    info.append(name, size);
+	    card.append(icon, info, download);
+	    attachment.append(card);
+	    return attachment;
+	}
+
+	// 채팅방 목록의 마지막 쪽지 표시
+	function getLastMessageText(msg) {
+	    if (!msg.fileNo || msg.content !== '[첨부파일]') {
+	        return msg.content;
+	    }
+	    const type = getAttachmentType(msg.originalName);
+	    switch (type) {
+	        case 'image':
+	            return '[이미지]';
+	        case 'video':
+	            return '[동영상]';
+	        case 'audio':
+	            return '[음성]';
+	        default:
+	            return '[첨부파일] ' + msg.originalName;
+	    }
+	}
+	
+	// 채팅방 목록 첨부파일 유형별 아이콘 출력
+	function renderThreadIcon(thread) {
+	    const preview = thread.querySelector('.msg-thread-copy > span');
+	    if (!preview) return;
+	    const oldIcon = preview.querySelector('.msg-thread-file-icon');
+	    if (oldIcon) return;
+	    const text = preview.textContent;
+	    let type;
+	    let path;
+	    if (text === '[이미지]') {
+	        type = 'image';
+	        path = '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m21 15-5-5L5 21"/>';
+	    } else if (text === '[동영상]') {
+	        type = 'video';
+	        path = '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>';
+	    } else if (text === '[음성]') {
+	        type = 'audio';
+	        path = '<path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/>';
+	    } else if (text.startsWith('[첨부파일]')) {
+	        type = 'file';
+	        path = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>';
+	    } else {
+	        return;
+	    }
+	    const icon = el('span', 'msg-thread-file-icon is-' + type);
+	    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+	    preview.prepend(icon);
+	}
+	
+	// 첨부파일 선택 초기화
+	function clearAttachment(prefix) {
+	    const input = $(prefix + '-file');
+	    if (!input) return;
+
+	    input.value = '';
+	    $(prefix + '-file-name').textContent = '';
+	    $(prefix + '-file-size').textContent = '';
+	    $(prefix + '-file-selected').hidden = true;
+	}
+
+	// 첨부파일 선택 및 검증 
+	function initAttachment(prefix) {
+	    const input = $(prefix + '-file');
+	    const button = $(prefix + '-file-btn');
+	    if (!input || !button) return;
+	    // 첨부파일 선택창 열기
+	    button.addEventListener('click', () => {
+	        input.click();
+	    });
+	    // 첨부파일 선택
+	    input.addEventListener('change', () => {
+	        const file = input.files[0];
+	        if (!file || button.disabled) {
+	            clearAttachment(prefix);
+	            return;
+	        }
+	        const extension = file.name.split('.').pop().toLowerCase();
+	        // 허용 확장자 검사
+	        if (!file.name.includes('.') || !allowedExtensions.includes(extension)) {
+	            alert('허용하지 않는 파일 형식입니다.');
+	            clearAttachment(prefix);
+	            return;
+	        }
+	        // 빈 파일 검사
+	        if (file.size === 0) {
+	            alert('내용이 없는 파일입니다.');
+	            clearAttachment(prefix);
+	            return;
+	        }
+	        // 파일 용량 검사
+	        if (file.size > maxFileSize) {
+	            alert('파일당 최대 용량은 10MB입니다.');
+	            clearAttachment(prefix);
+	            return;
+	        }
+	        // 선택한 파일 정보 출력
+	        $(prefix + '-file-name').textContent = file.name;
+	        $(prefix + '-file-size').textContent = formatAttachmentSize(file.size);
+	        $(prefix + '-file-selected').hidden = false;
+	    });
+	    // 첨부파일 선택 취소
+	    $(prefix + '-file-remove').addEventListener('click', () => {
+	        clearAttachment(prefix);
+	    });
+	}
+	// 새 쪽지 및 채팅방 첨부파일 이벤트 등록
+	initAttachment('msg-write');
+	initAttachment('msg-reply');
 
     // 현재 화면에 존재하는 채팅방 목록 조회
     const getThreads = () => list ? Array.from(list.querySelectorAll('.msg-thread')) : [];
 
-    // 차단 상태에 따른 쪽지 입력 및 발송 제어
-    function updateBlockUI() {
-        if (!list) return;
-        const blocked = activeChat?.dataset.blockedYn === 'Y';
-        const myBlocked = activeChat?.dataset.myBlockYn === 'Y';
-        const disabled = !activeChat || blocked || sendingReply || deletingMsg || exitingChat || blockingChat || pendingChat;
-        reply.disabled = disabled;
-        replyBtn.disabled = disabled;
-        blockNotice.hidden = !blocked;
-        blockBtn.disabled = !activeChat || myBlocked || blockingChat;
-        blockBtn.textContent = myBlocked ? '차단한 회원' : '회원 차단';
-    }
+	// 차단 상태에 따른 쪽지 입력 및 발송 제어
+	function updateBlockUI() {
+	    if (!list) return;
+	    const blocked = activeChat?.dataset.blockedYn === 'Y';
+	    const myBlocked = activeChat?.dataset.myBlockYn === 'Y';
+	    const disabled = !activeChat || blocked || sendingReply || deletingMsg || exitingChat || blockingChat || pendingChat;
+	    reply.disabled = disabled;
+	    replyBtn.disabled = disabled;
+	    replyFileBtn.disabled = disabled;
+	    $('msg-reply-file-remove').disabled = disabled;
+	    if (blocked) {
+	        clearAttachment('msg-reply');
+	    }
+	    blockNotice.hidden = !blocked;
+	    blockBtn.disabled = !activeChat || myBlocked || blockingChat;
+	    blockBtn.textContent = myBlocked ? '차단한 회원' : '회원 차단';
+	}
 
-    // 공통 POST 요청 및 오류 처리
-    async function postMsg(url, params, errorMessage, forbiddenMessage) {
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-            body: new URLSearchParams(params),
-            credentials: 'same-origin'
-        });
-        if (response.status === 401 || response.redirected) {
-            throw new Error('로그인 상태를 확인해 주세요.');
-        }
-        if (response.status === 403 && forbiddenMessage) {
-            throw new Error(forbiddenMessage);
-        }
-        const data = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(data?.message || errorMessage);
-        return data;
-    }
+	// 공통 POST 요청 및 오류 처리
+	async function postMsg(url, params, errorMessage, forbiddenMessage) {
+	    const headers = { Accept: 'application/json' };
+	    let body;
+	    // 첨부파일 전송 여부에 따른 요청 형식 구분
+	    if (params instanceof FormData) {
+	        body = params;
+	    } else {
+	        headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8';
+	        body = new URLSearchParams(params);
+	    }
+	    const response = await fetch(url, {
+	        method: 'POST',
+	        headers: headers,
+	        body: body,
+	        credentials: 'same-origin'
+	    });
+	    if (response.status === 401 || response.redirected) {
+	        throw new Error('로그인 상태를 확인해 주세요.');
+	    }
+	    if (response.status === 403 && forbiddenMessage) {
+	        throw new Error(forbiddenMessage);
+	    }
+	    if (response.status === 413) {
+	        throw new Error('첨부파일의 허용 용량을 초과했습니다.');
+	    }
+	    const data = await response.json().catch(() => null);
+	    if (!response.ok) throw new Error(data?.message || errorMessage);
+	    return data;
+	}
 
-    // 쪽지 작성 및 입력 내용 검증 / REQ-MSG-005
-    function validateMessage(input) {
-        const message = input.value;
-        if (!message.trim()) {
-            alert('쪽지 내용을 입력해주세요.');
-            input.focus();
-            return false;
-        }
-        if (Array.from(message).length > 2000) {
-            alert('쪽지는 2000자 이하로 입력해주세요.');
-            input.focus();
-            return false;
-        }
-        return true;
-    }
+	// 쪽지 작성 및 입력 내용 검증 / REQ-MSG-005
+	function validateMessage(input, file) {
+	    const message = input.value;
+	    // 쪽지 내용 및 첨부파일 존재 여부 확인
+	    if (!message.trim() && !file) {
+	        alert('쪽지 내용을 입력하거나 파일을 첨부해주세요.');
+	        input.focus();
+	        return false;
+	    }
+	    // 쪽지 내용 길이 확인
+	    if (Array.from(message).length > 2000) {
+	        alert('쪽지는 2000자 이하로 입력해주세요.');
+	        input.focus();
+	        return false;
+	    }
+	    return true;
+	}
 
-    // 공통 쪽지 발송 요청 / REQ-MSG-006, REQ-MSG-007
-    // 채팅방 생성은 서버에서 처리
-    async function sendMessage(url, memberNo, message) {
-        const data = await postMsg(url, { receiveMemberNo: memberNo, content: message }, '쪽지 보내기에 실패했습니다.', '쪽지 발송 요청이 거부되었습니다.');
-        // 쪽지 발송 제한 여부 확인
-        if (data?.success === false) {
-            throw new Error(data.message);
-        }
-        if (!data || data.message !== '쪽지를 보냈습니다.') {
-            throw new Error('쪽지 발송 결과를 확인할 수 없습니다.');
-        }
-        return data;
-    }
+	// 공통 쪽지 및 첨부파일 발송 요청 / REQ-MSG-006, REQ-MSG-007
+	async function sendMessage(url, memberNo, message, file) {
+	    const formData = new FormData();
+	    // 쪽지 정보 설정
+	    formData.append('receiveMemberNo', memberNo);
+	    formData.append('content', message);
+	    // 첨부파일이 존재하는 경우 추가
+	    if (file) {
+	        formData.append('file', file);
+	    }
+	    const data = await postMsg(url, formData, '쪽지 보내기에 실패했습니다.', '쪽지 발송 요청이 거부되었습니다.');
+	    // 쪽지 발송 제한 여부 확인
+	    if (data?.success === false) {
+	        throw new Error(data.message);
+	    }
+	    if (!data || data.message !== '쪽지를 보냈습니다.') {
+	        throw new Error('쪽지 발송 결과를 확인할 수 없습니다.');
+	    }
+	    return data;
+	}
 
     // 받는 사람 검색 / REQ-MSG-001
     if (form) {
@@ -222,7 +463,13 @@
     // 받는 사람 지정 / REQ-MSG-002
     // 받는 사람 지정 초기화
     function clearRecipient() {
+		if (sending) return;
+		// 받는 사람 선택 완료 후 첨부파일 선택 허용
+		writeFileBtn.disabled = false;
         selectedNo.value = '';
+		// 받는 사람 선택 해제 시 첨부파일 초기화
+		clearAttachment('msg-write');
+		writeFileBtn.disabled = true;
         selectedBox.hidden = true;
         $('msg-selected-name').textContent = '';
         $('msg-selected-id').textContent = '';
@@ -234,10 +481,13 @@
     }
 
     function selectRecipient(member, button) {
+		if (sending) return;
         // 기존에 지정된 회원 초기화
         clearRecipient();
         // 선택한 회원 번호를 hidden input에 저장
         selectedNo.value = String(member.memberNo);
+		// 첨부파일 선택 버튼 활성화
+		writeFileBtn.disabled = false;
         // 지정된 회원 정보 출력
         $('msg-selected-name').textContent = member.nickname;
         $('msg-selected-id').textContent = member.memberId;
@@ -269,6 +519,8 @@
             const selected = e.target.closest('.msg-thread');
             if (!selected || sendingReply || deletingMsg || exitingChat || blockingChat) return;
             reply.value = '';
+			// 채팅방 이동 시 선택한 첨부파일 초기화
+			clearAttachment('msg-reply');
             getThreads().forEach(thread => {
                 const active = thread === selected;
                 thread.classList.toggle('is-selected', active);
@@ -357,11 +609,19 @@
                     messages.append(date);
                     lastDate = msg.sendDate;
                 }
-                // 보낸 쪽지와 받은 쪽지 구분
-                const mine = Number(msg.mine) === 1;
-                const row = el('div', mine ? 'msg-bubble-row is-mine' : 'msg-bubble-row');
-                const bubble = el('div', 'msg-bubble', msg.content);
-                const time = el('time', '', msg.sendTime);
+				// 보낸 쪽지와 받은 쪽지 구분
+				const mine = Number(msg.mine) === 1;
+				const row = el('div', mine ? 'msg-bubble-row is-mine' : 'msg-bubble-row');
+				const bubble = el('div', 'msg-bubble');
+				// 쪽지 내용 출력
+				if (msg.content && !(msg.fileNo && msg.content === '[첨부파일]')) {
+				    bubble.append(el('div', '', msg.content));
+				}
+				// 첨부파일 출력
+				if (msg.fileNo) {
+				    bubble.append(renderAttachment(msg));
+				}
+				const time = el('time', '', msg.sendTime);
                 if (mine) {
                     const meta = el('span', 'msg-bubble-meta');
                     if (msg.readYn === 'N') meta.append(el('span', 'msg-read-indicator', '1'));
@@ -405,23 +665,25 @@
             if (!activeChat || sendingReply || deletingMsg || exitingChat || blockingChat || activeChat.dataset.blockedYn === 'Y') return;
             const selected = activeChat;
             const memberNo = selected.dataset.memberNo;
-            const message = reply.value;
-            if (!validateMessage(reply)) return;
+			const message = reply.value;
+			const file = replyFile.files[0];
+			if (!validateMessage(reply, file)) return;
             // 발송 요청 중 입력 및 버튼 비활성화
             if (polling) polling.abort();
             sendingReply = true;
-            reply.disabled = true;
-            replyBtn.disabled = true;
+            updateBlockUI();
             try {
-                await sendMessage(replyBtn.dataset.sendUrl, memberNo, message);
+                await sendMessage(replyBtn.dataset.sendUrl, memberNo, message, file);
                 // 발송 성공 후 입력창 초기화
                 reply.value = '';
+				clearAttachment('msg-reply');
                 // 실제 대화 내용 다시 조회
                 const msgList = await loadChatDetail(selected);
                 if (msgList && msgList.length) {
                     const lastMsg = msgList[msgList.length - 1];
                     // 채팅방 목록의 마지막 쪽지 및 발송 시간 갱신
-                    selected.querySelector('.msg-thread-copy > span').textContent = lastMsg.content;
+                    selected.querySelector('.msg-thread-copy > span').textContent = getLastMessageText(lastMsg);
+					renderThreadIcon(selected);
                     selected.querySelector('time').textContent = lastMsg.sendDate.substring(5).replace('-', '.') + ' ' + lastMsg.sendTime;
                     // 발송한 채팅방을 목록 최상단으로 이동
                     list.prepend(selected);
@@ -461,22 +723,26 @@
             // 받는 회원 번호 및 쪽지 내용 가져오기
             const memberNo = selectedNo.value;
             const message = content.value;
+			const file = writeFile.files[0];
             // 받는 사람 지정 여부 확인
             if (!memberNo) {
                 alert('받는 사람을 지정해주세요.');
                 $('msg-keyword').focus();
                 return;
             }
-            if (!validateMessage(content)) return;
+			if (!validateMessage(content, file)) return;
             // 발송 요청 중 버튼 및 내용 입력 비활성화
             sending = true;
             sendBtn.disabled = true;
             content.readOnly = true;
+			writeFileBtn.disabled = true;
+			$('msg-write-file-remove').disabled = true;
             try {
-                const data = await sendMessage(sendBtn.dataset.sendUrl, memberNo, message);
+                const data = await sendMessage(sendBtn.dataset.sendUrl, memberNo, message, file);
                 // 쪽지 발송 성공 안내 및 내용 초기화
                 alert(data.message);
                 content.value = '';
+				clearAttachment('msg-write');
             } catch (err) {
                 // 쪽지 발송 오류 처리
                 alert(err.message || '쪽지 발송 중 오류가 발생했습니다.');
@@ -485,6 +751,8 @@
                 sending = false;
                 sendBtn.disabled = false;
                 content.readOnly = false;
+				writeFileBtn.disabled = !selectedNo.value;
+				$('msg-write-file-remove').disabled = false;
             }
         });
         // 발송 이벤트 등록 완료 후 버튼 활성화
@@ -537,6 +805,7 @@
             // 채팅방 목록 교체 및 선택 상태 유지
             getThreads().forEach(thread => thread.remove());
             list.append(...newList.querySelectorAll('.msg-thread'));
+			getThreads().forEach(renderThreadIcon);
             activeChat = getThreads().find(thread => thread.dataset.thread === selected.dataset.thread) || null;
             if (activeChat) {
                 activeChat.classList.add('is-selected');
@@ -729,6 +998,7 @@
                             changed = true;
                         }
                     }
+					renderThreadIcon(thread);
                     // 채팅방 목록 프로필 이미지 갱신
                     setAvatar(thread.querySelector('.msg-avatar'), chat.profileImg);
                     // 현재 대화 중인 상대방 프로필 이미지 갱신
@@ -758,6 +1028,7 @@
                 if (activeChat && !threads.includes(activeChat)) {
                     activeChat = null;
                     lastChatData = '';
+					clearAttachment('msg-reply'); // 실수로 파일을 보내는 상황을 방지
                     $('msg-chat-name').textContent = '대화방을 선택해 주세요.';
                     $('msg-chat-avatar').className = 'msg-avatar avatar-blue';
                     $('msg-chat-avatar').textContent = '?';
@@ -791,6 +1062,8 @@
         }, 2000);
     }
 
+	// 최초 채팅방 목록 첨부파일 아이콘 출력
+	getThreads().forEach(renderThreadIcon);
     // 마이페이지에서 이동한 채팅방 자동 선택
     const targetChatNo = new URLSearchParams(window.location.search).get('chatNo');
     if (targetChatNo) {

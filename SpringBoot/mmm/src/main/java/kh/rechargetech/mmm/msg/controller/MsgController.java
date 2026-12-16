@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpSession;
+import kh.rechargetech.mmm.attachment.exception.AttachmentException;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import kh.rechargetech.mmm.msg.exception.MsgException;
 import kh.rechargetech.mmm.msg.service.MsgService;
@@ -129,10 +131,10 @@ public class MsgController {
     }
 
 
-    // 쪽지 보내기 및 채팅방 생성 / REQ-MSG-006, REQ-MSG-007
+    // 쪽지 보내기 및 채팅방 생성, 첨부파일 전송 / REQ-MSG-006, REQ-MSG-007
     @ResponseBody
     @PostMapping("/send")
-    public ResponseEntity<?> sendMsg(@RequestParam(value = "receiveMemberNo", required = false) Integer receiveMemberNo, @RequestParam(value = "content", defaultValue = "") String content, HttpSession session) {
+    public ResponseEntity<?> sendMsg(@RequestParam(value = "receiveMemberNo", required = false) Integer receiveMemberNo, @RequestParam(value = "content", defaultValue = "") String content, @RequestParam(value = "file", required = false) MultipartFile file, HttpSession session) {
         // 로그인 회원 확인
         Member loginUser = (Member) session.getAttribute("loginUser");
         // 로그인 여부 확인
@@ -147,18 +149,24 @@ public class MsgController {
         if (loginUser.getMemberNo() == receiveMemberNo) {
             return ResponseEntity.badRequest().body(Map.of("message", "본인에게는 쪽지를 보낼 수 없습니다."));
         }
-        // 쪽지 내용 입력 및 길이 확인
-        if (content.isBlank()) {
-            return ResponseEntity.badRequest().body(Map.of("message", "쪽지 내용을 입력해주세요."));
+        // 첨부파일 존재 여부 확인
+        boolean hasFile = file != null && file.getOriginalFilename() != null && !file.getOriginalFilename().isEmpty();
+        // 쪽지 내용과 첨부파일 입력 여부 확인
+        if (content.isBlank() && !hasFile) { // 첨부파일만 있어도 전송이 되게끔 변경
+            return ResponseEntity.badRequest().body(Map.of("message", "쪽지 내용을 입력하거나 파일을 첨부해주세요."));
         }
+        // 쪽지 내용 길이 확인
         if (content.codePointCount(0, content.length()) > 2000) {
             return ResponseEntity.badRequest().body(Map.of("message", "쪽지는 2000자 이하로 입력해주세요."));
         }
-     // 쪽지 보내기
+        // 쪽지 및 첨부파일 보내기
         try {
-            msgService.sendMsg(loginUser.getMemberNo(), receiveMemberNo, content);
+            msgService.sendMsg(loginUser.getMemberNo(), receiveMemberNo, content, file);
             return ResponseEntity.ok(Map.of("success", true, "message", "쪽지를 보냈습니다."));
-        // 차단대상 쪽지 시 500 에러 예외처리
+        // 첨부파일 오류 처리
+        } catch (AttachmentException e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        // 차단 대상 쪽지 전송 오류 처리
         } catch (MsgException e) {
             if ("쪽지를 보낼 수 없는 상대방입니다.".equals(e.getMessage())) {
                 return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));

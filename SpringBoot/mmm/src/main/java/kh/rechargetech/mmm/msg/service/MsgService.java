@@ -3,14 +3,16 @@ package kh.rechargetech.mmm.msg.service;
 import java.util.List;
 import java.util.Map;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.resource.ResourceUrlProvider;
 
+import kh.rechargetech.mmm.attachment.service.AttachmentService;
 import kh.rechargetech.mmm.msg.exception.MsgException;
 import kh.rechargetech.mmm.msg.mapper.MsgMapper;
+import kh.rechargetech.mmm.msg.model.vo.Msg;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -18,8 +20,8 @@ import lombok.RequiredArgsConstructor;
 public class MsgService {
 
     private final MsgMapper msgMapper;
-    // 프로필 이미지 확인
-    private final ResourceUrlProvider resourceUrlProvider;
+    private final ResourceUrlProvider resourceUrlProvider; // 프로필 이미지 확인
+    private final AttachmentService attachmentService;
 
     // 받는 사람 검색
     public List<Map<String, Object>> searchMember(String keyword, int memberNo) {
@@ -52,7 +54,7 @@ public class MsgService {
     
     // 쪽지 보내기 
     @Transactional
-    public void sendMsg(int sendMemberNo, int receiveMemberNo, String content) {
+    public void sendMsg(int sendMemberNo, int receiveMemberNo, String content, MultipartFile file) {
         // 받는 회원 존재 및 활성 상태 확인
         if (msgMapper.selectActiveMemberCount(receiveMemberNo) == 0) {
             throw new MsgException("쪽지를 받을 수 없는 회원입니다.");
@@ -93,11 +95,26 @@ public class MsgService {
         if (msgMapper.updateChatStatus(chatNo, sendMemberNo, "Y") != 1) {
             throw new MsgException("채팅방 복구에 실패했습니다.");
         }
+        // 첨부파일 존재 여부 확인
+        boolean hasFile = file != null && file.getOriginalFilename() != null && !file.getOriginalFilename().isEmpty();
+        // 첨부파일만 전송하는 경우 쪽지 내용 설정
+        if (content.isBlank() && hasFile) {
+            content = "[첨부파일]";
+        }
+        // 쪽지 등록 정보 설정
+        Msg msg = new Msg();
+        msg.setChatNo(chatNo);
+        msg.setSendMemberNo(sendMemberNo);
+        msg.setContent(content);
         // 쪽지 등록
-        int result = msgMapper.insertMsg(chatNo, sendMemberNo, content);
+        int result = msgMapper.insertMsg(msg); 
         // 쪽지 등록 결과 확인
         if (result != 1) {
             throw new MsgException("쪽지 보내기에 실패했습니다.");
+        }
+        // 쪽지 첨부파일 등록
+        if (hasFile) {
+            attachmentService.insertMsgAttachment(msg.getMsgNo(), file);
         }
     }
 
@@ -115,6 +132,7 @@ public class MsgService {
             return 0;
         }
         // 두 회원 모두 나갔을 경우 물리적 삭제
+        attachmentService.deleteMsgAttachmentsForChat(chatNo);
         msgMapper.deleteChatMessages(chatNo);
         msgMapper.deleteChat(chatNo);
         return result;
@@ -141,6 +159,7 @@ public class MsgService {
 
         // 차단 해제 후 두 회원 모두 나간 채팅방 정리
         if (result > 0 && "N".equals(blockYn)) {
+        	attachmentService.deleteMsgAttachmentsForChat(chatNo);
             msgMapper.deleteChatMessages(chatNo);
             msgMapper.deleteChat(chatNo);
         }

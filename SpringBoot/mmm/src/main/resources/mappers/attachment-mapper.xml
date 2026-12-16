@@ -42,4 +42,45 @@
         WHERE BOARD_NO = #{param1}
           AND FILE_NO = #{param2}
     </delete>
+    
+    <!-- 쪽지 첨부파일 미리보기 및 다운로드 대상 조회 -->
+	<select id="selectMsgAttachmentForDownload" resultMap="attachmentResultSet">
+	    SELECT A.*
+	    FROM ATTACHMENT A
+	    JOIN MSG M ON A.MSG_NO = M.MSG_NO
+	    JOIN MSG_CHAT C ON M.CHAT_NO = C.CHAT_NO
+	    WHERE A.FILE_NO = #{param1}
+	    AND ((C.MEMBER_NO_1 = #{param2} AND C.MEMBER_1_STATUS = 'Y')
+	      OR (C.MEMBER_NO_2 = #{param2} AND C.MEMBER_2_STATUS = 'Y'))
+	    AND M.MSG_NO &gt; DECODE(C.MEMBER_NO_1, #{param2}, C.MEMBER_1_EXIT_MSG_NO, C.MEMBER_2_EXIT_MSG_NO)
+	    AND DECODE(M.SEND_MEMBER_NO, #{param2}, M.SEND_DELETE_YN, M.RECEIVE_DELETE_YN) = 'N'
+	</select>
+	
+	<!-- 영구 삭제 대상 채팅방의 첨부파일 목록 조회 -->
+	<select id="selectMsgAttachmentListForDelete" resultMap="attachmentResultSet">
+	    SELECT A.*
+	    FROM ATTACHMENT A
+	    JOIN MSG M ON A.MSG_NO = M.MSG_NO
+	    JOIN MSG_CHAT C ON M.CHAT_NO = C.CHAT_NO
+	    WHERE C.CHAT_NO = #{chatNo}
+	    AND C.MEMBER_1_STATUS = 'N'
+	    AND C.MEMBER_2_STATUS = 'N'
+	    AND C.MEMBER_1_BLOCK_YN = 'N'
+	    AND C.MEMBER_2_BLOCK_YN = 'N'
+	</select>
+	
+	<!-- 영구 삭제 대상 채팅방의 첨부파일 삭제 -->
+	<delete id="deleteMsgAttachment">
+	    DELETE FROM ATTACHMENT
+	    WHERE FILE_NO = #{param2}
+	    AND MSG_NO IN (
+	        SELECT M.MSG_NO
+	        FROM MSG M
+	        JOIN MSG_CHAT C ON M.CHAT_NO = C.CHAT_NO
+	        WHERE C.CHAT_NO = #{param1}
+	        AND C.MEMBER_1_STATUS = 'N'
+	        AND C.MEMBER_2_STATUS = 'N'
+	        AND C.MEMBER_1_BLOCK_YN = 'N'
+	        AND C.MEMBER_2_BLOCK_YN = 'N')
+	</delete>
 </mapper>

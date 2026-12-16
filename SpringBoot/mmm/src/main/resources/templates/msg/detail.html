@@ -23,14 +23,44 @@
 		<p class="msg-empty">대화방을 선택해 주세요.</p>
 	</div>
 	<p class="msg-block-notice" id="msg-block-notice" hidden>쪽지를 주고받을 수 없는 상대방입니다.</p>
-	<div class="msg-composer">
-		<label class="msg-sr-only" for="msg-reply">대화 내용</label>
-		<textarea id="msg-reply" rows="2" placeholder="내용은 최대 2,000자까지 작성할 수 있습니다." disabled></textarea>
-		<button type="button" class="msg-btn msg-primary" id="msg-reply-btn" th:data-send-url="@{/msg/send}" disabled>
-			<svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
-			</svg>보내기
-		</button>
+	<!-- 선택한 쪽지 첨부파일 -->
+	<div class="msg-attachment-selected msg-chat-attachment" id="msg-reply-file-selected" hidden>
+	    <span class="msg-selected-file-icon">
+	        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+	            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+	            <path d="M14 2v6h6M8 15l3 3 5-5"/>
+	        </svg>
+	    </span>
+	    <div class="msg-selected-file-info">
+	        <span id="msg-reply-file-name"></span>
+	        <div class="msg-selected-file-meta">
+	            <span id="msg-reply-file-size"></span>
+	            <span class="msg-selected-file-status">✓ 선택 완료</span>
+	        </div>
+	    </div>
+	    <button type="button" class="msg-attachment-remove" id="msg-reply-file-remove" title="첨부파일 제거" aria-label="첨부파일 제거">
+	        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+	            <path d="m6 6 12 12M18 6 6 18"/>
+	        </svg>
+	    </button>
 	</div>
-	<p class="msg-compose-note">줄바꿈 = Shift + Enter</p>
+	<!-- 쪽지 입력 및 첨부파일 영역 -->
+	<div class="msg-composer">
+	    <input type="file" id="msg-reply-file" name="file" accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.mp3,.wav,.pdf,.hwp,.hwpx,.docx,.xlsx,.pptx,.txt" hidden>
+	    <button type="button" class="msg-attachment-btn" id="msg-reply-file-btn" title="파일 첨부" aria-label="파일 첨부" disabled>
+	        <svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+	            <path d="M21 11.5l-9 9a6 6 0 0 1-8.5-8.5l10-10a4 4 0 0 1 5.7 5.7l-10 10a2 2 0 0 1-2.8-2.8l9-9"/>
+	        </svg>
+	    </button>
+	    <textarea id="msg-reply" rows="2" placeholder="메시지는 최대 2000자까지 작성할 수 있습니다." aria-label="대화 내용" disabled></textarea>
+	    <button type="button" class="msg-btn msg-primary" id="msg-reply-btn" th:data-send-url="@{/msg/send}" title="쪽지 보내기" aria-label="쪽지 보내기" disabled>
+	        <svg class="msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+	            <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>
+	        </svg>
+	    </button>
+	</div>
+	<div class="msg-compose-note">
+	    <span>첨부파일 최대 1개 · 파일당 10MB</span>
+	    <span>줄바꿈 = Shift + Enter</span>
+	</div>
 </section>

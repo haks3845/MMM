@@ -66,37 +66,7 @@ public class AttachmentService {
         for (MultipartFile upload : uploadFiles) {
             Attachment attachment = new Attachment();
             attachment.setBoardNo(boardNo);
-            attachment.setOriginalName(upload.getOriginalFilename());
-            attachment.setFileSize(upload.getSize());
-            // 첨부파일 유효성 검사
-            validateFile(upload, attachment);
-            // 저장 파일명 및 경로 설정
-            String rename = UUID.randomUUID() + "." + attachment.getExtension(); // 파일명이 중복될 가능성을 낮춤
-            attachment.setFilePath("board/" + rename);
-            File file = getFile(attachment);
-            File folder = file.getParentFile();
-            try {
-                // 저장 폴더 생성
-                if (!folder.exists() && !folder.mkdirs() && !folder.isDirectory()) {
-                    throw new AttachmentException("첨부파일 저장 폴더 생성에 실패했습니다.");
-                }
-                // 파일명 중복 확인 및 파일 생성
-                if (!file.createNewFile()) {
-                    throw new AttachmentException("첨부파일 저장에 실패했습니다.");
-                }
-                // 등록 실패 시 실제 파일 삭제 예약
-                registerFileCleanup(file, false); // DB와 실제 파일은 별도로 관리되기 때문에 필요한 기능, 등록과 삭제 양쪽에서 재사용
-                // 실제 파일 저장
-                upload.transferTo(file);
-                // 실제 파일 형식 검사
-                validateFileContent(file, attachment.getExtension());
-                // DB에 첨부파일 정보 등록
-                if (attachmentMapper.insertAttachment(attachment) != 1) {
-                    throw new AttachmentException("첨부파일 등록에 실패했습니다.");
-                }
-            } catch (IOException e) {
-                throw new AttachmentException("첨부파일 저장에 실패했습니다.", e);
-            }
+            saveAttachment(upload, attachment);
         }
     }
 
@@ -174,6 +144,43 @@ public class AttachmentService {
         }
     }
 
+    // 게시글 및 쪽지 첨부파일 공통 저장
+    private void saveAttachment(MultipartFile upload, Attachment attachment) {
+        attachment.setOriginalName(upload.getOriginalFilename());
+        attachment.setFileSize(upload.getSize());
+        // 첨부파일 검증
+        validateFile(upload, attachment);
+        // UUID를 이용한 저장 파일명 생성
+        String rename = UUID.randomUUID() + "." + attachment.getExtension();
+        // 게시글과 쪽지 저장 경로 구분
+        String folderName = attachment.getBoardNo() != null ? "board" : "msg";
+        attachment.setFilePath(folderName + "/" + rename);
+        File file = getFile(attachment);
+        File folder = file.getParentFile();
+        try {
+            // 저장 폴더 생성
+            if (!folder.exists() && !folder.mkdirs() && !folder.isDirectory()) {
+                throw new AttachmentException("첨부파일 저장 폴더 생성에 실패했습니다.");
+            }
+            // 저장 파일 생성
+            if (!file.createNewFile()) {
+                throw new AttachmentException("첨부파일 저장에 실패했습니다.");
+            }
+            // 트랜잭션 실패 시 실제 파일 삭제
+            registerFileCleanup(file, false);
+            // 실제 파일 저장
+            upload.transferTo(file);
+            // 실제 파일 형식 검증
+            validateFileContent(file, attachment.getExtension());
+            // 첨부파일 DB 등록
+            if (attachmentMapper.insertAttachment(attachment) != 1) {
+                throw new AttachmentException("첨부파일 등록에 실패했습니다.");
+            }
+        } catch (IOException e) {
+            throw new AttachmentException("첨부파일 저장에 실패했습니다.", e);
+        }
+    }
+    
     // 실제 첨부파일 경로 조회
     private File getFile(Attachment attachment) {
         try {
@@ -268,6 +275,36 @@ public class AttachmentService {
             return zip.getEntry(entry) != null;
         } catch (IOException e) {
             return false;
+        }
+    }
+    
+    // 쪽지 첨부파일 등록
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void insertMsgAttachment(int msgNo, MultipartFile file) {
+        // 첨부파일이 없는 경우
+        if (file == null || file.getOriginalFilename() == null || file.getOriginalFilename().isEmpty()) {
+            return;
+        }
+        Attachment attachment = new Attachment();
+        attachment.setMsgNo(msgNo);
+        saveAttachment(file, attachment);
+    }
+    
+    // 쪽지 첨부파일 미리보기 및 다운로드 대상 조회
+    public Attachment selectMsgAttachmentForDownload(int fileNo, int memberNo) {
+        return attachmentMapper.selectMsgAttachmentForDownload(fileNo, memberNo);
+    }
+    
+    // 영구 삭제 대상 채팅방의 첨부파일 삭제
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void deleteMsgAttachmentsForChat(int chatNo) {
+        List<Attachment> attachments = attachmentMapper.selectMsgAttachmentListForDelete(chatNo);
+        for (Attachment attachment : attachments) {
+            File file = getFile(attachment);
+            if (attachmentMapper.deleteMsgAttachment(chatNo, attachment.getFileNo()) != 1) {
+                throw new AttachmentException("쪽지 첨부파일 삭제에 실패했습니다.");
+            }
+            registerFileCleanup(file, true);
         }
     }
 }

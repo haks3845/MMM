@@ -110,6 +110,56 @@
 							<textarea id="msg-content" name="content" rows="7" placeholder="전하고 싶은 메시지를 입력하세요."></textarea>
 							<p class="msg-field-help">상대를 존중하는 따뜻한 메시지를 보내주세요. (최대 2000자)</p>
 						</div>
+						<!-- 첨부파일 영역 제목 -->
+						<div class="msg-attachment-heading">
+						    <strong>첨부파일</strong>
+						    <span>최대 1개</span>
+						</div>
+						<!-- 새 쪽지 첨부파일 -->
+						<div class="msg-attachment-area">
+						    <input type="file" id="msg-write-file" name="file" accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.mp3,.wav,.pdf,.hwp,.hwpx,.docx,.xlsx,.pptx,.txt" hidden>
+						    <!-- 파일 첨부 선택 영역 -->
+							<div class="msg-attachment-upload">
+							    <span class="msg-upload-icon">
+							        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+							            <path d="M21 11.5l-9 9a6 6 0 0 1-8.5-8.5l10-10a4 4 0 0 1 5.7 5.7l-10 10a2 2 0 0 1-2.8-2.8l9-9"/>
+							        </svg>
+							    </span>
+							    <div class="msg-upload-info">
+							        <strong>파일 첨부</strong>
+							        <small>이미지, 동영상, 음성 및 일반 문서</small>
+							    </div>
+							    <button type="button" class="msg-attachment-btn" id="msg-write-file-btn" disabled>파일 선택</button>
+							</div>
+						    <!-- 선택한 첨부파일 -->
+							<div class="msg-attachment-selected" id="msg-write-file-selected" hidden>
+							    <span class="msg-selected-file-icon">
+							        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+							            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+							            <path d="M14 2v6h6M8 15l3 3 5-5"/>
+							        </svg>
+							    </span>
+							    <div class="msg-selected-file-info">
+							        <span id="msg-write-file-name"></span>
+							        <div class="msg-selected-file-meta">
+							            <span id="msg-write-file-size"></span>
+							            <span class="msg-selected-file-status">✓ 선택 완료</span>
+							        </div>
+							    </div>
+							    <button type="button" class="msg-attachment-remove" id="msg-write-file-remove" title="첨부파일 제거" aria-label="첨부파일 제거">
+							        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+							            <path d="m6 6 12 12M18 6 6 18"/>
+							        </svg>
+							    </button>
+							</div>
+							<p class="msg-upload-help">
+							    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+							        <circle cx="12" cy="12" r="9"/>
+							        <path d="M12 11v5M12 8h.01"/>
+							    </svg>
+							    파일당 최대 10MB까지 첨부할 수 있습니다.
+							</p>
+						</div>
 						<div class="msg-form-footer">
 							<a class="msg-btn msg-outline" th:href="@{/msg/list}" href="/msg/list">취소</a>
 							<button class="msg-btn msg-primary" id="msg-send-btn" type="button" th:attr="data-send-url=@{/msg/send}" data-send-url="/msg/send" disabled>

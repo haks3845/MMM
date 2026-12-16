@@ -142,7 +142,7 @@
 	
 	<!-- 게시글 작성 -->
 	<insert id="insertBoard" parameterType="kh.rechargetech.mmm.board.model.vo.Board">
-	    <selectKey keyProperty="boardNo" resultType="int" order="BEFORE">
+	    <selectKey keyProperty="boardNo" resultType="int" order="BEFORE"> <!-- INSERT에 사용할 기본키를 미리 생성하고, 그 값을 Java에서도 사용할 수 있도록 하는 방식 / 게시글 번호를 바로 가져와 첨부파일과 연결 -->
 	        SELECT SEQ_BOARD_NO.NEXTVAL FROM DUAL
 	    </selectKey>
 	    INSERT INTO BOARD (BOARD_NO, MEMBER_NO, BOARD_TYPE, BOARD_TITLE, BOARD_CON, BOARD_MOD_DATE, BOARD_DATE)

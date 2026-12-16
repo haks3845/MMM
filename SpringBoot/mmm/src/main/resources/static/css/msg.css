@@ -360,30 +360,42 @@
 	overflow: auto
 }
 
+/* 채팅방 목록 항목 */
 .msg-thread {
-	display: flex;
-	align-items: center;
-	width: 100%;
-	gap: 10px;
-	border: 0;
-	border-bottom: 1px solid #ecf1f7;
-	background: #fff;
-	padding: 13px 9px;
-	text-align: left;
-	color: var(--msg-ink);
-	border-radius: 8px;
-	min-height: 73px;
-	transition: background .15s
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+    padding: 13px 10px;
+    margin-bottom: 4px;
+    min-height: 73px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: #fff;
+    text-align: left;
+    color: var(--msg-ink);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
 }
 
 .msg-thread:hover {
-	background: #f4f9ff
+    background: #f4f9ff;
 }
 
+/* 선택된 채팅방 */
 .msg-thread.is-selected {
-	background: linear-gradient(110deg, #e3f1fd, #edf6ff);
-	border-color: transparent;
-	box-shadow: inset 3px 0 #46a5ef
+    background: linear-gradient(110deg, #e3f1fd, #edf6ff);
+    border-color: #d2e6f6;
+    box-shadow: inset 3px 0 #1689c9;
+}
+
+.msg-thread:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.msg-thread:focus-visible {
+    outline: 2px solid #46a5ef;
+    outline-offset: -2px;
 }
 
 .msg-avatar {
@@ -474,7 +486,7 @@
 	height: 18px;
 	padding: 0 5px;
 	border-radius: 10px;
-	background: #ef4444;
+	background: #1689c9;
 	color: #fff;
 	font-size: 11px;
 	font-weight: 600;
@@ -682,35 +694,57 @@
 	border-radius: 13px 3px 13px 13px
 }
 
+/* 쪽지 입력 영역 */
 .msg-composer {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	border-top: 1px solid var(--msg-line);
-	padding: 12px 14px 7px;
-	background: #fff
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 14px 8px;
+    padding: 7px;
+    border: 1px solid #d5e3f2;
+    border-radius: 14px;
+    background: #f8fbfe;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
+.msg-composer:focus-within {
+    border-color: #65b5e7;
+    box-shadow: 0 0 0 3px #1689d012;
+}
+
+/* 쪽지 내용 입력창 */
 .msg-composer textarea {
-	flex: 1;
-	min-width: 0;
-	resize: vertical;
-	min-height: 48px;
-	max-height: 110px;
-	background: #fbfdff;
-	border: 1px solid #d7e5f3;
-	border-radius: 9px;
-	padding: 10px 12px;
-	color: var(--msg-ink);
-	font-size: 13px
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    max-height: 110px;
+    resize: none;
+    padding: 10px 5px;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+    color: var(--msg-ink);
+    font-size: 13px;
+    line-height: 1.6;
 }
 
+.msg-composer textarea:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+/* 쪽지 입력창 하단 안내 문구 */
 .msg-compose-note {
-	font-size: 10px;
-	color: #8b9cb0;
-	padding: 0 14px 10px;
-	background: #fff;
-	text-align: right
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 0 14px 10px;
+    margin: 0;
+    font-size: 11px;
+    color: #8295ad;
 }
 
 .msg-form-shell {
@@ -1256,4 +1290,494 @@
 .msg-unblock-btn:disabled {
 	opacity: 0.5;
 	cursor: not-allowed;
+}
+
+/* 새 쪽지 첨부파일 영역 */
+.msg-attachment-area {
+    margin-top: 10px;
+    padding: 16px;
+    border: 1px solid #d5e3f2;
+    border-radius: 12px;
+    background: #f7faff;
+}
+
+/* 첨부파일 선택 버튼 */
+.msg-attachment-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 1px solid #d5e3f2;
+    border-radius: 9px;
+    background: #fff;
+    color: #526b82;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.msg-attachment-btn:hover:not(:disabled) {
+    background: #eef5fc;
+    color: #2563eb;
+}
+
+.msg-attachment-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 선택한 첨부파일 표시 */
+.msg-attachment-selected {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid #c8deef;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f8fbff, #eef6fd);
+    font-size: 13px;
+}
+
+.msg-attachment-selected[hidden] {
+    display: none;
+}
+
+/* 선택한 파일명 */
+#msg-write-file-name,
+#msg-reply-file-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 선택한 파일 용량 */
+#msg-write-file-size,
+#msg-reply-file-size {
+    color: #64748b;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* 첨부파일 선택 취소 버튼 */
+.msg-attachment-remove {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid #dce6ef;
+    border-radius: 8px;
+    background: #fff;
+    color: #8295ad;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.msg-attachment-remove svg {
+    width: 16px;
+    height: 16px;
+}
+
+.msg-attachment-remove:hover:not(:disabled) {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
+}
+
+.msg-attachment-remove:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 채팅방 첨부파일 선택 영역 */
+.msg-chat-attachment {
+    margin: 8px 14px;
+}
+
+/* 말풍선 내부 첨부파일 영역 */
+.msg-bubble-attachment {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    max-width: 300px;
+    margin-top: 8px;
+}
+
+/* 첨부파일만 전송한 경우 상단 여백 제거 */
+.msg-bubble > .msg-bubble-attachment:first-child {
+    margin-top: 0;
+}
+
+/* 이미지 및 동영상 공통 미리보기 */
+.msg-attachment-media {
+    display: block;
+    align-self: center;
+    max-width: 100%;
+    max-height: 280px;
+    border-radius: 11px;
+    object-fit: contain;
+    box-sizing: border-box;
+}
+
+/* 이미지 및 GIF 미리보기 */
+img.msg-attachment-media {
+    width: auto;
+    height: auto;
+    border: 1px solid #d7e5f2;
+}
+
+/* 동영상 미리보기 */
+video.msg-attachment-media {
+    width: 100%;
+    height: auto;
+    background: #17212b;
+    border: 1px solid #d7e5f2;
+}
+
+/* 음성 첨부파일 재생 영역 */
+.msg-attachment-audio {
+    display: block;
+    width: 280px;
+    max-width: 100%;
+    height: 42px;
+    border-radius: 22px;
+}
+
+/* 첨부파일 다운로드 카드 */
+.msg-attachment-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #d7e5f2;
+    border-radius: 11px;
+    box-shadow: 0 2px 5px #4b82b408;
+    white-space: normal;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.msg-attachment-card:hover {
+    border-color: #a5cce8;
+    box-shadow: 0 3px 8px #4b82b412;
+}
+
+/* 첨부파일 아이콘 */
+.msg-attachment-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #e7f1fc;
+    color: #397eb5;
+    font-size: 20px;
+}
+
+/* 첨부파일 정보 */
+.msg-attachment-info {
+    flex: 1;
+    min-width: 0;
+}
+
+/* 첨부파일 이름 */
+.msg-attachment-name {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.msg-attachment-size {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+/* 첨부파일 다운로드 버튼 */
+.msg-attachment-download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #d7e5f2;
+    border-radius: 9px;
+    background: #eef6fd;
+    color: #1689c9;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+}
+
+.msg-attachment-download:hover {
+    background: #1689c9;
+    color: #fff;
+    text-decoration: none;
+}
+
+.msg-attachment-download svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* 채팅방 첨부파일 버튼 */
+.msg-composer .msg-attachment-btn {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #69869e;
+    transition: background 0.2s, color 0.2s;
+}
+
+.msg-composer .msg-attachment-btn:hover:not(:disabled) {
+    background: #e2f0fb;
+    color: #1689d0;
+}
+
+.msg-composer .msg-attachment-btn .msg-icon {
+    width: 21px;
+    height: 21px;
+}
+
+/* 채팅방 쪽지 보내기 버튼 */
+.msg-composer #msg-reply-btn {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 11px;
+}
+
+.msg-composer #msg-reply-btn .msg-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* 첨부파일 SVG 아이콘 크기 */
+.msg-attachment-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* 이미지 */
+.msg-attachment-icon.is-image {
+    background: #e4f5ed;
+    color: #279667;
+}
+
+/* 동영상 */
+.msg-attachment-icon.is-video {
+    background: #eee8fc;
+    color: #8255ce;
+}
+
+/* 음성 */
+.msg-attachment-icon.is-audio {
+    background: #fff1db;
+    color: #cb8b24;
+}
+
+/* 일반 문서 */
+.msg-attachment-icon.is-file {
+    background: #e5f0fd;
+    color: #397ed1;
+}
+
+/* PDF 문서 */
+.msg-attachment-icon.is-pdf {
+    background: #fde9e9;
+    color: #d44c4c;
+}
+
+/* 선택한 첨부파일 아이콘 */
+.msg-selected-file-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #e1effc;
+    color: #227ab5;
+}
+
+.msg-selected-file-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+/* 선택한 첨부파일 정보 */
+.msg-selected-file-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.msg-selected-file-info #msg-write-file-name,
+.msg-selected-file-info #msg-reply-file-name {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 파일 용량 및 선택 상태 */
+.msg-selected-file-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.msg-selected-file-status {
+    font-size: 11px;
+    color: #219b73;
+    font-weight: 500;
+}
+
+/* 첨부파일 영역 제목 */
+.msg-attachment-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 22px;
+    font-size: 13px;
+    color: #334155;
+}
+
+.msg-attachment-heading span {
+    font-size: 11px;
+    font-weight: 400;
+    color: #8295ad;
+}
+
+/* 파일 첨부 선택 영역 */
+.msg-attachment-upload {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* 파일 첨부 아이콘 */
+.msg-upload-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: #e4f1fc;
+    color: #227ab5;
+}
+
+.msg-upload-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+/* 파일 첨부 안내 */
+.msg-upload-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.msg-upload-info strong {
+    display: block;
+    font-size: 13px;
+    color: #334155;
+}
+
+.msg-upload-info small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #8295ad;
+}
+
+/* 새 쪽지 파일 선택 버튼 */
+.msg-attachment-upload .msg-attachment-btn {
+    flex-shrink: 0;
+    padding: 9px 14px;
+    background: #fff;
+    color: #227ab5;
+    font-weight: 600;
+}
+
+/* 선택된 첨부파일 배경 */
+.msg-attachment-area .msg-attachment-selected {
+    margin-top: 14px;
+    background: #fff;
+}
+
+/* 첨부파일 용량 안내 */
+.msg-upload-help {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 12px 0 0;
+    font-size: 11px;
+    color: #8295ad;
+}
+
+.msg-upload-help svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+}
+
+/* 대화 목록 첨부파일 아이콘 */
+.msg-thread-file-icon {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    vertical-align: -2px;
+}
+
+.msg-thread-file-icon.is-image {
+    color: #279667;
+}
+
+.msg-thread-file-icon.is-video {
+    color: #8255ce;
+}
+
+.msg-thread-file-icon.is-audio {
+    color: #cb8b24;
+}
+
+.msg-thread-file-icon.is-file {
+    color: #397ed1;
+}
+
+.msg-thread-file-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
 }

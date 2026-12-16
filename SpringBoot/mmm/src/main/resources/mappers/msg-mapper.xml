@@ -18,7 +18,18 @@
      		   CONTENT AS "lastContent", SEND_DATE AS "lastSendDate", UNREAD_COUNT AS "unreadCount",
        		   NVL(PROFILE_IMG, '/images/profile_default.png') AS "profileImg",
        		   MY_BLOCK_YN AS "myBlockYn", BLOCKED_YN AS "blockedYn"
-		FROM (SELECT C.CHAT_NO, U.MEMBER_NO, U.NICKNAME, U.PROFILE_IMG, M.CONTENT, M.SEND_DATE, M.MSG_NO, C.CREATED_AT,
+		FROM (SELECT C.CHAT_NO, U.MEMBER_NO, U.NICKNAME, U.PROFILE_IMG,
+		      CASE
+		          WHEN A.FILE_NO IS NOT NULL AND M.CONTENT = '[첨부파일]' THEN
+		              CASE
+		                  WHEN REGEXP_LIKE(A.ORIGINAL_NAME, '\.(jpg|jpeg|png|gif|webp)$', 'i') THEN '[이미지]'
+		                  WHEN REGEXP_LIKE(A.ORIGINAL_NAME, '\.(mp4|webm)$', 'i') THEN '[동영상]'
+		                  WHEN REGEXP_LIKE(A.ORIGINAL_NAME, '\.(mp3|wav)$', 'i') THEN '[음성]'
+		                  ELSE '[첨부파일] ' || A.ORIGINAL_NAME <!-- 파일 전용 쪽지의 대체 문구 -->
+		              END
+		          ELSE M.CONTENT
+		      END AS CONTENT,
+		      M.SEND_DATE, M.MSG_NO, C.CREATED_AT,
       		  DECODE(C.MEMBER_NO_1, #{memberNo}, C.MEMBER_1_BLOCK_YN, C.MEMBER_2_BLOCK_YN) AS MY_BLOCK_YN,
       		  CASE WHEN C.MEMBER_1_BLOCK_YN = 'Y' OR C.MEMBER_2_BLOCK_YN = 'Y' THEN 'Y' ELSE 'N' END AS BLOCKED_YN,
 	          COUNT(CASE WHEN M.SEND_MEMBER_NO != #{memberNo} AND M.READ_DATE IS NULL THEN 1 END) OVER (PARTITION BY C.CHAT_NO) AS UNREAD_COUNT,
@@ -28,6 +39,7 @@
 	        LEFT JOIN MSG M ON M.CHAT_NO = C.CHAT_NO
 	        AND M.MSG_NO &gt; DECODE(C.MEMBER_NO_1, #{memberNo}, C.MEMBER_1_EXIT_MSG_NO, C.MEMBER_2_EXIT_MSG_NO)
 	        AND DECODE(M.SEND_MEMBER_NO, #{memberNo}, M.SEND_DELETE_YN, M.RECEIVE_DELETE_YN) = 'N'
+	        LEFT JOIN ATTACHMENT A ON A.MSG_NO = M.MSG_NO
 	        WHERE (C.MEMBER_NO_1 = #{memberNo} AND C.MEMBER_1_STATUS = 'Y')
 	           OR (C.MEMBER_NO_2 = #{memberNo} AND C.MEMBER_2_STATUS = 'Y'))
 	    WHERE RN = 1
@@ -47,15 +59,17 @@
 	<select id="selectChatDetail" resultType="map">
 	    SELECT M.MSG_NO AS "msgNo", M.CHAT_NO AS "chatNo", M.SEND_MEMBER_NO AS "sendMemberNo", M.CONTENT AS "content",
 	           TO_CHAR(M.SEND_DATE, 'YYYY-MM-DD') AS "sendDate", TO_CHAR(M.SEND_DATE, 'HH24:MI') AS "sendTime",
-	           DECODE(M.SEND_MEMBER_NO, #{param2}, 1, 0) AS "mine", DECODE(M.READ_DATE, NULL, 'N', 'Y') AS "readYn"
+	           DECODE(M.SEND_MEMBER_NO, #{param2}, 1, 0) AS "mine", DECODE(M.READ_DATE, NULL, 'N', 'Y') AS "readYn",
+	           A.FILE_NO AS "fileNo", A.ORIGINAL_NAME AS "originalName", A.FILE_SIZE AS "fileSize"
 	    FROM MSG M
 	    JOIN MSG_CHAT C ON C.CHAT_NO = M.CHAT_NO
+	    LEFT JOIN ATTACHMENT A ON A.MSG_NO = M.MSG_NO
 	    WHERE M.CHAT_NO = #{param1}
 	    AND ((C.MEMBER_NO_1 = #{param2} AND C.MEMBER_1_STATUS = 'Y')
 	      OR (C.MEMBER_NO_2 = #{param2} AND C.MEMBER_2_STATUS = 'Y'))
 	    AND M.MSG_NO &gt; DECODE(C.MEMBER_NO_1, #{param2}, C.MEMBER_1_EXIT_MSG_NO, C.MEMBER_2_EXIT_MSG_NO)
-		AND DECODE(M.SEND_MEMBER_NO, #{param2}, M.SEND_DELETE_YN, M.RECEIVE_DELETE_YN) = 'N'
-		ORDER BY M.SEND_DATE ASC, M.MSG_NO ASC
+	    AND DECODE(M.SEND_MEMBER_NO, #{param2}, M.SEND_DELETE_YN, M.RECEIVE_DELETE_YN) = 'N'
+	    ORDER BY M.SEND_DATE ASC, M.MSG_NO ASC
 	</select>
 	
 	<!-- 받는 회원 존재 및 활성 상태 확인 -->
@@ -81,11 +95,14 @@
         VALUES (SEQ_CHAT_NO.NEXTVAL, #{param1}, #{param2})
     </insert>
 
-    <!-- 쪽지 등록 -->
-    <insert id="insertMsg">
-        INSERT INTO MSG (MSG_NO, CHAT_NO, SEND_MEMBER_NO, CONTENT) 
-        VALUES (SEQ_MSG_NO.NEXTVAL, #{param1}, #{param2}, #{param3})
-    </insert>
+    <!-- 쪽지 등록 --> 
+	<insert id="insertMsg">
+	    <selectKey keyProperty="msgNo" resultType="int" order="BEFORE"> <!-- INSERT에 사용할 기본키를 미리 생성하고, 그 값을 Java에서도 사용할 수 있도록 하는 방식 / 쪽지 번호를 바로 가져와 첨부파일과 연결 -->
+	        SELECT SEQ_MSG_NO.NEXTVAL FROM DUAL
+	    </selectKey>
+	    INSERT INTO MSG (MSG_NO, CHAT_NO, SEND_MEMBER_NO, CONTENT)
+	    VALUES (#{msgNo}, #{chatNo}, #{sendMemberNo}, #{content})
+	</insert>
     
     <!-- 쪽지 삭제 / 논리적 삭제처리 (내가 보낸 내용 삭제 시 상대 데이터 삭제 X) -->
 	<update id="deleteMsg">
