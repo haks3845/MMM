@@ -4,22 +4,23 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import kh.rechargetech.mmm.admin.mapper.AdminMapper;
 import kh.rechargetech.mmm.admin.model.vo.AdminBoardVo;
 import kh.rechargetech.mmm.admin.model.vo.AdminMemberVo;
 import kh.rechargetech.mmm.admin.model.vo.AdminReplyVo;
 import kh.rechargetech.mmm.admin.model.vo.PageResponseDto;
+import kh.rechargetech.mmm.attachment.model.vo.Attachment;
+import kh.rechargetech.mmm.attachment.service.AttachmentService;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -27,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 public class AdminService {
 
     private final AdminMapper adminMapper;
+    private final AttachmentService attachmentService; // 첨부파일 게시글 삭제로 인한 의존성 주입 추가
 
     // 로컬 경로 및 날짜 표시 포맷 상수화
     private static final String FILE_DIR = "D:/mmmFileData";
@@ -231,16 +233,36 @@ public class AdminService {
         return adminMapper.restoreBoard(boardNo) > 0;
     }
 
-    // 게시글 완전 삭제
+ // 게시글 완전 삭제 / 첨부파일 등록 게시글 삭제로 인한 코드 추가
     @Transactional
     public boolean deleteBoards(List<Integer> boardNos) {
         if (boardNos == null || boardNos.isEmpty()) {
             return false;
         }
-
-        adminMapper.deleteVotesByBoardNos(boardNos);
-        adminMapper.deleteRepliesByBoardNos(boardNos);
-        return adminMapper.deleteBoards(boardNos) > 0;
+        // 숨김 처리된 삭제 대상 게시글 확인
+        List<Integer> targetBoardNos = adminMapper.selectInactiveBoardNosForDelete(boardNos);
+        if (targetBoardNos.isEmpty()) {
+            return false;
+        }
+        // 추천 및 댓글 일괄 삭제
+        adminMapper.deleteVotesByBoardNos(targetBoardNos);
+        adminMapper.deleteRepliesByBoardNos(targetBoardNos);
+        // 게시글별 첨부파일 일괄 삭제
+        for (int boardNo : targetBoardNos) {
+            List<Attachment> attachments = attachmentService.selectBoardAttachmentList(boardNo);
+            List<Integer> deleteFileNos = new ArrayList<>();
+            for (Attachment attachment : attachments) {
+                deleteFileNos.add(attachment.getFileNo());
+            }
+            attachmentService.deleteBoardAttachments(boardNo, deleteFileNos);
+        }
+        // 게시글 일괄 삭제
+        int result = adminMapper.deleteBoards(targetBoardNos);
+        // 게시글 삭제 실패 시 롤백
+        if (result != targetBoardNos.size()) {
+            throw new IllegalStateException("게시글 영구 삭제 실패");
+        }
+        return true;
     }
     
     // 숨김처리된 댓글 조회 페이징 처리

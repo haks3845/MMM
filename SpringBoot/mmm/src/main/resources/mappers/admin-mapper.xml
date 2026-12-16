@@ -237,10 +237,23 @@
 	    WHERE BOARD_NO = #{boardNo}
 	</update>
 	
+	<!-- 영구 삭제 대상 게시글 확인 / 첨부파일 게시글 삭제로 인한 코드 추가-->
+	<select id="selectInactiveBoardNosForDelete" resultType="int">
+	    SELECT BOARD_NO
+	    FROM BOARD
+	    WHERE BOARD_STATUS = 'N'
+	    AND BOARD_NO IN
+	    <foreach collection="list" item="no" open="(" separator="," close=")">
+	        #{no}
+	    </foreach>
+	    FOR UPDATE
+	</select>
+	
 	<!-- 게시글 완전 삭제 -->
 	<delete id="deleteBoards">
 	    DELETE FROM BOARD
-	    WHERE BOARD_NO IN
+	    WHERE BOARD_STATUS = 'N'
+	    AND BOARD_NO IN
 	    <foreach collection="boardNos" item="no" open="(" separator="," close=")">
 	        #{no}
 	    </foreach>

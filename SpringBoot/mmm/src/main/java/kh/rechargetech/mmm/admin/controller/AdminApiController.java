@@ -88,9 +88,14 @@ public class AdminApiController {
         return Map.of("success", success);
     }
 
-    // 3. 게시글 영구 삭제
+    // 3. 게시글 영구 삭제 / 첨부파일 등록된 게시글 삭제로 인한 코드 추가
     @DeleteMapping("/boards")
-    public Map<String, Object> deleteBoards(@RequestBody List<Integer> boardNos) {
+    public Map<String, Object> deleteBoards(@RequestBody List<Integer> boardNos, HttpSession session) {
+        // 관리자 권한 확인
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null || !"Y".equals(loginUser.getIsAdmin())) {
+            return Map.of("success", false, "message", "관리자 권한이 필요합니다.");
+        }
         boolean success = adminService.deleteBoards(boardNos);
         return Map.of("success", success);
     }
