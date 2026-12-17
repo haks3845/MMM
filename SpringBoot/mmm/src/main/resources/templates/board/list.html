@@ -563,7 +563,21 @@
 		}
 
 		.board-main {
-			min-width: 0;
+		    min-width: 0;
+		    align-self: stretch;
+		    display: flex;
+		    flex-direction: column;
+		}
+		
+		.board-main > .card {
+		    flex: 1;
+		    display: flex;
+		    flex-direction: column;
+		}
+		
+		.board-main > .card > .pagination {
+		    margin-top: auto;
+		    padding-top: 22px;
 		}
 
 		/* 인기 게시글 사이드바 */
