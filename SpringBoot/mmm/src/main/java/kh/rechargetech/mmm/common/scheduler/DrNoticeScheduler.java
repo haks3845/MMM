@@ -50,6 +50,7 @@ public class DrNoticeScheduler {
         }
 
         try {
+        	// 공공데이터 포털 국민DR API 요청 URI 조립
             URI uri = UriComponentsBuilder.fromUriString(baseUrl)
                     .queryParam("serviceKey", serviceKey)
                     .queryParam("pageNo", 1)
@@ -57,10 +58,10 @@ public class DrNoticeScheduler {
                     .queryParam("dataType", "json")
                     .build(true)
                     .toUri();
-
+            // API 호출 및 JSON 문자열 수신
             RestTemplate restTemplate = new RestTemplate();
             String response = restTemplate.getForObject(uri, String.class);
-
+            // 응답 JSON에서 결과 코드 확인("00"이 아니면 실패로 간주하고 중단)
             ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(response);
 
@@ -69,7 +70,7 @@ public class DrNoticeScheduler {
                 System.out.println("[국민DR API 응답 오류] 코드: " + resultCode);
                 return;
             }
-
+            // 발령 목록(item 배열) 추출
             JsonNode items = root.path("response").path("body").path("items").path("item");
             System.out.println("====== [국민DR 최신 발령내역 조회 성공] ======");
             
@@ -82,36 +83,35 @@ public class DrNoticeScheduler {
                     String startTm = item.path("startTm").asString("");
                     String endTm = item.path("endTm").asString("");
                     String duration = item.path("duration").asString("");
-
+                    // 제목 및 본문 포맷 구성
                     String title = String.format("[국민DR 발령] %s (%s ~ %s)", date, startTm, endTm);
                     String content = String.format(
                         "국민DR(수요반응) 발령 안내입니다.\n\n- 발령일자: %s\n- 감축시간: %s ~ %s (총 %s)",
                         date, startTm, endTm, duration
                     );
-
+                    // 동일 제목의 DR 공지가 이미 있으면 중복 등록 방지
                     if (boardMapper.countDrNoticeByTitle(title) == 0) {
                         Board board = new Board();
                         board.setBoardTitle(title);
                         board.setBoardCon(content);
-                        board.setBoardType(2);											// 공지/DR알람 게시판 번호 확인 필요
-                        board.setMemberNo(154);											// 관리자 회원 번호 확인 필요
+                        board.setBoardType(2);											// DR 알람 게시판 타입
+                        board.setMemberNo(154);											// 관리자 회원 번호
 
-                        // 1. "20261124" 형태의 문자열을 날짜(Date)로 변환하여 세팅
+                        // 1. "20261124" 형태의 문자열을 날짜(Date)로 변환하여 세팅(yyyyMMdd 문자열을 발령일 기준 SQL Date로 변환해 등록일에 반영)
                         java.time.LocalDate localDate = java.time.LocalDate.parse(
                             date, java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd")
                         );
                         board.setBoardDate(java.sql.Date.valueOf(localDate));
 
-                        // 2. 기존 insertBoard 대신 새로 만든 insertDrBoard 호출
+                        // 2. 기존 insertBoard 대신 새로 만든 insertDrBoard 호출(발령일 지정이 가능한 전용 INSERT 쿼리 호출)
                         boardMapper.insertDrBoard(board);
+                        // 네트워크/파싱/DB 오류 발생 시 스케줄러 전체가 죽지 않도록 로그만 남김
                         System.out.println("[국민DR 자동 등록 완료] " + title);
                     }
             
                 }
             }
-
             System.out.println("==============================================");
-
         } catch (Exception e) {
             System.err.println("[국민DR 스케줄러 예외 발생]: " + e.getMessage());
         }

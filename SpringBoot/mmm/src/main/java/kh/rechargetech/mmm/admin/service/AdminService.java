@@ -233,7 +233,7 @@ public class AdminService {
         return adminMapper.restoreBoard(boardNo) > 0;
     }
 
- // 게시글 완전 삭제 / 첨부파일 등록 게시글 삭제로 인한 코드 추가
+    // 게시글 완전 삭제 / 첨부파일 등록 게시글 삭제로 인한 코드 추가
     @Transactional
     public boolean deleteBoards(List<Integer> boardNos) {
         if (boardNos == null || boardNos.isEmpty()) {
