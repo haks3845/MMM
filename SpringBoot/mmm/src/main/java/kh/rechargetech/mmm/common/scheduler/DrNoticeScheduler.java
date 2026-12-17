@@ -28,7 +28,7 @@ public class DrNoticeScheduler {
     private String serviceKey;
 
     // 스케줄러 ON/OFF 상태 스위치 (기본값: false = OFF 상태로 시작, 원하면 true로 변경)
-    private final AtomicBoolean isRunning = new AtomicBoolean(true);
+    private final AtomicBoolean isRunning = new AtomicBoolean(false);
 
     // 외부(Controller)에서 현재 상태 조회용
     public boolean isRunning() {
