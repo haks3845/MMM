@@ -986,31 +986,38 @@
 	</script>
 	
 	<script>
+	// 스크랩 버튼이 존재할 경우(?.) 클릭 이벤트 리스너 등록
 	document.getElementById('scrapBtn')?.addEventListener('click', async function() {
-	    const boardNo = this.dataset.boardNo;
+		// 버튼의 data-board-no 속성에서 현재 게시글 번호 추출
+		const boardNo = this.dataset.boardNo;
 	
 	    try {
-	        const response = await fetch(`/api/board/${boardNo}/scrap`, {
+	    	// 서버에 해당 게시글의 스크랩 등록/해제(토글) 비동기 요청 전송
+	    	const response = await fetch(`/api/board/${boardNo}/scrap`, {
 	            method: 'POST',
 	            headers: { 'Content-Type': 'application/json' }
 	        });
-	
+			
+	    	// 비로그인 상태(401 Unauthorized) 응답 시 알림창 표시 후 중단
 	        if (response.status === 401) {
 	            alert('로그인이 필요한 서비스입니다.');
 	            return;
 	        }
+	     	// 기타 HTTP 에러 발생 시 안내 문구 표시 후 중단
 	        if (!response.ok) {
 	            alert('스크랩 처리 중 오류가 발생했습니다.');
 	            return;
 	        }
-	
+	     	// 서버에서 반환된 최신 스크랩 상태 및 총 스크랩 수 데이터 파싱
 	        const data = await response.json();
+	     	// 화면의 스크랩 수, 아이콘, 문구, 버튼 활성화 스타일을 최신 상태로 갱신
 	        document.getElementById('scrapCount').textContent = data.scrapCount;
 	        document.getElementById('scrapIcon').textContent = data.scrapped ? '🔖' : '📑';
 	        document.getElementById('scrapText').textContent = data.scrapped ? '스크랩됨' : '스크랩';
 	        this.classList.toggle('btn-scrapped', data.scrapped);
 	    } catch (error) {
-	        console.error('스크랩 오류:', error);
+	    	// 네트워크 장애 등 예외 발생 시 콘솔에 에러 출력
+	    	console.error('스크랩 오류:', error);
 	    }
 	});
 	</script>

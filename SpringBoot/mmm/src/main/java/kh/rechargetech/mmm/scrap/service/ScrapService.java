@@ -21,12 +21,13 @@ public class ScrapService {
         Map<String, Object> summary = new HashMap<>();
         // 사용자 생성 폴더 목록 및 각 폴더별 스크랩 수 조회
         List<Map<String, Object>> folders = scrapMapper.selectScrapFolders(memberId);
+        // 기본 보관함(미분류)에 저장된 스크랩 개수 조회
         int defaultCount = scrapMapper.countDefaultFolderScraps(memberId);
-        // 회원의 전체 스크랩 수 조회
+    	// 필터 조건 없이 회원의 전체 스크랩 수 조회
         Map<String, Object> countParams = new HashMap<>();
         countParams.put("memberId", memberId);
         int totalCount = scrapMapper.countScrapsByMemberId(countParams);
-
+        // 조회된 요약 데이터를 Map에 담아 반환
         summary.put("folders", folders);
         summary.put("defaultCount", defaultCount);
         summary.put("totalCount", totalCount);
@@ -48,12 +49,12 @@ public class ScrapService {
         params.put("offset", offset);
         params.put("limit", limit);
         
-        // 조건에 맞는 전체 개수 및 총 페이지 수 계산
+        // 조건에 맞는 전체 개수 및 총 페이지 수 계산 (최소 1페이지 보장)
         int totalCount = scrapMapper.countScrapsByMemberId(params);
         int totalPages = Math.max(1, (int) Math.ceil((double) totalCount / limit));
         // 현재 페이지에 해당하는 스크랩 목록 조회
         List<Map<String, Object>> list = scrapMapper.findScrapsByMemberId(params);
-
+        // 목록과 페이징 메타 정보를 Map에 담아 반환
         Map<String, Object> result = new HashMap<>();
         result.put("list", list);
         result.put("currentPage", currentPage);
@@ -71,7 +72,8 @@ public class ScrapService {
     // 선택한 스크랩 게시글들의 소속 폴더 일괄 변경
     @Transactional
     public void moveScraps(String memberId, List<Integer> boardNos, int targetFolderNo) {
-        Map<String, Object> params = new HashMap<>();
+    	// 회원 아이디, 대상 게시글 번호 목록, 이동할 폴더 번호를 묶어 일괄 업데이트
+    	Map<String, Object> params = new HashMap<>();
         params.put("memberId", memberId);
         params.put("boardNos", boardNos);
         params.put("targetFolderNo", targetFolderNo);
@@ -81,13 +83,14 @@ public class ScrapService {
     // 선택한 스크랩 게시글 일괄 삭제(스크랩 해제)
     @Transactional
     public void deleteScraps(String memberId, List<Integer> boardNos) {
-        Map<String, Object> params = new HashMap<>();
+    	// 회원 아이디와 삭제할 게시글 번호 목록을 전달해 일괄 삭제
+    	Map<String, Object> params = new HashMap<>();
         params.put("memberId", memberId);
         params.put("boardNos", boardNos);
         scrapMapper.deleteSelectedScraps(params);
     }
     
-    // 게시글 상세 진입 시 스크랩 여부 확인
+    // 게시글 상세 진입 시 스크랩 여부 확인 (1 이상이면 true, 0이면 false)
     public boolean isScrapped(String memberId, int boardNo) {
         return scrapMapper.checkScrap(memberId, boardNo) > 0;
     }
@@ -102,7 +105,8 @@ public class ScrapService {
     public Map<String, Object> toggleScrap(String memberId, int boardNo) {
         Map<String, Object> result = new HashMap<>();
         boolean scrapped;
-
+        
+        // 이미 스크랩된 상태면 삭제(해제), 아니면 새로 등록
         if (scrapMapper.checkScrap(memberId, boardNo) > 0) {
             scrapMapper.deleteScrap(memberId, boardNo);
             scrapped = false;
@@ -110,15 +114,18 @@ public class ScrapService {
             scrapMapper.insertScrap(memberId, boardNo);
             scrapped = true;
         }
-
+        // 최신 스크랩 상태와 갱신된 해당 게시글의 총 스크랩 수를 담아 반환
         result.put("scrapped", scrapped);
         result.put("scrapCount", scrapMapper.countScrapByBoard(boardNo));
         return result;
     }
     
+    // 폴더 삭제 (트랜잭션으로 묶어 초기화와 삭제를 원자적으로 처리)
     @Transactional
     public void deleteFolder(String memberId, int folderNo) {
-        scrapMapper.resetScrapFolder(memberId, folderNo);
-        scrapMapper.deleteFolder(memberId, folderNo);
+    	// 1단계: 삭제할 폴더 내 스크랩들을 기본 보관함으로 이동(폴더 번호 초기화)
+    	scrapMapper.resetScrapFolder(memberId, folderNo);
+    	// 2단계: 빈 스크랩 폴더 삭제
+    	scrapMapper.deleteFolder(memberId, folderNo);
     }
 }
