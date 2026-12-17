@@ -154,9 +154,10 @@ a {
 }
 
 .bento-grid {
-	display: flex;
-	flex-direction: column;
-	gap: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 32px;
 }
 
 .card {
