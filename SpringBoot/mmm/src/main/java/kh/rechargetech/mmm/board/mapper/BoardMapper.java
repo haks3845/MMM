@@ -3,7 +3,6 @@ package kh.rechargetech.mmm.board.mapper;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
 import kh.rechargetech.mmm.board.model.vo.Board;
 
 @Mapper
@@ -19,17 +18,17 @@ public interface BoardMapper {
 	int increaseBoardCount(int boardNo);
 
 	// 게시글 검색
-	List<Board> searchBoard(String searchType, String keyword, int startRow, int endRow);
+	List<Board> searchBoard(String searchType, String keyword, int startRow, int endRow, int category);
 
 	// 검색 조건에 해당하는 게시글 개수 조회
-	int searchBoardCount(String searchType, String keyword);
-
+	int searchBoardCount(String searchType, String keyword, int category);
+	
 	// 게시글 페이지 이동
-	List<Board> selectBoardPage(int startRow, int endRow);
-
+	List<Board> selectBoardPage(int startRow, int endRow, int category);
+	
 	// 게시글 개수 조회
-	int selectBoardCount();
-
+	int selectBoardCount(int category);
+	
 	// 게시글 작성
 	int insertBoard(Board board);
 

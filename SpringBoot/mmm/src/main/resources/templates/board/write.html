@@ -210,6 +210,74 @@
 		.form-group textarea {
 			min-height: 300px;
 		}
+		
+		/* 게시글 카테고리 선택 영역 */
+		.board-category-options {
+		    display: flex;
+		    align-items: center;
+		    gap: 8px;
+		    flex-wrap: wrap;
+		}
+		
+		/* 카테고리 선택 버튼 */
+		.board-category-options .board-category-option {
+		    position: relative;
+		    display: inline-flex;
+		    margin: 0;
+		    cursor: pointer;
+		}
+		
+		/* 기본 라디오 버튼 숨김 */
+		.board-category-option input[type="radio"] {
+		    position: absolute;
+		    width: 1px;
+		    height: 1px;
+		    opacity: 0;
+		}
+		
+		/* 카테고리 버튼 디자인 */
+		.board-category-choice {
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    gap: 7px;
+		    min-width: 100px;
+		    padding: 10px 18px;
+		    border: 1px solid #dce5ed;
+		    border-radius: 8px;
+		    background: #ffffff;
+		    color: #64748b;
+		    font-size: 14px;
+		    font-weight: 600;
+		    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+		}
+		
+		/* 카테고리 아이콘 */
+		.board-category-choice svg {
+		    width: 18px;
+		    height: 18px;
+		    flex-shrink: 0;
+		}
+		
+		/* 카테고리 마우스 Hover */
+		.board-category-choice:hover {
+		    background: #f5f9fc;
+		    border-color: #a5d1eb;
+		    color: #0084bc;
+		}
+		
+		/* 선택된 카테고리 */
+		.board-category-option input:checked + .board-category-choice {
+		    background: #e7f4fc;
+		    border-color: #8ec7e5;
+		    color: #0084bc;
+		}
+		
+		/* 키보드 접근 시 강조 */
+		.board-category-option input:focus-visible + .board-category-choice {
+		    outline: 3px solid #76c8f2;
+		    outline-offset: 2px;
+		}
 
 		.form-help,
 		.muted {
@@ -277,7 +345,7 @@
 	<header th:replace="~{common/header :: header}"></header>
 	<main class="container page-animation">
 		<div class="breadcrumb">
-			<a th:href="${isAdminNotice} ? @{/notice} : @{/board/page}" th:text="${isAdminNotice} ? '공지 및 DR알람' : '자유게시판'">자유게시판</a>
+			<a th:href="${isAdminNotice} ? @{/notice} : @{/board/page(category=${category})}" th:text="${isAdminNotice == true ? '공지 및 DR알람' : (category == 1 ? '자유게시판' : (category == 2 ? '질문게시판' : (category == 3 ? '정보게시판' : '전체게시판')))}">전체게시판</a>
 			<span>&gt;</span>
 			<span th:text="${isAdminNotice} ? '공지 작성' : '글쓰기'">글쓰기</span>
 		</div>
@@ -288,14 +356,43 @@
 			</div>
 			<form method="post" th:action="${isAdminNotice} ? @{/board/admin/insert} : @{/board/insert}" th:attr="enctype=${isAdminNotice == true ? 'application/x-www-form-urlencoded' : 'multipart/form-data'}">
 				<div class="form-group">
-					<label>게시글 구분</label>
-					<select name="boardType" th:if="${isAdminNotice}" style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
-						<option value="1">공지</option>
-						<option value="2">DR알림</option>
-					</select>
-					<!-- 일반 회원 글쓰기일 때는 기존처럼 '일반' 뱃지 표시 -->
-					<span class="tag" th:unless="${isAdminNotice}">일반</span>
-					<p class="form-help" th:text="${isAdminNotice} ? '공지 및 DR알람 게시판의 공지글로 등록됩니다.' : '자유게시판의 일반 게시글로 등록됩니다.'">자유게시판의 일반 게시글로 등록됩니다.</p>
+				    <label>게시글 구분</label>
+				    <select name="boardType" th:if="${isAdminNotice}" style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
+				        <option value="1">공지</option>
+				        <option value="2">DR알림</option>
+				    </select>
+				    <!-- 일반 게시글 카테고리 선택 -->
+				    <div class="board-category-options" th:unless="${isAdminNotice}">
+				        <label class="board-category-option">
+				            <input type="radio" name="boardCategory" value="1" th:checked="${selectedCategory == 1}" required>
+				            <span class="board-category-choice">
+				                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				                    <path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/>
+				                </svg>
+				                자유
+				            </span>
+				        </label>
+				        <label class="board-category-option">
+				            <input type="radio" name="boardCategory" value="2" th:checked="${selectedCategory == 2}" required>
+				            <span class="board-category-choice">
+				                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				                    <circle cx="12" cy="12" r="9"/>
+				                    <path d="M9 9a3 3 0 1 1 5 2.2c-1.3 1-2 1.5-2 2.8M12 17h.01"/>
+				                </svg>
+				                질문
+				            </span>
+				        </label>
+				        <label class="board-category-option">
+				            <input type="radio" name="boardCategory" value="3" th:checked="${selectedCategory == 3}" required>
+				            <span class="board-category-choice">
+				                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				                    <path d="M12 7c-3-3-6-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V5c-4-1-7-1-10 2zM12 7v15"/>
+				                </svg>
+				                정보
+				            </span>
+				        </label>
+				    </div>
+				    <p class="form-help" th:text="${isAdminNotice} ? '공지 및 DR알람 게시판의 공지글로 등록됩니다.' : '선택한 카테고리의 게시판에 등록됩니다.'"></p>
 				</div>
 				<div class="form-group">
 					<label for="boardTitle">제목</label>
@@ -312,7 +409,7 @@
 				<div class="form-footer">
 					<span class="muted">등록 전 제목과 내용을 확인해 주세요.</span>
 					<div class="actions">
-						<a class="btn btn-quiet" th:href="${isAdminNotice} ? @{/admin} : @{/board/page}">취소</a>
+						<a class="btn btn-quiet" th:href="${isAdminNotice} ? @{/admin} : @{/board/page(category=${category})}">취소</a>
 						<button class="btn btn-primary" type="submit" th:text="${isAdminNotice} ? '공지 등록' : '게시글 등록'">게시글 등록</button>
 					</div>
 				</div>
