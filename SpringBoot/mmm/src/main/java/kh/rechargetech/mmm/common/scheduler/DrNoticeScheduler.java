@@ -42,7 +42,7 @@ public class DrNoticeScheduler {
     }
 
     // 테스트용 10초 주기 (테스트 끝나면 15분으로 고치도록 15분인 이유도 생각해보도록)
-    @Scheduled(fixedDelay = 900000)
+    @Scheduled(fixedDelay = 10000)
     public void testFetchDrSchedule() {
         // 1. 스위치가 꺼져 있으면 트래픽 쓰지 않고 바로 리턴
         if (!isRunning.get()) {
@@ -74,8 +74,7 @@ public class DrNoticeScheduler {
             System.out.println("====== [국민DR 최신 발령내역 조회 성공] ======");
             
             if (items.isArray()) {
-//                for (JsonNode item : items) {
-            	 // 배열의 맨 끝(가장 과거 데이터)부터 거꾸로 순회하며 INSERT
+            	// 배열의 맨 끝(가장 과거 데이터)부터 거꾸로 순회하며 INSERT
                 for (int i = items.size() - 1; i >= 0; i--) {
                 	JsonNode item = items.get(i);
                 	

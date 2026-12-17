@@ -242,7 +242,7 @@
 	<select id="selectInactiveBoardNosForDelete" resultType="int">
 	    SELECT BOARD_NO
 	    FROM BOARD
-	    WHERE (BOARD_STATUS = 'N' OR (BOARD_STATUS = 'Y' AND BOARD_TYPE IN (1, 2)))
+	    WHERE BOARD_STATUS = 'N'
 	    AND BOARD_NO IN
 	    <foreach collection="list" item="no" open="(" separator="," close=")">
 	        #{no}
@@ -253,12 +253,23 @@
 	<!-- 게시글 완전 삭제 -->
 	<delete id="deleteBoards">
 	    DELETE FROM BOARD
-	    WHERE (BOARD_STATUS = 'N' OR (BOARD_STATUS = 'Y' AND BOARD_TYPE IN (1, 2)))
+	    WHERE BOARD_STATUS = 'N'
 	    AND BOARD_NO IN
 	    <foreach collection="boardNos" item="no" open="(" separator="," close=")">
 	        #{no}
 	    </foreach>
 	</delete>
+	
+	<!-- 공지/DR 게시글 숨김 (논리 삭제) -->
+	<update id="hideNoticeBoards">
+	    UPDATE BOARD
+	       SET BOARD_STATUS = 'N'
+	     WHERE BOARD_TYPE IN (1, 2)
+	       AND BOARD_NO IN
+	    <foreach collection="list" item="no" open="(" separator="," close=")">
+	        #{no}
+	    </foreach>
+	</update>
 	
 	<!-- 투표 자식 레코드 먼저 삭제-->
 	<delete id="deleteVotesByBoardNos">

@@ -306,4 +306,13 @@ public class AdminService {
     public boolean createNotice(int memberNo, String boardTitle, String boardCon) {
         return adminMapper.insertNotice(memberNo, boardTitle, boardCon) > 0;
     }
+    
+    // 공지/DR 게시글 숨김 (논리 삭제)
+    @Transactional
+    public int hideNoticeBoards(List<Integer> boardNos) {
+        if (boardNos == null || boardNos.isEmpty()) {
+            return 0;
+        }
+        return adminMapper.hideNoticeBoards(boardNos);
+    }
 }

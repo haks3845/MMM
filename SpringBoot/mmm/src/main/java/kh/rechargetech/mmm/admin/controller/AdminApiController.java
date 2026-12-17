@@ -3,15 +3,18 @@ package kh.rechargetech.mmm.admin.controller;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
 import jakarta.servlet.http.HttpSession;
 import kh.rechargetech.mmm.admin.model.vo.AdminBoardVo;
 import kh.rechargetech.mmm.admin.model.vo.AdminMemberVo;
@@ -157,6 +160,15 @@ public class AdminApiController {
         Map<String, Object> result = new HashMap<>();
         result.put("isRunning", nextState);
         result.put("message", nextState ? "국민DR 발령 공지를 수신합니다." : "국민DR 발령 공지 수신을 중단합니다.");
+        return result;
+    }
+    
+    // 공지 게시글 숨김 처리
+    @PutMapping("/notices/hide")
+    public Map<String, Object> hideNoticeBoards(@RequestBody List<Integer> boardNos) {
+        Map<String, Object> result = new HashMap<>();
+        int count = adminService.hideNoticeBoards(boardNos);
+        result.put("success", count > 0);
         return result;
     }
 }

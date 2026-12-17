@@ -73,4 +73,7 @@ public interface AdminMapper {
 
     // 영구 삭제 대상 게시글 확인 / 첨부파일 게시글 삭제
     List<Integer> selectInactiveBoardNosForDelete(List<Integer> boardNos);
+    
+    // 공지/DR 게시글 숨김 (논리 삭제)
+    int hideNoticeBoards(List<Integer> boardNos);
 }

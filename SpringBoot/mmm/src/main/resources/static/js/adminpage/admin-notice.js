@@ -99,15 +99,15 @@ function submitNotice() {
 function deleteSingleNotice(boardNo) {
     if (!confirm(`${boardNo}번 공지사항을 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.`)) return;
 
-    fetch('/api/admin/boards', {
-        method: 'DELETE',
+    fetch('/api/admin/notices/hide', {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify([boardNo])
     })
         .then(response => response.json())
         .then(result => {
             if (result.success) {
-                alert('삭제되었습니다.');
+                alert('삭제(비활성화)되었습니다.');
                 loadNoticeList(currentNoticePage);
             } else {
                 alert('삭제에 실패했습니다.');
@@ -128,15 +128,15 @@ function deleteSelectedNotices() {
 
     if (!confirm(`선택한 ${boardNos.length}개의 공지사항을 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.`)) return;
 
-    fetch('/api/admin/boards', {
-        method: 'DELETE',
+    fetch('/api/admin/notices/hide', {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(boardNos)
     })
         .then(response => response.json())
         .then(result => {
             if (result.success) {
-                alert('선택한 공지사항이 삭제되었습니다.');
+                alert('선택한 게시글이 삭제(비활성화)되었습니다.');
                 loadNoticeList(currentNoticePage);
             } else {
                 alert('삭제에 실패했습니다.');
