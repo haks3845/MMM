@@ -332,7 +332,7 @@
 	            AND B.BOARD_TYPE IN (1, 2)
 	        </otherwise>
 	    </choose>
-	    ORDER BY B.BOARD_NO DESC
+	    ORDER BY B.BOARD_DATE DESC, B.BOARD_NO DESC
 	</select>
 	
 	<select id="countDrNoticeByTitle" parameterType="string" resultType="int">
