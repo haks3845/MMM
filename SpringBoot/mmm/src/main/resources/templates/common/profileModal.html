@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://thymeleaf.org">
 <body>
-    <div th:fragment="userProfileModal" id="globalProfileModal" class="profile-modal-overlay" style="display: none;">
+    <div th:fragment="userProfileModal" id="globalProfileModal" class="profile-modal-overlay" th:data-login-member-no="${session.loginUser != null ? session.loginUser.memberNo : ''}" style="display: none;">
         <div class="profile-modal-card">
             <div class="profile-modal-header">
                 <span>회원 프로필</span>

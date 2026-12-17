@@ -19,4 +19,5 @@ public class MemberProfileVO {
     private String profileImg;
     private int postCount;
     private int replyCount;
+    private int existingChatNo;
 }

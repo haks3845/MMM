@@ -205,6 +205,41 @@
 				});
 			}
 		});
+		
+		window.addEventListener('DOMContentLoaded', () => {
+		    const params = new URLSearchParams(window.location.search);
+		    const keyword = params.get('keyword');
+		    const targetMemberNo = params.get('targetMemberNo');
+
+		    const keywordInput = document.getElementById('msg-keyword');
+		    const recipientForm = document.getElementById('msg-recipient-form');
+		    const resultsBox = document.getElementById('msg-search-results');
+
+		    if (keyword && keywordInput && recipientForm && resultsBox) {
+		        keywordInput.value = keyword;
+
+		        // 검색 결과 영역(#msg-search-results)에 회원 버튼이 추가되는 순간 감지
+		        const observer = new MutationObserver(() => {
+		            const buttons = resultsBox.querySelectorAll('button');
+		            if (buttons.length > 0) {
+		                observer.disconnect(); // 한 번 실행 후 감시 종료
+
+		                // targetMemberNo와 일치하는 버튼을 우선 찾고, 없으면 첫 번째 버튼 선택
+		                const exactBtn = Array.from(buttons).find(btn => 
+		                    btn.dataset.memberNo === targetMemberNo || 
+		                    btn.outerHTML.includes(targetMemberNo)
+		                ) || buttons[0];
+
+		                exactBtn.click(); // 팀원이 만든 selectRecipient(member, button) 자동 실행!
+		            }
+		        });
+
+		        observer.observe(resultsBox, { childList: true, subtree: true });
+
+		        // 검색 실행
+		        recipientForm.requestSubmit();
+		    }
+		});
 	</script>
 </body>
 

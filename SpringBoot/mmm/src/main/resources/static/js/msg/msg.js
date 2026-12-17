@@ -495,6 +495,9 @@
         // 선택한 회원 강조 및 선택 상태 적용
         button.classList.add('is-selected');
         button.setAttribute('aria-pressed', 'true');
+		
+		// 대상자 선택 이후 검색목록 닫기
+		$('msg-search-results').hidden = true;
     }
 
     if (form) {
@@ -1090,3 +1093,19 @@
         });
     }
 })();
+
+// 쪽지함 JS 파일 하단에 추가: URL 파라미터(targetMemberNo)로 넘어온 경우 자동 선택
+window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const targetMemberNo = params.get('targetMemberNo');
+    
+    if (targetMemberNo) {
+        // 왼쪽 채팅방 목록에서 해당 회원 번호를 가진 버튼 찾기
+        const targetThread = document.querySelector(`.msg-thread[data-member-no="${targetMemberNo}"]`);
+        
+        if (targetThread) {
+            // 기존에 만들어진 클릭 이벤트(상단 이름/프사 변경 + loadChatDetail)를 그대로 실행!
+            targetThread.click();
+        }
+    }
+});

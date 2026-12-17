@@ -69,5 +69,5 @@ public interface MemberMapper {
 	List<Integer> selectMyBoardNosForDelete(Map<String, Object> params);
 	
 	// 프로필 조회
-    MemberProfileVO getMemberProfile(int memberNo);
+	MemberProfileVO getMemberProfile(@Param("memberNo") int memberNo, @Param("loginMemberNo") int loginMemberNo);
 }

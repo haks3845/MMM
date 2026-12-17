@@ -219,7 +219,13 @@
 	        M.PROFILE_IMG,
 	        TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS enrollDate,
 	        (SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO AND B.BOARD_STATUS = 'Y') AS postCount,
-	        (SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO AND R.COM_STATUS = 'Y') AS replyCount
+	        (SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO AND R.COM_STATUS = 'Y') AS replyCount,
+	        NVL((
+	            SELECT MAX(C.CHAT_NO)
+	            FROM MSG_CHAT C
+	            WHERE (C.MEMBER_NO_1 = #{loginMemberNo} AND C.MEMBER_NO_2 = #{memberNo} AND C.MEMBER_1_STATUS = 'Y')
+	               OR (C.MEMBER_NO_2 = #{loginMemberNo} AND C.MEMBER_NO_1 = #{memberNo} AND C.MEMBER_2_STATUS = 'Y')
+	        ), 0) AS existingChatNo
 	    FROM MEMBER M
 	    WHERE M.MEMBER_NO = #{memberNo}
 	      AND M.STATUS = 'Y'

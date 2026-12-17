@@ -217,7 +217,7 @@ public class MemberService {
 	    params.put("profile", profile);
 	    return memberMapper.updateProfileBio(params);
 	}
-    public MemberProfileVO getMemberProfile(int memberNo) {
-        return memberMapper.getMemberProfile(memberNo);
+    public MemberProfileVO getMemberProfile(int memberNo, int loginMemberNo) {
+        return memberMapper.getMemberProfile(memberNo, loginMemberNo);
     }
 }

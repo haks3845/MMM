@@ -570,8 +570,11 @@ public class MemberController {
    
     @GetMapping("/profile")
     @ResponseBody
-    public ResponseEntity<MemberProfileVO> getMemberProfile(@RequestParam("memberNo") int memberNo) {
-        MemberProfileVO profile = memberService.getMemberProfile(memberNo);
+    public ResponseEntity<MemberProfileVO> getMemberProfile(@RequestParam("memberNo") int memberNo, HttpSession session) {
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        int loginMemberNo = (loginUser != null) ? loginUser.getMemberNo() : 0;
+
+        MemberProfileVO profile = memberService.getMemberProfile(memberNo, loginMemberNo);
         if (profile == null) {
             return ResponseEntity.notFound().build();
         }

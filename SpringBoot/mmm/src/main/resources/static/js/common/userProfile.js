@@ -15,14 +15,36 @@ document.addEventListener('click', function(e) {
 
 async function openUserProfile(memberNo) {
     const modal = document.getElementById('globalProfileModal');
+	
     if (!modal) return;
 
     try {
         // memberNo로 조회하도록 수정
         const res = await fetch(`/api/member/profile?memberNo=${encodeURIComponent(memberNo)}`);
         if (!res.ok) throw new Error('프로필 조회 실패');
+		
         const data = await res.json();
+		const actionBtn = document.getElementById('btnProfileSendMsg');
+		const loginMemberNo = modal.dataset.loginMemberNo;
 
+		actionBtn.innerHTML = `<i class="fa-regular fa-envelope"></i> 쪽지 보내기`;
+		actionBtn.style.backgroundColor = '#228be6';
+		actionBtn.onclick = function() {
+		    if (!loginMemberNo) {
+		        alert('로그인이 필요한 서비스입니다.');
+		        location.href = '/member/login';
+		        return;
+		    }
+			
+		    if (data.existingChatNo && data.existingChatNo > 0) {
+		        // 1) 채팅한 적이 있는 경우 -> 기존 채팅방으로 이동
+		        location.href = `/msg/list?targetMemberNo=${data.memberNo}`;
+		    } else {
+		        // 2) 채팅한 적이 없는 경우 -> 새 쪽지 페이지로 이동 (검색창에 닉네임 전달)
+		        location.href = `/msg/write?targetMemberNo=${data.memberNo}&keyword=${encodeURIComponent(data.nickname)}`;
+		    }
+		};
+		
         document.getElementById('modalUserNickname').textContent = data.nickname;
         document.getElementById('modalUserIntro').textContent = data.profile || '등록된 소개글이 없습니다.';
         document.getElementById('modalUserRegDate').textContent = data.enrollDate || '-';
@@ -31,7 +53,6 @@ async function openUserProfile(memberNo) {
 
 		const avatarBox = document.querySelector('.profile-avatar-circle');
 		const defaultSrc = '/images/profile_default.png';
-		console.log(data.profileImg);
 		const imgSrc = (data.profileImg && data.profileImg.trim() !== '') ? data.profileImg : defaultSrc;
 
 		avatarBox.innerHTML = `<img src="${imgSrc}" alt="프로필 이미지" style="width:100%; height:100%; object-fit:cover;">`;
@@ -44,10 +65,6 @@ async function openUserProfile(memberNo) {
 		
         const adminBadge = document.getElementById('modalUserAdminBadge');
         adminBadge.style.display = (data.isAdmin === 'Y') ? 'inline-block' : 'none';
-
-        document.getElementById('btnProfileSendMsg').onclick = function() {
-            location.href = `/msg/list`;
-        };
 
         modal.style.display = 'flex';
     } catch (err) {
