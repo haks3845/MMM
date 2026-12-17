@@ -17,6 +17,7 @@ public class Board {
 	private int boardNo;
 	private int memberNo;
 	private int boardType;
+	private Integer boardCategory; // DB는 NULL 허용
 	private String boardTitle;
 	private String boardCon;
 	private Date boardModDate;

@@ -1,5 +1,7 @@
 package kh.rechargetech.mmm.board.controller;
 
+import java.util.Map;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,9 +25,11 @@ public class ReplyController {
 
 	// 댓글 작성 / REQ-BRD-009
 	@PostMapping("/insert")
-	public String insertReply(Reply reply, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, HttpSession session, RedirectAttributes ra) {
-	    Member loginUser = (Member) session.getAttribute("loginUser");
-	    // 로그인 여부 확인
+	public String insertReply(Reply reply, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, @RequestParam Map<String, String> listParams, HttpSession session, RedirectAttributes ra) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		// 기존 게시글 목록 조건 유지
+		addBoardListContext(ra, listParams);
+		// 로그인 여부 확인
 	    if (loginUser == null) {
 	        ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 작성할 수 있습니다.");
 	        return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
@@ -64,8 +68,10 @@ public class ReplyController {
 
 	// 댓글 수정 / REQ-BRD-010
 	@PostMapping("/update")
-	public String updateReply(Reply reply, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, HttpSession session, RedirectAttributes ra) {
+	public String updateReply(Reply reply, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, @RequestParam Map<String, String> listParams, HttpSession session, RedirectAttributes ra) {
 	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    // 기존 게시글 목록 조건 유지
+	    addBoardListContext(ra, listParams);
 	    // 로그인 여부 확인
 	    if (loginUser == null) {
 	        ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 수정할 수 있습니다.");
@@ -88,8 +94,10 @@ public class ReplyController {
 
 	// 댓글 삭제 / REQ-BRD-011
 	@PostMapping("/delete")
-	public String deleteReply(Reply reply, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, HttpSession session, RedirectAttributes ra) {
+	public String deleteReply(Reply reply, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, @RequestParam Map<String, String> listParams, HttpSession session, RedirectAttributes ra) {
 	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    // 기존 게시글 목록 조건 유지
+	    addBoardListContext(ra, listParams);
 	    // 로그인 여부 확인
 	    if (loginUser == null) {
 	        ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 삭제할 수 있습니다.");
@@ -105,6 +113,15 @@ public class ReplyController {
 	    return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
 	}
 
+	// 기존 게시글 목록 조건 유지
+	private void addBoardListContext(RedirectAttributes ra, Map<String, String> listParams) {
+	    for (String key : new String[] {"category", "page", "searchType", "keyword"}) {
+	        if (listParams.containsKey(key)) {
+	            ra.addAttribute(key, listParams.get(key));
+	        }
+	    }
+	}
+	
 	// 부적절한 댓글 숨김 처리 (관리자) /
 	@PostMapping("/admin/delete")
 	public String adminDeleteReply(@RequestParam("boardNo") int boardNo, @RequestParam("comNo") int comNo, HttpSession session, RedirectAttributes ra) {

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:with="boardPageTitle=${isNotice == true ? '공지 및 DR알람' : (category == 1 ? '자유게시판' : (category == 2 ? '질문게시판' : (category == 3 ? '정보게시판' : '전체게시판')))}">
 
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>자유게시판 - RECHARGETECH</title>
+	<title th:text="|${boardPageTitle} - RECHARGETECH|">게시판 - RECHARGETECH</title>
 	
 	<!-- 공통 CSS 불러오기 -->
 	<link rel="stylesheet" th:href="@{/css/header.css}">
@@ -73,11 +73,6 @@
 			border-radius: 18px;
 			padding: 24px;
 			box-shadow: 0 12px 32px rgba(91, 136, 179, 0.09);
-		}
-		
-		/* 자유게시판 카드 상단 여백 조정 */
-		.board-main > .card:has(.free-board-top) {
-		    padding-top: 6px;
 		}
 
 		.search-form {
@@ -194,58 +189,86 @@
 			color: #94a4b6;
 		}
 
-		.search-form input {
-			width: 210px;
-		}
-		
-		.search-form input {
-		    width: 210px;
-		}
-		
-		/* 자유게시판 상단 레이아웃 */
+		/* 게시판 상단 레이아웃 */
 		.free-board-top {
 		    display: grid;
 		    grid-template-columns: minmax(0, 1fr) max-content;
 		    align-items: center;
-		    gap: 6px 24px;
+		    gap: 12px 24px;
 		    margin-bottom: 15px;
-		}
-		
-		.free-board-top .heading {
-		    grid-column: 1;
-		    grid-row: 1;
-		    align-self: start;
-		    margin: 0;
 		}
 		
 		.free-board-top .toolbar {
 		    display: contents;
 		}
 		
+		/* 상단 구분선 */
+		.free-board-top::after {
+		    content: "";
+		    grid-column: 1 / -1;
+		    grid-row: 2;
+		    height: 1px;
+		    background: #e8eef4;
+		}
+		
+		/* 게시글 개수 */
 		.free-board-top .count {
 		    grid-column: 1;
-		    grid-row: 2;
+		    grid-row: 3;
 		}
 		
-		.free-board-top .search-form {
-		    grid-column: 2;
-		    grid-row: 2;
+		/* 카테고리 탭 */
+		.board-category-tabs {
+		    grid-column: 1;
+		    grid-row: 1;
+		    display: flex;
+		    align-items: center;
+		    border-bottom: 1px solid #e5edf4;
 		}
 		
-		/* 오늘의 에너지 절약 TIP 카드 */
+		.board-category-tab {
+		    position: relative;
+		    flex: 1;
+		    padding: 14px 8px 20px;
+		    text-align: center;
+		    font-size: 15px;
+		    font-weight: 500;
+		    color: #64748b;
+		    transition: color 0.2s ease;
+		}
+		
+		.board-category-tab:hover {
+		    color: #0084bc;
+		}
+		
+		/* 선택된 카테고리 */
+		.board-category-tab.active {
+		    color: #0084bc;
+		    font-weight: 700;
+		}
+		
+		.board-category-tab.active::after {
+		    content: "";
+		    position: absolute;
+		    left: 8px;
+		    right: 8px;
+		    bottom: 7px;
+		    height: 3px;
+		    border-radius: 3px;
+		    background: #1599d4;
+		}
+		
+		/* 에너지 절약 TIP */
 		.energy-tip-card {
 		    grid-column: 2;
 		    grid-row: 1;
 		    contain: inline-size;
 		    min-width: 0;
-		    min-height: 78px;
 		    display: flex;
 		    flex-direction: column;
-		    gap: 3px;
-		    padding: 5px 10px;
-		    background: #ffffff;
-		    border: 1px solid #e0e6eb;
-		    border-radius: 12px;
+		    gap: 5px;
+		    padding: 4px 0 4px 18px;
+		    border-left: 1px solid #e7edf3;
 		}
 		
 		/* TIP 카드 상단 */
@@ -253,23 +276,25 @@
 		    display: flex;
 		    align-items: center;
 		    justify-content: space-between;
-		    margin: 0;
 		}
 		
 		.energy-tip-heading {
 		    display: flex;
 		    align-items: center;
 		    gap: 6px;
-		    font-size: 13px;
-		    line-height: 16px;
-		    color: #17202c;
+		    font-size: 12px;
+		    color: #75889a;
+		}
+		
+		.energy-tip-heading strong {
+		    font-weight: 500;
 		}
 		
 		/* 전구 아이콘 */
 		.energy-tip-icon {
-		    width: 16px;
-		    height: 16px;
-		    color: #d5a020;
+		    width: 15px;
+		    height: 15px;
+		    color: #c69b36;
 		    flex-shrink: 0;
 		}
 		
@@ -278,16 +303,17 @@
 		    display: flex;
 		    align-items: center;
 		    justify-content: center;
-		    padding: 0;
+		    padding: 4px;
 		    border: none;
 		    background: transparent;
-		    color: #64748b;
-		    border-radius: 5px;
+		    color: #8495a4;
+		    border-radius: 50%;
+		    transition: background 0.2s ease, color 0.2s ease;
 		}
 		
 		.energy-tip-refresh svg {
-		    width: 14px;
-		    height: 14px;
+		    width: 13px;
+		    height: 13px;
 		}
 		
 		.energy-tip-refresh:hover {
@@ -295,12 +321,8 @@
 		    color: #1685ed;
 		}
 		
-		/* TIP 내용 영역 */
+		/* TIP 내용 */
 		.energy-tip-content {
-		    flex: 1;
-		    padding: 6px 8px;
-		    background: #eaf3fa;
-		    border-radius: 7px;
 		    overflow: hidden;
 		}
 		
@@ -308,26 +330,68 @@
 		    display: block;
 		    font-size: 14px;
 		    font-weight: 700;
-		    line-height: 18px;
-		    color: #174b72;
+		    line-height: 20px;
+		    color: #234d6c;
 		    overflow-wrap: anywhere;
 		}
 		
 		.energy-tip-content p {
 		    margin: 3px 0 0;
 		    font-size: 12px;
-		    color: #64748b;
-		    line-height: 16px;
+		    line-height: 17px;
+		    color: #8292a3;
 		    overflow-wrap: anywhere;
 		}
 		
-		/* 에너지 절약 TIP 반응형 처리 */
+		/* 게시글 검색 영역 */
+		.free-board-top .search-form {
+		    grid-column: 2;
+		    grid-row: 3;
+		    justify-content: flex-end;
+		    min-width: 0;
+		}
+		
+		.board-search-field {
+		    position: relative;
+		    flex: 0 1 240px;
+		    width: 240px;
+		    min-width: 110px;
+		    max-width: 240px;
+		}
+		
+		.board-search-field input {
+		    width: 100%;
+		    padding-right: 34px;
+		    background: #f8fafc;
+		}
+		
+		/* 검색창 돋보기 아이콘 */
+		.board-search-icon {
+		    position: absolute;
+		    top: 50%;
+		    right: 12px;
+		    width: 16px;
+		    height: 16px;
+		    transform: translateY(-50%);
+		    color: #8495a4;
+		    pointer-events: none;
+		}
+		
+		/* 검색 요소 높이 통일 */
+		.free-board-top .search-form select,
+		.free-board-top .search-form input[type="text"],
+		.free-board-top .search-form .btn {
+		    height: 40px;
+		    min-height: 40px;
+		}
+		
+		/* 게시판 상단 반응형 처리 */
 		@media (max-width: 850px) {
 		    .free-board-top {
 		        grid-template-columns: minmax(0, 1fr);
 		    }
 		
-		    .free-board-top .heading {
+		    .board-category-tabs {
 		        grid-column: 1;
 		        grid-row: 1;
 		    }
@@ -335,19 +399,26 @@
 		    .energy-tip-card {
 		        grid-column: 1;
 		        grid-row: 2;
+		        border-left: none;
+		        padding-left: 0;
+		    }
+		
+		    .free-board-top::after {
+		        grid-row: 3;
 		    }
 		
 		    .free-board-top .count {
 		        grid-column: 1;
-		        grid-row: 3;
+		        grid-row: 4;
 		    }
 		
 		    .free-board-top .search-form {
 		        grid-column: 1;
-		        grid-row: 4;
+		        grid-row: 5;
+		        justify-content: flex-start;
 		    }
 		}
-
+		
 		/* 게시판 테이블 */
 		.table-wrap {
 			overflow-x: auto;
@@ -426,6 +497,18 @@
 			font-size: 12px;
 			font-weight: 700;
 			white-space: nowrap;
+		}
+		
+		/* 질문 게시글 */
+		.tag-question {
+		    background: #fef3c7;
+		    color: #a16207;
+		}
+		
+		/* 정보 게시글 */
+		.tag-info {
+		    background: #dcfce7;
+		    color: #15803d;
 		}
 
 		/* 공지사항용*/
@@ -524,12 +607,6 @@
 
 			.search-form {
 				width: 100%;
-			}
-
-			.search-form input {
-				flex: 1;
-				min-width: 100px;
-				width: 130px;
 			}
 
 			.heading h1 {
@@ -880,7 +957,7 @@
 				</svg>
 			</div>
 			<div class="board-banner-text">
-				<h2 th:text="${isNotice} ? '공지 및 DR알람' : '자유게시판'">자유게시판</h2>
+				<h2 th:text="${boardPageTitle}">게시판</h2>
 				<p th:text="${isNotice} ? '중요 공지사항과 에너지 절약 DR알람 소식을 확인하세요.' : '전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.'">전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p>
 			</div>
 		</div>
@@ -891,7 +968,7 @@
 				<section class="card">
 					<div class="board-list-top" th:classappend="${isNotice == null or !isNotice} ? 'free-board-top' : ''">
 						<!-- 게시판 내부 제목 및 소개 문구 -->
-						<div class="heading">
+						<div class="heading" th:if="${isNotice != null and isNotice}">
 						<div class="heading-icon">
 							<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7 a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5 a8.5 8.5 0 0 1 8 8z" />
@@ -901,7 +978,7 @@
 							</svg>
 						</div>
 						<div class="heading-text">
-							<h1 th:text="${isNotice} ? '공지 및 DR알람' : '자유게시판'">자유게시판</h1>
+							<h1 th:text="${boardPageTitle}">게시판</h1>
 							<p th:text="${isNotice} ? '중요 공지사항과 에너지 절약 DR알람 소식을 확인하세요.' : '전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.'">전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p>
 							<!-- <h1>자유게시판</h1>
 			            <p>전기절약 노하우와 다양한 정보를 자유롭게 공유해 보세요.</p> -->
@@ -910,12 +987,19 @@
 					<div class="toolbar">
 						<!-- 공지 게시판일 때만 말머리 필터 탭 노출 -->
 						<div class="notice-filter-tabs" th:if="${isNotice != null and isNotice}" style="display: flex; gap: 8px; margin-bottom: 16px;">
-							<a th:href="@{/notice/page}" class="btn" th:classappend="${boardType == null} ? 'btn-primary' : 'btn-quiet'">전체</a>
-							<a th:href="@{/notice/page(boardType=1)}" class="btn" th:classappend="${boardType == 1} ? 'btn-primary' : 'btn-quiet'">공지</a>
-							<a th:href="@{/notice/page(boardType=2)}" class="btn" th:classappend="${boardType == 2} ? 'btn-primary' : 'btn-quiet'">DR알람</a>
+						    <a th:href="@{/notice/page}" class="btn" th:classappend="${boardType == null} ? 'btn-primary' : 'btn-quiet'">전체</a>
+						    <a th:href="@{/notice/page(boardType=1)}" class="btn" th:classappend="${boardType == 1} ? 'btn-primary' : 'btn-quiet'">공지</a>
+						    <a th:href="@{/notice/page(boardType=2)}" class="btn" th:classappend="${boardType == 2} ? 'btn-primary' : 'btn-quiet'">DR알람</a>
 						</div>
+						<!-- 일반 게시판 카테고리 탭 -->
+						<nav class="board-category-tabs" th:if="${isNotice == null or !isNotice}" aria-label="게시글 카테고리">
+						    <a class="board-category-tab" th:href="@{/board/page(category=0)}" th:classappend="${category == 0 ? 'active' : ''}">전체</a>
+						    <a class="board-category-tab" th:href="@{/board/page(category=1)}" th:classappend="${category == 1 ? 'active' : ''}">자유</a>
+						    <a class="board-category-tab" th:href="@{/board/page(category=2)}" th:classappend="${category == 2 ? 'active' : ''}">질문</a>
+						    <a class="board-category-tab" th:href="@{/board/page(category=3)}" th:classappend="${category == 3 ? 'active' : ''}">정보</a>
+						</nav>
 						<div class="count">
-							<span th:text="${keyword != null ? '검색 결과' : '전체 게시글'}">전체 게시글</span>
+							<span th:text="${keyword != null ? '검색 결과' : (category != null and category != 0 ? '게시글' : '전체 게시글')}">전체 게시글</span>
 							<strong th:text="${listCount}">21</strong>개
 						</div>
 						<!-- 오늘의 에너지 절약 TIP -->
@@ -940,16 +1024,23 @@
 						    </div>
 						</div>
 						<form class="search-form" method="get" th:action="@{/board/search}" th:if="${isNotice == null or !isNotice}">
-							<label class="sr-only" for="searchType">검색 조건</label>
-							<select id="searchType" name="searchType">
-								<option value="title" th:selected="${searchType == 'title'}">제목</option>
-								<option value="content" th:selected="${searchType == 'content'}">내용</option>
-								<option value="nickname" th:selected="${searchType == 'nickname'}" th:if="${isNotice == null or !isNotice}">작성자</option>
-							</select>
-							<label class="sr-only" for="keyword">검색어</label>
-							<input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요.">
-							<button class="btn" type="submit">검색</button>
-							<a class="btn btn-quiet" th:if="${keyword != null}" th:href="@{/board/page}">초기화</a>
+						    <input type="hidden" name="category" th:value="${category}">
+						    <label class="sr-only" for="searchType">검색 조건</label>
+						    <select id="searchType" name="searchType">
+						        <option value="title" th:selected="${searchType == 'title'}">제목</option>
+						        <option value="content" th:selected="${searchType == 'content'}">내용</option>
+						        <option value="nickname" th:selected="${searchType == 'nickname'}" th:if="${isNotice == null or !isNotice}">작성자</option>
+						    </select>
+						    <label class="sr-only" for="keyword">검색어</label>
+						    <div class="board-search-field">
+						        <input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요.">
+						        <svg class="board-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+						            <circle cx="11" cy="11" r="6"></circle>
+						            <path d="m16 16 4 4"></path>
+						        </svg>
+						    </div>
+						    <button class="btn" type="submit">검색</button>
+						    <a class="btn btn-quiet" th:if="${keyword != null}" th:href="@{/board/page(category=${category})}">초기화</a>
 						</form>
 					</div>
 					</div>
@@ -981,10 +1072,10 @@
 									<td>
 										<span class="tag tag-notice" th:if="${board.boardType == 1}">공지</span>
 										<span class="tag tag-dr" th:if="${board.boardType == 2}">DR알람</span>
-										<span class="tag" th:if="${board.boardType == 3}">일반</span>
+										<span class="tag" th:if="${board.boardType == 3}" th:classappend="${board.boardCategory == 2 ? 'tag-question' : (board.boardCategory == 3 ? 'tag-info' : '')}" th:text="${board.boardCategory == 1 ? '자유' : (board.boardCategory == 2 ? '질문' : (board.boardCategory == 3 ? '정보' : '미분류'))}">자유</span>
 									</td>
 									<td class="title-cell">
-										<a th:href="@{/board/detail(boardNo=${board.boardNo})}" th:text="${board.boardTitle}">게시글 제목</a>
+										<a th:href="${isNotice} ? @{/board/detail(boardNo=${board.boardNo})} : @{/board/detail(boardNo=${board.boardNo},category=${category},page=${currentPage},searchType=${searchType},keyword=${keyword})}" th:text="${board.boardTitle}">게시글 제목</a>
 										<span class="reply-count" th:if="${board.replyCount > 0}" th:text="|[${board.replyCount}]|">[3]</span>
 										<!-- 첨부파일이 존재하는 일반 게시글에 아이콘 표시 -->
 										<span class="attachment-list-icon" th:if="${board.boardType == 3 and board.attachmentCount > 0}" th:title="|첨부파일 ${board.attachmentCount}개|">
@@ -1008,32 +1099,31 @@
 					<!--  <div class="bottom-bar"><a class="btn btn-primary" th:href="@{/board/write}">＋ 글쓰기</a></div> -->
 					<div class="bottom-bar">
 						<!-- 자유게시판일 때는 기존처럼 글쓰기 버튼 노출 -->
-						<a class="btn btn-primary" th:unless="${isNotice}" th:href="@{/board/write}">+ 글쓰기</a>
+						<a class="btn btn-primary" th:unless="${isNotice}" th:href="@{/board/write(category=${category})}">+ 글쓰기</a>
 					</div>
 					<nav class="pagination" aria-label="게시글 페이지" th:if="${maxPage > 1}" th:with="start=${currentPage > 2 ? currentPage - 2 : 1}, end=${currentPage + 2 < maxPage ? currentPage + 2 : maxPage}">
-						<span class="page disabled" th:if="${currentPage == 1}">&laquo;</span>
-						<span class="page disabled" th:if="${currentPage == 1}">&lsaquo;</span>
-
-						<th:block th:if="${currentPage > 1}">
-							<!-- 첫 페이지 -->
-							<a class="page" aria-label="첫 페이지" th:href="${isNotice} ? @{/notice/page(page=1, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=1)} : @{/board/search(searchType=${searchType},keyword=${keyword},page=1)})">&laquo;</a>
-							<!-- 이전 페이지 -->
-							<a class="page" aria-label="이전 페이지" th:href="${isNotice} ? @{/notice/page(page=${currentPage - 1}, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${currentPage - 1})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage - 1})})">&lsaquo;</a>
-						</th:block>
-						<th:block th:each="p : ${#numbers.sequence(start,end)}">
-							<!-- 일반 페이지 번호 (공지 또는 일반 목록) -->
-							<a class="page" th:if="${keyword == null}" th:classappend="${p == currentPage ? 'active' : ''}" th:attr="aria-current=${p == currentPage ? 'page' : null}" th:href="${isNotice} ? @{/notice/page(page=${p}, boardType=${boardType})} : @{/board/page(page=${p})}" th:text="${p}">1</a>
-							<!-- 검색 결과 페이지 번호 -->
-							<a class="page" th:if="${keyword != null}" th:classappend="${p == currentPage ? 'active' : ''}" th:attr="aria-current=${p == currentPage ? 'page' : null}" th:href="@{/board/search(searchType=${searchType},keyword=${keyword},page=${p})}" th:text="${p}">1</a>
-						</th:block>
-						<th:block th:if="${currentPage < maxPage}">
-							<!-- 다음 페이지 -->
-							<a class="page" aria-label="다음 페이지" th:href="${isNotice} ? @{/notice/page(page=${currentPage + 1}, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${currentPage + 1})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage + 1})})">&rsaquo;</a>
-							<!-- 마지막 페이지 -->
-							<a class="page" aria-label="마지막 페이지" th:href="${isNotice} ? @{/notice/page(page=${maxPage}, boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${maxPage})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${maxPage})})">&raquo;</a>
-						</th:block>
-						<span class="page disabled" th:if="${currentPage == maxPage}">&rsaquo;</span>
-						<span class="page disabled" th:if="${currentPage == maxPage}">&raquo;</span>
+					    <span class="page disabled" th:if="${currentPage == 1}">&laquo;</span>
+					    <span class="page disabled" th:if="${currentPage == 1}">&lsaquo;</span>
+					    <th:block th:if="${currentPage > 1}">
+					        <!-- 첫 페이지 -->
+					        <a class="page" aria-label="첫 페이지" th:href="${isNotice} ? @{/notice/page(page=1,boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=1,category=${category})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=1,category=${category})})">&laquo;</a>
+					        <!-- 이전 페이지 -->
+					        <a class="page" aria-label="이전 페이지" th:href="${isNotice} ? @{/notice/page(page=${currentPage - 1},boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${currentPage - 1},category=${category})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage - 1},category=${category})})">&lsaquo;</a>
+					    </th:block>
+					    <th:block th:each="p : ${#numbers.sequence(start,end)}">
+					        <!-- 일반 페이지 번호 -->
+					        <a class="page" th:if="${keyword == null}" th:classappend="${p == currentPage ? 'active' : ''}" th:attr="aria-current=${p == currentPage ? 'page' : null}" th:href="${isNotice} ? @{/notice/page(page=${p},boardType=${boardType})} : @{/board/page(page=${p},category=${category})}" th:text="${p}">1</a>
+					        <!-- 검색 결과 페이지 번호 -->
+					        <a class="page" th:if="${keyword != null}" th:classappend="${p == currentPage ? 'active' : ''}" th:attr="aria-current=${p == currentPage ? 'page' : null}" th:href="@{/board/search(searchType=${searchType},keyword=${keyword},page=${p},category=${category})}" th:text="${p}">1</a>
+					    </th:block>
+					    <th:block th:if="${currentPage < maxPage}">
+					        <!-- 다음 페이지 -->
+					        <a class="page" aria-label="다음 페이지" th:href="${isNotice} ? @{/notice/page(page=${currentPage + 1},boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${currentPage + 1},category=${category})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${currentPage + 1},category=${category})})">&rsaquo;</a>
+					        <!-- 마지막 페이지 -->
+					        <a class="page" aria-label="마지막 페이지" th:href="${isNotice} ? @{/notice/page(page=${maxPage},boardType=${boardType})} : (${keyword == null} ? @{/board/page(page=${maxPage},category=${category})} : @{/board/search(searchType=${searchType},keyword=${keyword},page=${maxPage},category=${category})})">&raquo;</a>
+					    </th:block>
+					    <span class="page disabled" th:if="${currentPage == maxPage}">&rsaquo;</span>
+					    <span class="page disabled" th:if="${currentPage == maxPage}">&raquo;</span>
 					</nav>
 				</section>
 			</div>
@@ -1049,7 +1139,7 @@
 					<ul class="popular-list">
 						<li class="popular-item" th:each="post, rank : ${popularUpList}">
 							<span class="popular-rank" th:text="${rank.count}"></span>
-							<a class="popular-link" th:href="@{/board/detail(boardNo=${post.boardNo})}" th:text="${post.boardTitle}" th:title="${post.boardTitle}"></a>
+							<a class="popular-link" th:href="@{/board/detail(boardNo=${post.boardNo},category=${category},page=${currentPage},searchType=${searchType},keyword=${keyword})}" th:text="${post.boardTitle}" th:title="${post.boardTitle}"></a>
 							<span class="popular-count" th:text="${post.upCount}"></span>
 						</li>
 					</ul>
@@ -1065,7 +1155,7 @@
 					<ul class="popular-list">
 						<li class="popular-item" th:each="post, rank : ${popularReplyList}">
 							<span class="popular-rank" th:text="${rank.count}"></span>
-							<a class="popular-link" th:href="@{/board/detail(boardNo=${post.boardNo})}" th:text="${post.boardTitle}" th:title="${post.boardTitle}"></a>
+							<a class="popular-link" th:href="@{/board/detail(boardNo=${post.boardNo},category=${category},page=${currentPage},searchType=${searchType},keyword=${keyword})}" th:text="${post.boardTitle}" th:title="${post.boardTitle}"></a>
 							<span class="popular-count" th:text="${post.replyCount}"></span>
 						</li>
 					</ul>
@@ -1082,7 +1172,7 @@
 					<ul class="popular-list">
 						<li class="popular-item" th:each="post, rank : ${popularViewList}">
 							<span class="popular-rank" th:text="${rank.count}"></span>
-							<a class="popular-link" th:href="@{/board/detail(boardNo=${post.boardNo})}" th:text="${post.boardTitle}" th:title="${post.boardTitle}"></a>
+							<a class="popular-link" th:href="@{/board/detail(boardNo=${post.boardNo},category=${category},page=${currentPage},searchType=${searchType},keyword=${keyword})}" th:text="${post.boardTitle}" th:title="${post.boardTitle}"></a>
 							<span class="popular-count" th:text="${post.boardCount}"></span>
 						</li>
 					</ul>

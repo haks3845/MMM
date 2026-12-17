@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://thymeleaf.org">
-
 <th:block th:fragment="header">
-
 	<header class="top-bar">
 		<div class="top-bar-container">
 			<a class="logo" th:href="@{/}">
@@ -14,15 +12,30 @@
 					</span>
 				</span>
 			</a>
-
 			<!-- 중앙 네비게이션 -->
 			<nav class="nav-menu">
 				<a class="nav-item" th:href="@{/}">홈</a>
 				<a class="nav-item" th:href="@{/notice/list}" th:classappend="${(requestURI != null and #strings.startsWith(requestURI, '/notice')) or (isNotice != null and isNotice)} ? 'active' : ''">공지 및 DR알람</a>
-				<a class="nav-item" th:href="@{/board/list}" th:classappend="${(requestURI != null and #strings.startsWith(requestURI, '/board')) and (isNotice == null or !isNotice)} ? 'active' : ''">자유게시판</a>
+				<a class="nav-item" th:href="@{/board/list}" th:classappend="${(requestURI != null and #strings.startsWith(requestURI, '/board')) and (isNotice == null or !isNotice)} ? 'active' : ''">게시판</a>
 				<a class="nav-item" href="#" onclick="location.href='http://' + location.hostname + ':3000/map'; return false;">지도</a>
+				<!-- 하위 메뉴 -->
+				<div class="nav-mega-menu">
+				    <div class="nav-submenu"></div>
+				    <!-- 공지 및 DR알람 -->
+				    <div class="nav-submenu">
+				        <a class="nav-subitem" th:href="@{/notice/page(boardType=1)}">공지사항</a>
+				        <a class="nav-subitem" th:href="@{/notice/page(boardType=2)}">DR알람</a>
+				    </div>
+				    <!-- 게시판 카테고리 -->
+				    <div class="nav-submenu">
+				        <a class="nav-subitem" th:href="@{/board/page(category=0)}" th:classappend="${requestURI != null and #strings.startsWith(requestURI, '/board') and (isNotice == null or !isNotice) and (category == null or category == 0)} ? 'active' : ''">전체게시판</a>
+				        <a class="nav-subitem" th:href="@{/board/page(category=1)}" th:classappend="${requestURI != null and #strings.startsWith(requestURI, '/board') and (isNotice == null or !isNotice) and category == 1} ? 'active' : ''">자유게시판</a>
+				        <a class="nav-subitem" th:href="@{/board/page(category=2)}" th:classappend="${requestURI != null and #strings.startsWith(requestURI, '/board') and (isNotice == null or !isNotice) and category == 2} ? 'active' : ''">질문게시판</a>
+				        <a class="nav-subitem" th:href="@{/board/page(category=3)}" th:classappend="${requestURI != null and #strings.startsWith(requestURI, '/board') and (isNotice == null or !isNotice) and category == 3} ? 'active' : ''">정보게시판</a>
+				    </div>
+				    <div class="nav-submenu"></div>
+				</div>
 			</nav>
-
 			<!-- 오른쪽 유저 메뉴 -->
 			<div class="user-menu">
 				<!-- 1. 로그인 상태일 때 (세션 키 이름에 맞게 수정 필요) -->
@@ -30,11 +43,9 @@
 					<span class="user-nickname" th:text="${(session.loginUser.nickName ?: session.loginUser.memberName ?: session.loginUser.memberId) + '님'}">
 						사용자님
 					</span>
-
 					<button type="button" class="btn-menu-toggle" id="menuToggleBtn">
 						<img th:src="@{/images/menu.png}" alt="메뉴" class="menu-icon-img">
 					</button>
-
 					<div class="dropdown-box" id="userDropdownBox">
 						<a class="dropdown-item" th:href="@{/member/mypage}">내 정보</a>
 						<a class="dropdown-item" th:href="@{/support/main}">고객센터</a>
@@ -42,7 +53,6 @@
 						<a class="dropdown-item logout" href="#" onclick="logout(event)">로그아웃</a>
 					</div>
 				</div>
-
 				<!-- 2. 비로그인 상태일 때 -->
 				<th:block th:if="${session.loginUser == null}">
 					<a class="btn-login" th:href="@{/member/login}">로그인</a>
@@ -51,24 +61,20 @@
 			</div>
 		</div>
 	</header>
-	
 	<link rel="stylesheet" th:href="@{/css/profileModal.css}">
 	<div th:replace="~{common/profileModal :: userProfileModal}"></div>
     <script th:src="@{/js/common/userProfile.js}"></script>
-
 	<!-- 드롭다운 토글 및 외부 클릭 닫기 스크립트 -->
 	<script>
 		document.addEventListener('DOMContentLoaded', function () {
 			const wrapper = document.getElementById('userDropdownWrapper');
 			const toggleBtn = document.getElementById('menuToggleBtn');
 			const dropdownBox = document.getElementById('userDropdownBox');
-
 			if (toggleBtn && dropdownBox && wrapper) {
 				toggleBtn.addEventListener('click', function () {
 					const isOpen = dropdownBox.classList.toggle('show');
 					toggleBtn.classList.toggle('open', isOpen);
 				});
-
 				document.addEventListener('mousedown', function (e) {
 					if (!wrapper.contains(e.target)) {
 						dropdownBox.classList.remove('show');
@@ -76,12 +82,44 @@
 					}
 				});
 			}
+			// 상단 메가 메뉴 열기 및 닫기
+			const navMenu = document.querySelector('.nav-menu');
+			const submenuItems = navMenu.querySelectorAll('.nav-item');
+			let lastTrigger = null;
 
+			submenuItems.forEach(item => {
+			    const openMenu = () => {
+			        lastTrigger = item;
+			        navMenu.classList.add('is-open');
+			    };
+
+			    item.addEventListener('mouseenter', openMenu);
+			    item.addEventListener('focus', openMenu);
+			});
+
+			// 메뉴 영역에서 마우스가 벗어나면 닫기
+			navMenu.addEventListener('mouseleave', () => {
+			    navMenu.classList.remove('is-open');
+			});
+
+			// 키보드로 메뉴 영역을 벗어나면 닫기
+			navMenu.addEventListener('focusout', event => {
+			    if (!navMenu.contains(event.relatedTarget)) {
+			        navMenu.classList.remove('is-open');
+			    }
+			});
+
+			// ESC 키를 누르면 메뉴 닫기
+			navMenu.addEventListener('keydown', event => {
+			    if (event.key === 'Escape' && navMenu.classList.contains('is-open')) {
+			        lastTrigger?.focus();
+			        navMenu.classList.remove('is-open');
+			    }
+			});
 			// 현재 브라우저 주소의 경로만 추출 (예: /board/detail)
 			const currentPath = window.location.pathname;
 			// 상단 네비게이션 메뉴(.nav-menu) 안의 모든 메뉴 버튼(.nav-item) 가져오기
 			const navItems = document.querySelectorAll('.nav-menu .nav-item');
-
 			// Thymeleaf(서버)에서 이미 active 클래스를 부여한 탭이 있는지 확인
 			const hasServerActive = Array.from(navItems).some(item => item.classList.contains('active'));
 			// 서버에서 지정된 활성 메뉴가 없을 때만 아래 JS 로직으로 활성 메뉴 결정
@@ -89,7 +127,6 @@
 				navItems.forEach(item => {
 					const href = item.getAttribute('href');				// 각 메뉴의 이동 링크 주소 가져오기
 					if (!href || href.startsWith('http')) return;		// 링크가 없거나 외부 링크(지도 등)면 건너뛰기
-
 					// 1. 홈('/')인 경우 정확히 일치할 때만 active
 					if (href === '/') {
 						if (currentPath === '/') item.classList.add('active');
@@ -105,10 +142,8 @@
 				});
 			}
 		});
-
 		const logout = (e) => {
 			e.preventDefault();
-
 			fetch('/api/member/logout', {
 				method: 'POST'
 			}).then(res => {
@@ -119,5 +154,4 @@
 		}
 	</script>
 </th:block>
-
 </html>

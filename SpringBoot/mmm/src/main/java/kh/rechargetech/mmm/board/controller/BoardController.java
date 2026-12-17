@@ -45,7 +45,7 @@ public class BoardController {
 
 	// 게시글 상세 조회 및 댓글 조회 / REQ-BRD-002, REQ-BRD-008 + 조회수 증가, 추천 및 비추천 정보 조회
 	@GetMapping("/detail")
-	public String selectBoardDetail(@RequestParam("boardNo") int boardNo, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, @RequestParam(value = "isPopup", defaultValue = "false") boolean isPopup, Model model, HttpSession session) {
+	public String selectBoardDetail(@RequestParam("boardNo") int boardNo, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage, @RequestParam(value = "isPopup", defaultValue = "false") boolean isPopup, @RequestParam Map<String, String> listParams, Model model, HttpSession session) {
 		// 로그인 회원 확인
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		// 현재 회원이 관리자인지 확인
@@ -109,6 +109,8 @@ public class BoardController {
 		    model.addAttribute("attachments", attachmentService.selectBoardAttachmentList(boardNo));
 		}
 		model.addAttribute("board", board);
+		// 기존 게시글 목록 조건 전달
+		addBoardListContext(model, listParams);
 		//게시글 타입이 1(공지) 또는 2(DR알람)인지 확인하여 모델에 전달
 		boolean isNotice = (board != null && (board.getBoardType() == 1 || board.getBoardType() == 2));
 		model.addAttribute("isNotice", isNotice);
@@ -129,66 +131,73 @@ public class BoardController {
 
 	// 게시글 검색 / REQ-BRD-003
 	@GetMapping("/search")
-	public String searchBoard(@RequestParam("searchType") String searchType, @RequestParam("keyword") String keyword, @RequestParam(value = "page", defaultValue = "1") int currentPage, Model model) {
-		keyword = keyword.trim();
-		// 검색어가 비어 있으면 게시판으로 이동
-		if (keyword.isEmpty()) {
-			return "redirect:/board/page";
-		}
-		// 한 페이지에 보여줄 게시글 개수
-		int boardLimit = 10;
-		// 검색 조건에 해당하는 전체 게시글 개수
-		int listCount = boardService.searchBoardCount(searchType, keyword);
-		// 전체 페이지 개수
-		int maxPage = Math.max(1, (int) Math.ceil((double) listCount / boardLimit));
-		// 현재 페이지 범위 제한
-		currentPage = Math.max(1, Math.min(currentPage, maxPage));
-		// 현재 페이지의 검색 결과 조회
-		List<Board> boardList = boardService.searchBoard(searchType, keyword, currentPage, boardLimit);
-		model.addAttribute("boardList", boardList);
-		model.addAttribute("searchType", searchType);
-		model.addAttribute("keyword", keyword);
-		model.addAttribute("listCount", listCount);
-		model.addAttribute("currentPage", currentPage);
-		model.addAttribute("maxPage", maxPage);
-		// 인기 게시글 조회
-		addPopularBoardList(model);
-		return "board/list";
+	public String searchBoard(@RequestParam("searchType") String searchType, @RequestParam("keyword") String keyword, @RequestParam(value = "page", defaultValue = "1") int currentPage, @RequestParam(value = "category", defaultValue = "0") String category, Model model) {
+	    int selectedCategory = normalizeCategory(category);
+	    keyword = keyword.trim();
+	    // 검색어가 비어 있으면 해당 카테고리 목록으로 이동
+	    if (keyword.isEmpty()) {
+	        return "redirect:/board/page?category=" + selectedCategory;
+	    }
+	    // 한 페이지에 보여줄 게시글 개수
+	    int boardLimit = 10;
+	    // 검색 조건 및 카테고리에 해당하는 전체 게시글 개수
+	    int listCount = boardService.searchBoardCount(searchType, keyword, selectedCategory);
+	    // 전체 페이지 개수
+	    int maxPage = Math.max(1, (int) Math.ceil((double) listCount / boardLimit));
+	    // 현재 페이지 범위 제한
+	    currentPage = Math.max(1, Math.min(currentPage, maxPage));
+	    // 현재 페이지의 검색 결과 조회
+	    List<Board> boardList = boardService.searchBoard(searchType, keyword, currentPage, boardLimit, selectedCategory);
+	    model.addAttribute("boardList", boardList);
+	    model.addAttribute("searchType", searchType);
+	    model.addAttribute("keyword", keyword);
+	    model.addAttribute("listCount", listCount);
+	    model.addAttribute("currentPage", currentPage);
+	    model.addAttribute("maxPage", maxPage);
+	    model.addAttribute("category", selectedCategory);
+	    // 인기 게시글 조회
+	    addPopularBoardList(model);
+	    return "board/list";
 	}
 
 	// 게시글 페이지 이동 / REQ-BRD-004
 	@GetMapping("/page")
-	public String selectBoardPage(@RequestParam(value = "page", defaultValue = "1") int currentPage, Model model) {
-		// 한 페이지에 보여줄 게시글 개수
-		int boardLimit = 10;
-		// 게시글 개수 조회
-		int listCount = boardService.selectBoardCount();
-		// 페이지 개수
-		int maxPage = Math.max(1, (int) Math.ceil((double) listCount / boardLimit));
-		// 현재 페이지 범위 제한
-		currentPage = Math.max(1, Math.min(currentPage, maxPage));
-		// 현재 페이지 게시글 조회
-		List<Board> boardList = boardService.selectBoardPage(currentPage, boardLimit);
-		model.addAttribute("boardList", boardList);
-		model.addAttribute("listCount", listCount);
-		model.addAttribute("currentPage", currentPage);
-		model.addAttribute("maxPage", maxPage);
-		// 인기 게시글 조회
-		addPopularBoardList(model);
-		return "board/list";
+	public String selectBoardPage(@RequestParam(value = "page", defaultValue = "1") int currentPage, @RequestParam(value = "category", defaultValue = "0") String category, Model model) {
+	    int selectedCategory = normalizeCategory(category);
+	    // 한 페이지에 보여줄 게시글 개수
+	    int boardLimit = 10;
+	    // 카테고리별 게시글 개수 조회
+	    int listCount = boardService.selectBoardCount(selectedCategory);
+	    // 페이지 개수
+	    int maxPage = Math.max(1, (int) Math.ceil((double) listCount / boardLimit));
+	    // 현재 페이지 범위 제한
+	    currentPage = Math.max(1, Math.min(currentPage, maxPage));
+	    // 현재 페이지 게시글 조회
+	    List<Board> boardList = boardService.selectBoardPage(currentPage, boardLimit, selectedCategory);
+	    model.addAttribute("boardList", boardList);
+	    model.addAttribute("listCount", listCount);
+	    model.addAttribute("currentPage", currentPage);
+	    model.addAttribute("maxPage", maxPage);
+	    model.addAttribute("category", selectedCategory);
+	    // 인기 게시글 조회
+	    addPopularBoardList(model);
+	    return "board/list";
 	}
-
 	// 게시글 작성 / REQ-BRD-005
 	// 게시글 작성 화면 이동 / 요구사항 X , 필요해서 넣은 기능
 	@GetMapping("/write")
-	public String writeBoard(HttpSession session, RedirectAttributes ra) {
-		// 로그인 회원 정보 가져오기
-		Member loginUser = (Member) session.getAttribute("loginUser");
-		if (loginUser == null) {
-			ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 작성할 수 있습니다.");
-			return "redirect:/board/page";
-		}
-		return "board/write";
+	public String writeBoard(@RequestParam(value = "category", defaultValue = "0") String category, HttpSession session, Model model, RedirectAttributes ra) {
+	    // 로그인 회원 정보 가져오기
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    if (loginUser == null) {
+	        ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 작성할 수 있습니다.");
+	        return "redirect:/board/page";
+	    }
+	    // 기본 카테고리 설정
+	    int selectedCategory = normalizeCategory(category);
+	    model.addAttribute("category", selectedCategory);
+	    model.addAttribute("selectedCategory", selectedCategory == 0 ? 1 : selectedCategory);
+	    return "board/write";
 	}
 
 	// 게시글 작성 및 첨부파일 등록 / REQ-BRD-005
@@ -200,6 +209,12 @@ public class BoardController {
 	    if (loginUser == null) {
 	        return "redirect:/board/page";
 	    }
+	    // 카테고리 유효성 확인
+	    if (!isValidBoardCategory(board.getBoardCategory())) {
+	        ra.addFlashAttribute("errorMsg", "올바른 게시글 카테고리를 선택해주세요.");
+	        return "redirect:/board/write";
+	    }
+	    ra.addAttribute("category", board.getBoardCategory());
 	    // 제목 및 내용 입력 확인
 	    if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
 	        return "redirect:/board/write";
@@ -222,7 +237,7 @@ public class BoardController {
 	// 게시글 수정 / REQ-BRD-006
 	// 게시글 수정 화면 이동
 	@GetMapping("/edit")
-	public String editBoard(@RequestParam("boardNo") int boardNo, HttpSession session, Model model, RedirectAttributes ra) {
+	public String editBoard(@RequestParam("boardNo") int boardNo, @RequestParam Map<String, String> listParams, HttpSession session, Model model, RedirectAttributes ra) {
 		// 로그인 회원 정보 가져오기
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		// 로그인 여부 확인
@@ -246,21 +261,29 @@ public class BoardController {
 		if (board.getBoardType() != 3) {
 		    return "redirect:/board/page";
 		}
-		// 기존 첨부파일 목록 조회 
 		model.addAttribute("attachments", attachmentService.selectBoardAttachmentList(boardNo));
 		model.addAttribute("board", board);
+		// 기존 게시글 목록 조건 전달
+		addBoardListContext(model, listParams);
 		return "board/edit";
 	}
 
 	// 게시글 및 첨부파일 수정 / REQ-BRD-006
 	@PostMapping("/update")
-	public String updateBoard(Board board, @RequestParam(value = "files", required = false) MultipartFile[] files, @RequestParam(value = "deleteFileNos", required = false) List<Integer> deleteFileNos, HttpSession session, RedirectAttributes ra) {
+	public String updateBoard(Board board, @RequestParam(value = "files", required = false) MultipartFile[] files, @RequestParam(value = "deleteFileNos", required = false) List<Integer> deleteFileNos, @RequestParam Map<String, String> listParams, HttpSession session, RedirectAttributes ra) {
 	    // 로그인 회원 정보 가져오기
 	    Member loginUser = (Member) session.getAttribute("loginUser");
 	    // 로그인 여부 확인
 	    if (loginUser == null) {
 	        ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 수정할 수 있습니다.");
 	        return "redirect:/board/page";
+	    }
+	    // 기존 게시글 목록 조건 유지
+	    addBoardListContext(ra, listParams);
+	    // 카테고리 유효성 확인
+	    if (!isValidBoardCategory(board.getBoardCategory())) {
+	        ra.addFlashAttribute("errorMsg", "올바른 게시글 카테고리를 선택해주세요.");
+	        return "redirect:/board/edit?boardNo=" + board.getBoardNo();
 	    }
 	    // 제목 및 내용 입력 확인
 	    if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
@@ -286,22 +309,24 @@ public class BoardController {
 
 	// 게시글 및 첨부파일 삭제 / REQ-BRD-007
 	@PostMapping("/delete")
-	public String deleteBoard(@RequestParam("boardNo") int boardNo, HttpSession session, RedirectAttributes ra) {
-		// 로그인 회원 정보 가져오기
-		Member loginUser = (Member) session.getAttribute("loginUser");
-		// 로그인 여부 확인
-		if (loginUser == null) {
-			ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 삭제할 수 있습니다.");
-			return "redirect:/board/page";
-		}
-		// 로그인 회원 번호 가져오기
-		int memberNo = loginUser.getMemberNo();
-		// 게시글 삭제
-		int result = boardService.deleteBoard(boardNo, memberNo);
-		if (result <= 0) {
-			ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 삭제 권한이 없습니다.");
-		}
-		return "redirect:/board/page";
+	public String deleteBoard(@RequestParam("boardNo") int boardNo, @RequestParam Map<String, String> listParams, HttpSession session, RedirectAttributes ra) {
+	    // 로그인 회원 정보 가져오기
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    // 로그인 여부 확인
+	    if (loginUser == null) {
+	        ra.addFlashAttribute("errorMsg", "로그인 후 게시글을 삭제할 수 있습니다.");
+	        return "redirect:/board/page";
+	    }
+	    // 로그인 회원 번호 가져오기
+	    int memberNo = loginUser.getMemberNo();
+	    // 게시글 삭제
+	    int result = boardService.deleteBoard(boardNo, memberNo);
+	    if (result <= 0) {
+	        ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 삭제 권한이 없습니다.");
+	    }
+	    // 기존 게시글 목록 조건 유지
+	    addBoardListContext(ra, listParams);
+	    return listParams.getOrDefault("keyword", "").trim().isEmpty() ? "redirect:/board/page" : "redirect:/board/search";
 	}
 
 	// 게시글 추천 및 비추천 등록, 변경, 취소 / 요구사항X
@@ -332,6 +357,27 @@ public class BoardController {
 		response.put("downCount", downCount);
 		response.put("myVote", myVote);
 		return ResponseEntity.ok(response);
+	}
+	
+	// 조회 카테고리 확인
+	private int normalizeCategory(String category) {
+	    if ("1".equals(category) || "2".equals(category) || "3".equals(category)) {
+	        return Integer.parseInt(category);
+	    }
+	    return 0;
+	}
+
+	// 게시글 카테고리 유효성 확인
+	private boolean isValidBoardCategory(Integer boardCategory) {
+	    return boardCategory != null && boardCategory >= 1 && boardCategory <= 3;
+	}
+
+	// 기존 게시글 목록 조건 유지
+	private void addBoardListContext(Model model, Map<String, String> listParams) {
+	    model.addAttribute("category", normalizeCategory(listParams.get("category")));
+	    model.addAttribute("page", listParams.getOrDefault("page", "1"));
+	    model.addAttribute("searchType", listParams.getOrDefault("searchType", ""));
+	    model.addAttribute("keyword", listParams.getOrDefault("keyword", ""));
 	}
 
 	// 인기 게시글 조회 / 요구사항X

@@ -38,28 +38,27 @@ public class BoardService {
 	}
 	
 	// 게시글 검색
-	public List<Board> searchBoard(String searchType, String keyword, int currentPage, int boardLimit) {
+	public List<Board> searchBoard(String searchType, String keyword, int currentPage, int boardLimit, int category) {
 	    int startRow = (currentPage - 1) * boardLimit + 1;
 	    int endRow = currentPage * boardLimit;
-	    return boardMapper.searchBoard(
-	            searchType, keyword, startRow, endRow);
+	    return boardMapper.searchBoard(searchType, keyword, startRow, endRow, category);
 	}
 	
 	// 검색 조건에 해당하는 게시글 개수 조회
-	public int searchBoardCount(String searchType, String keyword) {
-	    return boardMapper.searchBoardCount(searchType, keyword);
+	public int searchBoardCount(String searchType, String keyword, int category) {
+	    return boardMapper.searchBoardCount(searchType, keyword, category);
 	}
 	
 	// 게시글 페이지 이동
-	public List<Board> selectBoardPage(int currentPage, int boardLimit) {
-		int startRow = (currentPage - 1) * boardLimit + 1;
-		int endRow = currentPage * boardLimit;
-		return boardMapper.selectBoardPage(startRow, endRow);
+	public List<Board> selectBoardPage(int currentPage, int boardLimit, int category) {
+	    int startRow = (currentPage - 1) * boardLimit + 1;
+	    int endRow = currentPage * boardLimit;
+	    return boardMapper.selectBoardPage(startRow, endRow, category);
 	}
 	
 	// 게시글 개수 조회
-	public int selectBoardCount() {
-		return boardMapper.selectBoardCount();
+	public int selectBoardCount(int category) {
+	    return boardMapper.selectBoardCount(category);
 	}
 	
 	// 게시글 작성
