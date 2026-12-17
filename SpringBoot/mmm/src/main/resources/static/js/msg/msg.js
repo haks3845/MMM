@@ -760,10 +760,13 @@
 			$('msg-write-file-remove').disabled = true;
             try {
                 const data = await sendMessage(sendBtn.dataset.sendUrl, memberNo, message, file);
+				
                 // 쪽지 발송 성공 안내 및 내용 초기화
-                alert(data.message);
-                content.value = '';
-				clearAttachment('msg-write');
+                //alert(data.message);
+                //content.value = '';
+				//clearAttachment('msg-write');
+				
+				location.href = `/msg/list?targetMemberNo=${encodeURIComponent(memberNo)}`;
             } catch (err) {
                 // 쪽지 발송 오류 처리
                 alert(err.message || '쪽지 발송 중 오류가 발생했습니다.');
