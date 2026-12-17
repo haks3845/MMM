@@ -8,14 +8,385 @@
     <link rel="stylesheet" th:href="@{/css/myPage.css}">
     <link rel="stylesheet" th:href="@{/css/header.css}">
 	<link rel="stylesheet" th:href="@{/css/common.css}">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
-        .mypage-layout { display: flex; gap: 24px; max-width: 1200px; margin: 30px auto; padding: 0 20px; }
-        .mypage-content { flex: 1; min-width: 0; }
-        .folder-card { cursor: pointer; transition: all 0.2s; border: 2px solid #e9ecef; border-radius: 12px; }
-        .folder-card:hover { border-color: #adb5bd; transform: translateY(-2px); }
-        .folder-card.active { border-color: #0d6efd; background-color: #f8fbff; }
-    </style>
+	    /* 마이페이지 레이아웃 */
+	    .mypage-layout {
+	        display: flex;
+	        gap: 24px;
+	        max-width: 1200px;
+	        margin: 30px auto;
+	        padding: 0 20px;
+	    }
+	
+	    .mypage-content {
+	        flex: 1;
+	        min-width: 0;
+	    }
+	
+	    /* 스크랩 보관함 공통 정렬 */
+	    .scrap-heading,
+	    .scrap-heading-title,
+	    .folder-top,
+	    .folder-tools,
+	    .scrap-list-heading,
+	    .scrap-search,
+	    .scrap-toolbar,
+	    .scrap-manage {
+	        display: flex;
+	        align-items: center;
+	        gap: 10px;
+	    }
+	
+	    .scrap-heading,
+	    .folder-top,
+	    .scrap-list-heading,
+	    .scrap-toolbar {
+	        justify-content: space-between;
+	    }
+	
+	    /* 상단 제목 */
+	    .scrap-heading {
+	        margin-bottom: 20px;
+	    }
+	
+	    .scrap-heading-title h4 {
+	        margin: 0;
+	        color: #142e45;
+	        font-size: 23px;
+	        font-weight: 700;
+	    }
+	
+	    .scrap-heading-icon {
+	        display: grid;
+	        place-items: center;
+	        width: 44px;
+	        height: 44px;
+	        background: #def0fc;
+	        color: #0284c7;
+	        border-radius: 10px;
+	    }
+	
+	    /* 공통 버튼 */
+	    .scrap-content .btn {
+	        min-height: 36px;
+	        padding: 7px 12px;
+	        border-radius: 7px;
+	        font-size: 13px;
+	        font-weight: 600;
+	        white-space: nowrap;
+	        transition: all 0.2s;
+	    }
+	
+	    .scrap-content .btn:hover {
+	        filter: brightness(.96);
+	    }
+	
+	    .scrap-content .scrap-new-folder {
+	        background: linear-gradient(115deg, #0ca4df, #2465e9);
+	        color: #ffffff;
+	        border: 1px solid #2589dc;
+	    }
+	
+	    /* 스크랩 폴더 카드 */
+	    .scrap-content .folder-card {
+	        min-height: 86px;
+	        padding: 14px;
+	        background: #ffffff;
+	        border: 1px solid #dce6f0;
+	        border-radius: 12px;
+	        cursor: pointer;
+	        transition: all 0.2s;
+	    }
+	
+	    .scrap-content .folder-card:hover {
+	        border-color: #96c9e6;
+	        background: #f8fcff;
+	        transform: translateY(-2px);
+	    }
+	
+	    .scrap-content .folder-card.active {
+	        background: #eaf5fd;
+	        border-color: #8bc5e5;
+	        box-shadow: 0 3px 10px #0284c710;
+	    }
+	
+	    .folder-top {
+	        margin-bottom: 10px;
+	    }
+	
+	    .folder-icon {
+	        color: #8ba6bc;
+	    }
+	
+	    .folder-count {
+	        color: #64748b;
+	        font-size: 21px;
+	        font-weight: 700;
+	        line-height: 1;
+	    }
+	
+	    .folder-name {
+	        color: #334b61;
+	        font-size: 14px;
+	        font-weight: 600;
+	    }
+	
+	    .folder-card.active .folder-icon,
+	    .folder-card.active .folder-count,
+	    .folder-card.active .folder-name {
+	        color: #0284c7;
+	    }
+	
+	    .scrap-folder-delete {
+	        font-size: 10px;
+	        opacity: .45;
+	    }
+	
+	    .scrap-folder-delete:hover {
+	        opacity: 1;
+	    }
+	
+	    /* 스크랩 목록 카드 */
+	    .scrap-list-card {
+	        background: #ffffff;
+	        border: 1px solid #dce6f0;
+	        border-radius: 14px;
+	        box-shadow: 0 4px 20px #355a840b;
+	    }
+	
+	    .scrap-list-body {
+	        padding: 22px;
+	    }
+	
+	    .scrap-list-heading {
+	        flex-wrap: wrap;
+	        margin-bottom: 14px;
+	    }
+	
+	    .scrap-list-heading h5 {
+	        margin: 0;
+	        color: #142e45;
+	        font-size: 17px;
+	        font-weight: 700;
+	    }
+	
+	    /* 검색 및 입력 영역 */
+	    .scrap-content .form-control,
+	    .scrap-content .form-select {
+	        min-height: 36px;
+	        border: 1px solid #dce4ed;
+	        border-radius: 7px;
+	        color: #475569;
+	        font-size: 13px;
+	    }
+	
+	    .scrap-content .form-control:focus,
+	    .scrap-content .form-select:focus {
+	        border-color: #8bc5e5;
+	        box-shadow: 0 0 0 3px #0284c710;
+	    }
+	
+	    .scrap-search-field {
+	        position: relative;
+	        width: 240px;
+	    }
+	
+	    .scrap-search-field svg {
+	        position: absolute;
+	        top: 50%;
+	        left: 11px;
+	        transform: translateY(-50%);
+	        color: #94a3b8;
+	        pointer-events: none;
+	    }
+	
+	    .scrap-search-field input {
+	        padding-left: 34px;
+	        background: #f8fafc;
+	    }
+	
+	    .scrap-content .scrap-search-btn {
+	        background: #e0f2fe;
+	        border: 1px solid #c5e3f5;
+	        color: #007fba;
+	    }
+	
+	    /* 스크랩 관리 및 정렬 */
+	    .scrap-toolbar {
+	        flex-wrap: wrap;
+	        padding-top: 14px;
+	        margin-bottom: 16px;
+	        border-top: 1px solid #e7edf3;
+	    }
+	
+	    .scrap-manage {
+	        flex-wrap: wrap;
+	        gap: 6px;
+	    }
+	
+	    .scrap-manage .form-select {
+	        width: auto;
+	        max-width: 180px;
+	    }
+	
+	    .scrap-content .scrap-move-btn {
+	        background: #f2f8fc;
+	        border: 1px solid #cde2ef;
+	        color: #527a96;
+	    }
+	
+	    .scrap-content .scrap-delete-btn {
+	        background: #fff5f5;
+	        border: 1px solid #f0d5d5;
+	        color: #bd5353;
+	    }
+	
+	    .scrap-content .scrap-sort {
+	        width: auto;
+	    }
+	
+	    /* 스크랩 목록 테이블 */
+	    .scrap-table-wrap {
+	        border: 1px solid #dfe7ef;
+	        border-radius: 9px;
+	    }
+	
+	    .scrap-table {
+	        min-width: 620px;
+	        font-size: 13px;
+	        --bs-table-hover-bg: #f5f9fd;
+	    }
+	
+	    .scrap-table thead th {
+	        background: #e8f2fc;
+	        color: #36546d;
+	        font-weight: 600;
+	        text-align: center;
+	        white-space: nowrap;
+	    }
+	
+	    .scrap-table th,
+	    .scrap-table td {
+	        padding: 12px 10px;
+	        border-color: #e8edf2;
+	        vertical-align: middle;
+	    }
+	
+	    .scrap-table tbody td {
+	        color: #64748b;
+	        text-align: center;
+	    }
+	
+	    .scrap-table tbody td:nth-child(3) {
+	        text-align: left;
+	    }
+	
+	    .scrap-table tbody tr:last-child td {
+	        border-bottom: 0;
+	    }
+	
+	    .scrap-check-col {
+	        width: 42px;
+	    }
+	
+	    .scrap-folder-col {
+	        width: 130px;
+	    }
+	
+	    .scrap-writer-col {
+	        width: 100px;
+	    }
+	
+	    .scrap-date-col {
+	        width: 105px;
+	    }
+	
+	    .scrap-table a:hover {
+	        color: #0284c7 !important;
+	        text-decoration: underline !important;
+	    }
+	
+	    /* 스크랩 목록 폴더 표시 */
+	    .scrap-folder-label {
+	        display: inline-block;
+	        padding: 3px 8px;
+	        background: #f0f5fa;
+	        color: #64748b;
+	        border-radius: 5px;
+	        font-size: 12px;
+	    }
+	
+	    /* 빈 스크랩 보관함 */
+	    .scrap-empty {
+	        display: flex;
+	        flex-direction: column;
+	        align-items: center;
+	        gap: 10px;
+	        padding: 48px 16px;
+	    }
+	
+	    .scrap-empty-icon {
+	        display: grid;
+	        place-items: center;
+	        width: 64px;
+	        height: 64px;
+	        margin-bottom: 4px;
+	        background: #eaf5fd;
+	        color: #63afd7;
+	        border-radius: 50%;
+	    }
+	
+	    .scrap-empty-title {
+	        color: #334b61;
+	        font-size: 16px;
+	        font-weight: 600;
+	    }
+	
+	    .scrap-empty-desc {
+	        color: #8494a5;
+	        font-size: 13px;
+	    }
+	
+	    .scrap-content .scrap-empty-link {
+	        margin-top: 6px;
+	        background: #e0f2fe;
+	        border: 1px solid #c5e3f5;
+	        color: #007fba;
+	        text-decoration: none;
+	    }
+	
+	    /* 페이지네이션 */
+	    .scrap-pagination .page-link {
+	        margin: 0 3px;
+	        color: #64748b;
+	        border: 1px solid #dce6f0;
+	        border-radius: 6px;
+	    }
+	
+	    .scrap-pagination .page-item.active .page-link {
+	        background: #e0f2fe;
+	        border-color: #b8def4;
+	        color: #0284c7;
+	        font-weight: 700;
+	    }
+	
+	    /* 반응형 대응 */
+	    @media (max-width: 768px) {
+	        .scrap-list-body {
+	            padding: 14px;
+	        }
+	
+	        .scrap-search {
+	            width: 100%;
+	        }
+	
+	        .scrap-search-field {
+	            flex: 1;
+	            width: auto;
+	            min-width: 0;
+	        }
+	    }
+	</style>
 </head>
 <body class="bg-light">
 
@@ -27,104 +398,139 @@
     <div th:replace="~{common/myPageSidebar :: sidebar(activeMenu='scrap')}"></div>
 
     <!-- 우측 스크랩 보관함 메인 영역 -->
-    <main class="mypage-content">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="fw-bold mb-0"><i class="bi bi-bookmark-star-fill text-primary me-2"></i>스크랩 보관함</h4>
-            <button type="button" class="btn btn-primary btn-sm" id="addFolderBtn">
-                <i class="bi bi-folder-plus me-1"></i>+ 새 폴더
-            </button>
+    <main class="mypage-content scrap-content">
+
+    <!-- 스크랩 보관함 상단 -->
+    <div class="scrap-heading">
+        <div class="scrap-heading-title">
+            <span class="scrap-heading-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 4h12v16l-6-4-6 4z"/>
+                </svg>
+            </span>
+            <h4>스크랩 보관함</h4>
         </div>
 
-        <!-- 1. 나의 폴더 그리드 -->
-        <div class="row g-3 mb-4">
-            <!-- 전체 스크랩 -->
-            <div class="col-6 col-md-3">
-                <div class="card folder-card active h-100 p-3" data-folder-no="">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <i class="bi bi-collection fs-4 text-primary"></i>
-                        <span class="badge bg-primary rounded-pill" th:text="${summary.totalCount}">0</span>
-                    </div>
-                    <div class="fw-bold">전체 스크랩</div>
-                </div>
-            </div>
-            <!-- 기본 보관함 (folderNo = 0) -->
-            <div class="col-6 col-md-3">
-                <div class="card folder-card h-100 p-3" data-folder-no="0">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <i class="bi bi-folder fs-4 text-secondary"></i>
-                        <span class="badge bg-secondary rounded-pill" th:text="${summary.defaultCount}">0</span>
-                    </div>
-                    <div class="fw-bold">기본 보관함</div>
-                </div>
-            </div>
-            <!-- 사용자 생성 폴더 목록 -->            
-            <div class="col-6 col-md-3" th:each="f : ${summary.folders}">
-			    <div class="card folder-card h-100 p-3" th:data-folder-no="${f.folderNo}">
-			        <div class="d-flex justify-content-between align-items-center mb-2">
-			            <i class="bi bi-folder-fill fs-4 text-warning"></i>
-			            <div class="d-flex align-items-center gap-2">
-			                <span class="badge bg-light text-dark border rounded-pill" th:text="${f.scrapCount}">0</span>
-			                 <button type="button" class="btn btn-link p-0 text-secondary" style="font-size: 0.85rem;" th:data-folder-no="${f.folderNo}" th:data-folder-name="${f.folderName}" 
-			                 		onclick="editFolderName(event, this.dataset.folderNo, this.dataset.folderName)" aria-label="폴더 이름 수정">
-						        <i class="bi bi-pencil"></i>
-						    </button>
-			                <button type="button" class="btn-close" style="font-size: 0.7rem;" th:onclick="|deleteFolder(event, ${f.folderNo})|" aria-label="폴더 삭제"></button>
-			            </div>
-			        </div>
-			        <div class="fw-bold text-truncate" th:text="${f.folderName}">폴더명</div>
-			    </div>
-			</div>
-        </div>
+        <button type="button" class="btn scrap-new-folder" id="addFolderBtn">
+            <span aria-hidden="true">+</span> 새 폴더
+        </button>
+    </div>
 
-        <!-- 2. 하단 스크랩 목록 영역 -->
-        <div class="card shadow-sm border-0 rounded-3">
-            <div class="card-body">
-                <!-- 상단 컨트롤 바 -->
-                <div class="row g-2 align-items-center mb-3">
-                    <div class="col-md-5 d-flex gap-2">
-                        <select class="form-select form-select-sm w-auto" id="targetFolderSelect">
-                            <option value="">이동할 폴더 선택</option>
-                            <option value="0">기본 보관함</option>
-                            <option th:each="f : ${summary.folders}" th:value="${f.folderNo}" th:text="${f.folderName}"></option>
-                        </select>
-                        <button type="button" class="btn btn-outline-primary btn-sm" id="moveScrapBtn">폴더 이동</button>
-                        <button type="button" class="btn btn-outline-danger btn-sm" id="deleteScrapBtn">선택 삭제</button>
-                    </div>
-                    <div class="col-md-7 d-flex justify-content-md-end gap-2">
-                        <input type="text" class="form-control form-control-sm w-50" id="searchKeyword" placeholder="제목 또는 내용 검색">
-                        <button type="button" class="btn btn-dark btn-sm" id="searchBtn">검색</button>
-                        <select class="form-select form-select-sm w-auto" id="sortSelect">
-                            <option value="latest">최신 저장순</option>
-                            <option value="oldest">오래된 순</option>
-                        </select>
-                    </div>
-                </div>
+    <!-- 스크랩 폴더 목록 -->
+    <div class="row g-3 mb-4 scrap-folders">
 
-                <!-- 스크랩 목록 테이블 -->
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th style="width: 40px;"><input type="checkbox" class="form-check-input" id="checkAll"></th>
-                                <th style="width: 130px;">보관 폴더</th>
-                                <th>제목</th>
-                                <th style="width: 110px;">작성자</th>
-                                <th style="width: 110px;">스크랩일</th>
-                            </tr>
-                        </thead>
-                        <tbody id="scrapTableBody">
-                            <tr><td colspan="5" class="text-center py-4 text-muted">불러오는 중...</td></tr>
-                        </tbody>
-                    </table>
+        <!-- 전체 스크랩 -->
+        <div class="col-6 col-md-3">
+            <div class="card folder-card active h-100" data-folder-no="">
+                <div class="folder-top">
+                    <svg class="folder-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="4" y="3" width="16" height="18" rx="2"/>
+                        <path d="M9 3v10l3-2 3 2V3"/>
+                    </svg>
+                    <span class="folder-count" th:text="${summary.totalCount}">0</span>
                 </div>
-
-                <!-- 페이지네이션 -->
-                <nav class="mt-3">
-                    <ul class="pagination pagination-sm justify-content-center mb-0" id="pagination"></ul>
-                </nav>
+                <div class="folder-name">전체 스크랩</div>
             </div>
         </div>
-    </main>
+
+        <!-- 기본 보관함 -->
+        <div class="col-6 col-md-3">
+            <div class="card folder-card h-100" data-folder-no="0">
+                <div class="folder-top">
+                    <svg class="folder-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    </svg>
+                    <span class="folder-count" th:text="${summary.defaultCount}">0</span>
+                </div>
+                <div class="folder-name">기본 보관함</div>
+            </div>
+        </div>
+
+        <!-- 사용자 생성 폴더 -->
+        <div class="col-6 col-md-3" th:each="f : ${summary.folders}">
+            <div class="card folder-card h-100" th:data-folder-no="${f.folderNo}">
+                <div class="folder-top">
+                    <svg class="folder-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    </svg>
+                    <div class="folder-tools">
+                        <span class="folder-count" th:text="${f.scrapCount}">0</span>
+                        <button type="button" class="btn-close scrap-folder-delete" th:onclick="|deleteFolder(event, ${f.folderNo})|" aria-label="폴더 삭제"></button>
+                    </div>
+                </div>
+                <div class="folder-name text-truncate" th:text="${f.folderName}">폴더명</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 스크랩 목록 영역 -->
+    <div class="card scrap-list-card">
+        <div class="card-body scrap-list-body">
+
+            <!-- 스크랩 목록 검색 -->
+            <div class="scrap-list-heading">
+                <h5>스크랩 목록</h5>
+
+                <div class="scrap-search">
+                    <div class="scrap-search-field">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path d="m16 16 4 4"/>
+                        </svg>
+                        <input type="text" class="form-control" id="searchKeyword" placeholder="제목 또는 내용 검색" aria-label="스크랩 검색어">
+                    </div>
+                    <button type="button" class="btn scrap-search-btn" id="searchBtn">검색</button>
+                </div>
+            </div>
+
+            <!-- 스크랩 관리 및 정렬 -->
+            <div class="scrap-toolbar">
+                <div class="scrap-manage">
+                    <select class="form-select" id="targetFolderSelect" aria-label="이동할 폴더">
+                        <option value="">이동할 폴더 선택</option>
+                        <option value="0">기본 보관함</option>
+                        <option th:each="f : ${summary.folders}" th:value="${f.folderNo}" th:text="${f.folderName}"></option>
+                    </select>
+
+                    <button type="button" class="btn scrap-move-btn" id="moveScrapBtn">폴더 이동</button>
+                    <button type="button" class="btn scrap-delete-btn" id="deleteScrapBtn">선택 삭제</button>
+                </div>
+
+                <select class="form-select scrap-sort" id="sortSelect" aria-label="스크랩 정렬">
+                    <option value="latest">최신 저장순</option>
+                    <option value="oldest">오래된 순</option>
+                </select>
+            </div>
+
+            <!-- 스크랩 목록 테이블 -->
+            <div class="table-responsive scrap-table-wrap">
+                <table class="table table-hover align-middle mb-0 scrap-table">
+                    <thead>
+                        <tr>
+                            <th class="scrap-check-col" scope="col">
+                                <input type="checkbox" class="form-check-input" id="checkAll" aria-label="전체 스크랩 선택">
+                            </th>
+                            <th class="scrap-folder-col" scope="col">보관 폴더</th>
+                            <th scope="col">제목</th>
+                            <th class="scrap-writer-col" scope="col">작성자</th>
+                            <th class="scrap-date-col" scope="col">스크랩일</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scrapTableBody">
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">불러오는 중...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 페이지네이션 -->
+            <nav class="scrap-pagination mt-3">
+                <ul class="pagination pagination-sm justify-content-center mb-0" id="pagination"></ul>
+            </nav>
+        </div>
+    </div>
+</main>
 </div>
 
 <script>
@@ -227,34 +633,72 @@
     	// currentState 객체(folderNo, keyword, sort, page)를 URL 쿼리 스트링으로 변환
         const params = new URLSearchParams(currentState);
         const res = await fetch(`/api/member/scrap/list?${params}`);
+
+        if (!res.ok) {
+            document.getElementById('scrapTableBody').innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">스크랩 목록을 불러오지 못했습니다.</td></tr>';
+            renderPagination(1, 0);
+            throw new Error(`스크랩 목록 조회 실패: ${res.status}`);
+        }
+
         const data = await res.json();
 
         const tbody = document.getElementById('scrapTableBody');
      	// 목록을 새로 불러올 때마다 상단 '전체 선택' 체크박스 해제
         document.getElementById('checkAll').checked = false;
-     	// 조회된 스크랩 데이터가 없는 경우 안내 문구 출력
+     	// 스크랩 목록이 비어 있는 경우
         if (!data.list || data.list.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">스크랩한 게시글이 없습니다.</td></tr>';
-        } else {
-        	// 스크랩 목록 배열을 순회하며 테이블 행(<tr>) HTML 문자열 생성 후 삽입
-            tbody.innerHTML = data.list.map(item => `
+            tbody.innerHTML = `
                 <tr>
-                    <td><input type="checkbox" class="form-check-input row-check" value="${item.boardNo}"></td>
-                    <td><span class="badge bg-light text-dark border">${item.folderName}</span></td>
-                    <td><a href="/board/detail?boardNo=${item.boardNo}" class="text-decoration-none text-dark fw-semibold">${item.boardTitle}</a></td>
-                    <td class="text-muted small">${item.writerNickname}</td>
-                    <td class="text-muted small">${item.scrapDate}</td>
+                    <td colspan="5">
+                        <div class="scrap-empty">
+                            <div class="scrap-empty-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M6 4h12v16l-6-4-6 4z"/>
+                                </svg>
+                            </div>
+                            <div class="scrap-empty-title">
+                                ${currentState.keyword ? '검색 결과가 없습니다.' : '아직 스크랩한 게시글이 없어요.'}
+                            </div>
+                            <div class="scrap-empty-desc">
+                                ${currentState.keyword ? '다른 검색어로 다시 검색해 보세요.' : '관심 있는 게시글을 스크랩하고 다시 확인해 보세요.'}
+                            </div>
+                            ${currentState.keyword ? '' : '<a class="btn scrap-empty-link" href="/board/page">게시판 둘러보기 →</a>'}
+                        </div>
+                    </td>
                 </tr>
-            `).join('');
+            `;
+            renderPagination(1, 0);
+            return;
         }
-        // 응답받은 페이지 정보로 하단 페이지네이션 UI 렌더링
+        // 스크랩 게시글 목록 출력
+        tbody.replaceChildren();
+        data.list.forEach(item => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="checkbox" class="form-check-input row-check" aria-label="스크랩 선택"></td>
+                <td><span class="scrap-folder-label"></span></td>
+                <td><a class="text-decoration-none text-dark fw-semibold"></a></td>
+                <td class="text-muted small"></td>
+                <td class="text-muted small"></td>
+            `;
+            row.querySelector('.row-check').value = item.boardNo;
+            row.querySelector('.scrap-folder-label').textContent = item.folderName;
+            const link = row.querySelector('a');
+            link.href = `/board/detail?boardNo=${encodeURIComponent(item.boardNo)}`;
+            link.textContent = item.boardTitle;
+            row.cells[3].textContent = item.writerNickname;
+            row.cells[4].textContent = item.scrapDate;
+            tbody.appendChild(row);
+        });
+        // 페이지네이션 출력
         renderPagination(data.currentPage, data.totalPages);
     }
     
 	// 현재 페이지(current)와 전체 페이지 수(total)를 기반으로 페이지네이션 버튼 생성
     function renderPagination(current, total) {
-        const ul = document.getElementById('pagination');
-        let html = '';
+	    const ul = document.getElementById('pagination');
+	    ul.parentElement.hidden = total === 0;
+	    let html = '';
         // 1페이지부터 마지막 페이지까지 반복하며 버튼 HTML 생성 (현재 페이지는 active 클래스 적용)
         for (let i = 1; i <= total; i++) {
             html += `<li class="page-item ${i === current ? 'active' : ''}">
@@ -286,42 +730,6 @@
         .catch(err => {
             console.error(err);
             alert('폴더 삭제 중 오류가 발생했습니다.');
-        });
-    }
-    
- 	// 폴더 이름 수정
-    function editFolderName(event, folderNo, currentName) {
-        event.stopPropagation(); 												// 상위 폴더 카드의 클릭(폴더 필터링) 이벤트로 전파되는 것을 방지
-
-     	// 브라우저 입력창(prompt)을 띄워 기존 폴더명을 기본값으로 보여주고 새 이름을 입력받음
-        const newName = prompt('새 폴더 이름을 입력해 주세요.', currentName);
-        if (newName === null) return; 											// 사용자가 '취소' 버튼을 누르면 함수 종료
-		
-    	// 입력값의 앞뒤 공백을 제거한 뒤 유효성 검사
-        const trimmedName = newName.trim();
-        if (!trimmedName) {
-            alert('폴더 이름을 입력해 주세요.');										// 빈 값이나 공백만 입력한 경우 경고 후 종료
-            return;
-        }
-        if (trimmedName === currentName) return; 								// 기존 이름과 동일하면 불필요한 서버 요청 생략
-    	// 서버의 폴더 이름 수정 API로 PATCH 비동기 요청 전송
-        fetch(`/api/member/scrap/folders/${folderNo}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ folderName: trimmedName })					// 새 폴더명을 JSON 문자열로 변환해 전달
-        })
-        .then(async res => {
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.message || '폴더 이름 수정 실패');		// 200번대 응답이 아니면 에러 발생
-            return data;
-        })
-        .then(data => {
-            alert(data.message);												// 수정 완료 안내 메시지 출력
-            location.reload();													// 변경된 폴더명을 화면에 반영하기 위해 페이지 새로고침
-        })	
-        .catch(err => {
-            console.error(err);													// 콘솔에 에러 상세 내용 기록
-            alert(err.message);													// 사용자에게 실패 사유 알림
         });
     }
 </script>
