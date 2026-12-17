@@ -117,4 +117,25 @@ public class ScrapController {
         // 삭제 완료 안내 메시지를 JSON 형태로 반환 (200 OK)
         return ResponseEntity.ok(Map.of("message", "폴더가 삭제되었습니다. 내부 게시글은 기본 보관함으로 이동됩니다."));
     }
+    
+    // 스크랩 폴더 이름 수정 API (PATCH /api/member/scrap/folders/{folderNo})
+    @PatchMapping("/api/member/scrap/folders/{folderNo}")
+    @ResponseBody
+    public ResponseEntity<?> updateFolderName(
+            @PathVariable("folderNo") int folderNo,												// URL 경로에서 수정할 폴더 번호 추출
+            @RequestBody Map<String, String> body,												// 요청 JSON 본문에서 새 폴더명 수신
+            @SessionAttribute(value = "loginUser", required = false) Member loginUser) {		// 세션에서 현재 로그인한 회원 정보 조회
+    	
+    	// 비로그인 상태일 경우 401(Unauthorized) 응답 반환
+        if (loginUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        // 입력받은 폴더명이 null이거나 공백만 있는 경우 400(Bad Request) 응답 반환
+        String folderName = body.get("folderName");
+        if (folderName == null || folderName.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "변경할 폴더명을 입력해 주세요."));
+        }
+        // 앞뒤 공백을 제거한 새 폴더명으로 DB 업데이트 실행
+        scrapService.updateFolderName(loginUser.getMemberId(), folderNo, folderName.trim());
+        // 수정 완료 메시지 및 200(OK) 응답 반환
+        return ResponseEntity.ok(Map.of("message", "폴더 이름이 수정되었습니다."));
+    }
 }

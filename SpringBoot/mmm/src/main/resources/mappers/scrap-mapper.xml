@@ -165,5 +165,13 @@
 	    WHERE MEMBER_NO = (SELECT MEMBER_NO FROM MEMBER WHERE MEMBER_ID = #{memberId})
 	      AND FOLDER_NO = #{folderNo}
 	</delete>
+	
+	<!-- 사용자 폴더 이름 수정 -->
+	<update id="updateFolderName">
+	    UPDATE SCRAP_FOLDER
+	    SET FOLDER_NAME = #{folderName}
+	    WHERE MEMBER_NO = (SELECT MEMBER_NO FROM MEMBER WHERE MEMBER_ID = #{memberId})
+	      AND FOLDER_NO = #{folderNo}
+	</update>
 
 </mapper>

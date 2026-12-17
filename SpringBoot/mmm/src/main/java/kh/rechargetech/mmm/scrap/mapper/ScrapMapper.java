@@ -45,4 +45,7 @@ public interface ScrapMapper {
 
     // 스크랩 폴더 삭제
     int deleteFolder(@Param("memberId") String memberId, @Param("folderNo") int folderNo);
+    
+    // 스크랩 폴더명 수정
+    int updateFolderName(@Param("memberId") String memberId, @Param("folderNo") int folderNo, @Param("folderName") String folderName);
 }

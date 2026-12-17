@@ -128,4 +128,10 @@ public class ScrapService {
     	// 2단계: 빈 스크랩 폴더 삭제
     	scrapMapper.deleteFolder(memberId, folderNo);
     }
+    
+    // 폴더 이름 수정
+    @Transactional
+    public void updateFolderName(String memberId, int folderNo, String folderName) {
+        scrapMapper.updateFolderName(memberId, folderNo, folderName);
+    }
 }

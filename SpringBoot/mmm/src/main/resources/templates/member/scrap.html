@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/myPage.css}">
     <link rel="stylesheet" th:href="@{/css/header.css}">
 	<link rel="stylesheet" th:href="@{/css/common.css}">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         .mypage-layout { display: flex; gap: 24px; max-width: 1200px; margin: 30px auto; padding: 0 20px; }
         .mypage-content { flex: 1; min-width: 0; }
@@ -63,6 +64,10 @@
 			            <i class="bi bi-folder-fill fs-4 text-warning"></i>
 			            <div class="d-flex align-items-center gap-2">
 			                <span class="badge bg-light text-dark border rounded-pill" th:text="${f.scrapCount}">0</span>
+			                 <button type="button" class="btn btn-link p-0 text-secondary" style="font-size: 0.85rem;" th:data-folder-no="${f.folderNo}" th:data-folder-name="${f.folderName}" 
+			                 		onclick="editFolderName(event, this.dataset.folderNo, this.dataset.folderName)" aria-label="폴더 이름 수정">
+						        <i class="bi bi-pencil"></i>
+						    </button>
 			                <button type="button" class="btn-close" style="font-size: 0.7rem;" th:onclick="|deleteFolder(event, ${f.folderNo})|" aria-label="폴더 삭제"></button>
 			            </div>
 			        </div>
@@ -281,6 +286,42 @@
         .catch(err => {
             console.error(err);
             alert('폴더 삭제 중 오류가 발생했습니다.');
+        });
+    }
+    
+ 	// 폴더 이름 수정
+    function editFolderName(event, folderNo, currentName) {
+        event.stopPropagation(); 												// 상위 폴더 카드의 클릭(폴더 필터링) 이벤트로 전파되는 것을 방지
+
+     	// 브라우저 입력창(prompt)을 띄워 기존 폴더명을 기본값으로 보여주고 새 이름을 입력받음
+        const newName = prompt('새 폴더 이름을 입력해 주세요.', currentName);
+        if (newName === null) return; 											// 사용자가 '취소' 버튼을 누르면 함수 종료
+		
+    	// 입력값의 앞뒤 공백을 제거한 뒤 유효성 검사
+        const trimmedName = newName.trim();
+        if (!trimmedName) {
+            alert('폴더 이름을 입력해 주세요.');										// 빈 값이나 공백만 입력한 경우 경고 후 종료
+            return;
+        }
+        if (trimmedName === currentName) return; 								// 기존 이름과 동일하면 불필요한 서버 요청 생략
+    	// 서버의 폴더 이름 수정 API로 PATCH 비동기 요청 전송
+        fetch(`/api/member/scrap/folders/${folderNo}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ folderName: trimmedName })					// 새 폴더명을 JSON 문자열로 변환해 전달
+        })
+        .then(async res => {
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || '폴더 이름 수정 실패');		// 200번대 응답이 아니면 에러 발생
+            return data;
+        })
+        .then(data => {
+            alert(data.message);												// 수정 완료 안내 메시지 출력
+            location.reload();													// 변경된 폴더명을 화면에 반영하기 위해 페이지 새로고침
+        })	
+        .catch(err => {
+            console.error(err);													// 콘솔에 에러 상세 내용 기록
+            alert(err.message);													// 사용자에게 실패 사유 알림
         });
     }
 </script>
