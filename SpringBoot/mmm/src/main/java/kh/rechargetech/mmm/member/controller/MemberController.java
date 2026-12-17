@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,6 +24,7 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.HttpSession;
 import kh.rechargetech.mmm.member.model.vo.Member;
+import kh.rechargetech.mmm.member.model.vo.MemberProfileVO;
 import kh.rechargetech.mmm.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 
@@ -566,4 +568,13 @@ public class MemberController {
         return ResponseEntity.ok(result);
     }
    
+    @GetMapping("/profile")
+    @ResponseBody
+    public ResponseEntity<MemberProfileVO> getMemberProfile(@RequestParam("memberNo") int memberNo) {
+        MemberProfileVO profile = memberService.getMemberProfile(memberNo);
+        if (profile == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(profile);
+    }
 }

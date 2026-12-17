@@ -518,6 +518,11 @@
         list.addEventListener('click', e => {
             const selected = e.target.closest('.msg-thread');
             if (!selected || sendingReply || deletingMsg || exitingChat || blockingChat) return;
+			
+			const avatar = selected.querySelector('.msg-avatar');
+			const chatAvatar = $('msg-chat-avatar');
+			const chatName = $('msg-chat-name');
+			
             reply.value = '';
 			// 채팅방 이동 시 선택한 첨부파일 초기화
 			clearAttachment('msg-reply');
@@ -526,11 +531,24 @@
                 thread.classList.toggle('is-selected', active);
                 thread.setAttribute('aria-pressed', String(active));
             });
-            const avatar = selected.querySelector('.msg-avatar');
             $('msg-chat-name').textContent = selected.querySelector('strong').textContent;
             $('msg-chat-avatar').className = avatar.className;
             setAvatar($('msg-chat-avatar'), avatar.querySelector('img')?.getAttribute('src'));
             // 선택한 채팅방의 실제 대화 조회
+			
+			// 여기부터 추가 : memberNo 연결 및 프로필 모달 활성화
+			const targetMemberNo = selected.dataset.memberNo;
+
+			if (targetMemberNo) {
+			    chatAvatar.dataset.memberNo = targetMemberNo;
+			    chatName.dataset.memberNo = targetMemberNo;
+
+			    chatAvatar.classList.add('js-user-profile');
+			    chatName.classList.add('js-user-profile');
+			    chatAvatar.style.cursor = 'pointer';
+			    chatName.style.cursor = 'pointer';
+			}
+			
             loadChatDetail(selected);
         });
         // 채팅방 목록 검색
