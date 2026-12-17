@@ -21,6 +21,7 @@ import kh.rechargetech.mmm.attachment.model.vo.Attachment;
 import kh.rechargetech.mmm.attachment.service.AttachmentService;
 import kh.rechargetech.mmm.member.mapper.MemberMapper;
 import kh.rechargetech.mmm.member.model.vo.Member;
+import kh.rechargetech.mmm.member.model.vo.MemberProfileVO;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -216,8 +217,7 @@ public class MemberService {
 	    params.put("profile", profile);
 	    return memberMapper.updateProfileBio(params);
 	}
-	
-
-
-	
+    public MemberProfileVO getMemberProfile(int memberNo) {
+        return memberMapper.getMemberProfile(memberNo);
+    }
 }

@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import kh.rechargetech.mmm.member.model.vo.Member;
+import kh.rechargetech.mmm.member.model.vo.MemberProfileVO;
 
 @Mapper
 public interface MemberMapper {
@@ -66,4 +67,7 @@ public interface MemberMapper {
 	
 	// 내정보조회 삭제 대상 게시글 확인 / 첨부파일 삭제로 추가
 	List<Integer> selectMyBoardNosForDelete(Map<String, Object> params);
+	
+	// 프로필 조회
+    MemberProfileVO getMemberProfile(int memberNo);
 }

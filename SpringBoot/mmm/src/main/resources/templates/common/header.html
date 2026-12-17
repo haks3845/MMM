@@ -51,6 +51,10 @@
 			</div>
 		</div>
 	</header>
+	
+	<link rel="stylesheet" th:href="@{/css/profileModal.css}">
+	<div th:replace="~{common/profileModal :: userProfileModal}"></div>
+    <script th:src="@{/js/common/userProfile.js}"></script>
 
 	<!-- 드롭다운 토글 및 외부 클릭 닫기 스크립트 -->
 	<script>
