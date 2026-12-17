@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. 기존 FAQ 아코디언 동작
+    // 1. FAQ 아코디언 동작
     document.querySelectorAll('.faq-question').forEach(btn => {
         btn.addEventListener('click', () => {
             const currentItem = btn.parentElement;
@@ -9,17 +9,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    const openBtn = document.getElementById('btnOpenLiveChat');
-    if (!openBtn) return;
+    const liveChatSection = document.getElementById('liveChatSection');
+    if (!liveChatSection) return;
 
-    const isLoggedIn = openBtn.dataset.loggedIn === 'true';
-    const isAdmin = openBtn.dataset.isAdmin === 'Y';
+    const isLoggedIn = liveChatSection.dataset.loggedIn === 'true';
+    const isAdmin = liveChatSection.dataset.isAdmin === 'Y';
     let selectedCategory = 'DR·절전 참여';
     let ws = null;
     let typingTimer = null;
 
-    // 2. [실시간 상담사 연결] 버튼 클릭
-    openBtn.addEventListener('click', () => {
+    // ★ 관리자로 접속한 경우 페이지 로드 즉시 WebSocket 연결 (버튼 클릭 불필요)
+    if (isLoggedIn && isAdmin) {
+        connectWebSocket();
+    }
+
+    // 일반 회원: [실시간 상담사 연결] 버튼 클릭 시 상담창 오픈
+    const openBtn = document.getElementById('btnOpenLiveChat');
+    openBtn?.addEventListener('click', () => {
         if (!isLoggedIn) {
             alert('로그인 후 실시간 상담을 이용하실 수 있습니다.');
             location.href = '/member/login';
@@ -27,13 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         document.getElementById('supportContactBanner').style.display = 'none';
-        document.getElementById('liveChatSection').style.display = 'block';
-
-        if (isAdmin) {
-            document.getElementById('adminQueueView').style.display = 'block';
-        } else {
-            document.getElementById('clientSetupView').style.display = 'block';
-        }
+        liveChatSection.style.display = 'block';
+        document.getElementById('clientSetupView').style.display = 'block';
 
         connectWebSocket();
     });

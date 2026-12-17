@@ -16,13 +16,20 @@
 	<main class="support-container page-animation">
 		<!-- 상단 타이틀 -->
 		<section class="support-header">
-			<span class="support-eyebrow">CUSTOMER CENTER</span>
-			<h1>FAQ</h1>
-			<p>RECHARGETECH 이용 중 자주 묻는 질문을 모았습니다.</p>
+			<th:block th:if="${session.loginUser == null or session.loginUser.isAdmin != 'Y'}">
+				<span class="support-eyebrow">CUSTOMER CENTER</span>
+				<h1>FAQ</h1>
+				<p>RECHARGETECH 이용 중 자주 묻는 질문을 모았습니다.</p>
+			</th:block>
+			<th:block th:if="${session.loginUser != null and session.loginUser.isAdmin == 'Y'}">
+				<span class="support-eyebrow">ADMIN SUPPORT</span>
+				<h1>실시간 고객 상담</h1>
+				<p>접수된 실시간 상담 대기열을 확인하고 1:1 응대를 진행합니다.</p>
+			</th:block>
 		</section>
 
 		<!-- FAQ 아코디언 리스트 (8개 고정) -->
-		<section class="faq-section">
+		<section class="faq-section" th:if="${session.loginUser == null or session.loginUser.isAdmin != 'Y'}">
 			<div class="faq-list">
 				<!-- Q1 -->
 				<div class="faq-item">
@@ -137,7 +144,7 @@
 		</section>
 
 		<!-- 하단 1:1 상담사 연결 배너 -->
-		<section class="support-contact-box" id="supportContactBanner">
+		<section class="support-contact-box" id="supportContactBanner" th:if="${session.loginUser == null or session.loginUser.isAdmin != 'Y'}">
 			<div>
 				<h3>원하시는 답변을 찾지 못하셨나요?</h3>
 				<p>실시간 상담사 연결을 통해 궁금한 점을 바로 해결해 보세요.</p>
@@ -147,7 +154,8 @@
 		</section>
 
 		<!-- 실시간 WebSocket 상담창 (초기 숨김, 이미지와 동일한 디자인 톤) -->
-		<section class="live-chat-shell" id="liveChatSection" style="display: none;">
+		<section class="live-chat-shell" id="liveChatSection" th:data-logged-in="${session.loginUser != null}" th:data-is-admin="${session.loginUser != null ? session.loginUser.isAdmin : 'N'}"
+			th:style="${session.loginUser != null and session.loginUser.isAdmin == 'Y'} ? 'display: block;' : 'display: none;'">
 
 			<!-- ① 일반 회원 전용: 상담 유형 선택 & 대기 화면 -->
 			<div class="chat-setup-view" id="clientSetupView" style="display: none;">
@@ -166,7 +174,7 @@
 			</div>
 
 			<!-- ② 관리자(상담사) 전용: 실시간 상담 대기열 -->
-			<div class="admin-queue-view" id="adminQueueView" style="display: none;">
+			<div class="admin-queue-view" id="adminQueueView" th:style="${session.loginUser != null and session.loginUser.isAdmin == 'Y'} ? 'display: block;' : 'display: none;'">
 				<div class="queue-header">
 					<h3>
 						실시간 상담 대기열 <span class="queue-badge" id="queueCountBadge">0</span>
