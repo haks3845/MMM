@@ -94,23 +94,23 @@ public class DrNoticeScheduler {
                         Board board = new Board();
                         board.setBoardTitle(title);
                         board.setBoardCon(content);
-                        board.setBoardType(2); 											// 공지/DR알람 게시판 번호 확인 필요
-                        board.setMemberNo(154);  										// 관리자 회원 번호 확인 필요
-                                         
-                        boardMapper.insertBoard(board);
+                        board.setBoardType(2);											// 공지/DR알람 게시판 번호 확인 필요
+                        board.setMemberNo(154);											// 관리자 회원 번호 확인 필요
+
+                        // 1. "20261124" 형태의 문자열을 날짜(Date)로 변환하여 세팅
+                        java.time.LocalDate localDate = java.time.LocalDate.parse(
+                            date, java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd")
+                        );
+                        board.setBoardDate(java.sql.Date.valueOf(localDate));
+
+                        // 2. 기존 insertBoard 대신 새로 만든 insertDrBoard 호출
+                        boardMapper.insertDrBoard(board);
                         System.out.println("[국민DR 자동 등록 완료] " + title);
                     }
+            
                 }
             }
-//            if (items.isArray()) {
-//                for (JsonNode item : items) {
-//                    System.out.printf("발령일자: %s | 시간: %s ~ %s (감축시간: %s)%n",
-//                            item.path("date").asString(""),
-//                            item.path("startTm").asString(""),
-//                            item.path("endTm").asString(""),
-//                            item.path("duration").asString(""));
-//                }
-//            }
+
             System.out.println("==============================================");
 
         } catch (Exception e) {
