@@ -215,7 +215,7 @@
 							<div class="stat-box">
 								<span class="stat-icon">🔖</span>
 								<span class="stat-label">스크랩</span>
-								<strong class="stat-num">0</strong>
+								<strong class="stat-num" id="topScrapCount" th:text="${scrapCount ?: 0}">0</strong>
 							</div>
 							<div class="stat-box" onclick="location.href='/msg/list'" style="cursor: pointer;">
 								<span class="stat-icon">✉️</span>

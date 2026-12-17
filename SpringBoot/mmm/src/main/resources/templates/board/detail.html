@@ -678,9 +678,19 @@
 				</th:block>
 				<div class="article-actions">
 					<a class="btn" th:href="${board.boardType == 1 or board.boardType == 2} ? @{/notice/page} : @{/board/page}">&lt; 목록으로</a>
+					
+					<!-- 스크랩 버튼 -->
+				    <button type="button" id="scrapBtn" class="btn"
+				            th:classappend="${isScrapped} ? 'btn-scrapped' : ''"
+				            th:data-board-no="${board.boardNo}"
+				            style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+				        <span id="scrapIcon" th:text="${isScrapped} ? '🔖' : '📑'">📑</span>
+				        <span id="scrapText" th:text="${isScrapped} ? '스크랩됨' : '스크랩'">스크랩</span>
+				        <strong id="scrapCount" th:text="${scrapCount ?: 0}">0</strong>
+				    </button>
+					
 					<div class="actions">
 						<!-- 본인이 작성한 일반 게시글에서만 수정 / 삭제 버튼 표시 -->
-						<!-- <a class="btn btn-outline" th:if="${isNotice and session.loginUser != null and session.loginUser.isAdmin == 'Y'}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a> -->
 						<a class="btn btn-outline" th:if="${board.boardType != 1 and board.boardType != 2 and owner == true}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a>
 						<form class="inline-form" method="post" th:if="${board.boardType != 1 and board.boardType != 2 and owner == true}" th:action="@{/board/delete}" data-confirm="게시글을 삭제하시겠습니까?">
 							<input type="hidden" name="boardNo" th:value="${board.boardNo}">
@@ -862,7 +872,6 @@
 	</th:block>
 
 	<!-- 삭제 요청 전 확인 -->
-	<!-- 삭제 요청 전 확인 -->
 	<script>
 		document.addEventListener('submit', async function (event) {
 			const message = event.target.dataset.confirm;
@@ -975,6 +984,37 @@
 			}
 		}
 	</script>
+	
+	<script>
+	document.getElementById('scrapBtn')?.addEventListener('click', async function() {
+	    const boardNo = this.dataset.boardNo;
+	
+	    try {
+	        const response = await fetch(`/api/board/${boardNo}/scrap`, {
+	            method: 'POST',
+	            headers: { 'Content-Type': 'application/json' }
+	        });
+	
+	        if (response.status === 401) {
+	            alert('로그인이 필요한 서비스입니다.');
+	            return;
+	        }
+	        if (!response.ok) {
+	            alert('스크랩 처리 중 오류가 발생했습니다.');
+	            return;
+	        }
+	
+	        const data = await response.json();
+	        document.getElementById('scrapCount').textContent = data.scrapCount;
+	        document.getElementById('scrapIcon').textContent = data.scrapped ? '🔖' : '📑';
+	        document.getElementById('scrapText').textContent = data.scrapped ? '스크랩됨' : '스크랩';
+	        this.classList.toggle('btn-scrapped', data.scrapped);
+	    } catch (error) {
+	        console.error('스크랩 오류:', error);
+	    }
+	});
+	</script>
+	
 </body>
 
 </html>

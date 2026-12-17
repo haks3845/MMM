@@ -26,6 +26,7 @@ import jakarta.servlet.http.HttpSession;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import kh.rechargetech.mmm.member.model.vo.MemberProfileVO;
 import kh.rechargetech.mmm.member.service.MemberService;
+import kh.rechargetech.mmm.scrap.service.ScrapService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -36,7 +37,6 @@ public class MemberController {
    	private final MemberService memberService;
 	private final BCryptPasswordEncoder bcrypt;
 	private final JavaMailSender mailSender;
-
     
 	//로그인
     @PostMapping("/login")	

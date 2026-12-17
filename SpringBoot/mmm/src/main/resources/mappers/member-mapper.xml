@@ -209,7 +209,7 @@
 	           UPDATE_DATE = SYSDATE
 	     WHERE MEMBER_ID = #{memberId}
 	</update>
-	
+		
 	<select id="getMemberProfile" parameterType="int" resultType="kh.rechargetech.mmm.member.model.vo.MemberProfileVO">
 	    SELECT 
 	        M.MEMBER_NO,

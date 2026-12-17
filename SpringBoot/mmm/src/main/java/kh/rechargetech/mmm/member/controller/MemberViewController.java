@@ -1,15 +1,16 @@
 package kh.rechargetech.mmm.member.controller;
 
+import java.util.Map;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.servlet.http.HttpSession;
 import kh.rechargetech.mmm.member.model.vo.Member;
 import kh.rechargetech.mmm.member.service.MemberService;
+import kh.rechargetech.mmm.scrap.service.ScrapService;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -18,7 +19,8 @@ import lombok.RequiredArgsConstructor;
 public class MemberViewController {
 
 	private final MemberService memberService;
-
+	private final ScrapService scrapService;
+	
 	// 회원가입 화면
 	@GetMapping("/signup")
 	public String signupPage() {
@@ -44,6 +46,11 @@ public class MemberViewController {
 			model.addAttribute("btnUrl", "/member/login");
 			return "error/error";
 		}
+		
+		// 마이페이지 메서드 내부에 추가
+		Map<String, Object> scrapSummary = scrapService.getFolderSummary(loginUser.getMemberId());
+		model.addAttribute("scrapCount", scrapSummary.get("totalCount"));
+		
 		return "member/myPage";
 	}
 

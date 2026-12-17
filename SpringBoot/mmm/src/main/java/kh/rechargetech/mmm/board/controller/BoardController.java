@@ -18,12 +18,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import kh.rechargetech.mmm.attachment.exception.AttachmentException;
+import kh.rechargetech.mmm.attachment.service.AttachmentService;
 import kh.rechargetech.mmm.board.model.vo.Board;
 import kh.rechargetech.mmm.board.model.vo.Reply;
 import kh.rechargetech.mmm.board.service.BoardService;
 import kh.rechargetech.mmm.board.service.ReplyService;
 import kh.rechargetech.mmm.member.model.vo.Member;
-import kh.rechargetech.mmm.attachment.service.AttachmentService;
+import kh.rechargetech.mmm.scrap.service.ScrapService;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -33,7 +34,8 @@ public class BoardController {
 	private final BoardService boardService;
 	private final ReplyService replyService;
 	private final AttachmentService attachmentService;
-
+	private final ScrapService scrapService;
+	
 	// 게시글
 	// 게시글 목록 조회 / REQ-BRD-001
 	@GetMapping("/list")
@@ -112,6 +114,16 @@ public class BoardController {
 		model.addAttribute("isNotice", isNotice);
 		// 인기 게시글 조회
 		addPopularBoardList(model);
+				
+		boolean isScrapped = false;
+		if (loginUser != null) {
+		    isScrapped = scrapService.isScrapped(loginUser.getMemberId(), boardNo);
+		}
+		int scrapCount = scrapService.getBoardScrapCount(boardNo);
+
+		model.addAttribute("isScrapped", isScrapped);
+		model.addAttribute("scrapCount", scrapCount);
+		
 		return "board/detail";
 	}
 
