@@ -28,7 +28,7 @@ public class DrNoticeScheduler {
     private String serviceKey;
 
     // 스케줄러 ON/OFF 상태 스위치 (기본값: false = OFF 상태로 시작, 원하면 true로 변경)
-    private final AtomicBoolean isRunning = new AtomicBoolean(false);
+    private final AtomicBoolean isRunning = new AtomicBoolean(true);
 
     // 외부(Controller)에서 현재 상태 조회용
     public boolean isRunning() {
@@ -42,7 +42,7 @@ public class DrNoticeScheduler {
     }
 
     // 테스트용 10초 주기 (테스트 끝나면 15분으로 고치도록 15분인 이유도 생각해보도록)
-    @Scheduled(fixedDelay = 10000)
+    @Scheduled(fixedDelay = 900000)
     public void testFetchDrSchedule() {
         // 1. 스위치가 꺼져 있으면 트래픽 쓰지 않고 바로 리턴
         if (!isRunning.get()) {
