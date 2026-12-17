@@ -9,62 +9,37 @@
     <link rel="stylesheet" th:href="@{/css/header.css}">
 	<link rel="stylesheet" th:href="@{/css/common.css}">
     <style>
-	    /* 마이페이지 레이아웃 */
-	    .mypage-layout {
-	        display: flex;
-	        gap: 24px;
-	        max-width: 1200px;
-	        margin: 30px auto;
-	        padding: 0 20px;
-	    }
-	
-	    .mypage-content {
-	        flex: 1;
-	        min-width: 0;
-	    }
+	    /* 스크랩 본문 레이아웃 */
+		.mypage-content {
+		    flex: 1;
+		    min-width: 0;
+		    width: 100%;
+		}
 	
 	    /* 스크랩 보관함 공통 정렬 */
-	    .scrap-heading,
-	    .scrap-heading-title,
-	    .folder-top,
-	    .folder-tools,
-	    .scrap-list-heading,
-	    .scrap-search,
-	    .scrap-toolbar,
-	    .scrap-manage {
-	        display: flex;
-	        align-items: center;
-	        gap: 10px;
-	    }
+		.scrap-heading,
+		.folder-top,
+		.folder-tools,
+		.scrap-list-heading,
+		.scrap-search,
+		.scrap-toolbar,
+		.scrap-manage {
+		    display: flex;
+		    align-items: center;
+		    gap: 10px;
+		}
+		
+		.folder-top,
+		.scrap-list-heading,
+		.scrap-toolbar {
+		    justify-content: space-between;
+		}
 	
-	    .scrap-heading,
-	    .folder-top,
-	    .scrap-list-heading,
-	    .scrap-toolbar {
-	        justify-content: space-between;
-	    }
-	
-	    /* 상단 제목 */
-	    .scrap-heading {
-	        margin-bottom: 20px;
-	    }
-	
-	    .scrap-heading-title h4 {
-	        margin: 0;
-	        color: #142e45;
-	        font-size: 23px;
-	        font-weight: 700;
-	    }
-	
-	    .scrap-heading-icon {
-	        display: grid;
-	        place-items: center;
-	        width: 44px;
-	        height: 44px;
-	        background: #def0fc;
-	        color: #0284c7;
-	        border-radius: 10px;
-	    }
+	    /* 새 폴더 버튼 영역 */
+		.scrap-heading {
+		    justify-content: flex-end;
+		    margin: 12px 0 16px;
+		}
 	
 	    /* 공통 버튼 */
 	    .scrap-content .btn {
@@ -147,12 +122,13 @@
 	    }
 	
 	    /* 스크랩 목록 카드 */
-	    .scrap-list-card {
-	        background: #ffffff;
-	        border: 1px solid #dce6f0;
-	        border-radius: 14px;
-	        box-shadow: 0 4px 20px #355a840b;
-	    }
+	   .scrap-list-card {
+		    background: #ffffff;
+		    border: 1px solid #dce6f0;
+		    border-radius: 14px;
+		    box-shadow: 0 4px 20px #355a840b;
+		    padding: 0;
+		}
 	
 	    .scrap-list-body {
 	        padding: 22px;
@@ -393,28 +369,22 @@
 <!-- 상단 헤더 -->
 <div th:replace="~{common/header :: header}"></div>
 
-<div class="mypage-layout">
+<div class="page-wrapper mypage-layout page-animation">
     <!-- 왼쪽 마이페이지 사이드바 ('scrap' 메뉴 활성화) -->
     <div th:replace="~{common/myPageSidebar :: sidebar(activeMenu='scrap')}"></div>
 
     <!-- 우측 스크랩 보관함 메인 영역 -->
     <main class="mypage-content scrap-content">
 
-    <!-- 스크랩 보관함 상단 -->
-    <div class="scrap-heading">
-        <div class="scrap-heading-title">
-            <span class="scrap-heading-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M6 4h12v16l-6-4-6 4z"/>
-                </svg>
-            </span>
-            <h4>스크랩 보관함</h4>
-        </div>
-
-        <button type="button" class="btn scrap-new-folder" id="addFolderBtn">
-            <span aria-hidden="true">+</span> 새 폴더
-        </button>
-    </div>
+    <!-- 스크랩 보관함 배너 -->
+	<th:block th:replace="~{common/landscapeBanner :: heroBanner('MY PAGE / SCRAP', '스크랩 보관함', '관심 있는 게시글을 저장하고 폴더별로 관리할 수 있습니다.', 'scrap')}"></th:block>
+	
+	<!-- 새 폴더 생성 -->
+	<div class="scrap-heading">
+	    <button type="button" class="btn scrap-new-folder" id="addFolderBtn">
+	        <span aria-hidden="true">+</span> 새 폴더
+	    </button>
+	</div>
 
     <!-- 스크랩 폴더 목록 -->
     <div class="row g-3 mb-4 scrap-folders">
@@ -534,7 +504,18 @@
 </div>
 
 <script>
-	//현재 스크랩 목록의 조회 조건(선택된 폴더, 검색어, 정렬 기준, 현재 페이지) 상태 관리 객체
+    // 뒤로가기 및 앞으로가기 시 페이지 전환 애니메이션 재실행
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            document.querySelectorAll('.page-animation').forEach(element => {
+                element.classList.remove('page-animation');
+                void element.offsetWidth;
+                element.classList.add('page-animation');
+            });
+        }
+    });
+
+    //현재 스크랩 목록의 조회 조건(선택된 폴더, 검색어, 정렬 기준, 현재 페이지) 상태 관리 객체
     let currentState = { folderNo: '', keyword: '', sort: 'latest', page: 1 };
  	// HTML 문서 로딩이 완료되면 이벤트 리스너 등록 및 초기 데이터 호출
     document.addEventListener('DOMContentLoaded', () => {
