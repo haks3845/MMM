@@ -99,6 +99,7 @@
 	    SELECT 
 	        B.BOARD_NO AS "boardNo",
 	        B.BOARD_TYPE AS "boardType",
+	        B.BOARD_CATEGORY AS "boardCategory",
 	        B.BOARD_TITLE AS "boardTitle",
 	        B.BOARD_COUNT AS "boardCount",
 	        TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD') AS "boardDate"

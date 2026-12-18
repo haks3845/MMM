@@ -463,6 +463,34 @@ a {
 	margin-right: 8px;
 }
 
+/* 마이페이지 게시글 카테고리 배지 */
+.mypage-board-tag {
+    min-width: 42px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* 자유 게시글 */
+.mypage-tag-free {
+    background: #dff1fc;
+    color: #0075af;
+}
+
+/* 질문 게시글 */
+.mypage-tag-question {
+    background: #fef3c7;
+    color: #a16207;
+}
+
+/* 정보 게시글 */
+.mypage-tag-info {
+    background: #dcfce7;
+    color: #15803d;
+}
+
 .compact-title {
 	font-size: 13px;
 	font-weight: 600;
@@ -474,6 +502,11 @@ a {
 	color: #94a3b8;
 	margin-top: 2px;
 	padding-left: 36px;
+}
+
+/* 작성한 게시글 조회수 정렬 */
+#tab-posts .compact-sub {
+    padding-left: 50px;
 }
 
 .compact-date {

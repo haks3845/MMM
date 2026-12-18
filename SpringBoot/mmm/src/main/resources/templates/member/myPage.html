@@ -528,33 +528,38 @@
 				.catch(err => console.error('회원 요약 오류:', err));
 		}
 
-		// 게시판 종류 별 뱃지
-		const getBoardTypeBadge = (boardType) => {
-			// 값이 없으면 빈 문자열 반환
-			if (!boardType) return '';
-			const type = String(boardType).trim().toUpperCase();
-			// 기본 라벨과 색상 설정 (정의되지 않은 타입 대비)
-			let label = escapeHtml(boardType);
-			let badgeClass = 'text-bg-secondary';
-			// 게시판 타입 번호별 라벨 및 부트스트랩 배지 색상 지정
-			switch (type) {
-				case '1':
-					label = '공지';
-					badgeClass = 'text-bg-danger';
-					break;
-
-				case '2':
-					label = 'DR알림';
-					badgeClass = 'text-bg-primary';
-					break;
-
-				case '3':
-					label = '자유';
-					badgeClass = 'text-bg-success';
-					break;
-			}
-			// 완성된 배지 HTML 요소 반환
-			return `<span class="badge ${badgeClass} me-2" style="font-size: 11px;">${label}</span>`;
+		// 게시판 종류 및 카테고리별 배지
+		const getBoardTypeBadge = (boardType, boardCategory) => {
+		    if (!boardType) return '';
+		    let label = '미분류';
+		    let badgeClass = 'text-bg-secondary';
+		    switch (Number(boardType)) {
+		        case 1:
+		            label = '공지';
+		            badgeClass = 'text-bg-danger';
+		            break;
+		        case 2:
+		            label = 'DR알림';
+		            badgeClass = 'text-bg-primary';
+		            break;
+		        case 3:
+		            switch (Number(boardCategory)) {
+		                case 1:
+		                    label = '자유';
+		                    badgeClass = 'mypage-tag-free';
+		                    break;
+		                case 2:
+		                    label = '질문';
+		                    badgeClass = 'mypage-tag-question';
+		                    break;
+		                case 3:
+		                    label = '정보';
+		                    badgeClass = 'mypage-tag-info';
+		                    break;
+		            }
+		            break;
+		    }
+		    return `<span class="badge mypage-board-tag ${badgeClass} me-2">${label}</span>`;
 		}
 
 		//페이지네이션 적용
@@ -682,15 +687,16 @@
 						const href = postId ? `/board/detail?boardNo=${encodeURIComponent(postId)}&from=mypage` : '#';
 
 						return `
-		          <li class="compact-post-item">
-		            <div class="item-left-group">
-		            <input type="checkbox" class="item-checkbox post-checkbox" value="${postId}">
-		            <div>
-		              <div><span class="tag-green">자유</span><a href="${href}" class="compact-title">${title}</a></div>
-		              <div class="compact-sub">조회수 ${viewCount}</div>
-		            </div>
-		            <span class="compact-date">${createdAt}</span>
-		          </li>`;
+					    <li class="compact-post-item">
+					        <div class="item-left-group">
+					            <input type="checkbox" class="item-checkbox post-checkbox" value="${postId}">
+					            <div>
+					                <div>${getBoardTypeBadge(post.boardType, post.boardCategory)}<a href="${href}" class="compact-title">${title}</a></div>
+					                <div class="compact-sub">조회수 ${viewCount}</div>
+					            </div>
+					        </div>
+					        <span class="compact-date">${createdAt}</span>
+					    </li>`;
 					}).join('');
 					// 7. 하단 페이지네이션 버튼 생성
 					const currentPage = data.currentPage ?? page;
