@@ -173,5 +173,11 @@
 	    WHERE MEMBER_NO = (SELECT MEMBER_NO FROM MEMBER WHERE MEMBER_ID = #{memberId})
 	      AND FOLDER_NO = #{folderNo}
 	</update>
-
+	
+	<!-- 생성한 폴더 개수 조회 -->
+	<select id="countFoldersByMemberId" parameterType="string" resultType="int">
+	    SELECT COUNT(*)
+	    FROM SCRAP_FOLDER
+	    WHERE MEMBER_NO = (SELECT MEMBER_NO FROM MEMBER WHERE MEMBER_ID = #{memberId})
+	</select>
 </mapper>

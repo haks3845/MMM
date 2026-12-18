@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 public class ScrapService {
 
     private final ScrapMapper scrapMapper;
+    private static final int MAX_FOLDER_COUNT = 10; // 최대 생성 개수 상수
 
     // 상단 폴더 목록 및 개수 요약 조회
     public Map<String, Object> getFolderSummary(String memberId) {
@@ -66,8 +67,16 @@ public class ScrapService {
     // 새 스크랩 폴더 생성
     @Transactional
     public void createFolder(String memberId, String folderName) {
-        scrapMapper.insertScrapFolder(memberId, folderName);
+        
+    	int currentCount = scrapMapper.countFoldersByMemberId(memberId);
+        if (currentCount >= 10) { // 상단에 MAX_FOLDER_COUNT 상수를 선언했다면 상수명 사용
+            throw new IllegalStateException("폴더는 최대 10개까지만 생성할 수 있습니다.");
+        }
+    	
+    	scrapMapper.insertScrapFolder(memberId, folderName);
     }
+    
+
     
     // 선택한 스크랩 게시글들의 소속 폴더 일괄 변경
     @Transactional

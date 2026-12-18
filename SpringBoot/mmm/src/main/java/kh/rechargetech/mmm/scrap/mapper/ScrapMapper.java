@@ -48,4 +48,7 @@ public interface ScrapMapper {
     
     // 스크랩 폴더명 수정
     int updateFolderName(@Param("memberId") String memberId, @Param("folderNo") int folderNo, @Param("folderName") String folderName);
+    
+    // 스크랩 폴더 개수 카운트
+    int countFoldersByMemberId(String memberId);
 }

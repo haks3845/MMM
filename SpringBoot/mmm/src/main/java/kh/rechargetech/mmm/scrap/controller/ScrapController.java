@@ -57,8 +57,13 @@ public class ScrapController {
             return ResponseEntity.badRequest().body(Map.of("message", "폴더명을 입력해 주세요."));
         }
         // 앞뒤 공백을 제거한 폴더명으로 새 폴더 생성 후 완료 메시지 반환
+        try {
         scrapService.createFolder(loginUser.getMemberId(), folderName.trim());
         return ResponseEntity.ok(Map.of("message", "폴더가 생성되었습니다."));
+        } catch (IllegalStateException e) {
+        	// 개수 초과 시 400 Bad Request와 함께 서비스의 예외 메시지 반환
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
     }
 
     // 4. 선택한 스크랩 게시글들의 소속 폴더 일괄 이동 API
@@ -137,5 +142,23 @@ public class ScrapController {
         scrapService.updateFolderName(loginUser.getMemberId(), folderNo, folderName.trim());
         // 수정 완료 메시지 및 200(OK) 응답 반환
         return ResponseEntity.ok(Map.of("message", "폴더 이름이 수정되었습니다."));
+    }
+    
+    // 폴더 개수 제한
+    @PostMapping("/folder")
+    @ResponseBody
+    public ResponseEntity<?> createFolder(@RequestParam String folderName,
+                                          @SessionAttribute(name = "loginUser", required = false) Member loginUser) {
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+
+        try {
+            scrapService.createFolder(loginUser.getMemberId(), folderName);
+            return ResponseEntity.ok().body(Map.of("message", "폴더가 생성되었습니다."));
+        } catch (IllegalStateException e) {
+            // 개수 초과 시 400 Bad Request와 메시지 반환
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
     }
 }

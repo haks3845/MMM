@@ -588,7 +588,15 @@
 
      	// '+ 새 폴더 생성' 버튼 클릭 시 비동기(POST) 요청으로 폴더 추가
         document.getElementById('addFolderBtn').addEventListener('click', async () => {
-            const name = prompt('새 폴더 이름을 입력하세요:');
+        	 // 1. 현재 폴더 개수 검증 ('전체 스크랩', '기본 보관함' 2개를 제외한 사용자 생성 폴더 수)
+            const MAX_FOLDER_COUNT = 10;
+            const userFolderCount = document.querySelectorAll('.folder-card').length - 2;
+            if (userFolderCount >= MAX_FOLDER_COUNT) {
+                alert(`폴더는 최대 ${MAX_FOLDER_COUNT}개까지만 생성할 수 있습니다.`);
+                return;
+            }
+        	
+        	const name = prompt('새 폴더 이름을 입력하세요:');
          	// 취소 버튼을 눌렀거나 공백만 입력한 경우 중단	
             if (!name || !name.trim()) return;
         	// 서버에 새 폴더 이름 전송
@@ -599,7 +607,10 @@
             });
          	// 생성 성공 시 새로고침하여 폴더 목록 갱신, 실패 시 알림창 표시
             if (res.ok) location.reload();
-            else alert('폴더 생성에 실패했습니다.');
+            else {
+            	const errData = await res.json().catch(() => ({}));
+                alert(errData.message || '폴더 생성에 실패했습니다.');
+            };
         });
 
      	// 선택 항목 폴더 이동 버튼 클릭 시 선택한 스크랩들을 대상 폴더로 이동
@@ -775,6 +786,8 @@
             alert('폴더 수정 중 오류가 발생했습니다.');
         }
     }
+ 	
+ 	
 </script>
 </body>
 </html>
