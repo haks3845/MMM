@@ -32,7 +32,7 @@
             <!-- 파일 용량 -->
             <span class="attachment-size" th:text="${attachment.fileSize >= 1048576 ? #numbers.formatDecimal(attachment.fileSize / 1048576.0, 1, 2) + ' MB' : #numbers.formatDecimal(attachment.fileSize / 1024.0, 1, 1) + ' KB'}"></span>
             <!-- 다운로드 버튼 -->
-            <a class="attachment-download-btn" th:href="@{/attachment/board/download(fileNo=${attachment.fileNo})}">
+			<a class="attachment-download-btn" th:href="@{/attachment/board/download(fileNo=${attachment.fileNo})}" th:attr="data-logged-in=${session.loginUser != null}" onclick="if (this.dataset.loggedIn !== 'true') { alert('로그인이 필요한 서비스입니다.'); return false; }">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/>
                 </svg>

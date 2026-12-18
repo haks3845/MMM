@@ -105,7 +105,7 @@ public class BoardController {
 			model.addAttribute("myVote", myVote);
 		}
 		// 게시글 첨부파일 목록 조회
-		if (board != null && loginUser != null && board.getBoardType() == 3) {
+		if (board != null && board.getBoardType() == 3) {
 		    model.addAttribute("attachments", attachmentService.selectBoardAttachmentList(boardNo));
 		}
 		model.addAttribute("board", board);

@@ -40,17 +40,18 @@ public class AttachmentController {
 
     // 게시글 첨부파일 공통 응답 처리
     private ResponseEntity<Resource> respondBoardAttachment(int fileNo, HttpSession session, boolean preview) {
-    	// 로그인 여부 확인
-    	Member loginUser = (Member) session.getAttribute("loginUser");
-    	if (loginUser == null) {
-    	    return ResponseEntity.status(401).build();
-    	}
+        // 로그인 회원 확인
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        // 비회원 첨부파일 다운로드 제한
+        if (!preview && loginUser == null) {
+            return ResponseEntity.status(401).build();
+        }
         // 첨부파일 번호 확인
         if (fileNo <= 0) {
             return ResponseEntity.badRequest().build();
         }
-        // 첨부파일 정보 조회
-        Attachment attachment = attachmentService.selectBoardAttachmentForDownload(fileNo, loginUser.getIsAdmin());
+        // 첨부파일 정보 조회 및 접근 권한 확인
+        Attachment attachment = attachmentService.selectBoardAttachmentForDownload(fileNo, loginUser != null ? loginUser.getIsAdmin() : "N");
         if (attachment == null) {
             return ResponseEntity.notFound().build();
         }

@@ -27,4 +27,5 @@ public class Board {
     private int boardCount;
     private int upCount;
     private int attachmentCount; // 첨부파일 개수
+    private int attachmentType; // 첨부파일 유형
 }
