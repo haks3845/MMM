@@ -711,6 +711,32 @@
             const link = row.querySelector('a');
             link.href = `/board/detail?boardNo=${encodeURIComponent(item.boardNo)}`;
             link.textContent = item.boardTitle;
+            
+        	// 1) 댓글 수가 1개 이상일 때 [댓글수] 추가
+            if (Number(item.replyCount) > 0) {
+                const replySpan = document.createElement('span');
+                replySpan.className = 'text-primary fw-bold ms-1';
+                replySpan.textContent = `[${item.replyCount}]`;
+                link.appendChild(replySpan);
+            }
+
+        	// 2) 첨부파일이 1개 이상일 때 클립 아이콘 추가 (일반 게시판과 동일한 SVG 사용)
+            if (Number(item.fileCount) > 0) {
+            	const fileSpan = document.createElement('span');
+            	   fileSpan.className = 'attachment-list-icon ms-1';
+            	   fileSpan.title = `첨부파일 ${item.fileCount}개`;
+            	   fileSpan.innerHTML = `
+            	       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px;">
+            	           <path d="m21 11-9 9a6 6 0 0 1-8-8l10-10a4 4 0 0 1 6 6L10 18a2 2 0 0 1-3-3l9-9" />
+            	       </svg>
+            	   `;
+            	   link.appendChild(fileSpan);
+            	
+            /*     const fileIcon = document.createElement('i');
+                fileIcon.className = 'bi bi-paperclip text-secondary ms-1'; // 일반 게시판에서 쓰는 아이콘 클래스로 맞춰주세요
+                link.appendChild(fileIcon); */
+            }
+            
             row.cells[3].textContent = item.writerNickname;
             row.cells[4].textContent = item.scrapDate;
             tbody.appendChild(row);
