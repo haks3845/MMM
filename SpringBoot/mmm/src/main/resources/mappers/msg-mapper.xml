@@ -25,7 +25,7 @@
 		                  WHEN REGEXP_LIKE(A.ORIGINAL_NAME, '\.(jpg|jpeg|png|gif|webp)$', 'i') THEN '[이미지]'
 		                  WHEN REGEXP_LIKE(A.ORIGINAL_NAME, '\.(mp4|webm)$', 'i') THEN '[동영상]'
 		                  WHEN REGEXP_LIKE(A.ORIGINAL_NAME, '\.(mp3|wav)$', 'i') THEN '[음성]'
-		                  ELSE '[첨부파일] ' || A.ORIGINAL_NAME <!-- 파일 전용 쪽지의 대체 문구 -->
+		                  ELSE '[첨부파일]' <!-- 파일 전용 쪽지의 대체 문구 -->
 		              END
 		          ELSE M.CONTENT
 		      END AS CONTENT,

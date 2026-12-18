@@ -576,6 +576,14 @@ a {
 	max-width: 165px;
 }
 
+/* 마이페이지 쪽지 첨부파일 아이콘 */
+.mypage-msg-file-icon {
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    vertical-align: -2px;
+}
+
 .msg-right {
 	display: flex;
 	flex-direction: column;

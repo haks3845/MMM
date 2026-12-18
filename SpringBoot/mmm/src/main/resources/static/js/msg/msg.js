@@ -185,7 +185,7 @@
 	        case 'audio':
 	            return '[음성]';
 	        default:
-	            return '[첨부파일] ' + msg.originalName;
+	            return '[첨부파일] ';
 	    }
 	}
 	
