@@ -349,6 +349,27 @@ a {
 	color: #2563eb;
 }
 
+/* 실시간 전기 사용 현황 상단 간격 조정 */
+.card-top-bar:has(+ .reduction-guide) {
+    margin-bottom: 8px;
+}
+
+.card-top-bar:has(+ .reduction-guide) .card-sub {
+    margin-bottom: 0;
+}
+
+.reduction-guide {
+    color: #647990;
+    font-size: 11.5px;
+    margin: 0 0 12px;
+    line-height: 1.5;
+}
+
+.reduction-guide strong {
+    color: #0284c7;
+    font-weight: 700;
+}
+
 .mini-metrics {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
