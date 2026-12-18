@@ -22,6 +22,7 @@ public class Board {
 	private String boardCon;
 	private Date boardModDate;
 	private Date boardDate;
+	private String boardDateText; // 목록 등록일 표시
 	private String nickname;
     private int replyCount;
     private int boardCount;
