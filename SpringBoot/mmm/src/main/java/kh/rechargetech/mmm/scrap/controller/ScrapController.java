@@ -46,9 +46,8 @@ public class ScrapController {
     // 3. 새 스크랩 폴더 생성 API
     @PostMapping("/api/member/scrap/folders")
     @ResponseBody
-    public ResponseEntity<?> createFolder(
-            @SessionAttribute(value = "loginUser", required = false) Member loginUser,
-            @RequestBody Map<String, String> body) {
+    public ResponseEntity<?> createFolder(@SessionAttribute(value = "loginUser", required = false) Member loginUser,
+            							  @RequestBody Map<String, String> body) {
 
         if (loginUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         // 폴더명 공백 검증 (비어있을 경우 400 Bad Request 반환)
@@ -69,9 +68,8 @@ public class ScrapController {
     // 4. 선택한 스크랩 게시글들의 소속 폴더 일괄 이동 API
     @PatchMapping("/api/member/scrap/move")
     @ResponseBody
-    public ResponseEntity<?> moveScraps(
-            @SessionAttribute(value = "loginUser", required = false) Member loginUser,
-            @RequestBody Map<String, Object> body) {
+    public ResponseEntity<?> moveScraps(@SessionAttribute(value = "loginUser", required = false) Member loginUser,
+            							@RequestBody Map<String, Object> body) {
 
         if (loginUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         // 요청 본문에서 선택된 게시글 번호 목록과 이동할 대상 폴더 번호 추출 및 형변환
@@ -112,9 +110,8 @@ public class ScrapController {
     // 스크랩 폴더 삭제 API (삭제 시 내부 스크랩은 기본 보관함으로 이동)
     @DeleteMapping("/api/member/scrap/folders/{folderNo}")
     @ResponseBody
-    public ResponseEntity<?> deleteFolder(
-            @PathVariable("folderNo") int folderNo,											// URL 경로에서 삭제할 폴더 번호 추출
-            @SessionAttribute(value = "loginUser", required = false) Member loginUser) {	// 세션에서 로그인 회원 정보 조회
+    public ResponseEntity<?> deleteFolder(@PathVariable("folderNo") int folderNo,											// URL 경로에서 삭제할 폴더 번호 추출
+            							  @SessionAttribute(value = "loginUser", required = false) Member loginUser) {		// 세션에서 로그인 회원 정보 조회
     	// 비로그인 상태일 경우 401 Unauthorized 응답 반환
         if (loginUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         // 해당 폴더의 스크랩을 기본 폴더로 이동시킨 후 폴더 삭제 처리
@@ -126,10 +123,9 @@ public class ScrapController {
     // 스크랩 폴더 이름 수정 API (PATCH /api/member/scrap/folders/{folderNo})
     @PatchMapping("/api/member/scrap/folders/{folderNo}")
     @ResponseBody
-    public ResponseEntity<?> updateFolderName(
-            @PathVariable("folderNo") int folderNo,												// URL 경로에서 수정할 폴더 번호 추출
-            @RequestBody Map<String, String> body,												// 요청 JSON 본문에서 새 폴더명 수신
-            @SessionAttribute(value = "loginUser", required = false) Member loginUser) {		// 세션에서 현재 로그인한 회원 정보 조회
+    public ResponseEntity<?> updateFolderName(@PathVariable("folderNo") int folderNo,												// URL 경로에서 수정할 폴더 번호 추출
+            								  @RequestBody Map<String, String> body,												// 요청 JSON 본문에서 새 폴더명 수신
+            								  @SessionAttribute(value = "loginUser", required = false) Member loginUser) {			// 세션에서 현재 로그인한 회원 정보 조회
     	
     	// 비로그인 상태일 경우 401(Unauthorized) 응답 반환
         if (loginUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
