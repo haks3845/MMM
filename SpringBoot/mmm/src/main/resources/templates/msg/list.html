@@ -68,10 +68,10 @@
 								</span>
 								<span class="msg-thread-copy">
 									<strong th:text="${chat.nickname}"></strong>
-									<span th:text="${chat.lastContent != null ? chat.lastContent : '대화 내용이 없습니다.'}"></span>
+									<span th:text="${chat['lastContent'] != null ? chat['lastContent'] : '대화 내용이 없습니다.'}"></span>
 								</span>
 								<span class="msg-thread-meta">
-									<time th:text="${chat.lastSendDate != null ? #dates.format(chat.lastSendDate, 'MM.dd HH:mm') : ''}"></time>
+									<time th:text="${chat['lastSendDate'] != null ? #dates.format(chat['lastSendDate'], 'MM.dd HH:mm') : ''}"></time>
 									<span class="msg-unread" th:text="${chat.unreadCount}" th:hidden="${chat.unreadCount == 0}"></span>
 								</span>
 							</button>
