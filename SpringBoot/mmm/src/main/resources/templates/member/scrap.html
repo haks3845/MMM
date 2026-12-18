@@ -120,7 +120,25 @@
 	    .scrap-folder-delete:hover {
 	        opacity: 1;
 	    }
-	
+		
+		.scrap-folder-edit {
+		    border: none;
+		    background: transparent;
+		    padding: 0;
+		    line-height: 1;
+		    color: #64748b;
+		    opacity: .55;
+		    display: inline-flex;
+		    align-items: center;
+		    cursor: pointer;
+		    transition: opacity .2s, color .2s;
+		}
+		
+		.scrap-folder-edit:hover {
+		    opacity: 1;
+		    color: #0284c7;
+		}
+		
 	    /* 스크랩 목록 카드 */
 	   .scrap-list-card {
 		    background: #ffffff;
@@ -425,6 +443,12 @@
                     </svg>
                     <div class="folder-tools">
                         <span class="folder-count" th:text="${f.scrapCount}">0</span>
+                        <button type="button" class="scrap-folder-edit" th:data-folder-no="${f.folderNo}" th:data-folder-name="${f.folderName}" onclick="editFolder(event, this)" aria-label="폴더 수정">
+					       <svg xmlns="http://w3.org" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					           <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+					           <path d="m15 5 4 4"/>
+					       </svg>
+					    </button>
                         <button type="button" class="btn-close scrap-folder-delete" th:onclick="|deleteFolder(event, ${f.folderNo})|" aria-label="폴더 삭제"></button>
                     </div>
                 </div>
@@ -712,6 +736,35 @@
             console.error(err);
             alert('폴더 삭제 중 오류가 발생했습니다.');
         });
+    }
+    
+ 	// 폴더 이름 수정
+    async function editFolder(event, btn) {
+        event.stopPropagation(); // 카드 클릭(폴더 조회) 이벤트 방지
+
+        const folderNo = btn.dataset.folderNo;
+        const currentName = btn.dataset.folderName;
+        const newName = prompt('수정할 폴더 이름을 입력하세요:', currentName);
+
+        // 취소 버튼을 눌렀거나 공백이거나 기존 이름과 동일한 경우 중단
+        if (!newName || !newName.trim() || newName.trim() === currentName) return;
+
+        try {
+            const res = await fetch(`/api/member/scrap/folders/${folderNo}`, {
+                method: 'PATCH', // 백엔드 컨트롤러가 PUT이면 'PUT'으로 변경
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ folderName: newName.trim() })
+            });
+
+            if (!res.ok) throw new Error('폴더 수정 실패');
+
+            const data = await res.json();
+            alert(data.message || '폴더 이름이 수정되었습니다.');
+            location.reload();
+        } catch (err) {
+            console.error(err);
+            alert('폴더 수정 중 오류가 발생했습니다.');
+        }
     }
 </script>
 </body>
