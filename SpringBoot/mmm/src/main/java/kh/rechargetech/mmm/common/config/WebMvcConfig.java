@@ -60,7 +60,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
         
         // url 경로를 통해 관리자 페이지로 접속 방지
         registry.addInterceptor(new AdminCheckInterceptor())
-        		.addPathPatterns("/admin/**")
+        		.addPathPatterns("/admin/**", "/api/admin/**")
         		.excludePathPatterns("/admin/error/need-login", "/css/**", "/js/**", "/images/**");
         
         // 사용자가 주소창 편집을 통해 사이트 탐색을 막는 인터셉터

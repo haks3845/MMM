@@ -15,17 +15,17 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class MemberStatusInterceptor implements HandlerInterceptor {
 
-    private final MemberMapper memberMapper; // 또는 MemberService
+    private final MemberMapper memberMapper;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         HttpSession session = request.getSession(false);
 
-        if (session != null && session.getAttribute("loginMember") != null) {
-            Member loginMember = (Member) session.getAttribute("loginMember");
+        if (session != null && session.getAttribute("loginUser") != null) {
+            Member loginUser = (Member) session.getAttribute("loginUser");
 
             // DB에서 해당 회원 STATUS 조회
-            String currentStatus = memberMapper.loginMember(loginMember).getStatus();
+            String currentStatus = memberMapper.loginMember(loginUser).getStatus();
 
             if (currentStatus == null || !"Y".equals(currentStatus)) {
                 // 강제 로그아웃 처리
