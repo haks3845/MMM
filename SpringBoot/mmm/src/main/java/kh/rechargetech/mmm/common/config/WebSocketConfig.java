@@ -8,6 +8,8 @@ import org.springframework.web.socket.server.support.HttpSessionHandshakeInterce
 import kh.rechargetech.mmm.support.websocket.SupportChatHandler;
 import lombok.RequiredArgsConstructor;
 
+// 간단한 웹소켓 기능 구현을 위한 웹소켓 설정
+
 @Configuration
 @EnableWebSocket
 @RequiredArgsConstructor
