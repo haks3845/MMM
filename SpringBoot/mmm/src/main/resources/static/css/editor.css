@@ -1,0 +1,154 @@
+/* 웹에디터 전체 영역 */
+.board-editor-wrap {
+    border: 1px solid #cfdeed;
+    border-radius: 8px;
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.board-editor-wrap:focus-within {
+    border-color: #76c8f2;
+    box-shadow: 0 0 0 3px #e5f3fc;
+}
+
+/* 에디터 도구 모음 */
+.board-editor-wrap .ql-toolbar.ql-snow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 9px 12px;
+    border: none;
+    border-bottom: 1px solid #d8e9fb;
+    border-radius: 8px 8px 0 0;
+    background: #f5f9fc;
+}
+
+.board-editor-wrap .ql-toolbar .ql-formats {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding-right: 8px;
+    border-right: 1px solid #d8e9fb;
+}
+
+.board-editor-wrap .ql-toolbar .ql-formats:last-child {
+    padding-right: 0;
+    border-right: none;
+}
+
+/* 에디터 도구 버튼 */
+.board-editor-wrap .ql-toolbar button {
+    width: 30px;
+    height: 28px;
+    border-radius: 5px;
+}
+
+.board-editor-wrap .ql-toolbar button:hover,
+.board-editor-wrap .ql-toolbar button.ql-active {
+    background: #e2f3fd;
+    color: #007fba;
+}
+
+.board-editor-wrap .ql-toolbar .ql-undo,
+.board-editor-wrap .ql-toolbar .ql-redo {
+    font-size: 20px;
+    line-height: 1;
+    font-weight: 600;
+    color: #50677b;
+}
+
+/* 에디터 내용 입력 영역 */
+.board-editor-wrap .ql-container.ql-snow {
+    height: auto;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.board-editor-wrap .ql-editor {
+    min-height: 300px;
+    padding: 16px;
+    line-height: 1.85;
+    color: #101b30;
+    overflow-wrap: anywhere;
+}
+
+.board-editor-wrap .ql-editor.ql-blank::before {
+    left: 16px;
+    right: 16px;
+    color: #94a4b6;
+    font-style: normal;
+}
+
+/* 글자 크기 선택 메뉴 */
+.board-editor-wrap .ql-snow .ql-picker.ql-size {
+    width: 90px;
+}
+
+.board-editor-wrap .ql-snow .ql-picker.ql-size .ql-picker-label::before,
+.board-editor-wrap .ql-snow .ql-picker.ql-size .ql-picker-item::before {
+    content: '보통';
+}
+
+.board-editor-wrap .ql-snow .ql-picker.ql-size [data-value="small"]::before {
+    content: '작게';
+}
+
+.board-editor-wrap .ql-snow .ql-picker.ql-size [data-value="large"]::before {
+    content: '크게';
+}
+
+.board-editor-wrap .ql-snow .ql-picker.ql-size [data-value="huge"]::before {
+    content: '아주 크게';
+}
+
+/* 상세 화면 문단 및 목록 */
+.board-editor-content p {
+    margin: 0;
+}
+
+.board-editor-content ol,
+.board-editor-content ul {
+    margin: 0;
+    padding-left: 1.5em;
+}
+
+.board-editor-content ol {
+    list-style-type: decimal;
+}
+
+.board-editor-content ul {
+    list-style-type: disc;
+}
+
+/* 상세 화면 글자 크기 */
+.board-editor-content .ql-size-small {
+    font-size: .75em;
+}
+
+.board-editor-content .ql-size-large {
+    font-size: 1.5em;
+}
+
+.board-editor-content .ql-size-huge {
+    font-size: 2.5em;
+}
+
+/* 상세 화면 문단 정렬 */
+.board-editor-content .ql-align-left {
+    text-align: left;
+}
+
+.board-editor-content .ql-align-center {
+    text-align: center;
+}
+
+.board-editor-content .ql-align-right {
+    text-align: right;
+}
+
+.board-editor-content .ql-align-justify {
+    text-align: justify;
+}

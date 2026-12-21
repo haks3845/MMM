@@ -9,6 +9,10 @@
 	<link rel="stylesheet" th:href="@{/css/header.css}">
 	<link rel="stylesheet" th:href="@{/css/common.css}">
 	<link rel="stylesheet" th:href="@{/css/attachment.css}">
+	<!-- 웹에디터 Quill 라이브러리 -->
+	<link th:if="${board.boardType == 3}" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+	<link th:if="${board.boardType == 3}" rel="stylesheet" th:href="@{/css/editor.css}">
+	<script th:if="${board.boardType == 3}" src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" defer></script>
 	
 	<style>
 		:root {
@@ -416,9 +420,14 @@
 					<label for="boardTitle">제목</label>
 					<input type="text" id="boardTitle" name="boardTitle" placeholder="제목을 입력하세요." th:value="${board.boardTitle}" required>
 				</div>
+				<!-- 웹에디터 화면구성 -->
 				<div class="form-group">
-					<label for="boardCon">내용</label>
-					<textarea id="boardCon" name="boardCon" placeholder="내용을 입력하세요." th:text="${board.boardCon}" required></textarea>
+			    <label th:if="${board.boardType != 3}" for="boardCon">내용</label>
+				    <textarea th:if="${board.boardType != 3}" id="boardCon" name="boardCon" placeholder="내용을 입력하세요." th:text="${board.boardCon}" required></textarea>
+				    <th:block th:if="${board.boardType == 3}">
+				        <label>내용</label>
+				        <th:block th:replace="~{board/editor :: editor(${board.boardConHtml}, ${board.boardCon})}"></th:block>
+				    </th:block>
 				</div>
 				<!-- 일반 게시글 첨부파일 수정 영역 -->
 				<th:block th:if="${board.boardType == 3}">

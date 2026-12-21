@@ -209,6 +209,7 @@ public class BoardController {
 	    ra.addAttribute("category", board.getBoardCategory());
 	    // 제목 및 내용 입력 확인
 	    if (!isValidBoardContent(board)) {
+	        ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
 	        return "redirect:/board/write";
 	    }
 	    // 게시글 작성 회원 번호 설정
@@ -364,9 +365,9 @@ public class BoardController {
 	    return boardCategory != null && boardCategory >= 1 && boardCategory <= 3;
 	}
 
-	// 게시글 제목 및 내용 유효성 확인
+	// 게시글 제목 및 에디터 입력값 확인
 	private boolean isValidBoardContent(Board board) {
-	    return board.getBoardTitle() != null && !board.getBoardTitle().trim().isEmpty() && board.getBoardCon() != null && !board.getBoardCon().trim().isEmpty();
+	    return board.getBoardTitle() != null && !board.getBoardTitle().trim().isEmpty() && board.getBoardConHtml() != null && !board.getBoardConHtml().trim().isEmpty();
 	}
 	
 	// 기존 게시글 목록 조건 유지

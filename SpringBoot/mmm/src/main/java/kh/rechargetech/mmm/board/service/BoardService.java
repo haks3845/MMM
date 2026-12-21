@@ -3,9 +3,15 @@ package kh.rechargetech.mmm.board.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jsoup.Jsoup;
+import org.owasp.html.CssSchema;
+import org.owasp.html.HtmlPolicyBuilder;
+import org.owasp.html.PolicyFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import kh.rechargetech.mmm.attachment.model.vo.Attachment;
 import kh.rechargetech.mmm.attachment.service.AttachmentService;
@@ -21,7 +27,14 @@ public class BoardService {
 	private final ReplyMapper replyMapper;
 	private final AttachmentService attachmentService;
 	
-
+	// 게시글 에디터에서 허용할 HTML 및 CSS
+	private static final PolicyFactory BOARD_HTML_POLICY = new HtmlPolicyBuilder()
+	    .allowElements("p", "br", "span", "strong", "b", "em", "i", "u", "s", "strike", "h1", "h2", "h3", "ol", "ul", "li")
+	    .allowAttributes("class").matching(false, "ql-size-small", "ql-size-large", "ql-size-huge", "ql-align-left", "ql-align-center", "ql-align-right", "ql-align-justify")
+	    .onElements("span", "p", "h1", "h2", "h3", "li")
+	    .allowStyling(CssSchema.withProperties(List.of("color", "background-color", "text-align", "rgb()")))
+	    .toFactory();
+	
 	// 게시글 상세 조회
 	public Board selectBoardDetail(int boardNo) {
 		return boardMapper.selectBoardDetail(boardNo);
@@ -58,12 +71,14 @@ public class BoardService {
 	
 	// 게시글 작성
 	public int insertBoard(Board board) {
-		return boardMapper.insertBoard(board);
+	    board.setBoardConHtml(null);
+	    return boardMapper.insertBoard(board);
 	}
-	
+
 	// 게시글 및 첨부파일 등록
 	@Transactional
 	public int insertBoard(Board board, MultipartFile[] files) {
+	    prepareBoardContent(board);
 	    int result = boardMapper.insertBoard(board);
 	    if (result == 1) {
 	        attachmentService.insertBoardAttachments(board.getBoardNo(), files);
@@ -73,12 +88,14 @@ public class BoardService {
 
 	// 게시글 수정
 	public int updateBoard(Board board) {
+	    board.setBoardConHtml(null);
 	    return boardMapper.updateBoard(board);
 	}
-	
+
 	// 게시글 및 첨부파일 수정
 	@Transactional
 	public int updateBoard(Board board, MultipartFile[] files, List<Integer> deleteFileNos) {
+	    prepareBoardContent(board);
 	    int result = boardMapper.updateBoard(board);
 	    if (result == 1) {
 	        // 기존 첨부파일 삭제
@@ -87,6 +104,29 @@ public class BoardService {
 	        attachmentService.insertBoardAttachments(board.getBoardNo(), files);
 	    }
 	    return result;
+	}
+	
+	// 게시글 에디터 내용 검증 및 일반 텍스트 추출
+	private void prepareBoardContent(Board board) {
+	    String html = board.getBoardConHtml();
+	    // 에디터 입력값 확인
+	    if (html == null || html.isBlank()) {
+	        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "내용을 입력해주세요.");
+	    }
+	    // HTML 입력 크기 제한
+	    if (html.length() > 100000) {
+	        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "게시글 내용이 너무 깁니다.");
+	    }
+	    // 허용된 HTML 및 서식만 유지
+	    html = BOARD_HTML_POLICY.sanitize(html);
+	    // 일반 텍스트 추출
+	    String text = Jsoup.parseBodyFragment(html).text();
+	    // 실제 입력 내용 확인
+	    if (text.isBlank()) {
+	        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "내용을 입력해주세요.");
+	    }
+	    board.setBoardConHtml(html);
+	    board.setBoardCon(text);
 	}
 
 	// 게시글 삭제 및 연결된 데이터 일괄 삭제

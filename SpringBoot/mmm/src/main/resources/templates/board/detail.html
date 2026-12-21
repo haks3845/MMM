@@ -8,6 +8,8 @@
 	
 	<link rel="stylesheet" th:href="@{/css/header.css}">
 	<link rel="stylesheet" th:href="@{/css/attachment.css}">
+	<!-- 웹에디터 Quill 라이브러리 -->
+	<link th:if="${board.boardType == 3}" rel="stylesheet" th:href="@{/css/editor.css}">
 	
 	<style>
 		:root {
@@ -682,7 +684,10 @@
 						</span>
 					</div>
 				</div>
-				<div class="article-body" th:text="${board.boardCon}">게시글 내용</div>
+				<!-- 웹에디터로 작성한 게시글 -->
+				<div class="article-body board-editor-content" th:if="${board.boardType == 3 and !#strings.isEmpty(board.boardConHtml)}" th:utext="${board.boardConHtml}"></div>
+				<!-- 기존 일반 텍스트 게시글 -->
+				<div class="article-body" th:unless="${board.boardType == 3 and !#strings.isEmpty(board.boardConHtml)}" th:text="${board.boardCon}"></div>
 				<!-- 일반 게시글 첨부파일 조회 영역 -->
 				<th:block th:if="${board.boardType == 3 and attachments != null}">
 				    <th:block th:replace="~{attachment/display :: preview(${attachments})}"></th:block>

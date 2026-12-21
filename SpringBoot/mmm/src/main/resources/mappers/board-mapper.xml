@@ -58,7 +58,7 @@
 	<!-- 게시글 상세 조회 -->
 	<select id="selectBoardDetail" resultType="kh.rechargetech.mmm.board.model.vo.Board">
 	    SELECT B.BOARD_NO AS boardNo, B.MEMBER_NO AS memberNo, B.BOARD_TYPE AS boardType, B.BOARD_CATEGORY AS boardCategory, B.BOARD_TITLE AS boardTitle, B.BOARD_COUNT AS boardCount,
-	       	   B.BOARD_CON AS boardCon, B.BOARD_MOD_DATE AS boardModDate, B.BOARD_DATE AS boardDate, M.NICKNAME AS nickname,
+	       	   B.BOARD_CON AS boardCon, B.BOARD_CON_HTML AS boardConHtml, B.BOARD_MOD_DATE AS boardModDate, B.BOARD_DATE AS boardDate, M.NICKNAME AS nickname,
 	           (SELECT COUNT(*)
 	           FROM REPLY R
 	           WHERE R.BOARD_NO = B.BOARD_NO
@@ -140,16 +140,17 @@
 	    <selectKey keyProperty="boardNo" resultType="int" order="BEFORE"> <!-- INSERT에 사용할 기본키를 미리 생성하고, 그 값을 Java에서도 사용할 수 있도록 하는 방식 / 게시글 번호를 바로 가져와 첨부파일과 연결 -->
 	        SELECT SEQ_BOARD_NO.NEXTVAL FROM DUAL
 	    </selectKey>
-	    INSERT INTO BOARD (BOARD_NO, MEMBER_NO, BOARD_TYPE, BOARD_TITLE, BOARD_CON, BOARD_MOD_DATE, BOARD_DATE, BOARD_CATEGORY)
-		VALUES (#{boardNo}, #{memberNo}, #{boardType}, #{boardTitle}, #{boardCon}, NULL, SYSDATE, CASE WHEN #{boardType} = 3 THEN #{boardCategory, jdbcType=NUMERIC} ELSE NULL END)
+	    INSERT INTO BOARD (BOARD_NO, MEMBER_NO, BOARD_TYPE, BOARD_TITLE, BOARD_CON, BOARD_CON_HTML, BOARD_MOD_DATE, BOARD_DATE, BOARD_CATEGORY)
+		VALUES (#{boardNo}, #{memberNo}, #{boardType}, #{boardTitle}, #{boardCon}, #{boardConHtml, jdbcType=CLOB}, NULL, SYSDATE, CASE WHEN #{boardType} = 3 THEN #{boardCategory, jdbcType=NUMERIC} ELSE NULL END)
 	</insert>
 	
 	<!-- 게시글 수정 -->
 	<update id="updateBoard" parameterType="kh.rechargetech.mmm.board.model.vo.Board">
 	    UPDATE BOARD
-	    	SET BOARD_TITLE = #{boardTitle}, 
-	    		BOARD_CON = #{boardCon}, 
-	    		BOARD_MOD_DATE = SYSDATE
+    		SET BOARD_TITLE = #{boardTitle},
+       			BOARD_CON = #{boardCon},
+        		BOARD_CON_HTML = #{boardConHtml, jdbcType=CLOB},
+        		BOARD_MOD_DATE = SYSDATE
 	    	<if test="boardType == 3 and boardCategory != null">
 			    , BOARD_CATEGORY = #{boardCategory}
 			</if>

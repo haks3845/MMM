@@ -20,6 +20,7 @@ public class Board {
 	private Integer boardCategory; // DB는 NULL 허용
 	private String boardTitle;
 	private String boardCon;
+	private String boardConHtml; // 에디터 HTML 내용
 	private Date boardModDate;
 	private Date boardDate;
 	private String boardDateText; // 목록 등록일 표시

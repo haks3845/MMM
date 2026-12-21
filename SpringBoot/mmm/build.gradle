@@ -37,7 +37,11 @@ dependencies {
 	implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:4.1.0'
 	implementation 'org.springframework.boot:spring-boot-starter-mail'
 	implementation 'org.springframework.boot:spring-boot-starter-websocket'
-}
+
+	// 게시글 에디터 HTML 보안 처리 및 일반 텍스트 추출
+	implementation 'com.googlecode.owasp-java-html-sanitizer:owasp-java-html-sanitizer:20261107.1'
+	implementation 'org.jsoup:jsoup:1.24.1'
+	}
 
 tasks.named('test') {
 	useJUnitPlatform()
