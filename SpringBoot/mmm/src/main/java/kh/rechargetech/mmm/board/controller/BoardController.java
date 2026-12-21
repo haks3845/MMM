@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.servlet.http.HttpSession;
-import kh.rechargetech.mmm.attachment.exception.AttachmentException;
 import kh.rechargetech.mmm.attachment.service.AttachmentService;
 import kh.rechargetech.mmm.board.model.vo.Board;
 import kh.rechargetech.mmm.board.model.vo.Reply;
@@ -228,8 +228,8 @@ public class BoardController {
 	        if (result > 0) {
 	            return "redirect:/board/page";
 	        }
-	    } catch (AttachmentException e) {
-	        ra.addFlashAttribute("errorMsg", e.getMessage());
+	    } catch (ResponseStatusException e) {
+	        ra.addFlashAttribute("errorMsg", e.getReason());
 	    }
 	    return "redirect:/board/write";
 	}
@@ -299,8 +299,8 @@ public class BoardController {
 	        if (result > 0) {
 	            return "redirect:/board/detail?boardNo=" + board.getBoardNo();
 	        }
-	    } catch (AttachmentException e) {
-	        ra.addFlashAttribute("errorMsg", e.getMessage());
+	    } catch (ResponseStatusException e) {
+	        ra.addFlashAttribute("errorMsg", e.getReason());
 	        return "redirect:/board/edit?boardNo=" + board.getBoardNo();
 	    }
 	    ra.addFlashAttribute("errorMsg", "게시글이 존재하지 않거나 수정 권한이 없습니다.");

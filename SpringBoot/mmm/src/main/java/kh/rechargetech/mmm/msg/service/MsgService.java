@@ -8,9 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.resource.ResourceUrlProvider;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import kh.rechargetech.mmm.attachment.service.AttachmentService;
-import kh.rechargetech.mmm.msg.exception.MsgException;
 import kh.rechargetech.mmm.msg.mapper.MsgMapper;
 import kh.rechargetech.mmm.msg.model.vo.Msg;
 import lombok.RequiredArgsConstructor;
@@ -57,7 +58,7 @@ public class MsgService {
     public void sendMsg(int sendMemberNo, int receiveMemberNo, String content, MultipartFile file) {
         // 받는 회원 존재 및 활성 상태 확인
         if (msgMapper.selectActiveMemberCount(receiveMemberNo) == 0) {
-            throw new MsgException("쪽지를 받을 수 없는 회원입니다.");
+        	throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "쪽지를 받을 수 없는 회원입니다.");
         }
         // 채팅방 회원 번호 크기순 정렬
         int memberNo1 = Math.min(sendMemberNo, receiveMemberNo);
@@ -69,12 +70,11 @@ public class MsgService {
             try {
                 int result = msgMapper.insertChat(memberNo1, memberNo2);
                 if (result != 1) {
-                    throw new MsgException("채팅방 생성에 실패했습니다.");
+                	throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "채팅방 생성에 실패했습니다.");
                 }
             } catch (DuplicateKeyException e) {
                 // 동시에 채팅방이 생성된 경우 기존 채팅방 재조회
                 chatNo = msgMapper.selectChatNo(memberNo1, memberNo2);
-
                 if (chatNo == null) {
                     throw e;
                 }
@@ -84,16 +84,16 @@ public class MsgService {
                 chatNo = msgMapper.selectChatNo(memberNo1, memberNo2);
             }
             if (chatNo == null) {
-                throw new MsgException("채팅방 조회에 실패했습니다.");
+            	throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "채팅방 조회에 실패했습니다.");
             }
         }
         // 차단 상태 확인
         if (msgMapper.checkBlockStatus(chatNo) > 0) {
-            throw new MsgException("쪽지를 보낼 수 없는 상대방입니다.");
+        	throw new ResponseStatusException(HttpStatus.FORBIDDEN, "쪽지를 보낼 수 없는 상대방입니다.");
         }
         // 채팅방 참여 상태 복구
         if (msgMapper.updateChatStatus(chatNo, sendMemberNo, "Y") != 1) {
-            throw new MsgException("채팅방 복구에 실패했습니다.");
+        	throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "채팅방 복구에 실패했습니다.");
         }
         // 첨부파일 존재 여부 확인
         boolean hasFile = file != null && file.getOriginalFilename() != null && !file.getOriginalFilename().isEmpty();
@@ -110,7 +110,7 @@ public class MsgService {
         int result = msgMapper.insertMsg(msg); 
         // 쪽지 등록 결과 확인
         if (result != 1) {
-            throw new MsgException("쪽지 보내기에 실패했습니다.");
+        	throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "쪽지 보내기에 실패했습니다.");
         }
         // 쪽지 첨부파일 등록
         if (hasFile) {

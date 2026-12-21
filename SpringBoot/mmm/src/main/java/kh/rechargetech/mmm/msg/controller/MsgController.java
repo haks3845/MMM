@@ -14,9 +14,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpSession;
-import kh.rechargetech.mmm.attachment.exception.AttachmentException;
 import kh.rechargetech.mmm.member.model.vo.Member;
-import kh.rechargetech.mmm.msg.exception.MsgException;
 import kh.rechargetech.mmm.msg.service.MsgService;
 import lombok.RequiredArgsConstructor;
 
@@ -125,7 +123,7 @@ public class MsgController {
         Member loginUser = (Member) session.getAttribute("loginUser");
         // 로그인 여부 확인
         if (loginUser == null) {
-            throw new MsgException("로그인이 필요한 서비스입니다.");
+            return "redirect:/member/login";
         }
         return "msg/write";
     }
@@ -160,19 +158,8 @@ public class MsgController {
             return ResponseEntity.badRequest().body(Map.of("message", "쪽지는 2000자 이하로 입력해주세요."));
         }
         // 쪽지 및 첨부파일 보내기
-        try {
-            msgService.sendMsg(loginUser.getMemberNo(), receiveMemberNo, content, file);
-            return ResponseEntity.ok(Map.of("success", true, "message", "쪽지를 보냈습니다."));
-        // 첨부파일 오류 처리
-        } catch (AttachmentException e) {
-            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
-        // 차단 대상 쪽지 전송 오류 처리
-        } catch (MsgException e) {
-            if ("쪽지를 보낼 수 없는 상대방입니다.".equals(e.getMessage())) {
-                return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
-            }
-            throw e;
-        }
+        msgService.sendMsg(loginUser.getMemberNo(), receiveMemberNo, content, file);
+        return ResponseEntity.ok(Map.of("success", true, "message", "쪽지를 보냈습니다."));
     }
     
     // 쪽지 삭제 / REQ-MSG-008

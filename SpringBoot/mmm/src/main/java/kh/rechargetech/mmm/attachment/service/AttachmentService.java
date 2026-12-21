@@ -23,8 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
-import kh.rechargetech.mmm.attachment.exception.AttachmentException;
 import kh.rechargetech.mmm.attachment.mapper.AttachmentMapper;
 import kh.rechargetech.mmm.attachment.model.vo.Attachment;
 import lombok.RequiredArgsConstructor;
@@ -61,7 +62,7 @@ public class AttachmentService {
         }
         // 기존 파일과 신규 파일의 개수 확인
         if (selectBoardAttachmentList(boardNo).size() + uploadFiles.size() > 5) {
-            throw new AttachmentException("첨부파일은 최대 5개까지 등록할 수 있습니다.");
+        	throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "첨부파일은 최대 5개까지 등록할 수 있습니다.");
         }
         for (MultipartFile upload : uploadFiles) {
             Attachment attachment = new Attachment();
@@ -93,7 +94,7 @@ public class AttachmentService {
                 File file = getFile(attachment);
                 // DB 첨부파일 정보 삭제
                 if (attachmentMapper.deleteBoardAttachment(boardNo, attachment.getFileNo()) != 1) {
-                    throw new AttachmentException("첨부파일 삭제에 실패했습니다.");
+                	throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "첨부파일 삭제에 실패했습니다.");
                 }
                 // DB 삭제 성공 시 실제 파일 삭제 예약
                 registerFileCleanup(file, true);
@@ -102,7 +103,7 @@ public class AttachmentService {
         }
         // 해당 게시글에 존재하지 않는 파일 삭제 요청 확인
         if (!targetNos.isEmpty()) {
-            throw new AttachmentException("올바르지 않은 첨부파일 삭제 요청입니다.");
+        	throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "올바르지 않은 첨부파일 삭제 요청입니다.");
         }
     }
 
@@ -113,7 +114,7 @@ public class AttachmentService {
             if (file.isFile() && file.canRead()) {
                 return new FileSystemResource(file);
             }
-        } catch (AttachmentException e) {
+        } catch (ResponseStatusException e) {
             log.error("첨부파일 조회 실패", e);
         }
         return null;
@@ -160,11 +161,11 @@ public class AttachmentService {
         try {
             // 저장 폴더 생성
             if (!folder.exists() && !folder.mkdirs() && !folder.isDirectory()) {
-                throw new AttachmentException("첨부파일 저장 폴더 생성에 실패했습니다.");
+            	throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "첨부파일 저장 폴더 생성에 실패했습니다.");
             }
             // 저장 파일 생성
             if (!file.createNewFile()) {
-                throw new AttachmentException("첨부파일 저장에 실패했습니다.");
+            	throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "첨부파일 저장에 실패했습니다.");
             }
             // 트랜잭션 실패 시 실제 파일 삭제
             registerFileCleanup(file, false);
@@ -174,10 +175,10 @@ public class AttachmentService {
             validateFileContent(file, attachment.getExtension());
             // 첨부파일 DB 등록
             if (attachmentMapper.insertAttachment(attachment) != 1) {
-                throw new AttachmentException("첨부파일 등록에 실패했습니다.");
+            	throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "첨부파일 등록에 실패했습니다.");
             }
         } catch (IOException e) {
-            throw new AttachmentException("첨부파일 저장에 실패했습니다.", e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "첨부파일 저장에 실패했습니다.", e);
         }
     }
     
@@ -190,11 +191,11 @@ public class AttachmentService {
             File file = new File(root, attachment.getFilePath());
             // 지정된 저장 경로 외부 접근 차단
             if (!folder.equals(file.getParentFile()) || !file.equals(file.getCanonicalFile())) {
-                throw new AttachmentException("올바르지 않은 첨부파일 경로입니다.");
+            	throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "올바르지 않은 첨부파일 경로입니다.");
             }
             return file;
         } catch (IOException e) {
-            throw new AttachmentException("첨부파일 경로 조회에 실패했습니다.", e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "첨부파일 경로 조회에 실패했습니다.", e);
         }
     }
 
@@ -217,24 +218,24 @@ public class AttachmentService {
         String name = attachment.getOriginalName();
         // 파일명 확인
         if (name == null || name.isBlank() || name.codePointCount(0, name.length()) > 255 || name.contains("/") || name.contains("\\")) {
-            throw new AttachmentException("올바르지 않은 파일명입니다.");
+        	throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "올바르지 않은 파일명입니다.");
         }
         for (int i = 0; i < name.length(); i++) {
             if (Character.isISOControl(name.charAt(i))) {
-                throw new AttachmentException("올바르지 않은 파일명입니다.");
+            	throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "올바르지 않은 파일명입니다.");
             }
         }
         // 빈 파일 확인
         if (upload.isEmpty()) {
-            throw new AttachmentException("내용이 없는 파일입니다.");
+        	throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "내용이 없는 파일입니다.");
         }
         // 파일 용량 확인
         if (upload.getSize() > 10 * 1024 * 1024) {
-            throw new AttachmentException("파일당 최대 용량은 10MB입니다.");
+        	throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "파일당 최대 용량은 10MB입니다.");
         }
         // 허용 확장자 확인
         if (!ALLOWED_EXTENSIONS.contains(attachment.getExtension())) {
-            throw new AttachmentException("허용하지 않는 파일 형식입니다.");
+        	throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "허용하지 않는 파일 형식입니다.");
         }
     }
 
@@ -265,7 +266,7 @@ public class AttachmentService {
             default -> false;
         };
         if (!valid) {
-            throw new AttachmentException("확장자와 실제 파일 형식이 일치하지 않습니다.");
+        	throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "확장자와 실제 파일 형식이 일치하지 않습니다.");
         }
     }
 
@@ -302,7 +303,7 @@ public class AttachmentService {
         for (Attachment attachment : attachments) {
             File file = getFile(attachment);
             if (attachmentMapper.deleteMsgAttachment(chatNo, attachment.getFileNo()) != 1) {
-                throw new AttachmentException("쪽지 첨부파일 삭제에 실패했습니다.");
+            	throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "쪽지 첨부파일 삭제에 실패했습니다.");
             }
             registerFileCleanup(file, true);
         }
