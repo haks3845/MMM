@@ -2,62 +2,28 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.rechargetech.mmm.board.mapper.ReplyMapper">
 
-    <!-- 댓글 및 대댓글 조회 -->
-	<select id="selectReplyList" resultType="kh.rechargetech.mmm.board.model.vo.Reply">
-	    SELECT R.COM_NO AS comNo, R.BOARD_NO AS boardNo,
-	           CASE WHEN R.COM_STATUS = 'Y' THEN R.MEMBER_NO END AS memberNo,
-	           CASE WHEN R.COM_STATUS = 'Y' THEN R.COM_CON END AS comCon,
-	           CASE WHEN R.COM_STATUS = 'Y' THEN R.COM_DATE END AS comDate,
-	           CASE WHEN R.COM_STATUS = 'Y' THEN R.COM_MOD_DATE END AS comModDate,
-	           CASE WHEN R.COM_STATUS = 'Y' THEN M.NICKNAME END AS nickname,
-	           R.COM_STATUS AS comStatus, R.PARENT_COM_NO AS parentComNo
-	    FROM REPLY R
-	    JOIN MEMBER M
-	        ON R.MEMBER_NO = M.MEMBER_NO
-	    JOIN REPLY P
-	        ON P.COM_NO = NVL(R.PARENT_COM_NO, R.COM_NO)
-	        AND P.BOARD_NO = R.BOARD_NO
-	        AND P.PARENT_COM_NO IS NULL
-	    WHERE R.BOARD_NO = #{boardNo}
-	    AND (
-	        R.COM_STATUS = 'Y'
-	        OR (
-	            R.COM_STATUS IN ('N', 'D')
-	            AND R.PARENT_COM_NO IS NULL
+	<!-- 부모 댓글 그룹 공통 조회 조건 -->
+	<sql id="replyGroupCondition">
+	    AND P.PARENT_COM_NO IS NULL
+	    AND (P.COM_STATUS = 'Y'
+	         OR (P.COM_STATUS IN ('N', 'D')
 	            AND EXISTS (
 	                SELECT 1
 	                FROM REPLY C
-	                WHERE C.PARENT_COM_NO = R.COM_NO
-	                AND C.BOARD_NO = R.BOARD_NO
-	                AND C.COM_STATUS = 'Y'
-	            )
-	        )
-	    )
-	    ORDER BY P.COM_DATE ASC, P.COM_NO ASC, CASE WHEN R.PARENT_COM_NO IS NULL THEN 0 ELSE 1 END ASC, R.COM_DATE ASC, R.COM_NO ASC
-	</select>
-	
-	<!-- 전체 부모 댓글 그룹 개수 조회 / REQ-BRD-017 -->
+	                WHERE C.PARENT_COM_NO = P.COM_NO
+	                AND C.BOARD_NO = P.BOARD_NO
+	                AND C.COM_STATUS = 'Y')))
+	</sql>
+
+	<!-- 전체 부모 댓글 그룹 개수 조회 -->
 	<select id="selectReplyGroupCount" resultType="int">
 	    SELECT COUNT(*)
-	    FROM REPLY R
-	    WHERE R.BOARD_NO = #{boardNo}
-	    AND R.PARENT_COM_NO IS NULL
-	    AND (
-	        R.COM_STATUS = 'Y'
-	        OR (
-	            R.COM_STATUS IN ('N', 'D')
-	            AND EXISTS (
-	                SELECT 1
-	                FROM REPLY C
-	                WHERE C.PARENT_COM_NO = R.COM_NO
-	                AND C.BOARD_NO = R.BOARD_NO
-	                AND C.COM_STATUS = 'Y'
-	            )
-	        )
-	    )
+	    FROM REPLY P
+	    WHERE P.BOARD_NO = #{boardNo}
+	    <include refid="replyGroupCondition"/>
 	</select>
 	
-	<!-- 댓글 페이지 이동 / REQ-BRD-017 -->
+	<!-- 댓글 페이지 이동 -->
 	<select id="selectReplyPage" resultType="kh.rechargetech.mmm.board.model.vo.Reply">
 	    SELECT R.COM_NO AS comNo, R.BOARD_NO AS boardNo,
 	           CASE WHEN R.COM_STATUS = 'Y' THEN R.MEMBER_NO END AS memberNo,
@@ -72,20 +38,7 @@
 	    JOIN (SELECT P.COM_NO, P.BOARD_NO, ROW_NUMBER() OVER (ORDER BY P.COM_DATE ASC, P.COM_NO ASC) AS RN
 	        FROM REPLY P
 	        WHERE P.BOARD_NO = #{param1}
-	        AND P.PARENT_COM_NO IS NULL
-	        AND (
-	            P.COM_STATUS = 'Y'
-	            OR (
-	                P.COM_STATUS IN ('N', 'D')
-	                AND EXISTS (
-	                    SELECT 1
-	                    FROM REPLY C
-	                    WHERE C.PARENT_COM_NO = P.COM_NO
-	                    AND C.BOARD_NO = P.BOARD_NO
-	                    AND C.COM_STATUS = 'Y'
-	                )
-	            )
-	        )
+	        <include refid="replyGroupCondition"/>
 	    ) P
 	        ON P.COM_NO = NVL(R.PARENT_COM_NO, R.COM_NO)
 	        AND P.BOARD_NO = R.BOARD_NO
@@ -155,8 +108,7 @@
 	        FROM BOARD B
 	        WHERE B.BOARD_NO = REPLY.BOARD_NO
 	        AND B.BOARD_TYPE IN (1, 3)
-	        AND B.BOARD_STATUS = 'Y'
-	    )
+	        AND B.BOARD_STATUS = 'Y')
 	</update>
 	
 	<!-- 댓글 및 대댓글 삭제 -->
@@ -172,8 +124,7 @@
 	        FROM BOARD B
 	        WHERE B.BOARD_NO = REPLY.BOARD_NO
 	        AND B.BOARD_TYPE IN (1, 3)
-	        AND B.BOARD_STATUS = 'Y'
-	    )
+	        AND B.BOARD_STATUS = 'Y')
 	</update>
 	
 	<!-- 게시글 삭제 시 댓글 일괄 삭제 -->
@@ -194,8 +145,7 @@
 	        FROM BOARD B
 	        WHERE B.BOARD_NO = REPLY.BOARD_NO
 	        AND B.BOARD_TYPE IN (1, 3)
-	        AND B.BOARD_STATUS = 'Y'
-	    )
+	        AND B.BOARD_STATUS = 'Y')
 	</update>
 	
 </mapper>

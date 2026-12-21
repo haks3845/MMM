@@ -22,11 +22,6 @@ public class BoardService {
 	private final AttachmentService attachmentService;
 	
 
-	// 게시글 목록 조회
-	public List<Board> selectBoardList() {
-		 return boardMapper.selectBoardList();
-    }
-	
 	// 게시글 상세 조회
 	public Board selectBoardDetail(int boardNo) {
 		return boardMapper.selectBoardDetail(boardNo);

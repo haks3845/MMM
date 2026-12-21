@@ -124,19 +124,18 @@ public class MsgService {
 	}
 	
 	// 채팅방 나가기
-    @Transactional
-    public int exitChat(int chatNo, int memberNo) {
-        // 채팅방 참여 상태 변경
-        int result = msgMapper.updateChatStatus(chatNo, memberNo, "N");
-        if (result == 0) {
-            return 0;
-        }
-        // 두 회원 모두 나갔을 경우 물리적 삭제
-        attachmentService.deleteMsgAttachmentsForChat(chatNo);
-        msgMapper.deleteChatMessages(chatNo);
-        msgMapper.deleteChat(chatNo);
-        return result;
-    }
+	@Transactional
+	public int exitChat(int chatNo, int memberNo) {
+	    // 채팅방 참여 상태 변경
+	    int result = msgMapper.updateChatStatus(chatNo, memberNo, "N");
+	    if (result == 0) {
+	        return 0;
+	    }
+	    // 두 회원 모두 나갔을 경우 물리적 삭제
+	    cleanupExitedChat(chatNo);
+	    return result;
+	}
+	
     // 마이페이지용 최근 받은 쪽지 5건 조회
     public List<Map<String, Object>> selectRecentReceivedMsgList(int memberNo) {
         return msgMapper.selectRecentReceivedMsgList(memberNo);
@@ -156,19 +155,22 @@ public class MsgService {
     @Transactional
     public int updateBlockStatus(int chatNo, int memberNo, String blockYn) {
         int result = msgMapper.updateBlockStatus(chatNo, memberNo, blockYn);
-
         // 차단 해제 후 두 회원 모두 나간 채팅방 정리
         if (result > 0 && "N".equals(blockYn)) {
-        	attachmentService.deleteMsgAttachmentsForChat(chatNo);
-            msgMapper.deleteChatMessages(chatNo);
-            msgMapper.deleteChat(chatNo);
+            cleanupExitedChat(chatNo);
         }
-
         return result;
     }
     
     // 차단 회원 목록 조회
     public List<Map<String, Object>> selectBlockedMemberList(int memberNo) {
         return msgMapper.selectBlockedMemberList(memberNo);
+    }
+    
+    // 영구 삭제 대상 채팅방 정리
+    private void cleanupExitedChat(int chatNo) {
+        attachmentService.deleteMsgAttachmentsForChat(chatNo);
+        msgMapper.deleteChatMessages(chatNo);
+        msgMapper.deleteChat(chatNo);
     }
 }

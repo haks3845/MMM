@@ -301,16 +301,6 @@
 	color: #1379ce
 }
 
-.msg-inbox-caption {
-	font-size: 11px;
-	color: var(--msg-muted);
-	white-space: nowrap
-}
-
-.msg-inbox-caption b {
-	color: #167bde
-}
-
 .msg-search-wrap {
 	padding: 13px 13px 8px
 }
@@ -416,31 +406,6 @@
 .avatar-blue {
 	background: linear-gradient(140deg, #d4effb, #a9d4ee);
 	color: #2c719c
-}
-
-.avatar-peach {
-	background: linear-gradient(140deg, #fcebd9, #e8c4b9);
-	color: #9a6553
-}
-
-.avatar-lilac {
-	background: linear-gradient(140deg, #eee9ff, #c9c1eb);
-	color: #7862a3
-}
-
-.avatar-green {
-	background: linear-gradient(140deg, #e3f1db, #bfdac8);
-	color: #508464
-}
-
-.avatar-sky {
-	background: linear-gradient(140deg, #e2f4ff, #bcd9f4);
-	color: #4881ae
-}
-
-.avatar-gold {
-	background: linear-gradient(140deg, #fff4d6, #f0d3a1);
-	color: #987536
 }
 
 .msg-thread-copy {
@@ -1104,89 +1069,6 @@
 
 	.msg-bubble {
 		max-width: 72%
-	}
-}
-
-@media (max-width :850px) {
-	.msg-page {
-		grid-template-columns: 1fr;
-		padding: 12px;
-		gap: 10px
-	}
-
-	.msg-hero {
-		height: 98px
-	}
-
-	.msg-workspace {
-		min-height: 530px;
-		height: 650px
-	}
-
-	.msg-form-layout {
-		grid-template-columns: 1fr
-	}
-
-	.msg-guide {
-		display: none
-	}
-}
-
-@media (max-width :560px) {
-	.msg-hero-icon {
-		width: 42px;
-		height: 42px
-	}
-
-	.msg-hero h1 {
-		font-size: 23px
-	}
-
-	.msg-hero p {
-		font-size: 11px
-	}
-
-	.msg-eyebrow {
-		font-size: 9px
-	}
-
-	.msg-toolbar {
-		flex-wrap: wrap
-	}
-
-	.msg-toolbar-actions {
-		margin-left: auto
-	}
-
-	.msg-workspace {
-		grid-template-columns: 1fr;
-		height: auto
-	}
-
-	.msg-inbox {
-		max-height: 280px
-	}
-
-	.msg-chat {
-		height: 520px
-	}
-
-	.msg-messages {
-		padding: 12px;
-		gap: 12px
-	}
-
-	.msg-bubble {
-		font-size: 12px
-	}
-
-	.msg-form-card,
-	.msg-block-card {
-		padding: 14px
-	}
-
-	.msg-preview-label {
-		white-space: normal
 	}
 }
 

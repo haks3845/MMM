@@ -115,48 +115,6 @@
 			color: #536980;
 		}
 
-		/* 게시판 내부 제목 영역 */
-		.heading {
-			display: flex;
-			align-items: center;
-			gap: 16px;
-			text-align: left;
-			margin: 0 0 25px;
-		}
-
-		/* 게시판 제목 아이콘 */
-		.heading-icon {
-			width: 54px;
-			height: 54px;
-			flex-shrink: 0;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			background: #dff1fc;
-			color: #167bea;
-			border-radius: 14px;
-		}
-
-		/* 게시판 제목 및 소개 문구 영역 */
-		.heading-text {
-			border-left: 2px solid #1685ed;
-			padding-left: 16px;
-		}
-
-		.heading h1 {
-			font-size: 24px;
-			font-weight: 800;
-			margin: 0 0 4px;
-			letter-spacing: -.7px;
-			color: #102344;
-		}
-
-		.heading p {
-			margin: 0;
-			color: var(--muted);
-			font-size: 14px;
-		}
-
 		/* 상단 툴바 & 검색 폼 */
 		.toolbar {
 			display: flex;
@@ -385,40 +343,6 @@
 		    min-height: 40px;
 		}
 		
-		/* 게시판 상단 반응형 처리 */
-		@media (max-width: 850px) {
-		    .free-board-top {
-		        grid-template-columns: minmax(0, 1fr);
-		    }
-		
-		    .board-category-tabs {
-		        grid-column: 1;
-		        grid-row: 1;
-		    }
-		
-		    .energy-tip-card {
-		        grid-column: 1;
-		        grid-row: 2;
-		        border-left: none;
-		        padding-left: 0;
-		    }
-		
-		    .free-board-top::after {
-		        grid-row: 3;
-		    }
-		
-		    .free-board-top .count {
-		        grid-column: 1;
-		        grid-row: 4;
-		    }
-		
-		    .free-board-top .search-form {
-		        grid-column: 1;
-		        grid-row: 5;
-		        justify-content: flex-start;
-		    }
-		}
-		
 		/* 게시판 테이블 */
 		.table-wrap {
 			overflow-x: auto;
@@ -631,20 +555,6 @@
 		@media (max-width: 1100px) {
 			.container {
 				margin: 24px 16px 48px;
-			}
-		}
-
-		@media (max-width: 650px) {
-			.card {
-				padding: 18px;
-			}
-
-			.search-form {
-				width: 100%;
-			}
-
-			.heading h1 {
-				font-size: 21px;
 			}
 		}
 
@@ -1172,7 +1082,7 @@
 			</div>
 			<!-- 인기 게시글 사이드바 -->
 			<aside class="popular-sidebar" th:if="${isNotice == null or !isNotice}">
-				<!-- 추천 인기 게시글 / REQ-BRD-013 -->
+				<!-- 추천 인기 게시글 -->
 				<section class="popular-card">
 					<h2 class="popular-heading">
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1188,7 +1098,7 @@
 					</ul>
 					<p class="popular-empty" th:if="${#lists.isEmpty(popularUpList)}">게시글이 없습니다.</p>
 				</section>
-				<!-- 댓글 인기 게시글 / REQ-BRD-014 -->
+				<!-- 댓글 인기 게시글 -->
 				<section class="popular-card">
 					<h2 class="popular-heading">
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1204,7 +1114,7 @@
 					</ul>
 					<p class="popular-empty" th:if="${#lists.isEmpty(popularReplyList)}">게시글이 없습니다.</p>
 				</section>
-				<!-- 조회 인기 게시글 / REQ-BRD-015 -->
+				<!-- 조회 인기 게시글 -->
 				<section class="popular-card">
 					<h2 class="popular-heading">
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1239,13 +1149,7 @@
 			<path d="M0,118 C160,84 320,74 480,96 C640,118 800,172 960,164 C1120,156 1280,98 1440,86 L1440,180 L0,180 Z" fill="#eef7fe" opacity="0.95"></path>
 		</svg>
 	</div>
-	<script>
-		window.addEventListener("pageshow", function (event) {
-			if (event.persisted) {
-				window.location.reload();
-			}
-		});
-	</script>
+	<script th:src="@{/js/board/board.js}"></script>
 	<script>
     	// 에너지 절약 TIP 출력 및 변경
 	    (() => {

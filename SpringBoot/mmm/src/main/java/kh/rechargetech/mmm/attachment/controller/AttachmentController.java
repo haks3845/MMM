@@ -55,27 +55,8 @@ public class AttachmentController {
         if (attachment == null) {
             return ResponseEntity.notFound().build();
         }
-        // 실제 첨부파일 조회
-        Resource resource = attachmentService.loadAttachment(attachment);
-        if (resource == null) {
-            return ResponseEntity.notFound().build();
-        }
-        MediaType mediaType;
-        String disposition;
-        // 미리보기 및 다운로드 방식 구분
-        if (preview) {
-            mediaType = attachmentService.getPreviewContentType(attachment);
-            if (mediaType == null) {
-                return ResponseEntity.status(415).build();
-            }
-            disposition = "inline";
-        } else {
-            mediaType = MediaType.APPLICATION_OCTET_STREAM;
-            disposition = ContentDisposition.attachment().filename(attachment.getOriginalName(), StandardCharsets.UTF_8).build().toString();
-        }    			//파일 출력 방식 및 다운로드 파일명 지정										   //한글 파일명 인코딩
-        // 첨부파일 응답
-        return ResponseEntity.ok().contentType(mediaType).cacheControl(CacheControl.noStore()).header("X-Content-Type-Options", "nosniff").header(HttpHeaders.CONTENT_DISPOSITION, disposition).body(resource);
-    }													  //브라우저의 응답 캐시 저장 방지											   //브라우저가 지정된 콘텐츠 유형을 임의로 해석하지 않도록 제한
+        return buildAttachmentResponse(attachment, preview);
+    }
     
     // 쪽지 첨부파일 미리보기
     @GetMapping("/msg/preview")
@@ -104,14 +85,19 @@ public class AttachmentController {
         if (attachment == null) {																					// 채팅방에서 나간 상태가 아닌지
             return ResponseEntity.notFound().build();																// 본인이 삭제한 쪽지가 아닌지
         }																											// 채팅방에서 나갔다가 재입장하기 이전의 쪽지가 아닌지
-        // 실제 저장된 파일 조회
+        return buildAttachmentResponse(attachment, preview);
+    }
+    
+    // 첨부파일 공통 응답 처리
+    private ResponseEntity<Resource> buildAttachmentResponse(Attachment attachment, boolean preview) {
+        // 실제 첨부파일 조회
         Resource resource = attachmentService.loadAttachment(attachment);
         if (resource == null) {
             return ResponseEntity.notFound().build();
         }
         MediaType mediaType;
         String disposition;
-        // 미리보기 및 다운로드 응답 구분
+        // 미리보기 및 다운로드 방식 구분
         if (preview) {
             mediaType = attachmentService.getPreviewContentType(attachment);
             if (mediaType == null) {
@@ -120,10 +106,12 @@ public class AttachmentController {
             disposition = "inline";
         } else {
             mediaType = MediaType.APPLICATION_OCTET_STREAM;
+            // 파일 출력 방식 및 다운로드 파일명 지정, 한글 파일명 인코딩
             disposition = ContentDisposition.attachment().filename(attachment.getOriginalName(), StandardCharsets.UTF_8).build().toString();
         }
+        // 첨부파일 응답
+        // 브라우저의 응답 캐시 저장 방지 및 콘텐츠 유형 임의 해석 제한
         return ResponseEntity.ok().contentType(mediaType).cacheControl(CacheControl.noStore()).header("X-Content-Type-Options", "nosniff").header(HttpHeaders.CONTENT_DISPOSITION, disposition).body(resource);
     }
-    
     
 }

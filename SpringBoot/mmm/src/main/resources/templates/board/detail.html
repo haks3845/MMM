@@ -540,24 +540,6 @@
 			}
 		}
 
-		@media (max-width : 650px) {
-			.card {
-				padding: 18px;
-			}
-
-			.article-head {
-				padding: 16px;
-			}
-
-			.article-head h1 {
-				font-size: 21px;
-			}
-
-			.article-actions {
-				align-items: flex-start;
-			}
-		}
-
 		/* 대댓글 영역 */
 		.child-comment {
 			margin-left: 20px;
@@ -947,13 +929,7 @@
 			}
 		});
 	</script>
-	<script>
-		window.addEventListener("pageshow", function (event) {
-			if (event.persisted) {
-				window.location.reload();
-			}
-		});
-	</script>
+	<script th:src="@{/js/board/board.js}"></script>
 	<!-- 추천 및 비추천 비동기 처리 -->
 	<script>
 		// 추천 및 비추천 중복 요청 방지

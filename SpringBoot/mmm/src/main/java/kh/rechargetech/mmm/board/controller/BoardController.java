@@ -148,13 +148,9 @@ public class BoardController {
 	    currentPage = Math.max(1, Math.min(currentPage, maxPage));
 	    // 현재 페이지의 검색 결과 조회
 	    List<Board> boardList = boardService.searchBoard(searchType, keyword, currentPage, boardLimit, selectedCategory);
-	    model.addAttribute("boardList", boardList);
+	    addBoardPageAttributes(model, boardList, listCount, currentPage, maxPage, selectedCategory);
 	    model.addAttribute("searchType", searchType);
 	    model.addAttribute("keyword", keyword);
-	    model.addAttribute("listCount", listCount);
-	    model.addAttribute("currentPage", currentPage);
-	    model.addAttribute("maxPage", maxPage);
-	    model.addAttribute("category", selectedCategory);
 	    // 인기 게시글 조회
 	    addPopularBoardList(model);
 	    return "board/list";
@@ -174,17 +170,13 @@ public class BoardController {
 	    currentPage = Math.max(1, Math.min(currentPage, maxPage));
 	    // 현재 페이지 게시글 조회
 	    List<Board> boardList = boardService.selectBoardPage(currentPage, boardLimit, selectedCategory);
-	    model.addAttribute("boardList", boardList);
-	    model.addAttribute("listCount", listCount);
-	    model.addAttribute("currentPage", currentPage);
-	    model.addAttribute("maxPage", maxPage);
-	    model.addAttribute("category", selectedCategory);
+	    addBoardPageAttributes(model, boardList, listCount, currentPage, maxPage, selectedCategory);
 	    // 인기 게시글 조회
 	    addPopularBoardList(model);
 	    return "board/list";
 	}
 	// 게시글 작성 / REQ-BRD-005
-	// 게시글 작성 화면 이동 / 요구사항 X , 필요해서 넣은 기능
+	// 게시글 작성 화면 이동 / 요구사항 X 
 	@GetMapping("/write")
 	public String writeBoard(@RequestParam(value = "category", defaultValue = "0") String category, HttpSession session, Model model, RedirectAttributes ra) {
 	    // 로그인 회원 정보 가져오기
@@ -216,7 +208,7 @@ public class BoardController {
 	    }
 	    ra.addAttribute("category", board.getBoardCategory());
 	    // 제목 및 내용 입력 확인
-	    if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
+	    if (!isValidBoardContent(board)) {
 	        return "redirect:/board/write";
 	    }
 	    // 게시글 작성 회원 번호 설정
@@ -286,7 +278,7 @@ public class BoardController {
 	        return "redirect:/board/edit?boardNo=" + board.getBoardNo();
 	    }
 	    // 제목 및 내용 입력 확인
-	    if (board.getBoardTitle() == null || board.getBoardTitle().trim().isEmpty() || board.getBoardCon() == null || board.getBoardCon().trim().isEmpty()) {
+	    if (!isValidBoardContent(board)) {
 	        ra.addFlashAttribute("errorMsg", "제목과 내용을 입력해주세요.");
 	        return "redirect:/board/edit?boardNo=" + board.getBoardNo();
 	    }
@@ -331,7 +323,7 @@ public class BoardController {
 
 	// 게시글 추천 및 비추천 등록, 변경, 취소 / 요구사항X
 	@PostMapping("/vote")
-	public ResponseEntity<?> voteBoard(@RequestParam("boardNo") int boardNo, @RequestParam("voteType") String voteType, HttpSession session) {
+	public ResponseEntity<Map<String, Object>> voteBoard(@RequestParam("boardNo") int boardNo, @RequestParam("voteType") String voteType, HttpSession session) {
 		// 로그인 회원 확인
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		if (loginUser == null) {
@@ -372,12 +364,26 @@ public class BoardController {
 	    return boardCategory != null && boardCategory >= 1 && boardCategory <= 3;
 	}
 
+	// 게시글 제목 및 내용 유효성 확인
+	private boolean isValidBoardContent(Board board) {
+	    return board.getBoardTitle() != null && !board.getBoardTitle().trim().isEmpty() && board.getBoardCon() != null && !board.getBoardCon().trim().isEmpty();
+	}
+	
 	// 기존 게시글 목록 조건 유지
 	private void addBoardListContext(Model model, Map<String, String> listParams) {
 	    model.addAttribute("category", normalizeCategory(listParams.get("category")));
 	    model.addAttribute("page", listParams.getOrDefault("page", "1"));
 	    model.addAttribute("searchType", listParams.getOrDefault("searchType", ""));
 	    model.addAttribute("keyword", listParams.getOrDefault("keyword", ""));
+	}
+	
+	// 게시글 목록 및 페이징 정보 전달
+	private void addBoardPageAttributes(Model model, List<Board> boardList, int listCount, int currentPage, int maxPage, int category) {
+	    model.addAttribute("boardList", boardList);
+	    model.addAttribute("listCount", listCount);
+	    model.addAttribute("currentPage", currentPage);
+	    model.addAttribute("maxPage", maxPage);
+	    model.addAttribute("category", category);
 	}
 
 	// 인기 게시글 조회 / 요구사항X

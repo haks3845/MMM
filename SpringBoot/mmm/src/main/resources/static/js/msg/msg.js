@@ -464,8 +464,6 @@
     // 받는 사람 지정 초기화
     function clearRecipient() {
 		if (sending) return;
-		// 받는 사람 선택 완료 후 첨부파일 선택 허용
-		writeFileBtn.disabled = false;
         selectedNo.value = '';
 		// 받는 사람 선택 해제 시 첨부파일 초기화
 		clearAttachment('msg-write');
@@ -914,7 +912,7 @@
         }
     }
 
-    // 쪽지 차단 / REQ-MSG-013
+    // 쪽지 차단 
     if (list && blockBtn) {
         blockBtn.addEventListener('click', async () => {
             // 채팅방 선택 여부 및 중복 요청 확인
@@ -946,7 +944,7 @@
         });
     }
 
-    // 쪽지 차단 해제 / REQ-MSG-014
+    // 쪽지 차단 해제 
     if (blockList) {
         blockList.addEventListener('click', async e => {
             // 차단 해제 버튼 및 중복 요청 확인
@@ -958,7 +956,7 @@
             button.disabled = true;
             try {
                 const data = await postMsg(blockList.dataset.unblockUrl, { chatNo: button.dataset.chatNo }, '차단 해제에 실패했습니다.');
-                // 차단 해제 성공 후 차단 회원 목록 재조회 / REQ-MSG-015
+                // 차단 해제 성공 후 차단 회원 목록 재조회
                 // 목록 조회 및 출력은 Controller와 Thymeleaf에서 처리
                 alert(data?.message || '차단을 해제했습니다.');
                 window.location.reload();

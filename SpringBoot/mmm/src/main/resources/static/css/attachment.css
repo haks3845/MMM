@@ -294,16 +294,6 @@
     cursor: not-allowed;
 }
 
-/* 이미지 및 동영상 미리보기 */
-.attachment-preview {
-    display: block;
-    max-width: 100%;
-    max-height: 480px;
-    margin: 12px auto;
-    border-radius: 8px;
-    object-fit: contain;
-}
-
 /* 첨부파일 다운로드 버튼 */
 .attachment-download-btn {
     display: inline-flex;
@@ -322,39 +312,6 @@
 
 .attachment-download-btn:hover {
     background: #edf6ff;
-}
-
-/* 모바일 반응형 처리 */
-@media (max-width: 650px) {
-    .attachment-tabs {
-        gap: 5px;
-    }
-
-    .attachment-tab {
-        padding: 7px 9px;
-        font-size: 12px;
-    }
-
-    .attachment-item {
-        gap: 7px;
-        padding: 9px;
-    }
-
-    .attachment-name {
-        font-size: 12px;
-    }
-
-    .attachment-url-row {
-        flex-wrap: wrap;
-    }
-
-    .attachment-url-input {
-        flex-basis: 100%;
-    }
-
-    .attachment-url-btn {
-        width: 100%;
-    }
 }
 
 /* 게시글 목록 첨부파일 아이콘 */

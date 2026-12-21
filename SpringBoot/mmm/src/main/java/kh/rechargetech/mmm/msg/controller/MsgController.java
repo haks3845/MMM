@@ -27,7 +27,6 @@ public class MsgController {
 
 
     // 받는 사람 검색 / REQ-MSG-001
-    @ResponseBody
     @GetMapping("/search")
     public ResponseEntity<?> searchMember(@RequestParam(value = "keyword", defaultValue = "") String keyword, HttpSession session) {
         // 로그인 회원 확인
@@ -81,7 +80,6 @@ public class MsgController {
     
     // 채팅방 목록 자동 갱신 및 읽지 않은 쪽지 확인, 새 쪽지 알람 / REQ-MSG-003, REQ-MSG-011, REQ-MSG-012
     @GetMapping("/list/data")
-    @ResponseBody
     public ResponseEntity<?> selectChatListData(HttpSession session) {
         // 로그인 여부 확인
         Member loginUser = (Member) session.getAttribute("loginUser");
@@ -95,7 +93,6 @@ public class MsgController {
 
     // 채팅방 대화 조회 / REQ-MSG-004
     @GetMapping("/detail")
-    @ResponseBody
     public ResponseEntity<?> selectChatDetail(@RequestParam(value = "chatNo", required = false) Integer chatNo, HttpSession session) {
         // 로그인 회원 확인
         Member loginUser = (Member) session.getAttribute("loginUser");
@@ -130,9 +127,8 @@ public class MsgController {
 
 
     // 쪽지 보내기 및 채팅방 생성, 첨부파일 전송 / REQ-MSG-006, REQ-MSG-007
-    @ResponseBody
     @PostMapping("/send")
-    public ResponseEntity<?> sendMsg(@RequestParam(value = "receiveMemberNo", required = false) Integer receiveMemberNo, @RequestParam(value = "content", defaultValue = "") String content, @RequestParam(value = "file", required = false) MultipartFile file, HttpSession session) {
+    public ResponseEntity<Map<String, Object>> sendMsg(@RequestParam(value = "receiveMemberNo", required = false) Integer receiveMemberNo, @RequestParam(value = "content", defaultValue = "") String content, @RequestParam(value = "file", required = false) MultipartFile file, HttpSession session) {
         // 로그인 회원 확인
         Member loginUser = (Member) session.getAttribute("loginUser");
         // 로그인 여부 확인
@@ -164,8 +160,7 @@ public class MsgController {
     
     // 쪽지 삭제 / REQ-MSG-008
     @PostMapping("/delete")
-    @ResponseBody
-    public ResponseEntity<?> deleteMsg(@RequestParam(value = "msgNo", required = false) Integer msgNo, HttpSession session) {
+    public ResponseEntity<Map<String, String>> deleteMsg(@RequestParam(value = "msgNo", required = false) Integer msgNo, HttpSession session) {
         // 로그인 여부 확인
         Member loginUser = (Member) session.getAttribute("loginUser");
         if (loginUser == null) {
@@ -187,8 +182,7 @@ public class MsgController {
 
     // 채팅방 나가기 / REQ-MSG-009
     @PostMapping("/exit")
-    @ResponseBody
-    public ResponseEntity<?> exitChat(@RequestParam(value = "chatNo", required = false) Integer chatNo, HttpSession session) {
+    public ResponseEntity<Map<String, String>> exitChat(@RequestParam(value = "chatNo", required = false) Integer chatNo, HttpSession session) {
         // 로그인 여부 확인
         Member loginUser = (Member) session.getAttribute("loginUser");
         if (loginUser == null) {
@@ -210,8 +204,7 @@ public class MsgController {
 
     // 쪽지 읽음 처리 / REQ-MSG-010
     @PostMapping("/read")
-    @ResponseBody
-    public ResponseEntity<?> readMsg(@RequestParam(value = "chatNo", required = false) Integer chatNo, @RequestParam(value = "lastMsgNo", required = false) Integer lastMsgNo, HttpSession session) {
+    public ResponseEntity<Map<String, Object>> readMsg(@RequestParam(value = "chatNo", required = false) Integer chatNo, @RequestParam(value = "lastMsgNo", required = false) Integer lastMsgNo, HttpSession session) {
         Member loginUser = (Member) session.getAttribute("loginUser");
         if (loginUser == null) {
             return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
@@ -235,10 +228,9 @@ public class MsgController {
 	// 기존 채팅방 목록 자동 갱신 기능과 함께 처리
 
 
-    // 쪽지 차단 / REQ-MSG-013
+    // 쪽지 차단 / 요구사항 x
     @PostMapping("/block")
-    @ResponseBody
-    public ResponseEntity<?> blockChat(@RequestParam(value = "chatNo", required = false) Integer chatNo, HttpSession session) {
+    public ResponseEntity<Map<String, String>> blockChat(@RequestParam(value = "chatNo", required = false) Integer chatNo, HttpSession session) {
         // 로그인 여부 확인
         Member loginUser = (Member) session.getAttribute("loginUser");
         if (loginUser == null) {
@@ -257,10 +249,9 @@ public class MsgController {
     }
 
 
-    // 쪽지 차단 해제 / REQ-MSG-014
+    // 쪽지 차단 해제 / 요구사항 x
     @PostMapping("/unblock")
-    @ResponseBody
-    public ResponseEntity<?> unblockChat(@RequestParam(value = "chatNo", required = false) Integer chatNo, HttpSession session) {
+    public ResponseEntity<Map<String, String>> unblockChat(@RequestParam(value = "chatNo", required = false) Integer chatNo, HttpSession session) {
         // 로그인 여부 확인
         Member loginUser = (Member) session.getAttribute("loginUser");
         if (loginUser == null) {
@@ -279,7 +270,7 @@ public class MsgController {
     }
 
 
-    // 차단 회원 목록 조회 / REQ-MSG-015
+    // 차단 회원 목록 조회 / 요구사항 x
     @GetMapping("/block")
     public String msgBlock(HttpSession session, Model model) {
         // 로그인 여부 확인

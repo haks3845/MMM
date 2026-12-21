@@ -14,11 +14,6 @@ public class ReplyService {
 
 	private final ReplyMapper replyMapper;
 
-	// 댓글 조회
-	public List<Reply> selectReplyList(int boardNo) {
-		return replyMapper.selectReplyList(boardNo);
-	}
-	
 	// 전체 부모 댓글 그룹 개수 조회
 	public int selectReplyGroupCount(int boardNo) {
 	    return replyMapper.selectReplyGroupCount(boardNo);

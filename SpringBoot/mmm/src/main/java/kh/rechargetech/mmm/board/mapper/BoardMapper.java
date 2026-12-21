@@ -8,9 +8,6 @@ import kh.rechargetech.mmm.board.model.vo.Board;
 @Mapper
 public interface BoardMapper {
 
-	// 게시글 목록 조회
-	List<Board> selectBoardList();
-
 	// 게시글 상세 조회
 	Board selectBoardDetail(int boardNo);
 

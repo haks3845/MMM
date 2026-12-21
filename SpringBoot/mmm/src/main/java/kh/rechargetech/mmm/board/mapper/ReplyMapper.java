@@ -9,9 +9,6 @@ import kh.rechargetech.mmm.board.model.vo.Reply;
 @Mapper
 public interface ReplyMapper {
 	
-	// 댓글 조회
-	List<Reply> selectReplyList(int boardNo);
-
 	// 댓글 작성
 	int insertReply(Reply reply);
 

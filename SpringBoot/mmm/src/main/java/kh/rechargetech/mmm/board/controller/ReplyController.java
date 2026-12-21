@@ -32,7 +32,7 @@ public class ReplyController {
 		// 로그인 여부 확인
 	    if (loginUser == null) {
 	        ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 작성할 수 있습니다.");
-	        return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
+	        return redirectToComments(reply.getBoardNo(), replyPage);
 	    }
 	    
 	    // DR알림(boardType == 2) 댓글 작성 차단 로직 추가
@@ -46,19 +46,19 @@ public class ReplyController {
 	    // 댓글 내용 확인
 	    if (reply.getComCon() == null || reply.getComCon().trim().isEmpty()) {
 	        ra.addFlashAttribute("errorMsg", "댓글 내용을 입력해주세요.");
-	        return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
+	        return redirectToComments(reply.getBoardNo(), replyPage);
 	    }
 	    // 로그인한 회원의 번호 설정
 	    reply.setMemberNo(loginUser.getMemberNo());
 	    // 댓글 및 대댓글 등록
 	    int result = replyService.insertReply(reply);
 	    if (result > 0) {
-	        return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
+	    	return redirectToComments(reply.getBoardNo(), replyPage);
 	    } else {
 	        // 대댓글 등록 실패
 	        if (reply.getParentComNo() != null) {
 	            ra.addFlashAttribute("errorMsg", "답글을 등록할 수 없는 댓글입니다.");
-	            return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
+	            return redirectToComments(reply.getBoardNo(), replyPage);
 	        }
 	        // 일반 댓글 등록 실패
 	        ra.addFlashAttribute("errorMsg", "댓글을 등록할 수 없는 게시글입니다.");
@@ -75,12 +75,12 @@ public class ReplyController {
 	    // 로그인 여부 확인
 	    if (loginUser == null) {
 	        ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 수정할 수 있습니다.");
-	        return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
+	        return redirectToComments(reply.getBoardNo(), replyPage);
 	    }
 	    // 댓글 내용 확인
 	    if (reply.getComCon() == null || reply.getComCon().trim().isEmpty()) {
 	        ra.addFlashAttribute("errorMsg", "댓글 내용을 입력해주세요.");
-	        return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
+	        return redirectToComments(reply.getBoardNo(), replyPage);
 	    }
 	    // 로그인한 회원 번호 설정
 	    reply.setMemberNo(loginUser.getMemberNo());
@@ -89,7 +89,7 @@ public class ReplyController {
 	    if (result == 0) {
 	        ra.addFlashAttribute("errorMsg", "댓글이 존재하지 않거나 수정 권한이 없습니다.");
 	    }
-	    return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
+	    return redirectToComments(reply.getBoardNo(), replyPage);
 	}
 
 	// 댓글 삭제 / REQ-BRD-011
@@ -101,7 +101,7 @@ public class ReplyController {
 	    // 로그인 여부 확인
 	    if (loginUser == null) {
 	        ra.addFlashAttribute("errorMsg", "로그인 후 댓글을 삭제할 수 있습니다.");
-	        return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
+	        return redirectToComments(reply.getBoardNo(), replyPage);
 	    }
 	    // 로그인 회원 번호 설정
 	    reply.setMemberNo(loginUser.getMemberNo());
@@ -110,9 +110,14 @@ public class ReplyController {
 	    if (result == 0) {
 	        ra.addFlashAttribute("errorMsg", "댓글이 존재하지 않거나 삭제 권한이 없습니다.");
 	    }
-	    return "redirect:/board/detail?boardNo=" + reply.getBoardNo() + "&replyPage=" + replyPage + "#comments";
+	    return redirectToComments(reply.getBoardNo(), replyPage);
 	}
 
+	// 기존 댓글 페이지로 이동
+	private String redirectToComments(int boardNo, int replyPage) {
+	    return "redirect:/board/detail?boardNo=" + boardNo + "&replyPage=" + replyPage + "#comments";
+	}
+	
 	// 기존 게시글 목록 조건 유지
 	private void addBoardListContext(RedirectAttributes ra, Map<String, String> listParams) {
 	    for (String key : new String[] {"category", "page", "searchType", "keyword"}) {
