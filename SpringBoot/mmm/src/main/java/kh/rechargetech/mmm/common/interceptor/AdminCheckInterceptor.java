@@ -19,7 +19,7 @@ public class AdminCheckInterceptor implements HandlerInterceptor{
 	            
 	            // API(fetch) 비동기 요청인 경우 403 JSON/에러 응답
 	            String uri = request.getRequestURI();
-	            if (uri.startsWith("/admin/api") || "XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
+	            if (uri.startsWith("/api/admin") || "XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
 	                response.sendError(HttpServletResponse.SC_FORBIDDEN, "관리자 권한이 없습니다.");
 	                return false;
 	            }
