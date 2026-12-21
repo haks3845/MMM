@@ -55,7 +55,6 @@ public class AdminApiController {
     // 1. 권한 변경 API
     @PostMapping("/members/{memberNo}/role")
     public Map<String, Object> updateRole(@PathVariable("memberNo") int memberNo, @RequestBody Map<String, String> body) {
-
         boolean success = adminService.changeMemberRole(memberNo, body.get("isAdmin"));
         return Map.of("success", success);
     }
@@ -63,7 +62,6 @@ public class AdminApiController {
     // 2. 회원 정지 / 해제 API (UPDATE)
     @PostMapping("/members/{memberNo}/status")
     public Map<String, Object> updateStatus(@PathVariable("memberNo") int memberNo, @RequestBody Map<String, String> body) {
-
         boolean success = adminService.changeMemberStatus(memberNo, body.get("status"));
         return Map.of("success", success);
     }
@@ -124,6 +122,8 @@ public class AdminApiController {
         boolean success = adminService.deleteReplies(comNos);
         return Map.of("success", success);
     }
+
+    /////////////////////////////// 공지사항 작성 /////////////////////////////////////////////////////////////////////////////////////////////
 
     // 공지사항 목록 조회 API
     @GetMapping("/notices")

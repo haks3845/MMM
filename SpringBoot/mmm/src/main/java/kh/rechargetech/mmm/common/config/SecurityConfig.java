@@ -7,20 +7,17 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+// Security 관련 설정
 
-@Configuration	// 설정파일 역할을 하는 클래스의 bean을 생성
+@Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.csrf(csrf -> csrf.disable())  // 1. CSRF 보호 일시 비활성화 (개발 단계 편의용)
+        http.csrf(csrf -> csrf.disable())  // CSRF 보호 일시 비활성화 (개발 단계 편의용)
             
-//            // 2. 폼 로그인 및 HTTP Basic 인증창 비활성화 (보내주신 창이 뜨지 않게 막음)
-//            .formLogin(form -> form.disable())
-//            .httpBasic(basic -> basic.disable())
-            
-            // 3. 시큐리티 필터는 통과하되, 모든 URL을 로그인 없이 접근 허용
+            // 시큐리티 필터는 통과하되, 모든 URL을 로그인 없이 접근 허용
             .authorizeHttpRequests(
             		auth -> auth.anyRequest()
             					.permitAll()
