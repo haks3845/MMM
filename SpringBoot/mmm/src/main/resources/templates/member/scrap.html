@@ -389,6 +389,40 @@
 	            min-width: 0;
 	        }
 	    }
+	    
+	    	/* 게시글 유형별 아이콘 */
+		.board-type-icon {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    margin-right: 6px;
+		    vertical-align: -2px;
+		}
+		
+		/* 일반 게시글 */
+		.board-type-icon.type-0 {
+		    color: #94a3b8;
+		}
+		
+		/* 일반 첨부파일 */
+		.board-type-icon.type-1 {
+		    color: #397ed1;
+		}
+		
+		/* 음성 */
+		.board-type-icon.type-2 {
+		    color: #cb8b24;
+		}
+		
+		/* 이미지 */
+		.board-type-icon.type-4 {
+		    color: #279667;
+		}
+		
+		/* 동영상 */
+		.board-type-icon.type-3 {
+		    color: #8255ce;
+		}
 	</style>
 </head>
 <body class="bg-light">
@@ -696,13 +730,40 @@
             return;
         }
         // 스크랩 게시글 목록 출력
-        tbody.replaceChildren();
+ 		tbody.replaceChildren();
+
+        // 게시글 유형별 아이콘 생성 함수 (일반 게시판과 동일)
+        const createBoardTypeIcon = (attachmentType, fileCount) => {
+            const type = Number(attachmentType) || 0;
+            const count = Number(fileCount) || 0;
+            const title = type === 0 ? '일반 게시글' : `첨부파일 ${count}개`;
+
+            let innerSvg = '';
+            if (type === 1) { // 일반 첨부파일
+                innerSvg = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>';
+            } else if (type === 2) { // 음성
+                innerSvg = '<path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/>';
+            } else if (type === 3) { // 동영상
+                innerSvg = '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>';
+            } else if (type === 4) { // 이미지
+                innerSvg = '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m21 15-5-5L5 21"/>';
+            } else { // 0: 일반 게시글
+                innerSvg = '<path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>';
+            }
+
+            return `<span class="board-type-icon type-${type}" title="${title}">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            ${innerSvg}
+                        </svg>
+                    </span>`;
+        };
+
         data.list.forEach(item => {
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td><input type="checkbox" class="form-check-input row-check" aria-label="스크랩 선택"></td>
                 <td><span class="scrap-folder-label"></span></td>
-                <td><a class="text-decoration-none text-dark fw-semibold"></a></td>
+                <td class="title-cell">${createBoardTypeIcon(item.attachmentType, item.fileCount)}<a class="text-decoration-none text-dark fw-semibold"></a></td>
                 <td class="text-muted small"></td>
                 <td class="text-muted small"></td>
             `;
@@ -711,8 +772,8 @@
             const link = row.querySelector('a');
             link.href = `/board/detail?boardNo=${encodeURIComponent(item.boardNo)}`;
             link.textContent = item.boardTitle;
-            
-        	// 1) 댓글 수가 1개 이상일 때 [댓글수] 추가
+
+            // 1) 댓글 수가 1개 이상일 때 [댓글수] 추가
             if (Number(item.replyCount) > 0) {
                 const replySpan = document.createElement('span');
                 replySpan.className = 'text-primary fw-bold ms-1';
@@ -720,23 +781,6 @@
                 link.appendChild(replySpan);
             }
 
-        	// 2) 첨부파일이 1개 이상일 때 클립 아이콘 추가 (일반 게시판과 동일한 SVG 사용)
-            if (Number(item.fileCount) > 0) {
-            	const fileSpan = document.createElement('span');
-            	   fileSpan.className = 'attachment-list-icon ms-1';
-            	   fileSpan.title = `첨부파일 ${item.fileCount}개`;
-            	   fileSpan.innerHTML = `
-            	       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px;">
-            	           <path d="m21 11-9 9a6 6 0 0 1-8-8l10-10a4 4 0 0 1 6 6L10 18a2 2 0 0 1-3-3l9-9" />
-            	       </svg>
-            	   `;
-            	   link.appendChild(fileSpan);
-            	
-            /*     const fileIcon = document.createElement('i');
-                fileIcon.className = 'bi bi-paperclip text-secondary ms-1'; // 일반 게시판에서 쓰는 아이콘 클래스로 맞춰주세요
-                link.appendChild(fileIcon); */
-            }
-            
             row.cells[3].textContent = item.writerNickname;
             row.cells[4].textContent = item.scrapDate;
             tbody.appendChild(row);

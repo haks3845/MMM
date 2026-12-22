@@ -1,7 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.rechargetech.mmm.scrap.mapper.ScrapMapper">
+	
+		<!-- 게시글 첨부파일 유형 조회 -->
+	  <sql id="attachmentType"> <!-- sql : 여러 SQL에서 재사용할 공통 SQL 정의 -->
+        (SELECT NVL(MAX(CASE
+            WHEN REGEXP_LIKE(A.ORIGINAL_NAME, '\.(jpg|jpeg|png|gif|webp)$', 'i') THEN 4
+	        WHEN REGEXP_LIKE(A.ORIGINAL_NAME, '\.(mp4|webm)$', 'i') THEN 3
+	        WHEN REGEXP_LIKE(A.ORIGINAL_NAME, '\.(mp3|wav)$', 'i') THEN 2
+            ELSE 1
+        END), 0)
+        FROM ATTACHMENT A
+        WHERE A.BOARD_NO = B.BOARD_NO) AS "attachmentType"
+    </sql>
 
+	<!-- 게시글 목록 등록일 표시 -->
+	<sql id="scrapDate">
+	  	CASE
+		    WHEN TRUNC(S.SCRAP_DATE) = TRUNC(SYSDATE) THEN TO_CHAR(S.SCRAP_DATE, 'HH24:MI')
+		    WHEN TRUNC(S.SCRAP_DATE, 'YEAR') = TRUNC(SYSDATE, 'YEAR') THEN TO_CHAR(S.SCRAP_DATE, 'MM.DD')
+		    ELSE TO_CHAR(S.SCRAP_DATE, 'YYYY.MM.DD')
+		END AS "scrapDate"
+	</sql>
+	
  	<!-- 1. 사용자 생성 폴더 목록 및 각 폴더별 스크랩 수 조회 (폴더가 비어있어도 0개로 표시) -->
     <select id="selectScrapFolders" parameterType="string" resultType="map">
         SELECT 
@@ -52,14 +73,15 @@
             S.BOARD_NO AS "boardNo",
             S.FOLDER_NO AS "folderNo",
             NVL(F.FOLDER_NAME, '기본 보관함') AS "folderName",
-            TO_CHAR(S.SCRAP_DATE, 'YYYY-MM-DD') AS "scrapDate",
             B.BOARD_TYPE AS "boardType",
             B.BOARD_TITLE AS "boardTitle",
             B.BOARD_COUNT AS "boardCount",
             W.NICKNAME AS "writerNickname",
-            TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD') AS "boardDate",
+            TO_CHAR(B.BOARD_DATE, 'YYYY-MM-DD') AS "boardDate", 
+            <include refid="scrapDate"/>,
             (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO AND R.COM_STATUS = 'Y') AS "replyCount",
-        	(SELECT COUNT(*) FROM ATTACHMENT A WHERE A.BOARD_NO = B.BOARD_NO) AS "fileCount"
+        	(SELECT COUNT(*) FROM ATTACHMENT A WHERE A.BOARD_NO = B.BOARD_NO) AS "fileCount",
+        	<include refid="attachmentType"/>
         FROM SCRAP S
         JOIN MEMBER M ON S.MEMBER_NO = M.MEMBER_NO
         JOIN BOARD B ON S.BOARD_NO = B.BOARD_NO
