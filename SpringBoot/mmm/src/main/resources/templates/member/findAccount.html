@@ -103,6 +103,10 @@
         }
 
         .btn-sub {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    box-sizing: border-box;
             flex-shrink: 0;
             height: 44px;
             padding: 0 14px;
@@ -112,10 +116,17 @@
             border-radius: 8px;
             font-size: 13.5px;
             font-weight: 600;
+            text-decoration: none;
             cursor: pointer;
             transition: all 0.2s;
         }
-
+	
+		.btn-sub-full {
+		    display: flex;
+		    width: 100%;
+		    margin-top: 8px;
+		}
+		
         .btn-sub:hover:not(:disabled) {
             background-color: #0d6efd;
             color: #ffffff;
@@ -253,6 +264,8 @@
                 <input type="password" id="newPwConfirm" placeholder="새 비밀번호 재입력" maxlength="16">
             </div>
             <button type="button" class="btn-primary" onclick="resetPassword()">비밀번호 변경하기</button>
+            <!-- <a href="/member/login" class="btn-sub" style="display: block; text-align: center; margin-top: 8px; text-decoration: none;">비밀번호 변경 없이 로그인하기</a> -->
+            <a href="/member/login" class="btn-sub btn-sub-full">비밀번호 변경 없이 로그인하기</a>
         </div>
 
         <div class="footer-links">

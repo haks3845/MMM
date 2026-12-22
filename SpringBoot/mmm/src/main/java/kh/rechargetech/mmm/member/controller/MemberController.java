@@ -1,6 +1,7 @@
 package kh.rechargetech.mmm.member.controller;
 
 import java.io.File;
+import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -110,10 +111,8 @@ public class MemberController {
     	// 1. HTML 형식의 메일 작성을 위한 객체 생성
     	MimeMessage mimeMessage = mailSender.createMimeMessage();
     	// 2. 5자리 랜덤 인증번호 생성 (0~9 사이 숫자 5개 조합)
-        String random = "";
-        for(int i = 0; i < 5; i++) {
-            random += (int)(Math.random() * 10);
-        }
+        SecureRandom secureRandom = new SecureRandom();
+        String random = String.valueOf(10000 + secureRandom.nextInt(90000));					// 10000 ~ 99999 안전한 5자리 난수
         
         // 3. 메일 제목 및 HTML 본문 구성
         String subject = "[SpringBoot] 이메일 확인";
@@ -201,8 +200,8 @@ public class MemberController {
     // 프로필 사진 업로드
     @PostMapping("/profile-img")
     public ResponseEntity<?> uploadProfileImg(@RequestParam("file") MultipartFile file,
-            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
-            HttpSession session) {
+    										  @SessionAttribute(name = "loginUser", required = false) Member loginUser,
+    										  HttpSession session) {
 
         // 1. 로그인 여부 검증 (비로그인 시 401 반환)
         if (loginUser == null) {
@@ -378,7 +377,8 @@ public class MemberController {
         }
         
         // 1-2. 5자리 랜덤 인증번호(10000~99999) 생성 후 대상 아이디와 함께 세션에 임시 저장
-        String authCode = String.valueOf((int)(Math.random() * 90000) + 10000);
+        SecureRandom secureRandom = new SecureRandom();
+        String authCode = String.valueOf(10000 + secureRandom.nextInt(90000));
         session.setAttribute("findTargetId", foundId);
         session.setAttribute("findAuthCode", authCode);
         
@@ -565,16 +565,20 @@ public class MemberController {
         return ResponseEntity.ok(result);
     }
    
+    // 회원 프로필 단건 조회 API (비동기 JSON 응답)
     @GetMapping("/profile")
     @ResponseBody
     public ResponseEntity<MemberProfileVO> getMemberProfile(@RequestParam("memberNo") int memberNo, HttpSession session) {
         Member loginUser = (Member) session.getAttribute("loginUser");
+        // 세션에서 현재 로그인한 회원 정보 추출 (비로그인 시 0)
         int loginMemberNo = (loginUser != null) ? loginUser.getMemberNo() : 0;
-
+        // 대상 회원 번호와 조회자(로그인 회원) 번호로 프로필 정보 조회
         MemberProfileVO profile = memberService.getMemberProfile(memberNo, loginMemberNo);
+        // 프로필이 존재하지 않으면 404 Not Found 반환
         if (profile == null) {
             return ResponseEntity.notFound().build();
         }
+        // 조회 성공 시 200 OK와 함께 프로필 데이터(JSON) 반환
         return ResponseEntity.ok(profile);
     }
 }
