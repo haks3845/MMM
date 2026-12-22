@@ -328,9 +328,9 @@ public class MemberController {
     // 비밀번호 변경
     @PostMapping("/password")
     public ResponseEntity<String> updatePassword(@RequestParam("currentPwd") String currentPwd,
-            									@RequestParam("newPwd") String newPwd,
-            									@SessionAttribute(name = "loginUser", required = false) Member loginUser,
-            									HttpSession session) {
+            									 @RequestParam("newPwd") String newPwd,
+            									 @SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            									 HttpSession session) {
     	// 1. 로그인 여부 검증 (비로그인 시 401 반환)
         if (loginUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
@@ -425,9 +425,7 @@ public class MemberController {
 
     // 2. 인증번호 확인 -> 아이디 반환 + 비밀번호 변경 권한 부여
     @PostMapping("/find/verify-code")
-    public ResponseEntity<Map<String, Object>> verifyFindAuthCode(
-            @RequestParam("code") String code,
-            HttpSession session) {
+    public ResponseEntity<Map<String, Object>> verifyFindAuthCode(@RequestParam("code") String code, HttpSession session) {
 
         Map<String, Object> response = new HashMap<>();
         String savedCode = (String) session.getAttribute("findAuthCode");
@@ -489,10 +487,9 @@ public class MemberController {
 
     // 회원 탈퇴
     @PostMapping("/withdraw")
-    public ResponseEntity<Map<String, Object>> withdrawMember(
-            @RequestParam("password") String password,
-            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
-            HttpSession session) {
+    public ResponseEntity<Map<String, Object>> withdrawMember(@RequestParam("password") String password,
+            												  @SessionAttribute(name = "loginUser", required = false) Member loginUser,
+            												  HttpSession session) {
 
         Map<String, Object> response = new HashMap<>();
 
