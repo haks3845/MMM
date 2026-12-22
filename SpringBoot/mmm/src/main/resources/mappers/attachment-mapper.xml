@@ -32,7 +32,7 @@
 	    FROM ATTACHMENT A
 	    JOIN BOARD B ON A.BOARD_NO = B.BOARD_NO
 	    WHERE A.FILE_NO = #{param1}
-	      AND B.BOARD_TYPE = 3
+	      AND B.BOARD_TYPE IN (1, 2, 3)
 	      AND (B.BOARD_STATUS = 'Y' OR (B.BOARD_STATUS = 'N' AND #{param2, jdbcType=VARCHAR} = 'Y'))
 	</select>
 

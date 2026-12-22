@@ -685,11 +685,11 @@
 					</div>
 				</div>
 				<!-- 웹에디터로 작성한 게시글 -->
-				<div class="article-body board-editor-content" th:if="${board.boardType == 3 and !#strings.isEmpty(board.boardConHtml)}" th:utext="${board.boardConHtml}"></div>
+				<div class="article-body board-editor-content" th:if="${!#strings.isEmpty(board.boardConHtml)}" th:utext="${board.boardConHtml}"></div>
 				<!-- 기존 일반 텍스트 게시글 -->
-				<div class="article-body" th:unless="${board.boardType == 3 and !#strings.isEmpty(board.boardConHtml)}" th:text="${board.boardCon}"></div>
+				<div class="article-body" th:unless="${!#strings.isEmpty(board.boardConHtml)}" th:text="${board.boardCon}"></div>
 				<!-- 일반 게시글 첨부파일 조회 영역 -->
-				<th:block th:if="${board.boardType == 3 and attachments != null}">
+				<th:block th:if="${attachments != null}">
 				    <th:block th:replace="~{attachment/display :: preview(${attachments})}"></th:block>
 				</th:block>
 				<div class="vote-row" th:if="${board.boardType != 1 and board.boardType != 2}">
@@ -719,7 +719,7 @@
 					</form>
 				</div>
 				<!-- 원본 첨부파일 목록 -->
-				<th:block th:if="${board.boardType == 3 and attachments != null}">
+				<th:block th:if="${attachments != null}">
 				    <th:block th:replace="~{attachment/display :: display(${attachments})}"></th:block>
 				</th:block>
 				<div class="article-actions">

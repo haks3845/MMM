@@ -10,9 +10,9 @@
 	<link rel="stylesheet" th:href="@{/css/common.css}">
 	<link rel="stylesheet" th:href="@{/css/attachment.css}">
 	<!-- 웹에디터 Quill 라이브러리 -->
-	<link th:if="${board.boardType == 3}" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
-	<link th:if="${board.boardType == 3}" rel="stylesheet" th:href="@{/css/editor.css}">
-	<script th:if="${board.boardType == 3}" src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" defer></script>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+	<link rel="stylesheet" th:href="@{/css/editor.css}">
+	<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" defer></script>
 	
 	<style>
 		:root {
@@ -361,8 +361,7 @@
 				<h1>게시글 수정</h1>
 				<p>작성한 게시글의 제목과 내용을 수정할 수 있습니다.</p>
 			</div>
-			<!-- <form method="post" th:action="@{/board/update}"> -->
-			<form method="post" th:action="${(board.boardType == 1 or board.boardType == 2) and session.loginUser != null and session.loginUser.isAdmin == 'Y'} ? @{/board/admin/update} : @{/board/update}" th:attr="enctype=${board.boardType == 3 ? 'multipart/form-data' : 'application/x-www-form-urlencoded'}">
+			<form method="post" th:action="${(board.boardType == 1 or board.boardType == 2) and session.loginUser != null and session.loginUser.isAdmin == 'Y'} ? @{/board/admin/update} : @{/board/update}" enctype="multipart/form-data">
 				<!-- 수정 대상 게시글 번호 전달 -->
 				<input type="hidden" name="boardNo" th:value="${board.boardNo}">
 				<input type="hidden" name="boardType" th:value="${board.boardType}">
@@ -422,17 +421,12 @@
 				</div>
 				<!-- 웹에디터 화면구성 -->
 				<div class="form-group">
-			    <label th:if="${board.boardType != 3}" for="boardCon">내용</label>
-				    <textarea th:if="${board.boardType != 3}" id="boardCon" name="boardCon" placeholder="내용을 입력하세요." th:text="${board.boardCon}" required></textarea>
-				    <th:block th:if="${board.boardType == 3}">
-				        <label>내용</label>
-				        <th:block th:replace="~{board/editor :: editor(${board.boardConHtml}, ${board.boardCon})}"></th:block>
-				    </th:block>
+				    <label>내용</label>
+				    <th:block th:replace="~{board/editor :: editor(${board.boardConHtml}, ${board.boardCon})}"></th:block>
 				</div>
+				
 				<!-- 일반 게시글 첨부파일 수정 영역 -->
-				<th:block th:if="${board.boardType == 3}">
-					<th:block th:replace="~{attachment/upload :: upload}"></th:block>
-				</th:block>
+				<th:block th:replace="~{attachment/upload :: upload}"></th:block>
 				<div class="form-footer">
 					<span class="muted" th:text="${board.boardType == 3 ? '작성자는 변경되지 않습니다.' : '작성자와 게시글 구분은 변경되지 않습니다.'}"></span>
 					<div class="actions">
