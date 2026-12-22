@@ -319,7 +319,14 @@
 	           (SELECT COUNT(*)
            		FROM REPLY R
             	WHERE R.BOARD_NO = B.BOARD_NO
-            		AND R.COM_STATUS = 'Y') AS replyCount
+            		AND R.COM_STATUS = 'Y') AS replyCount,
+		            		<!-- 첨부파일 개수 조회 -->
+			    (SELECT COUNT(*)
+			     FROM ATTACHMENT A
+			     WHERE A.BOARD_NO = B.BOARD_NO) AS attachmentCount,
+			    <include refid="boardDateText"/>,
+			    <!-- 게시글 첨부파일 아이콘 추가 -->
+			    <include refid="attachmentType"/>
 	    FROM BOARD B
 	    LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
 	    WHERE B.BOARD_STATUS = 'Y'
