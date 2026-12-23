@@ -339,7 +339,7 @@
 	<header th:replace="~{common/header :: header}"></header>
 	<main class="container page-animation">
 		<div class="breadcrumb">
-			<a th:href="${isAdminNotice} ? @{/notice} : @{/board/page(category=${category})}" th:text="${isAdminNotice == true ? '공지 및 DR알람' : (category == 1 ? '자유게시판' : (category == 2 ? '질문게시판' : (category == 3 ? '정보게시판' : '전체게시판')))}">전체게시판</a>
+			<a th:href="${isAdminNotice} ? @{/notice/list} : @{/board/page(category=${category})}" th:text="${isAdminNotice == true ? '공지 및 DR알람' : (category == 1 ? '자유게시판' : (category == 2 ? '질문게시판' : (category == 3 ? '정보게시판' : '전체게시판')))}">전체게시판</a>
 			<span>&gt;</span>
 			<span th:text="${isAdminNotice} ? '공지 작성' : '글쓰기'">글쓰기</span>
 		</div>
