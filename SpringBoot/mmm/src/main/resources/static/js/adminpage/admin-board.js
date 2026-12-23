@@ -6,7 +6,7 @@ function loadBoardList(page = 1) {
     const size = 10;
 
     const filterEl = document.getElementById('board-type-filter');
-    const boardType = filterEl ? filterEl.value : 0;
+    const boardType = 3;
 
     const checkAll = document.getElementById('board-check-all');
     if (checkAll) checkAll.checked = false;
