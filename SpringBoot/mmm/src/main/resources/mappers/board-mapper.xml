@@ -365,7 +365,7 @@
 	        #{boardTitle},
 	        #{boardCon},
 	        NULL,
-	        #{boardDate}
+	        SYSDATE
 	    )
 	</insert>
 </mapper>
