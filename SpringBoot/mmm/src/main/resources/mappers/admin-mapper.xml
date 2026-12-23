@@ -198,8 +198,9 @@
 	    SELECT COUNT(*)
 	    FROM BOARD
 	    WHERE BOARD_STATUS = 'N'
-	    <if test="boardType != null and boardType != 0">
-	        AND BOARD_TYPE = #{boardType}
+	    AND BOARD_TYPE = 3
+	    <if test="boardCategory != null and boardCategory != 0">
+	        AND BOARD_CATEGORY = #{boardCategory}
 	    </if>
 	</select>
 	
@@ -211,6 +212,7 @@
 	                    B.BOARD_NO,
 	                    B.MEMBER_NO,
 	                    B.BOARD_TYPE,
+	                    B.BOARD_CATEGORY AS boardCategory,
 	                    B.BOARD_TITLE,
 	                    DBMS_LOB.SUBSTR(B.BOARD_CON, 200, 1) AS BOARD_CON,
 	                    M.NICKNAME,
@@ -221,9 +223,10 @@
 	                FROM BOARD B
 	                LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
 	                WHERE B.BOARD_STATUS = 'N'
-	                <if test="boardType != null and boardType != 0">
-	                    AND B.BOARD_TYPE = #{boardType}
-	                </if>
+					AND B.BOARD_TYPE = 3
+					<if test="boardCategory != null and boardCategory != 0">
+					    AND B.BOARD_CATEGORY = #{boardCategory}
+					</if>
 	                ORDER BY B.BOARD_NO DESC) A
 	    <![CDATA[
 	          WHERE ROWNUM <= #{endRow})

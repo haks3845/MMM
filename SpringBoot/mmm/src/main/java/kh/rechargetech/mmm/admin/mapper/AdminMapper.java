@@ -46,9 +46,9 @@ public interface AdminMapper {
     
     int deleteMember(@Param("memberNo") int memberNo);
     
-    int countInactiveBoards(@Param("boardType") Integer boardType);
-    
-    List<AdminBoardVo> selectInactiveBoards(@Param("startRow") int startRow, @Param("endRow") int endRow, @Param("boardType") Integer boardType);
+    int countInactiveBoards(@Param("boardCategory") Integer boardCategory);
+
+    List<AdminBoardVo> selectInactiveBoards(@Param("startRow") int startRow, @Param("endRow") int endRow, @Param("boardCategory") Integer boardCategory);
     
     int restoreBoard(@Param("boardNo") int boardNo);
     

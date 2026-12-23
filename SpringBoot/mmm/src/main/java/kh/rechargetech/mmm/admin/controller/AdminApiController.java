@@ -77,9 +77,8 @@ public class AdminApiController {
 
     // 1. 비활성(STATUS='N') 게시글 목록 조회
     @GetMapping("/boards")
-    public PageResponseDto<AdminBoardVo> getInactiveBoardList(@RequestParam(name = "page", defaultValue = "1") int page, @RequestParam(name = "size", defaultValue = "10") int size,
-            @RequestParam(name = "boardType", defaultValue = "0") int boardType) {
-        return adminService.getInactiveBoards(page, size, boardType);
+    public PageResponseDto<AdminBoardVo> getInactiveBoardList(@RequestParam(name = "page", defaultValue = "1") int page, @RequestParam(name = "size", defaultValue = "10") int size, @RequestParam(name = "boardCategory", defaultValue = "0") int boardCategory) {
+        return adminService.getInactiveBoards(page, size, boardCategory);
     }
 
     // 2. 게시글 복구 (STATUS -> 'Y')

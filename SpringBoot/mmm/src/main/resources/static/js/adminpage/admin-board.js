@@ -4,19 +4,15 @@ let currentBoardPage = 1;
 function loadBoardList(page = 1) {
     currentBoardPage = page;
     const size = 10;
-
-    const filterEl = document.getElementById('board-type-filter');
-    const boardType = 3;
-
+    const filterEl = document.getElementById('board-category-filter');
+    const boardCategory = filterEl ? filterEl.value : 0;
     const checkAll = document.getElementById('board-check-all');
     if (checkAll) checkAll.checked = false;
-
-    fetch(`/api/admin/boards?page=${page}&size=${size}&boardType=${boardType}`)
+    fetch(`/api/admin/boards?page=${page}&size=${size}&boardCategory=${boardCategory}`)
         .then(response => response.json())
         .then(data => {
             const tbody = document.getElementById('board-tbody');
             tbody.innerHTML = '';
-
             if (!data.list || data.list.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 30px;">처리 대기 중인(N) 게시글이 없습니다.</td></tr>`;
                 renderCommonPagination('board-pagination', 1, 0, loadBoardList);

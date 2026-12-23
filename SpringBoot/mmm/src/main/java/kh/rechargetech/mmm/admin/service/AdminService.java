@@ -216,15 +216,12 @@ public class AdminService {
     }
     
     // 숨김처리된 게시글 조회 페이징 처리
-    public PageResponseDto<AdminBoardVo> getInactiveBoards(int page, int size, Integer boardType) {
-        int totalCount = adminMapper.countInactiveBoards(boardType);
+    public PageResponseDto<AdminBoardVo> getInactiveBoards(int page, int size, Integer boardCategory) {
+        int totalCount = adminMapper.countInactiveBoards(boardCategory);
         int totalPages = (int) Math.ceil((double) totalCount / size);
-
         int startRow = (page - 1) * size + 1;
         int endRow = page * size;
-
-        List<AdminBoardVo> list = adminMapper.selectInactiveBoards(startRow, endRow, boardType);
-
+        List<AdminBoardVo> list = adminMapper.selectInactiveBoards(startRow, endRow, boardCategory);
         return new PageResponseDto<>(list, page, totalPages, totalCount);
     }
 

@@ -21,4 +21,6 @@ public class AdminBoardVo {
     private int replyCount;
     // 12.16 추가
     private String boardCon; 
+    // 12.23 추가
+    private Integer boardCategory;
 }
