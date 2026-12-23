@@ -29,9 +29,8 @@ import lombok.RequiredArgsConstructor;
 public class MemberService {
 
     private final MemberMapper memberMapper;
-    private final BCryptPasswordEncoder passwordEncoder;						 	// 암호화 객체 주입
-    private final AttachmentService attachmentService; 								// 첨부파일 게시글 삭제로 의존성 주입 추가
-    private static final int MYPAGE_LIST_LIMIT = 5;									// 한 페이지당 보여줄 게시글/댓글 개수 상수
+    private final BCryptPasswordEncoder passwordEncoder; // 1. 암호화 객체 주입
+    private final AttachmentService attachmentService; // 첨부파일 게시글 삭제로 의존성 주입 추가
     
     @Value("${file.upload.profile-dir}")
     private String profileUploadDir;
@@ -73,9 +72,9 @@ public class MemberService {
 	    String originalFilename = file.getOriginalFilename();
 	    String ext = "";
 	    if (originalFilename != null && originalFilename.contains(".")) {
-	        ext = originalFilename.substring(originalFilename.lastIndexOf("."));			// 확장자 추출
+	        ext = originalFilename.substring(originalFilename.lastIndexOf("."));		// 확장자 추출
 	    }
-	    String savedFileName = UUID.randomUUID().toString() + ext;							// UUID(Universally Unique Identifier, 범용 고유 식별자)와 확장자 합쳐 새 파일명 만들기
+	    String savedFileName = UUID.randomUUID().toString() + ext;			// UUID(Universally Unique Identifier, 범용 고유 식별자)와 확장자 합쳐 새 파일명 만들기
 	    
 
 	    // 3. 로컬 폴더에 실제 파일 저장
@@ -108,51 +107,60 @@ public class MemberService {
 		return memberMapper.deleteMember(memberId);
 	}
 
-	// 1. 페이지네이션(게시글)
-    public Map<String, Object> findPostsByMemberId(String memberId, int page, String keyword) {
-    	
-    	Map<String, Object> params = createPageParams(memberId, page, keyword);													// DB 조회용 파라미터(offset, limit, 검색어 등) 생성
-    	int totalCount = memberMapper.countPostsByMemberId(params);																// 조건에 맞는 전체 게시글 수 조회
-        Map<String, Object> result = buildPageResult(totalCount, (int) params.get("currentPage"));								// 페이지 정보(총 개수, 총 페이지, 현재 페이지)를 담은 응답 Map 생성
-        result.put("list", (totalCount > 0) ? memberMapper.findPostsByMemberId(params) : Collections.emptyList());				// 게시글이 1건 이상일 때만 목록 조회, 없으면 불필요한 DB 조회 없이 빈 리스트 반환
-        return result;
-    }
+	
+	// 1. 페이지네이션(게시글) - 외부(Controller)에서 호출
+	public Map<String, Object> findPostsByMemberId(String memberId, int page, String keyword) {
+	    return paginateByMemberId(
+	            memberId, page, keyword,
+	            memberMapper::countPostsByMemberId, // 게시글 개수 조회 쿼리 전달
+	            memberMapper::findPostsByMemberId   // 게시글 목록 조회 쿼리 전달
+	    );
+	}
 
-    // 2. 페이지네이션(댓글)
-    public Map<String, Object> findCommentsByMemberId(String memberId, int page, String keyword) {
+	// 2. 페이지네이션(댓글) - 외부(Controller)에서 호출
+	public Map<String, Object> findCommentsByMemberId(String memberId, int page, String keyword) {
+	    return paginateByMemberId(
+	            memberId, page, keyword,
+	            memberMapper::countCommentsByMemberId, // 댓글 개수 조회 쿼리 전달
+	            memberMapper::findCommentsByMemberId   // 댓글 목록 조회 쿼리 전달
+	    );
+	}
 
-    	Map<String, Object> params = createPageParams(memberId, page, keyword);												    	// DB 조회용 파라미터 생성
-    	int totalCount = memberMapper.countCommentsByMemberId(params);																// 조건에 맞는 전체 댓글 수 조회
-        Map<String, Object> result = buildPageResult(totalCount, (int) params.get("currentPage"));									// 페이지 정보 응답 Map 생성
-        result.put("list", (totalCount > 0) ? memberMapper.findCommentsByMemberId(params) : Collections.emptyList());				// 댓글이 1건 이상일 때만 목록 조회, 없으면 빈 리스트 반환
-        return result;
-    }
+	// 3. 공통 페이지네이션 처리 (내부 전용)
+	private Map<String, Object> paginateByMemberId(
+	        String memberId,
+	        int page,
+	        String keyword,
+	        ToIntFunction<Map<String, Object>> countQuery,
+	        Function<Map<String, Object>, List<Map<String, Object>>> listQuery) {
 
-    // [공통 헬퍼 1] 파라미터 세팅
-    private Map<String, Object> createPageParams(String memberId, int page, String keyword) {
-        int currentPage = Math.max(page, 1);															// 1 미만 페이지 요청 방어
-        int offset = (currentPage - 1) * MYPAGE_LIST_LIMIT;												// 건너뛸 데이터 개수 계산
-        
-        Map<String, Object> params = new HashMap<>();
-        params.put("memberId", memberId);
-        params.put("keyword", keyword != null ? keyword.trim() : "");									// null 방어 및 앞뒤 공백 제거
-        params.put("offset", offset);
-        params.put("limit", MYPAGE_LIST_LIMIT);
-        params.put("currentPage", currentPage);
-        return params;
-    }
+	    int limit = 5;                              // 한 페이지 당 보여질 개수(5개씩 보이게)
+	    // 1. 페이지 번호 방어 로직 (1 미만일 경우 1페이지로 고정)
+	    int currentPage = Math.max(page, 1);        // ?page=0이나 ?page=-5처럼 잘못된 숫자를 입력하더라도 최소 1페이지로 안전하게 보정해 DB 에러를 막아줌
+	    int offset = (currentPage - 1) * limit;     // 건너뛸 개수 
 
-    // [공통 헬퍼 2] 숫자 정보만 담은 기본 결과 Map 생성 (list 매개변수가 아예 없음!)
-    private Map<String, Object> buildPageResult(int totalCount, int currentPage) {
-    
-    	int totalPages = (int) Math.ceil((double) totalCount / MYPAGE_LIST_LIMIT);						// 전체 페이지 수 계산 (나머지가 있으면 올림 처리)
-        
-    	Map<String, Object> result = new HashMap<>();
-        result.put("totalCount", totalCount);
-        result.put("totalPages", totalPages);
-        result.put("currentPage", currentPage);
-        return result;
-    }   
+	    // 2. 데이터 전달을 위한 파라미터 세팅
+	    Map<String, Object> params = new HashMap<>();
+	    params.put("memberId", memberId);
+	    params.put("keyword", keyword != null ? keyword.trim() : ""); // 검색어, 검색어가 없을 때 발생할 수 있는 NullPointerException 예방
+	    params.put("offset", offset);
+	    params.put("limit", limit);
+
+	    // 3. 전체 개수 및 총 페이지 수 계산
+	    int totalCount = countQuery.applyAsInt(params);             // 조건(회원 ID + 검색어)에 맞는 데이터가 DB에 총 몇 개 있는지 COUNT(*) 쿼리로 먼저 세어옵니다.
+	    int totalPages = (int) Math.ceil((double) totalCount / limit); // 전체 페이지 버튼을 몇 개까지 만들어야 할지 계산합니다. Math.ceil() : 소수점 아래 숫자 올림처리
+
+	    // 4. 데이터가 0건이면 DB 목록 조회를 생략하여 성능 최적화
+	    List<Map<String, Object>> list = (totalCount > 0)? listQuery.apply(params) : Collections.emptyList(); // 검색 결과가 아예 없다면 빈 리스트([])를 즉시 넣어 DB 부하와 메모리 낭비를 줄입니다.
+
+	    // 5. 결과 반환
+	    Map<String, Object> result = new HashMap<>();
+	    result.put("list", list);                   // 실제 목록 5개
+	    result.put("totalCount", totalCount);       // 전체 개수(예: "총 12건" 표시용)
+	    result.put("totalPages", totalPages);       // 총 페이지 수(예: [1][2][3] 버튼 생성용) 
+	    result.put("currentPage", currentPage);     // 현재 보고 있는 페이지(예: 현재 페이지 버튼 강조용)
+	    return result;
+	}
 	
 	// 내정보조회에서 게시글 삭제
 	@Transactional
@@ -164,13 +172,13 @@ public class MemberService {
 	    params.put("memberId", memberId);
 	    params.put("boardNos", boardNos);
 	    // 본인이 작성한 삭제 대상 게시글 확인
-	    List<Integer> targetBoardNos = memberMapper.selectMyBoardNosForDelete(params);					 
+	    List<Integer> targetBoardNos = memberMapper.selectMyBoardNosForDelete(params);
 	    if (targetBoardNos.isEmpty()) {
 	        return 0;
 	    }
 	    params.put("boardNos", targetBoardNos);
 	    // 추천 및 댓글 일괄 삭제
-	    memberMapper.deleteVotesByBoardNos(params);														
+	    memberMapper.deleteVotesByBoardNos(params);
 	    memberMapper.deleteRepliesByBoardNos(params);
 	    // 게시글별 첨부파일 일괄 삭제
 	    for (int boardNo : targetBoardNos) {
