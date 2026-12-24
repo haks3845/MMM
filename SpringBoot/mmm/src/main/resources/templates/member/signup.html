@@ -950,7 +950,7 @@
 					const message = await response.text();
 					if (response.ok) {
 						alert(message);
-						location.href = '/';
+						location.href = "http://" + location.hostname + ":3000/";
 					} else {																			// 서버 측 가입 실패 응답 처리
 						alert(message || '회원가입에 실패했습니다.');
 					}
