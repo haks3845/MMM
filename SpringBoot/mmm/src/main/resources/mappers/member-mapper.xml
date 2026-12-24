@@ -121,6 +121,8 @@
 	    JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
 	    JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
 	    WHERE M.MEMBER_ID = #{memberId}
+	    	AND R.COM_STATUS = 'Y'
+    		AND B.BOARD_STATUS = 'Y'
 	    <if test="keyword != null and keyword != ''">
 	        AND (R.COM_CON LIKE '%' || #{keyword} || '%' 
 	             OR B.BOARD_TITLE LIKE '%' || #{keyword} || '%')
@@ -139,6 +141,8 @@
 	    JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
 	    JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
 	    WHERE M.MEMBER_ID = #{memberId}
+	    	AND R.COM_STATUS = 'Y'
+      		AND B.BOARD_STATUS = 'Y'
 	    <if test="keyword != null and keyword != ''">
 	        AND (R.COM_CON LIKE '%' || #{keyword} || '%' 
 	             OR B.BOARD_TITLE LIKE '%' || #{keyword} || '%')

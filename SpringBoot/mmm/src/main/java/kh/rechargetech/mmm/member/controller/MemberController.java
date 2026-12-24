@@ -281,7 +281,6 @@ public class MemberController {
 												            @RequestParam(value = "address", required = false) String address,
 												            @SessionAttribute(name = "loginUser", required = false) Member loginUser,
 												            HttpSession session) {
-
         Map<String, Object> response = new HashMap<>();
         // 1. 로그인 여부 검증 (비로그인 시 401 반환)
         if (loginUser == null) {
