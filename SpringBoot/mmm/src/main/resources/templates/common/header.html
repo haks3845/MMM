@@ -148,7 +148,7 @@
 				method: 'POST'
 			}).then(res => {
 				if (res.ok) {
-					location.href = '/';
+					location.href = "http://" + location.hostname + ":3000/";
 				}
 			});
 		}
