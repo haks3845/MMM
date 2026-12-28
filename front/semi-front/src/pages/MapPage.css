@@ -1,0 +1,430 @@
+/* 상단 배경 배너 영역 (헤더 아랫선에 1px 틈도 없이 밀착) */
+.page-top-banner {
+    position: relative;
+    width: 100vw;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    margin-top: -40px;
+    height: 225px;
+    background-color: #e7f1fb;
+    overflow: hidden;
+    z-index: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+}
+
+/* 오른쪽 루프 영상 */
+.banner-bg-video {
+    position: absolute;
+    top: 0;
+    right: 3%;
+    width: 48%;
+    height: 170px;
+    object-fit: cover;
+    object-position: center 78%;
+    transform: scale(1.06);
+    pointer-events: none;
+}
+
+/* 스프링부트 board-banner-overlay 그라데이션 + 하단 페이드아웃 */
+.board-banner-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to bottom,
+            rgba(231, 241, 251, 0) 0%,
+            rgba(231, 241, 251, 0) 65%,
+            #f1f5f9 100%),
+        linear-gradient(to right,
+            #e7f1fb 0%,
+            #e7f1fb 38%,
+            rgba(231, 241, 251, 0.92) 48%,
+            rgba(231, 241, 251, 0.48) 74%,
+            rgba(231, 241, 251, 0.16) 100%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* 배너 제목 및 소개 문구 영역 */
+.board-banner-content {
+    position: relative;
+    z-index: 2;
+    max-width: 1440px;
+    width: calc(100% - 64px);
+    height: 165px;
+    margin: 0 auto;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    box-sizing: border-box;
+}
+
+/* 배너 아이콘 */
+.board-banner-icon {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #d5eafd;
+    color: #167bea;
+    border-radius: 14px;
+}
+
+/* 배너 제목 & 소개 문구 (굵기 및 폰트 통일) */
+.board-banner-text {
+    text-align: left;
+}
+
+.board-banner-text h2 {
+    margin: 0 0 6px;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.25;
+    color: #102344;
+    text-align: left;
+}
+
+.board-banner-text p {
+    margin: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+    color: #475569;
+    text-align: left;
+}
+
+/* 아래 지도 카드를 위로 끌어올려 배경 위에 얹기 */
+.page-container {
+    position: relative !important;
+    z-index: 3 !important;
+    width: fit-content !important;
+    max-width: min(1440px, calc(100vw - 48px)) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    margin: -55px 0 40px 0 !important;
+    padding: 24px !important;
+    box-sizing: border-box !important;
+}
+
+/* 지도 + 우측 패널 래퍼 (패널 오픈 시 지도 크기 고정 & 자연스러운 좌측 이동) */
+.map-workspace {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+/* 지도 박스: 패널이 열려도 가로/세로 크기 절대 불변 */
+.map-canvas-box {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.map-box-wrapper {
+    position: relative;
+    width: 980px;
+    max-width: 100%;
+    height: 620px;
+    flex-shrink: 0;
+}
+
+/* 우측 충전소 상세 패널 (밝은 톤 & 사이트 디자인 통일) */
+.station-side-panel {
+    width: 0;
+    height: 620px;
+    margin-left: 0;
+    opacity: 0;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 0px solid #cbd5e1;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    box-sizing: border-box;
+    pointer-events: none;
+    transition:
+        width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        margin-left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.25s ease,
+        border-width 0.35s ease;
+}
+
+/* 패널이 열렸을 때: 너비가 스르륵 늘어나면서 지도를 왼쪽으로 부드럽게 밀어냄 */
+.station-side-panel.is-open {
+    width: 380px;
+    margin-left: 16px;
+    opacity: 1;
+    border-width: 1px;
+    pointer-events: auto;
+}
+
+/* 슬라이드 도중 내부 텍스트 줄바꿈(찌그러짐) 방지용 고정 너비 래퍼 */
+.panel-inner {
+    width: 380px;
+    height: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    color: #1e293b;
+}
+
+@keyframes panelSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.panel-title-group h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #102344;
+    line-height: 1.3;
+    word-break: keep-all;
+}
+
+.charger-count-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    background: #e7f1fb;
+    color: #167bea;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 20px;
+}
+
+.panel-close-btn {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.panel-close-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+/* 패널 내부 스크롤 영역 */
+.panel-scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    margin-top: 16px;
+    padding-right: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.panel-section h4 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #102344;
+}
+
+/* 충전소 기본 정보 박스 */
+.station-info-list {
+    margin: 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.info-row dt {
+    width: 58px;
+    flex-shrink: 0;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.info-row dd {
+    margin: 0;
+    color: #1e293b;
+    font-weight: 500;
+    word-break: keep-all;
+}
+
+/* 충전기 목록 */
+.charger-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.charger-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.charger-item-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.charger-type {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.charger-output {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.charger-stat-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.panel-empty-msg {
+    margin: 0;
+    padding: 16px 0;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.dr-filter-bar {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 9999;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+}
+
+.dr-filter-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #102344;
+    letter-spacing: -0.3px;
+    user-select: none;
+    cursor: pointer;
+}
+
+/* 슬라이더 스위치 */
+.dr-switch {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.dr-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.dr-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #cbd5e1;
+    border-radius: 24px;
+    transition: background-color 0.25s ease;
+}
+
+.dr-slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.25s ease;
+}
+
+.dr-switch input:checked+.dr-slider {
+    background-color: #16a34a;
+}
+
+.dr-switch input:checked+.dr-slider::before {
+    transform: translateX(18px);
+}
+
+.plus-dr-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 3px 9px;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 20px;
+}
