@@ -126,8 +126,8 @@ public class MemberController {
         // 4. 발신자, 수신자, 제목, 본문 세팅 (true: HTML 렌더링 허용)
         MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage);
         try {
-            mimeMessageHelper.setFrom("tachyon1991@gmail.com"); 				// 보내는 사람의 이메일
-            mimeMessageHelper.setTo(email);                      				// 받는 사람의 이메일
+            mimeMessageHelper.setFrom("tachyon1991@gmail.com"); 										// 보내는 사람의 이메일
+            mimeMessageHelper.setTo(email);                      										// 받는 사람의 이메일
             mimeMessageHelper.setSubject(subject);
             mimeMessageHelper.setText(body, true);
         } catch (MessagingException e) {
@@ -139,13 +139,13 @@ public class MemberController {
         
         // 6. 기존 인증번호 초기화 후 새 인증번호를 서버 세션에 저장 (클라이언트 노출 방지)
         session.removeAttribute("signupAuthCode");
-        session.setAttribute("signupAuthCode", random);  										// 1. 인증번호는 서버 세션에만 저장 (F12 개발자 도구 노출 차단!)
+        session.setAttribute("signupAuthCode", random);  												// 1. 인증번호는 서버 세션에만 저장 (F12 개발자 도구 노출 차단!)
         
         // 7. 프론트엔드 타이머 표시용 유효시간(180초)을 JSON으로 반환										
-        Map<String, Object> result = new HashMap<>();											// 2. JSON으로 반환할 Map 생성 및 데이터 담기
-        result.put("expireTime", 180);    														// 유효시간 180초 (3분)
+        Map<String, Object> result = new HashMap<>();													// 2. JSON으로 반환할 Map 생성 및 데이터 담기
+        result.put("expireTime", 180);    																// 유효시간 180초 (3분)
 
-        return result; 																			// 3. Map 반환 (Spring이 자동으로 JSON으로 변환)
+        return result; 																					// 3. Map 반환 (Spring이 자동으로 JSON으로 변환)
     }
         
     // 인증번호 검증
@@ -156,10 +156,10 @@ public class MemberController {
         String savedCode = (String) session.getAttribute("signupAuthCode");
         // 2. 발급된 인증번호가 존재하고, 사용자 입력값(공백 제거)과 일치하는지 검증
         if (savedCode != null && savedCode.equals(inputCode.trim())) {
-            session.removeAttribute("signupAuthCode"); 									// 인증 성공 시 재사용 방지를 위해 세션에서 삭제
-            result.put("verified", true);												// 인증 성공 여부 반환
+            session.removeAttribute("signupAuthCode"); 													// 인증 성공 시 재사용 방지를 위해 세션에서 삭제
+            result.put("verified", true);																// 인증 성공 여부 반환
         } else {
-            result.put("verified", false);												// 인증 실패 여부 반환
+            result.put("verified", false);																// 인증 실패 여부 반환
         }
         // 3. 검증 결과(JSON) 반환
         return result;
@@ -251,13 +251,13 @@ public class MemberController {
             								  @SessionAttribute(name = "loginUser", required = false) Member loginUser,
             								  HttpSession session) {
     	// 1. 로그인 여부 검증 (비로그인 시 401 반환)
-        if (loginUser == null) {																		// 비로그인 경우
+        if (loginUser == null) {																				// 비로그인 경우
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
         }
         // 2. 요청 데이터에서 자기소개 추출(null 방어 및 앞뒤 공백 제거) 후 60자 길이 제한 검증
         String rawProfile = payload.get("profile");
         String profile = (rawProfile != null) ? rawProfile.trim() : "";
-        if (profile.length() > 60) {																	// 자기소개가 60자 넘어가는 경우
+        if (profile.length() > 60) {																			// 자기소개가 60자 넘어가는 경우
             return ResponseEntity.badRequest().body("자기소개는 60자 이내로 입력해주세요.");
         }
         // 3. DB 자기소개 업데이트 실행
@@ -290,7 +290,7 @@ public class MemberController {
         }
         // 2. 수정할 회원 정보 세팅 (보안을 위해 아이디는 세션 값으로 고정)
         Member member = new Member();
-        member.setMemberId(loginUser.getMemberId()); 														// 세션 아이디 고정 (변경 불가)
+        member.setMemberId(loginUser.getMemberId()); 															// 세션 아이디 고정 (변경 불가)
         member.setMemberName(memberName);	
         member.setNickName(nickName);
         member.setEmail(email);
@@ -301,7 +301,7 @@ public class MemberController {
             int result = memberService.updateMember(member);
             if (result > 0) {
             	// 4. 수정된 최신 회원 정보를 다시 조회해 세션(loginUser) 갱신(DB에서 방금 수정된 최신 회원 정보(UPDATE_DATE 포함)를 다시 조회해 세션 갱신)
-                Member updatedUser = memberService.login(loginUser); 										// 실제 서비스의 단일 조회 메서드명으로 변경
+                Member updatedUser = memberService.login(loginUser); 											// 실제 서비스의 단일 조회 메서드명으로 변경
                 session.setAttribute("loginUser", updatedUser);
 
                 response.put("success", true);
@@ -407,7 +407,7 @@ public class MemberController {
                     "</div>";
             
             // 1-4. 메일 발송 후 성공 응답(200 OK) 반환
-            helper.setText(htmlContent, true); 																// 두 번째 인자를 true로 설정해야 HTML로 렌더링됨
+            helper.setText(htmlContent, true); 																		// 두 번째 인자를 true로 설정해야 HTML로 렌더링됨
             mailSender.send(mimeMessage);
 
             response.put("success", true);

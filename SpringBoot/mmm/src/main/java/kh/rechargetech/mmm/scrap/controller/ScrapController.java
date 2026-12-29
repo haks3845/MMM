@@ -33,10 +33,10 @@ public class ScrapController {
     @GetMapping("/api/member/scrap/list")
     @ResponseBody
     public ResponseEntity<?> getScrapList(@SessionAttribute(value = "loginUser", required = false) Member loginUser,		
-            							  @RequestParam(name = "folderNo", required = false) Integer folderNo,			// 선택된 폴더 번호 (미선택 시 전체/기본)
-            							  @RequestParam(name = "keyword", required = false) String keyword,				// 검색 키워드
-            							  @RequestParam(name = "sort", defaultValue = "latest") String sort,			// 정렬 기준 (기본값: 최신순)
-            							  @RequestParam(name = "page", defaultValue = "1") int page) {					// 현재 페이지 번호 (기본값: 1페이지)
+            							  @RequestParam(name = "folderNo", required = false) Integer folderNo,				// 선택된 폴더 번호 (미선택 시 전체/기본)
+            							  @RequestParam(name = "keyword", required = false) String keyword,					// 검색 키워드
+            							  @RequestParam(name = "sort", defaultValue = "latest") String sort,				// 정렬 기준 (기본값: 최신순)
+            							  @RequestParam(name = "page", defaultValue = "1") int page) {						// 현재 페이지 번호 (기본값: 1페이지)
     	// 비로그인 요청 시 401 Unauthorized 반환
         if (loginUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         // 한 페이지당 10개씩 조건에 맞는 스크랩 목록 및 페이징 정보를 조회하여 JSON(200 OK) 반환
@@ -85,7 +85,7 @@ public class ScrapController {
     @DeleteMapping("/api/member/scrap")
     @ResponseBody
     public ResponseEntity<?> deleteScraps(@SessionAttribute(value = "loginUser", required = false) Member loginUser,
-            							  @RequestBody List<Integer> boardNos) {					// 요청 본문에서 삭제할 게시글 번호 배열 직접 수신
+            							  @RequestBody List<Integer> boardNos) {													// 요청 본문에서 삭제할 게시글 번호 배열 직접 수신
 
         if (loginUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         // 선택한 게시글들의 스크랩 데이터 일괄 삭제 후 완료 메시지 반환
@@ -96,7 +96,7 @@ public class ScrapController {
     // 6. 게시글 상세 페이지 스크랩 토글 API (저장 ↔ 해제)
     @PostMapping("/api/board/{boardNo}/scrap")
     @ResponseBody
-    public ResponseEntity<?> toggleScrap(@PathVariable("boardNo") int boardNo,						// URL 경로에서 게시글 번호 추출
+    public ResponseEntity<?> toggleScrap(@PathVariable("boardNo") int boardNo,														// URL 경로에서 게시글 번호 추출
             							 @SessionAttribute(value = "loginUser", required = false) Member loginUser) {
     	// 비로그인 상태일 경우 401 상태 코드와 함께 안내 메시지 JSON 반환
         if (loginUser == null) {
@@ -110,8 +110,8 @@ public class ScrapController {
     // 스크랩 폴더 삭제 API (삭제 시 내부 스크랩은 기본 보관함으로 이동)
     @DeleteMapping("/api/member/scrap/folders/{folderNo}")
     @ResponseBody
-    public ResponseEntity<?> deleteFolder(@PathVariable("folderNo") int folderNo,											// URL 경로에서 삭제할 폴더 번호 추출
-            							  @SessionAttribute(value = "loginUser", required = false) Member loginUser) {		// 세션에서 로그인 회원 정보 조회
+    public ResponseEntity<?> deleteFolder(@PathVariable("folderNo") int folderNo,													// URL 경로에서 삭제할 폴더 번호 추출
+            							  @SessionAttribute(value = "loginUser", required = false) Member loginUser) {				// 세션에서 로그인 회원 정보 조회
     	// 비로그인 상태일 경우 401 Unauthorized 응답 반환
         if (loginUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         // 해당 폴더의 스크랩을 기본 폴더로 이동시킨 후 폴더 삭제 처리
