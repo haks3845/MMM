@@ -33,6 +33,8 @@ public interface AdminMapper {
     int updateMemberStatus(@Param("memberNo") int memberNo, @Param("status") String status);
 
     String selectProfileImgPath(int memberNo);
+    
+    void deleteAttachmentsByMemberNo(int memberNo);
 
     void deleteMsgByMemberNo(int memberNo);
 

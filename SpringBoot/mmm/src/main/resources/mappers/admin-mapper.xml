@@ -95,6 +95,25 @@
 	    FROM MEMBER
 	    WHERE MEMBER_NO = #{memberNo}
 	</select>
+	
+	<!-- 회원 강퇴 시 첨부파일 삭제 -->
+	<delete id="deleteAttachmentsByMemberNo" parameterType="_int">
+	    DELETE FROM ATTACHMENT
+	    WHERE MSG_NO IN (
+	        SELECT MSG_NO
+	        FROM MSG
+	        WHERE CHAT_NO IN (
+	            SELECT CHAT_NO
+	            FROM MSG_CHAT
+	            WHERE MEMBER_NO_1 = #{memberNo} OR MEMBER_NO_2 = #{memberNo}
+	        )
+	    )
+	    OR BOARD_NO IN (
+	        SELECT BOARD_NO
+	        FROM BOARD
+	        WHERE MEMBER_NO = #{memberNo}
+	    )
+	</delete>
 
 	<!-- 채팅 메시지 삭제 -->
 	<delete id="deleteMsgByMemberNo" parameterType="_int">

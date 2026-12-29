@@ -177,6 +177,7 @@ public class AdminService {
         String profileImgPath = adminMapper.selectProfileImgPath(memberNo);
 
         // 1단계: 최하위 자식 데이터 삭제
+        adminMapper.deleteAttachmentsByMemberNo(memberNo);
         adminMapper.deleteMsgByMemberNo(memberNo);
         adminMapper.deleteBoardVoteByMemberNo(memberNo);
         adminMapper.deleteReplyByMemberNo(memberNo);
